@@ -6,13 +6,18 @@ import { createLocalCredentialStore } from "./core/vfs/credentials";
 import { buildOutline, type OutlineEntry } from "./core/outline";
 import { fallbackDocument, seedDocuments } from "./core/seed";
 import { Workspace, type DocSummary, type ExternalFile } from "./core/workspace";
-import { persistRoot, resolveWorkspaceEnv } from "./core/workspace-env";
+import {
+  openSingleFile,
+  resolveWorkspaceEnv,
+  switchToFolderRoot,
+} from "./core/workspace-env";
 import {
   desktopAssets,
   desktopFs,
   isDesktop,
   onFsChanged,
   pickFolder,
+  pickMarkdownFile,
   pickMarkdownFiles,
 } from "./core/desktop/bridge";
 import type { FileWorkspaceBackend } from "./core/workspace-fs";
@@ -102,6 +107,42 @@ function baseName(path: string): string {
   return index >= 0 ? path.slice(index + 1) : path;
 }
 
+/** Recently opened files / folders, most recent first. Persisted, capped, deduplicated. */
+export interface RecentEntry {
+  path: string;
+  kind: "file" | "folder";
+  name: string;
+  at: number;
+}
+
+const RECENTS_KEY = "vellink:recents:v1";
+const RECENTS_LIMIT = 8;
+
+function loadRecents(): RecentEntry[] {
+  try {
+    const raw = JSON.parse(window.localStorage.getItem(RECENTS_KEY) ?? "[]");
+    if (!Array.isArray(raw)) return [];
+    return raw
+      .filter((e): e is RecentEntry => Boolean(e) && typeof e.path === "string" && (e.kind === "file" || e.kind === "folder"))
+      .slice(0, RECENTS_LIMIT);
+  } catch {
+    return [];
+  }
+}
+
+function rememberRecent(entry: { path: string; kind: "file" | "folder" }): void {
+  const name = baseName(entry.path);
+  const next = [
+    { ...entry, name, at: Date.now() },
+    ...loadRecents().filter((e) => e.path !== entry.path),
+  ].slice(0, RECENTS_LIMIT);
+  try {
+    window.localStorage.setItem(RECENTS_KEY, JSON.stringify(next));
+  } catch {
+    /* in-memory only */
+  }
+}
+
 export default function App() {
   const { locale } = useLocale();
   const [mode, setMode] = useState<AppMode>("focus");
@@ -161,7 +202,9 @@ export default function App() {
   const [storage, setStorage] = useState<{
     kind: "files" | "browser";
     root: string | null;
-  }>({ kind: "browser", root: null });
+    /** Single-file mode: the workspace exposes exactly this document. */
+    singleFile: string | null;
+  }>({ kind: "browser", root: null, singleFile: null });
 
   const toastTimer = useRef<number | null>(null);
   const editorRef = useRef<EditorHandle>(null);
@@ -250,7 +293,7 @@ export default function App() {
 
       backendRef.current = env.backend;
       filesRef.current = env.files;
-      setStorage({ kind: env.kind, root: env.root });
+      setStorage({ kind: env.kind, root: env.root, singleFile: env.singleFile });
 
       const autosave = new Autosave(
         env.backend,
@@ -541,6 +584,13 @@ export default function App() {
   const paletteCommands = useMemo(
     () => [
       ...commandItems,
+      ...loadRecents().map((entry) => ({
+        id: `recent:${entry.path}`,
+        label: entry.name,
+        icon: entry.kind === "file" ? ("file" as const) : ("folder" as const),
+        group: t("group.recents"),
+        action: `open-recent:${entry.kind}:${entry.path}`,
+      })),
       ...pluginSummaries.flatMap((plugin) =>
         plugin.commands.map((command) => ({
           id: command.command,
@@ -590,6 +640,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       const workspace = workspaceRef.current;
       const files = filesRef.current;
       if (!workspace) return;
+      // Single-file mode exposes exactly one document: creating expands the workspace to
+      // the file's folder so nothing lands outside the visible workspace.
+      if (!folder && storage.singleFile) {
+        await switchToFolderRoot(storage.root ?? "");
+        rememberRecent({ path: storage.root ?? "", kind: "folder" });
+        showToast(t("toast.expandedToFolder"));
+        window.location.reload();
+        return;
+      }
       const title = template?.name ?? t("doc.untitled");
       // File backend: reserve a disk path (avoiding existing names) before creating the document
       const id = files
@@ -602,7 +661,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       seenCharsRef.current.set(doc.id, doc.source.length);
       showToast(t("toast.docCreated"));
     },
-    [showToast],
+    [showToast, storage.singleFile, storage.root],
   );
 
   /**
@@ -781,10 +840,34 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       // Before switching, flush pending renames and unsaved edits so nothing is lost in a debounce window
       await renamerRef.current?.flush();
       await autosaveRef.current?.flush();
-      persistRoot(picked);
+      await switchToFolderRoot(picked);
+      rememberRecent({ path: picked, kind: "folder" });
       window.location.reload();
     } catch (error) {
       showToast(t("toast.folderPickFailed", { message: errorMessage(error) }));
+    }
+  }, [showToast]);
+
+  /**
+   * Open a single .md file as the whole workspace: persist and reload, the same rebuild
+   * path as switching folders. Creating a document while in single-file mode switches to
+   * the file's folder instead, so nothing lands outside the visible workspace.
+   */
+  const openFile = useCallback(async () => {
+    if (!isDesktop()) {
+      showToast(t("toast.desktopOnly"));
+      return;
+    }
+    try {
+      const picked = await pickMarkdownFile();
+      if (!picked) return;
+      await renamerRef.current?.flush();
+      await autosaveRef.current?.flush();
+      await openSingleFile(picked);
+      rememberRecent({ path: picked, kind: "file" });
+      window.location.reload();
+    } catch (error) {
+      showToast(t("toast.filePickFailed", { message: errorMessage(error) }));
     }
   }, [showToast]);
 
@@ -1260,7 +1343,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         void createDoc();
       } else if (key === "o") {
         e.preventDefault();
-        if (e.shiftKey) void importDocs();
+        // ⌘⌥O: open a single file; ⌘⇧O: import copies of files; ⌘O: switch workspace folder
+        if (e.altKey) void openFile();
+        else if (e.shiftKey) void importDocs();
         else void switchFolder();
       } else if (key === "s") {
         e.preventDefault();
@@ -1353,6 +1438,16 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       });
       return;
     }
+    if (cmd.action.startsWith("open-recent:")) {
+      const [, kind, path] = cmd.action.split(":");
+      void (async () => {
+        if (kind === "file") await openSingleFile(path);
+        else await switchToFolderRoot(path);
+        rememberRecent({ path, kind: kind === "file" ? "file" : "folder" });
+        window.location.reload();
+      })();
+      return;
+    }
     switch (cmd.action) {
       case "source":
         setEditorMode((m) => (m === "wysiwyg" ? "source" : "wysiwyg"));
@@ -1377,6 +1472,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         break;
       case "open-folder":
         void switchFolder();
+        break;
+      case "open-file":
+        void openFile();
         break;
       case "undo":
         showToast(editorRef.current?.undo() ? t("toast.undone") : t("toast.nothingToUndo"));

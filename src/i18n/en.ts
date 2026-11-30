@@ -116,6 +116,7 @@ export const en: Record<string, string> = {
 
   // Command groups
   "group.recent": "Recent",
+  "group.recents": "Recent opens",
   "group.files": "Files",
   "group.plugins": "Plugins · {name}",
 
@@ -128,6 +129,7 @@ export const en: Record<string, string> = {
   "cmd.newDoc": "New document",
   "cmd.save": "Save document",
   "cmd.openFolder": "Open workspace folder",
+  "cmd.openFile": "Open Markdown file…",
 
   // Toasts
   "toast.redone": "Redone",
@@ -161,6 +163,8 @@ export const en: Record<string, string> = {
   "toast.externalUpdated": "Reloaded from disk",
   "toast.desktopOnly": "Opening folders is available in the desktop app",
   "toast.folderPickFailed": "Could not open folder: {message}",
+  "toast.filePickFailed": "Could not open the file: {message}",
+  "toast.expandedToFolder": "Workspace expanded to the file's folder",
   "toast.revealFailed": "Could not reveal folder: {message}",
   "toast.renameFailed": "Could not rename the file: {message}",
   "toast.lightTheme": "Switched to light theme",

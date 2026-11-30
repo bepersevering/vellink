@@ -116,6 +116,7 @@ export const fil: Record<string, string> = {
 
   // Command groups
   "group.recent": "Kamakailan",
+  "group.recents": "Kamakailang binuksan",
   "group.files": "Mga file",
   "group.plugins": "Mga plugin · {name}",
 
@@ -128,6 +129,7 @@ export const fil: Record<string, string> = {
   "cmd.newDoc": "Bagong dokumento",
   "cmd.save": "I-save ang dokumento",
   "cmd.openFolder": "Buksan ang workspace folder",
+  "cmd.openFile": "Buksan ang Markdown file…",
 
   // Toasts
   "toast.redone": "Na-redo",
@@ -161,6 +163,8 @@ export const fil: Record<string, string> = {
   "toast.externalUpdated": "Muling na-load mula sa disk",
   "toast.desktopOnly": "Ang pagbukas ng mga folder ay available lang sa desktop app",
   "toast.folderPickFailed": "Hindi mabuksan ang folder: {message}",
+  "toast.filePickFailed": "Hindi mabuksan ang file: {message}",
+  "toast.expandedToFolder": "Pinalawak ang workspace sa folder ng file",
   "toast.revealFailed": "Hindi maipakita ang folder: {message}",
   "toast.renameFailed": "Hindi mabago ang pangalan ng file: {message}",
   "toast.lightTheme": "Nagpalit sa light theme",

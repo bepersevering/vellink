@@ -228,3 +228,30 @@ export function createFileWorkspaceBackend(
     },
   };
 }
+
+/**
+ * Wrap a folder backend so the workspace exposes exactly one document: the picked file.
+ *
+ * Read paths (`load`/`listMeta`) are filtered down to the single path, so external-change
+ * detection, reconciliation and every other folder-mode feature keep working unchanged —
+ * sibling files on disk are simply invisible to the workspace. Writes go through unchanged.
+ * When the user creates a document while in single-file mode, the App switches to the file's
+ * parent folder instead, so nothing new can be "lost" outside the filter.
+ */
+export function createSingleFileBackend(
+  inner: FileWorkspaceBackend,
+  filePath: string,
+): FileWorkspaceBackend {
+  const allowed = (path: string) => path === filePath;
+  return {
+    ...inner,
+    async load() {
+      const docs = await inner.load();
+      const only = docs?.filter((doc) => allowed(doc.id)) ?? null;
+      return only && only.length > 0 ? only : null;
+    },
+    async listMeta() {
+      return (await inner.listMeta()).filter((entry) => allowed(entry.path));
+    },
+  };
+}

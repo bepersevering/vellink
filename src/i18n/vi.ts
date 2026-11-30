@@ -116,6 +116,7 @@ export const vi: Record<string, string> = {
 
   // Command groups
   "group.recent": "Gần đây",
+  "group.recents": "Mở gần đây",
   "group.files": "Tệp",
   "group.plugins": "Tiện ích · {name}",
 
@@ -128,6 +129,7 @@ export const vi: Record<string, string> = {
   "cmd.newDoc": "Tài liệu mới",
   "cmd.save": "Lưu tài liệu",
   "cmd.openFolder": "Mở thư mục làm việc",
+  "cmd.openFile": "Mở tệp Markdown…",
 
   // Toasts
   "toast.redone": "Đã làm lại",
@@ -161,6 +163,8 @@ export const vi: Record<string, string> = {
   "toast.externalUpdated": "Đã tải lại từ đĩa",
   "toast.desktopOnly": "Mở thư mục chỉ có trong ứng dụng máy tính để bàn",
   "toast.folderPickFailed": "Không thể mở thư mục: {message}",
+  "toast.filePickFailed": "Không thể mở tệp: {message}",
+  "toast.expandedToFolder": "Đã mở rộng không gian làm việc sang thư mục của tệp",
   "toast.revealFailed": "Không thể hiển thị thư mục: {message}",
   "toast.renameFailed": "Không thể đổi tên tệp: {message}",
   "toast.lightTheme": "Đã chuyển sang giao diện sáng",

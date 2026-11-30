@@ -116,6 +116,7 @@ export const ko: Record<string, string> = {
 
   // 명령 그룹
   "group.recent": "최근 항목",
+  "group.recents": "최근 열어본 항목",
   "group.files": "파일",
   "group.plugins": "플러그인 · {name}",
 
@@ -128,6 +129,7 @@ export const ko: Record<string, string> = {
   "cmd.newDoc": "새 문서",
   "cmd.save": "문서 저장",
   "cmd.openFolder": "작업 폴더 열기",
+  "cmd.openFile": "Markdown 파일 열기…",
 
   // 알림
   "toast.redone": "다시 실행했습니다",
@@ -161,6 +163,8 @@ export const ko: Record<string, string> = {
   "toast.externalUpdated": "디스크의 변경 내용을 다시 불러왔습니다",
   "toast.desktopOnly": "폴더 열기는 데스크톱 앱에서 사용할 수 있습니다",
   "toast.folderPickFailed": "폴더를 열 수 없습니다: {message}",
+  "toast.filePickFailed": "파일을 열 수 없습니다: {message}",
+  "toast.expandedToFolder": "워크스페이스를 파일 폴더로 확장했습니다",
   "toast.revealFailed": "파일 관리자에서 표시할 수 없습니다: {message}",
   "toast.renameFailed": "파일 이름을 변경할 수 없습니다: {message}",
   "toast.lightTheme": "라이트 테마로 전환했습니다",

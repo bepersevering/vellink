@@ -102,6 +102,18 @@ export async function pickFolder(): Promise<string | null> {
   return typeof picked === "string" && picked.length > 0 ? picked : null;
 }
 
+/** 系统文件选择器：选一个 Markdown 文件；网页版返回 null。 */
+export async function pickMarkdownFile(): Promise<string | null> {
+  if (!isDesktop()) return null;
+  const { open } = await import("@tauri-apps/plugin-dialog");
+  const picked = await open({
+    directory: false,
+    multiple: false,
+    filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+  });
+  return typeof picked === "string" && picked.length > 0 ? picked : null;
+}
+
 export interface PickedFile {
   name: string;
   path?: string;

@@ -116,6 +116,7 @@ export const ja: Record<string, string> = {
 
   // コマンドグループ
   "group.recent": "最近使用した項目",
+  "group.recents": "最近開いた項目",
   "group.files": "ファイル",
   "group.plugins": "プラグイン · {name}",
 
@@ -128,6 +129,7 @@ export const ja: Record<string, string> = {
   "cmd.newDoc": "新規ドキュメント",
   "cmd.save": "ドキュメントを保存",
   "cmd.openFolder": "ワークスペースのフォルダーを開く",
+  "cmd.openFile": "Markdown ファイルを開く…",
 
   // トースト
   "toast.redone": "やり直しました",
@@ -161,6 +163,8 @@ export const ja: Record<string, string> = {
   "toast.externalUpdated": "ディスク上の変更を読み込みました",
   "toast.desktopOnly": "フォルダーを開くのはデスクトップアプリで利用できます",
   "toast.folderPickFailed": "フォルダーを開けませんでした：{message}",
+  "toast.filePickFailed": "ファイルを開けませんでした: {message}",
+  "toast.expandedToFolder": "ワークスペースをファイルのフォルダーに拡張しました",
   "toast.revealFailed": "ファイルマネージャーで表示できませんでした：{message}",
   "toast.renameFailed": "ファイルの名前を変更できませんでした：{message}",
   "toast.lightTheme": "ライトテーマに切り替えました",

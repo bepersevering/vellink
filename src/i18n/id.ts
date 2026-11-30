@@ -116,6 +116,7 @@ export const id: Record<string, string> = {
 
   // Command groups
   "group.recent": "Terbaru",
+  "group.recents": "Baru dibuka",
   "group.files": "File",
   "group.plugins": "Plugin · {name}",
 
@@ -128,6 +129,7 @@ export const id: Record<string, string> = {
   "cmd.newDoc": "Dokumen baru",
   "cmd.save": "Simpan dokumen",
   "cmd.openFolder": "Buka folder ruang kerja",
+  "cmd.openFile": "Buka berkas Markdown…",
 
   // Toasts
   "toast.redone": "Diulangi",
@@ -161,6 +163,8 @@ export const id: Record<string, string> = {
   "toast.externalUpdated": "Dimuat ulang dari disk",
   "toast.desktopOnly": "Membuka folder hanya tersedia di aplikasi desktop",
   "toast.folderPickFailed": "Tidak dapat membuka folder: {message}",
+  "toast.filePickFailed": "Gagal membuka berkas: {message}",
+  "toast.expandedToFolder": "Ruang kerja diperluas ke folder berkas",
   "toast.revealFailed": "Tidak dapat menampilkan folder: {message}",
   "toast.renameFailed": "Tidak dapat mengganti nama file: {message}",
   "toast.lightTheme": "Beralih ke tema terang",

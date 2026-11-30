@@ -116,6 +116,7 @@ export const zhCN: Record<string, string> = {
 
   // Command groups
   "group.recent": "最近使用",
+  "group.recents": "最近打开",
   "group.files": "文件",
   "group.plugins": "插件 · {name}",
 
@@ -128,6 +129,7 @@ export const zhCN: Record<string, string> = {
   "cmd.newDoc": "新建文档",
   "cmd.save": "保存文档",
   "cmd.openFolder": "打开工作区文件夹",
+  "cmd.openFile": "打开 Markdown 文件…",
 
   // Toasts
   "toast.redone": "已重做",
@@ -161,6 +163,8 @@ export const zhCN: Record<string, string> = {
   "toast.externalUpdated": "文件已在磁盘上更新，已重新载入",
   "toast.desktopOnly": "打开文件夹仅在桌面端可用",
   "toast.folderPickFailed": "打开文件夹失败：{message}",
+  "toast.filePickFailed": "无法打开文件：{message}",
+  "toast.expandedToFolder": "已切换到该文件所在文件夹",
   "toast.revealFailed": "无法打开文件管理器：{message}",
   "toast.renameFailed": "重命名文件失败：{message}",
   "toast.lightTheme": "已切换到亮色主题",

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   createFileWorkspaceBackend,
+  createSingleFileBackend,
   slugifyTitle,
   type FileBackendDeps,
   type FileEntry,
@@ -213,5 +214,35 @@ describe("File backend", () => {
     await backend.rename(`${ROOT}/a.md`, target);
 
     expect(await backend.newPath("B")).toBe(`${ROOT}/B-2.md`);
+  });
+});
+
+describe("createSingleFileBackend", () => {
+  it("exposes only the picked file to the workspace, writes pass through", async () => {
+    const disk = fakeDisk();
+    await disk.deps.write(`${ROOT}/keep.md`, "# Keep");
+    await disk.deps.write(`${ROOT}/hidden.md`, "# Hidden");
+    const backend = createSingleFileBackend(createFileWorkspaceBackend(ROOT, disk.deps), `${ROOT}/keep.md`);
+
+    const docs = await backend.load();
+    expect(docs?.length).toBe(1);
+    expect(docs?.[0].id).toBe(`${ROOT}/keep.md`);
+    expect(docs?.[0].source).toBe("# Keep");
+    expect((await backend.listMeta()).map((e) => e.path)).toEqual([`${ROOT}/keep.md`]);
+
+    // Writes and renames go straight through by id.
+    await backend.save({ id: `${ROOT}/keep.md`, title: "Keep", source: "# Edited", savedSource: "", createdAt: 1, updatedAt: 1 });
+    expect(disk.store.get(`${ROOT}/keep.md`)?.content).toBe("# Edited");
+    await backend.rename(`${ROOT}/keep.md`, `${ROOT}/renamed.md`);
+    expect(disk.store.has(`${ROOT}/hidden.md`)).toBe(true);
+  });
+
+  it("returns null when the picked file disappears (deleted externally)", async () => {
+    const disk = fakeDisk();
+    await disk.deps.write(`${ROOT}/gone.md`, "# Gone");
+    const backend = createSingleFileBackend(createFileWorkspaceBackend(ROOT, disk.deps), `${ROOT}/gone.md`);
+    expect(await backend.load()).not.toBeNull();
+    await disk.deps.trash(`${ROOT}/gone.md`, `${ROOT}/.vellink-trash`);
+    expect(await backend.load()).toBeNull();
   });
 });

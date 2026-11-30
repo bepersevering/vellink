@@ -12,6 +12,7 @@
 import { desktopFs, isDesktop } from "./desktop/bridge";
 import {
   createFileWorkspaceBackend,
+  createSingleFileBackend,
   type FileWorkspaceBackend,
 } from "./workspace-fs";
 import {
@@ -27,9 +28,12 @@ export interface WorkspaceEnv {
   root: string | null;
   /** First use of this folder: seed documents may be written. */
   fresh: boolean;
+  /** Single-file mode: the workspace exposes exactly this one document. */
+  singleFile: string | null;
 }
 
 const ROOT_KEY = "vellink:workspace-root";
+const FILE_KEY = "vellink:workspace-file";
 
 function safeGet(key: string): string | null {
   try {
@@ -52,6 +56,39 @@ export function persistRoot(root: string): void {
   }
 }
 
+/** Single-file mode: the workspace shows exactly this document (empty string clears the mode). */
+export function persistWorkspaceFile(path: string): void {
+  try {
+    if (path) globalThis.localStorage?.setItem(FILE_KEY, path);
+    else globalThis.localStorage?.removeItem(FILE_KEY);
+  } catch {
+    /* in-memory only */
+  }
+}
+
+export function storedWorkspaceFile(): string | null {
+  const value = safeGet(FILE_KEY);
+  return value && value.trim().length > 0 ? value : null;
+}
+
+/** Open a single .md file as the whole workspace (App reloads after calling this). */
+export async function openSingleFile(path: string): Promise<void> {
+  persistWorkspaceFile(path);
+  // The workspace root becomes the file's parent folder: watch, reveal and rename all operate there.
+  persistRoot(parentDirOf(path));
+}
+
+export async function switchToFolderRoot(root: string): Promise<void> {
+  persistWorkspaceFile("");
+  persistRoot(root);
+}
+
+function parentDirOf(path: string): string {
+  const parts = path.split(/[\\/]/);
+  parts.pop();
+  return parts.join("/") || path;
+}
+
 export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
   if (!isDesktop()) {
     return {
@@ -61,11 +98,13 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
       root: null,
       // Empty localStorage in the browser means first use; seed two documents as well
       fresh: true,
+      singleFile: null,
     };
   }
 
   try {
-    let root = storedRoot();
+    const singleFile = storedWorkspaceFile();
+    let root = singleFile ? parentDirOf(singleFile) : storedRoot();
     let fresh = false;
     if (!root) {
       root = await desktopFs.defaultRoot();
@@ -73,8 +112,12 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
       persistRoot(root);
     }
     await desktopFs.ensureDir(root);
-    const files = createFileWorkspaceBackend(root, desktopFs);
-    return { kind: "files", backend: files, files, root, fresh };
+    let files: FileWorkspaceBackend = createFileWorkspaceBackend(root, desktopFs);
+    if (singleFile) {
+      // Sibling files stay on disk but are invisible to this workspace.
+      files = createSingleFileBackend(files, singleFile);
+    }
+    return { kind: "files", backend: files, files, root, fresh, singleFile };
   } catch (error) {
     // An unusable folder (permissions, read-only disk) must not block startup: fall back to browser storage and keep the data
     console.warn("[vellink] local folder unavailable, falling back to browser storage", error);
@@ -84,6 +127,7 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
       files: null,
       root: null,
       fresh: false,
+      singleFile: null,
     };
   }
 }

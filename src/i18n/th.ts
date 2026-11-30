@@ -116,6 +116,7 @@ export const th: Record<string, string> = {
 
   // Command groups
   "group.recent": "ล่าสุด",
+  "group.recents": "เปิดล่าสุด",
   "group.files": "ไฟล์",
   "group.plugins": "ปลั๊กอิน · {name}",
 
@@ -128,6 +129,7 @@ export const th: Record<string, string> = {
   "cmd.newDoc": "เอกสารใหม่",
   "cmd.save": "บันทึกเอกสาร",
   "cmd.openFolder": "เปิดโฟลเดอร์พื้นที่ทำงาน",
+  "cmd.openFile": "เปิดไฟล์ Markdown…",
 
   // Toasts
   "toast.redone": "ทำซ้ำแล้ว",
@@ -161,6 +163,8 @@ export const th: Record<string, string> = {
   "toast.externalUpdated": "โหลดใหม่จากดิสก์แล้ว",
   "toast.desktopOnly": "การเปิดโฟลเดอร์ใช้ได้ในแอปเดสก์ท็อป",
   "toast.folderPickFailed": "ไม่สามารถเปิดโฟลเดอร์ได้: {message}",
+  "toast.filePickFailed": "เปิดไฟล์ไม่สำเร็จ: {message}",
+  "toast.expandedToFolder": "ขยายพื้นที่ทำงานไปยังโฟลเดอร์ของไฟล์แล้ว",
   "toast.revealFailed": "ไม่สามารถแสดงโฟลเดอร์ได้: {message}",
   "toast.renameFailed": "ไม่สามารถเปลี่ยนชื่อไฟล์ได้: {message}",
   "toast.lightTheme": "เปลี่ยนเป็นธีมสีอ่อนแล้ว",

@@ -116,6 +116,7 @@ export const fr: Record<string, string> = {
 
   // Command groups
   "group.recent": "Récent",
+  "group.recents": "Ouverts récemment",
   "group.files": "Fichiers",
   "group.plugins": "Extensions · {name}",
 
@@ -128,6 +129,7 @@ export const fr: Record<string, string> = {
   "cmd.newDoc": "Nouveau document",
   "cmd.save": "Enregistrer le document",
   "cmd.openFolder": "Ouvrir le dossier de l'espace de travail",
+  "cmd.openFile": "Ouvrir un fichier Markdown…",
 
   // Toasts
   "toast.redone": "Rétabli",
@@ -161,6 +163,8 @@ export const fr: Record<string, string> = {
   "toast.externalUpdated": "Rechargé depuis le disque",
   "toast.desktopOnly": "L'ouverture de dossiers est disponible dans l'application de bureau",
   "toast.folderPickFailed": "Impossible d'ouvrir le dossier : {message}",
+  "toast.filePickFailed": "Impossible d'ouvrir le fichier : {message}",
+  "toast.expandedToFolder": "Espace de travail étendu au dossier du fichier",
   "toast.revealFailed": "Impossible d'afficher le dossier : {message}",
   "toast.renameFailed": "Impossible de renommer le fichier : {message}",
   "toast.lightTheme": "Thème clair activé",

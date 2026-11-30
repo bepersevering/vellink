@@ -136,6 +136,14 @@ export const commands: CommandItem[] = [
     action: "open-folder",
   },
   {
+    id: "c-open-file",
+    label: "cmd.openFile",
+    icon: "file",
+    hint: "⌘⌥O",
+    group: "group.recent",
+    action: "open-file",
+  },
+  {
     id: "c-table",
     label: "cmd.insertTable",
     icon: "chart",
