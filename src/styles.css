@@ -1922,6 +1922,80 @@ body[data-t="dark"] .find-hit-on {
   min-width: 74px;
 }
 
+/* ---------- version history dialog ---------- */
+.revision-dialog {
+  width: 720px;
+  max-width: calc(100vw - 40px);
+  max-height: calc(100vh - 80px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  padding: 20px;
+  outline: none;
+}
+.revision-body {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 320px;
+  margin: 16px 0;
+}
+.revision-list {
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding-right: 12px;
+}
+.revision-group-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-hint);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 6px 4px;
+}
+.revision-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 6px;
+  text-align: left;
+  cursor: pointer;
+}
+.revision-item:hover { background: var(--bg-hover); }
+.revision-item.on { background: var(--accent-soft); }
+.revision-time { font-size: 13px; font-weight: 500; color: var(--text); }
+.revision-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-hint); }
+.revision-badge {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 10px;
+}
+.revision-preview { display: flex; flex-direction: column; min-width: 0; }
+.revision-preview-head { font-size: 11px; color: var(--text-sub); padding: 0 0 8px; }
+.revision-source {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg-sub);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.export-actions .service-btn.danger { background: var(--red); color: #fff; }
+
 /* ---------- settings dialog ---------- */
 .settings-dialog {
   width: 436px;

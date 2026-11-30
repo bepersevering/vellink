@@ -1,6 +1,23 @@
 /** 简体中文语言包。键与 en.ts 一一对应。 */
 export const zhCN: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "版本历史",
+  "cmd.snapshot": "立即存档",
+  "toast.revisionSaved": "已保存快照",
+  "toast.revisionRestored": "已恢复到该版本（仍可撤销）",
+  "toast.revisionFailed": "恢复失败",
+  "revision.title": "版本历史",
+  "revision.empty": "还没有快照——每次保存后会自动生成一个",
+  "revision.today": "今天",
+  "revision.yesterday": "昨天",
+  "revision.manual": "手动",
+  "revision.stats": "{chars} 字 · {lines} 行",
+  "revision.charsDelta": "相比此版本 {delta} 字",
+  "revision.snapshotStats": "{chars} 字 · {lines} 行",
+  "revision.selectHint": "选择一个版本查看内容",
+  "revision.snapshotNow": "保存快照",
+  "revision.restore": "恢复此版本",
+  "revision.confirmRestore": "再点一次确认恢复",
   "titlebar.saved": "已保存",
   "titlebar.modeSwitch": "界面模式",
   "titlebar.focusMode": "写作模式",

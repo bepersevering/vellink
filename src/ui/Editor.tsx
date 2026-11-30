@@ -61,6 +61,8 @@ export interface EditorHandle {
   selectionRange(): { from: number; to: number } | null;
   /** 在当前光标/选区插入一段 Markdown（图片粘贴用），和打字共用一次撤销。 */
   insertMarkdown(text: string, options?: { block?: boolean }): boolean;
+  /** Replace the whole document (version restore); one undo step via DocumentStore. */
+  replaceAll(source: string): boolean;
   /** 打开查找替换浮层（⌘F）；已有选区时以选区为初始查询。 */
   openFind(): void;
   closeFind(): void;
@@ -654,6 +656,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       },
       selectionRange: sourceSelectionRange,
       insertMarkdown: insertText,
+      replaceAll: (source: string) => {
+        if (!bridgeRef.current) return false;
+        commitSource(source, 0);
+        return true;
+      },
       openFind,
       closeFind,
     }),

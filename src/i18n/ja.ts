@@ -1,6 +1,23 @@
 /** 日本語ロケールパック。キーは en.ts と一対一で対応。 */
 export const ja: Record<string, string> = {
   // タイトルバー
+  "cmd.revisions": "バージョン履歴",
+  "cmd.snapshot": "今すぐスナップショット",
+  "toast.revisionSaved": "スナップショットを保存しました",
+  "toast.revisionRestored": "復元しました（元に戻せます）",
+  "toast.revisionFailed": "復元できませんでした",
+  "revision.title": "バージョン履歴",
+  "revision.empty": "スナップショットはまだありません。保存ごとに自動生成されます",
+  "revision.today": "今日",
+  "revision.yesterday": "昨日",
+  "revision.manual": "手動",
+  "revision.stats": "{chars} 文字 · {lines} 行",
+  "revision.charsDelta": "この版から {delta} 文字",
+  "revision.snapshotStats": "{chars} 文字 · {lines} 行",
+  "revision.selectHint": "版を選んで内容を表示",
+  "revision.snapshotNow": "スナップショットを保存",
+  "revision.restore": "この版に復元",
+  "revision.confirmRestore": "もう一度クリックして復元",
   "titlebar.saved": "保存済み",
   "titlebar.modeSwitch": "インターフェースモード",
   "titlebar.focusMode": "フォーカスモード",

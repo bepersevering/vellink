@@ -1,6 +1,23 @@
 /** Vietnamese locale pack. */
 export const vi: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Lịch sử phiên bản",
+  "cmd.snapshot": "Lưu ảnh chụp ngay",
+  "toast.revisionSaved": "Đã lưu ảnh chụp",
+  "toast.revisionRestored": "Đã khôi phục (có thể hoàn tác)",
+  "toast.revisionFailed": "Khôi phục thất bại",
+  "revision.title": "Lịch sử phiên bản",
+  "revision.empty": "Chưa có ảnh chụp — tự tạo sau mỗi lần lưu",
+  "revision.today": "Hôm nay",
+  "revision.yesterday": "Hôm qua",
+  "revision.manual": "Thủ công",
+  "revision.stats": "{chars} ký tự · {lines} dòng",
+  "revision.charsDelta": "{delta} ký tự kể từ phiên bản này",
+  "revision.snapshotStats": "{chars} ký tự · {lines} dòng",
+  "revision.selectHint": "Chọn một phiên bản để xem",
+  "revision.snapshotNow": "Lưu ảnh chụp",
+  "revision.restore": "Khôi phục phiên bản này",
+  "revision.confirmRestore": "Nhấn lại để xác nhận",
   "titlebar.saved": "Đã lưu",
   "titlebar.modeSwitch": "Chế độ giao diện",
   "titlebar.focusMode": "Tập trung",

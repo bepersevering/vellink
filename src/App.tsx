@@ -38,6 +38,9 @@ import {
 import { copySlice, copyText } from "./core/copy-source";
 import { postProvider, uploadImage } from "./core/image-host";
 import { windowChrome } from "./core/desktop/platform";
+import { createRevisionStore, type RevisionStore } from "./core/revision-store";
+import type { Revision } from "./core/revisions";
+import { RevisionDialog } from "./ui/RevisionDialog";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -157,6 +160,11 @@ export default function App() {
   const backendRef = useRef<WorkspaceBackend | null>(null);
   const filesRef = useRef<FileWorkspaceBackend | null>(null);
   const autosaveRef = useRef<Autosave | null>(null);
+  const revisionStoreRef = useRef<RevisionStore | null>(null);
+  if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
+  const [revisionOpen, setRevisionOpen] = useState(false);
+  /** Bump to refresh the dialog after recording/restoring a revision. */
+  const [revisionTick, setRevisionTick] = useState(0);
   const activeStoreRef = useRef<DocumentStore | null>(null);
   const runtimeRef = useRef<PluginRuntime | null>(null);
   const [runtimeReady, setRuntimeReady] = useState<PluginRuntime | null>(null);
@@ -209,6 +217,8 @@ export default function App() {
             setSavedAt(Date.now());
             // Our own writes also fire watch events: mark them so we don't reread them as external changes
             detectorRef.current?.markOwn(id);
+            // Snapshots follow saved content, not keystrokes: at most one per autosave cycle.
+            revisionStoreRef.current?.record(id, source);
           },
           onError: (error: unknown) =>
             showToast(
@@ -791,6 +801,30 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     setExportOpen(true);
   }, []);
 
+  /** Take a named manual snapshot of the current document. */
+  const snapshotNow = useCallback(() => {
+    const id = activeIdRef.current;
+    const doc = id ? workspaceRef.current?.get(id) : undefined;
+    if (!id || !doc) return;
+    revisionStoreRef.current?.record(id, doc.source, true);
+    setRevisionTick((n) => n + 1);
+    showToast(t("toast.revisionSaved"));
+  }, [showToast]);
+
+  /** Restore a revision through the editor's single undo stack. */
+  const restoreRevision = useCallback(
+    (revision: Revision) => {
+      const ok = editorRef.current?.replaceAll(revision.source);
+      if (!ok) {
+        showToast(t("toast.revisionFailed"));
+        return;
+      }
+      setRevisionOpen(false);
+      showToast(t("toast.revisionRestored"));
+    },
+    [showToast],
+  );
+
   /** Copy Markdown source (selection if any, else whole document) to the clipboard. */
   const copySource = useCallback(async () => {
     const doc = activeIdRef.current
@@ -1185,6 +1219,12 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       case "toggle-theme":
         toggleTheme();
         break;
+      case "revisions":
+        setRevisionOpen(true);
+        break;
+      case "snapshot":
+        snapshotNow();
+        break;
       case "insert-table":
         setTableOpen(true);
         break;
@@ -1202,7 +1242,6 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   const activeDoc = activeId ? workspaceRef.current?.get(activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
   const chrome = windowChrome(isDesktop(), navigator.userAgent);
-
   // Wiki-link index: recompute when the doc list changes or the active source is edited.
   // activeDoc.source covers typing; docs covers create/delete/rename and external reloads.
   const linkSourceRevision = activeDoc?.source;
@@ -1214,6 +1253,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     });
     return buildLinkIndex(snapshots);
   }, [docs, linkSourceRevision]);
+
+  // Revision list: recompute when snapshots change or the document source is edited.
+  const documentRevisions = useMemo(() => {
+    const all = revisionStoreRef.current?.list() ?? [];
+    return activeId
+      ? all.filter((r) => r.docId === activeId).sort((a, b) => b.createdAt - a.createdAt)
+      : [];
+  }, [activeId, linkSourceRevision, revisionTick]);
+
   const backlinks = activeId ? backlinksFor(linkIndex, activeId) : [];
   const outgoing = activeId ? outgoingFor(linkIndex, activeId) : [];
   /** Open a linked document by id or title (outgoing targets may be a title). */
@@ -1331,6 +1379,16 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       />
 
       <UpdateNotice updater={updater} />
+
+      <RevisionDialog
+        open={revisionOpen}
+        docTitle={docTitle}
+        revisions={documentRevisions}
+        currentSource={activeDoc?.source ?? ""}
+        onClose={() => setRevisionOpen(false)}
+        onRestore={restoreRevision}
+        onSnapshot={snapshotNow}
+      />
 
       <ExportDialog
         open={exportOpen}

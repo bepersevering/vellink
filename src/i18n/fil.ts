@@ -1,6 +1,23 @@
 /** Filipino (Tagalog) locale pack. */
 export const fil: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Kasaysayan ng bersyon",
+  "cmd.snapshot": "I-save ang snapshot ngayon",
+  "toast.revisionSaved": "Na-save ang snapshot",
+  "toast.revisionRestored": "Na-restore (maaaring i-undo)",
+  "toast.revisionFailed": "Hindi na-restore",
+  "revision.title": "Kasaysayan ng bersyon",
+  "revision.empty": "Wala pang snapshot — awtomatikong ginagawa pagkatapos ng bawat save",
+  "revision.today": "Ngayon",
+  "revision.yesterday": "Kahapon",
+  "revision.manual": "Manwal",
+  "revision.stats": "{chars} character · {lines} linya",
+  "revision.charsDelta": "{delta} character mula sa bersyong ito",
+  "revision.snapshotStats": "{chars} character · {lines} linya",
+  "revision.selectHint": "Pumili ng bersyon upang tingnan",
+  "revision.snapshotNow": "I-save ang snapshot",
+  "revision.restore": "I-restore ang bersyong ito",
+  "revision.confirmRestore": "I-click muli para kumpirmahin",
   "titlebar.saved": "Nai-save",
   "titlebar.modeSwitch": "Mode ng interface",
   "titlebar.focusMode": "Focus",

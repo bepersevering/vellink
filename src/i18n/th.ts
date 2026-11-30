@@ -1,6 +1,23 @@
 /** Thai locale pack. */
 export const th: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "ประวัติเวอร์ชัน",
+  "cmd.snapshot": "บันทึกภาพรวมตอนนี้",
+  "toast.revisionSaved": "บันทึกภาพรวมแล้ว",
+  "toast.revisionRestored": "คืนค่แล้ว (สามารถย้อนกลับได้)",
+  "toast.revisionFailed": "คืนค่าไม่สำเร็จ",
+  "revision.title": "ประวัติเวอร์ชัน",
+  "revision.empty": "ยังไม่มีภาพรวม จะสร้างอัตโนมัติหลังบันทึกทุกครั้ง",
+  "revision.today": "วันนี้",
+  "revision.yesterday": "เมื่อวาน",
+  "revision.manual": "ด้วยตนเอง",
+  "revision.stats": "{chars} อักขระ · {lines} บรรทัด",
+  "revision.charsDelta": "{delta} อักขระจากเวอร์ชันนี้",
+  "revision.snapshotStats": "{chars} อักขระ · {lines} บรรทัด",
+  "revision.selectHint": "เลือกเวอร์ชันเพื่อดูเนื้อหา",
+  "revision.snapshotNow": "บันทึกภาพรวม",
+  "revision.restore": "คืนค่าเวอร์ชันนี้",
+  "revision.confirmRestore": "คลิกอีกครั้งเพื่อยืนยัน",
   "titlebar.saved": "บันทึกแล้ว",
   "titlebar.modeSwitch": "โหมดอินเทอร์เฟซ",
   "titlebar.focusMode": "โหมดโฟกัส",

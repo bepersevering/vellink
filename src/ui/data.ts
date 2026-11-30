@@ -27,7 +27,8 @@ export interface CommandItem {
     | "chart"
     | "code"
     | "eye"
-    | "sun";
+    | "sun"
+    | "plus";
   hint?: string;
   group: string;
   action: string;
@@ -143,6 +144,20 @@ export const commands: CommandItem[] = [
     icon: "sun",
     group: "group.recent",
     action: "toggle-theme",
+  },
+  {
+    id: "c-revisions",
+    label: "cmd.revisions",
+    icon: "cloud",
+    group: "group.recent",
+    action: "revisions",
+  },
+  {
+    id: "c-snapshot",
+    label: "cmd.snapshot",
+    icon: "plus",
+    group: "group.recent",
+    action: "snapshot",
   },
   {
     id: "c-settings",

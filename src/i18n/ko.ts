@@ -1,6 +1,23 @@
 /** 한국어 로케일 팩. 키는 en.ts와 일대일로 대응합니다. */
 export const ko: Record<string, string> = {
   // 제목 표시줄
+  "cmd.revisions": "버전 기록",
+  "cmd.snapshot": "지금 스냅샷 저장",
+  "toast.revisionSaved": "스냅샷을 저장했습니다",
+  "toast.revisionRestored": "복원했습니다 (실행 취소 가능)",
+  "toast.revisionFailed": "복원하지 못했습니다",
+  "revision.title": "버전 기록",
+  "revision.empty": "스냅샷이 없습니다. 저장할 때마다 자동 생성됩니다",
+  "revision.today": "오늘",
+  "revision.yesterday": "어제",
+  "revision.manual": "수동",
+  "revision.stats": "{chars}자 · {lines}줄",
+  "revision.charsDelta": "이 버전에서 {delta}자",
+  "revision.snapshotStats": "{chars}자 · {lines}줄",
+  "revision.selectHint": "버전을 선택해 내용 보기",
+  "revision.snapshotNow": "스냅샷 저장",
+  "revision.restore": "이 버전으로 복원",
+  "revision.confirmRestore": "한 번 더 눌러 복원",
   "titlebar.saved": "저장됨",
   "titlebar.modeSwitch": "인터페이스 모드",
   "titlebar.focusMode": "집중 모드",

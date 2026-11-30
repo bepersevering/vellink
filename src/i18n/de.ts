@@ -1,6 +1,23 @@
 /** German locale pack. */
 export const de: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Versionsverlauf",
+  "cmd.snapshot": "Snapshot jetzt speichern",
+  "toast.revisionSaved": "Snapshot gespeichert",
+  "toast.revisionRestored": "Version wiederhergestellt (rückgängig machbar)",
+  "toast.revisionFailed": "Wiederherstellung fehlgeschlagen",
+  "revision.title": "Versionsverlauf",
+  "revision.empty": "Noch keine Snapshots — werden bei jedem Speichern automatisch erstellt",
+  "revision.today": "Heute",
+  "revision.yesterday": "Gestern",
+  "revision.manual": "Manuell",
+  "revision.stats": "{chars} Zeichen · {lines} Zeilen",
+  "revision.charsDelta": "{delta} Zeichen seit dieser Version",
+  "revision.snapshotStats": "{chars} Zeichen · {lines} Zeilen",
+  "revision.selectHint": "Version zum Ansehen auswählen",
+  "revision.snapshotNow": "Snapshot speichern",
+  "revision.restore": "Diese Version wiederherstellen",
+  "revision.confirmRestore": "Erneut klicken zum Bestätigen",
   "titlebar.saved": "Gespeichert",
   "titlebar.modeSwitch": "Oberflächenmodus",
   "titlebar.focusMode": "Fokus",

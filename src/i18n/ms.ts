@@ -1,6 +1,23 @@
 /** Malay locale pack. */
 export const ms: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Sejarah versi",
+  "cmd.snapshot": "Simpan snapsyot sekarang",
+  "toast.revisionSaved": "Snapsyot disimpan",
+  "toast.revisionRestored": "Versi dipulihkan (boleh dibatalkan)",
+  "toast.revisionFailed": "Gagal memulihkan",
+  "revision.title": "Sejarah versi",
+  "revision.empty": "Tiada snapsyot lagi — dijana automatik selepas setiap simpanan",
+  "revision.today": "Hari ini",
+  "revision.yesterday": "Semalam",
+  "revision.manual": "Manual",
+  "revision.stats": "{chars} aksara · {lines} baris",
+  "revision.charsDelta": "{delta} aksara sejak versi ini",
+  "revision.snapshotStats": "{chars} aksara · {lines} baris",
+  "revision.selectHint": "Pilih versi untuk melihat kandungannya",
+  "revision.snapshotNow": "Simpan snapsyot",
+  "revision.restore": "Pulihkan versi ini",
+  "revision.confirmRestore": "Klik sekali lagi untuk mengesahkan",
   "titlebar.saved": "Disimpan",
   "titlebar.modeSwitch": "Mod antara muka",
   "titlebar.focusMode": "Fokus",

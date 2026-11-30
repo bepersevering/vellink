@@ -1,6 +1,23 @@
 /** English locale pack (source of truth for keys). */
 export const en: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Version history",
+  "cmd.snapshot": "Save a snapshot now",
+  "toast.revisionSaved": "Snapshot saved",
+  "toast.revisionRestored": "Restored from snapshot — undo still works",
+  "toast.revisionFailed": "Could not restore that snapshot",
+  "revision.title": "Version history",
+  "revision.empty": "No snapshots yet — one is saved automatically after each save",
+  "revision.today": "Today",
+  "revision.yesterday": "Yesterday",
+  "revision.manual": "Manual",
+  "revision.stats": "{chars} chars · {lines} lines",
+  "revision.charsDelta": "{delta} chars since this snapshot",
+  "revision.snapshotStats": "{chars} chars · {lines} lines",
+  "revision.selectHint": "Select a version to preview it",
+  "revision.snapshotNow": "Save snapshot",
+  "revision.restore": "Restore this version",
+  "revision.confirmRestore": "Click again to restore",
   "titlebar.saved": "Saved",
   "titlebar.modeSwitch": "Interface mode",
   "titlebar.focusMode": "Focus",

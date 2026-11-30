@@ -1,6 +1,23 @@
 /** Indonesian locale pack. */
 export const id: Record<string, string> = {
   // TitleBar
+  "cmd.revisions": "Riwayat versi",
+  "cmd.snapshot": "Simpan snapshot sekarang",
+  "toast.revisionSaved": "Snapshot disimpan",
+  "toast.revisionRestored": "Dipulihkan (dapat dibatalkan)",
+  "toast.revisionFailed": "Gagal memulihkan",
+  "revision.title": "Riwayat versi",
+  "revision.empty": "Belum ada snapshot — dibuat otomatis setelah setiap penyimpanan",
+  "revision.today": "Hari ini",
+  "revision.yesterday": "Kemarin",
+  "revision.manual": "Manual",
+  "revision.stats": "{chars} karakter · {lines} baris",
+  "revision.charsDelta": "{delta} karakter sejak versi ini",
+  "revision.snapshotStats": "{chars} karakter · {lines} baris",
+  "revision.selectHint": "Pilih versi untuk melihat isinya",
+  "revision.snapshotNow": "Simpan snapshot",
+  "revision.restore": "Pulihkan versi ini",
+  "revision.confirmRestore": "Klik lagi untuk mengonfirmasi",
   "titlebar.saved": "Tersimpan",
   "titlebar.modeSwitch": "Mode antarmuka",
   "titlebar.focusMode": "Fokus",
