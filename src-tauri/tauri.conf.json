@@ -52,7 +52,7 @@
         "languages": ["English", "SimpChinese"]
       },
       "webviewInstallMode": {
-        "type": "embedBootstrapper"
+        "type": "offlineInstaller"
       }
     }
   },
