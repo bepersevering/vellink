@@ -995,6 +995,39 @@ body.number-headings .doc-body h6::before { content: ""; }
   color: var(--green);
 }
 
+/* ---------- daily writing goal (status bar) ---------- */
+.goal {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.goal-bar {
+  width: 64px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--border);
+  overflow: hidden;
+  flex: none;
+}
+.goal-fill {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 240ms ease;
+}
+.goal.done .goal-fill {
+  background: var(--green);
+}
+.goal.done {
+  color: var(--green);
+}
+.goal-text {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 /* ---------- command palette ---------- */
 .palette-back {
   position: fixed;

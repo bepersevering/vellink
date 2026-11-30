@@ -79,6 +79,14 @@ export const fil: Record<string, string> = {
   "graph.readingNotes": "Mga Tala sa Pagbasa",
 
   // StatusBar
+  "status.goal": "Ngayon {written}/{goal}",
+  "status.goalDone": "Naabot ang target · {goal} character",
+  "status.goalHint": "Ngayon naisulat {written} / {goal} character",
+  "status.streak": "Sunod-sunod na pagsusulat: {days} araw",
+  "settings.dailyGoal": "Araw-araw na target sa pagsusulat",
+  "settings.dailyGoalValue": "{goal} character / araw",
+  "settings.dailyGoalOff": "Naka-off",
+  "settings.dailyGoalHint": "Ipinapakita ang araw-araw na dami ng sinusulat sa status bar. 0 para i-off.",
   "status.saved": "Nai-save",
   "status.savedAt": "Nai-save · {time}",
   "status.saving": "Nese-save…",

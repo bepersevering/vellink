@@ -37,12 +37,15 @@ export interface Settings {
   imageBase: string;
   /** Optional image host (C8). Disabled by default; secrets live in CredentialStore, not here. */
   imageHost: ImageHostSettings;
+  /** Daily writing goal in characters; 0 disables the feature and the status bar widget. */
+  dailyGoal: number;
 }
 
 export const LIMITS = {
   fontSize: { min: 13, max: 22, step: 1, default: 16 },
   lineWidth: { min: 560, max: 960, step: 20, default: 720 },
   autosaveMs: { min: 300, max: 3000, step: 100, default: 700 },
+  dailyGoal: { min: 0, max: 100_000, step: 100, default: 0 },
 } as const;
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -59,6 +62,7 @@ export const DEFAULT_SETTINGS: Settings = {
   headingNumbers: false,
   imageBase: "",
   imageHost: { ...DEFAULT_IMAGE_HOST },
+  dailyGoal: LIMITS.dailyGoal.default,
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -115,6 +119,7 @@ export function normalizeSettings(raw: unknown): Settings {
     headingNumbers: input.headingNumbers === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
     imageHost: normalizeImageHost(input.imageHost),
+    dailyGoal: clampNumber(input.dailyGoal, LIMITS.dailyGoal.min, LIMITS.dailyGoal.max, DEFAULT_SETTINGS.dailyGoal),
   };
 }
 

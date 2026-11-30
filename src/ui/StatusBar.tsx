@@ -3,6 +3,7 @@ import { t, getLocale } from "../i18n";
 import type { DocStats } from "./Editor";
 import type { SaveState } from "../core/workspace-storage";
 import { readingMinutes } from "../core/reading-time";
+import type { GoalProgress } from "../core/goals";
 
 interface Props {
   pluginCount: number;
@@ -19,6 +20,10 @@ interface Props {
   liveWatch?: boolean;
   /** 当前构建版本号，显示在右下角，点一下手动检查更新。 */
   version: string;
+  /** 今日写作目标进度；goal 为 0 时不显示该组件。 */
+  goal: GoalProgress;
+  /** 连续写作天数（含今天；今天未写时允许从昨天续）。 */
+  streak: number;
   onCheckUpdate: () => void;
 }
 
@@ -47,9 +52,12 @@ export function StatusBar({
   storagePath,
   liveWatch = false,
   version,
+  goal,
+  streak,
   onCheckUpdate,
 }: Props) {
   const icon: IconName = saveState === "error" ? "cloud" : "check";
+  const goalOn = goal.goal > 0;
   return (
     <footer className="statusbar">
       <div className={`status-i ${saveState}`}>
@@ -71,6 +79,24 @@ export function StatusBar({
         </div>
       )}
       <div className="sp" />
+      {goalOn && (
+        <div
+          className={`goal ${goal.done ? "done" : ""}`}
+          title={
+            t("status.goalHint", { written: goal.written, goal: goal.goal }) +
+            (streak > 1 ? `\n${t("status.streak", { days: streak })}` : "")
+          }
+        >
+          <span className="goal-bar" aria-hidden="true">
+            <span className="goal-fill" style={{ width: `${goal.percent}%` }} />
+          </span>
+          <span className="goal-text">
+            {goal.done
+              ? t("status.goalDone", { goal: goal.goal })
+              : t("status.goal", { written: goal.written, goal: goal.goal })}
+          </span>
+        </div>
+      )}
       <div>
         {t("status.lineChars", {
           line: stats.line,

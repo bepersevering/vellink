@@ -37,6 +37,7 @@ import {
 } from "./core/links";
 import { copySlice, copyText } from "./core/copy-source";
 import { postProvider, uploadImage } from "./core/image-host";
+import { dayKey, goalProgress, normalizeLog, pruneLog, recordProgress, streakOf, type DailyLog } from "./core/goals";
 import { windowChrome } from "./core/desktop/platform";
 import { createRevisionStore, type RevisionStore } from "./core/revision-store";
 import type { Revision } from "./core/revisions";
@@ -161,6 +162,16 @@ export default function App() {
   const filesRef = useRef<FileWorkspaceBackend | null>(null);
   const autosaveRef = useRef<Autosave | null>(null);
   const revisionStoreRef = useRef<RevisionStore | null>(null);
+  /** Daily writing-goal log (date → chars written), persisted in localStorage. */
+  const [dailyLog, setDailyLog] = useState<DailyLog>(() => {
+    try {
+      return normalizeLog(JSON.parse(window.localStorage.getItem("vellink:daily-log:v1") ?? "[]"));
+    } catch {
+      return {};
+    }
+  });
+  /** Last-seen source length per document: the baseline daily deltas are measured against. */
+  const seenCharsRef = useRef<Map<string, number>>(new Map());
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
   const [revisionOpen, setRevisionOpen] = useState(false);
   /** Bump to refresh the dialog after recording/restoring a revision. */
@@ -188,6 +199,27 @@ export default function App() {
     setToast(msg);
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     toastTimer.current = window.setTimeout(() => setToast(""), 1800);
+  }, []);
+
+  /**
+   * Daily-goal bookkeeping for one saved document: advance today's number by the positive
+   * delta since this document's last save, persist, and refresh the status bar.
+   * Only touches refs and setters, so it is stable and safe to capture in the startup effect.
+   */
+  const recordDailyProgress = useCallback((docId: string, charCount: number) => {
+    const previous = seenCharsRef.current.get(docId) ?? null;
+    seenCharsRef.current.set(docId, charCount);
+    if (previous === null || charCount <= previous) return;
+    const key = dayKey(new Date());
+    setDailyLog((log) => {
+      const next = pruneLog(recordProgress(log, previous, charCount, key), new Date());
+      try {
+        window.localStorage.setItem("vellink:daily-log:v1", JSON.stringify(next));
+      } catch {
+        /* in-memory only is fine */
+      }
+      return next;
+    });
   }, []);
 
   const handleStats = useCallback((next: DocStats) => setStats(next), []);
@@ -219,6 +251,7 @@ export default function App() {
             detectorRef.current?.markOwn(id);
             // Snapshots follow saved content, not keystrokes: at most one per autosave cycle.
             revisionStoreRef.current?.record(id, source);
+            recordDailyProgress(id, source.length);
           },
           onError: (error: unknown) =>
             showToast(
@@ -259,6 +292,8 @@ export default function App() {
       // can always be rolled back even before the first autosave fires.
       for (const doc of initial) {
         revisionStoreRef.current?.record(doc.id, doc.source);
+        // Baseline for the daily-goal counter: the first save counts only what changed since load.
+        seenCharsRef.current.set(doc.id, doc.source.length);
       }
       setRevisionTick((n) => n + 1);
 
@@ -275,6 +310,12 @@ export default function App() {
           afterRename: (from, to) => {
             // File-backed ids are paths: move the document's revision history with it.
             revisionStoreRef.current?.rekey(from, to);
+            // Keep the goal baseline so post-rename saves don't count pre-rename text again.
+            const seen = seenCharsRef.current.get(from);
+            if (seen !== undefined) {
+              seenCharsRef.current.delete(from);
+              seenCharsRef.current.set(to, seen);
+            }
           },
           onError: (error) =>
             showToast(t("toast.renameFailed", { message: errorMessage(error) })),
@@ -537,7 +578,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     const title = t("doc.untitled");
     // File backend: reserve a disk path (avoiding existing names) before creating the document
     const id = filesRef.current ? await filesRef.current.newPath(title) : undefined;
-    workspace.create(title, id);
+    const doc = workspace.create(title, id);
+    // A new doc starts empty: its first save should count fully toward the daily goal.
+    seenCharsRef.current.set(doc.id, doc.source.length);
     showToast(t("toast.docCreated"));
   }, [showToast]);
 
@@ -1380,6 +1423,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         storagePath={storage.root}
         liveWatch={liveWatch}
         version={updater.currentVersion}
+        goal={goalProgress(dailyLog[dayKey(new Date())] ?? 0, settings.dailyGoal)}
+        streak={streakOf(dailyLog, new Date())}
         onCheckUpdate={() => void updater.check(true)}
       />
 

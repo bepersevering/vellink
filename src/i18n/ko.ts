@@ -79,6 +79,14 @@ export const ko: Record<string, string> = {
   "graph.readingNotes": "독서 노트",
 
   // 상태 표시줄
+  "status.goal": "오늘 {written}/{goal}",
+  "status.goalDone": "목표 달성 · {goal}자",
+  "status.goalHint": "오늘 {written} / {goal}자 작성",
+  "status.streak": "연속 {days}일 작성",
+  "settings.dailyGoal": "일일 작성 목표",
+  "settings.dailyGoalValue": "{goal}자 / 일",
+  "settings.dailyGoalOff": "끔",
+  "settings.dailyGoalHint": "상태 표시줄에 매일 쓴 분량을 표시합니다. 0이면 끕니다.",
   "status.saved": "저장됨",
   "status.savedAt": "저장됨 · {time}",
   "status.saving": "저장 중…",

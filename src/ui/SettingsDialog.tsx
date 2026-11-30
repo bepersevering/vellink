@@ -154,6 +154,28 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
           <p className="set-hint">{t("settings.autosaveHint")}</p>
         </section>
 
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.dailyGoal")}</span>
+            <span className="set-value">
+              {settings.dailyGoal > 0
+                ? t("settings.dailyGoalValue", { goal: settings.dailyGoal })
+                : t("settings.dailyGoalOff")}
+            </span>
+          </div>
+          <input
+            className="set-range"
+            type="range"
+            min={LIMITS.dailyGoal.min}
+            max={LIMITS.dailyGoal.max}
+            step={LIMITS.dailyGoal.step}
+            value={settings.dailyGoal}
+            onChange={(event) => patch({ dailyGoal: Number(event.target.value) })}
+            aria-label={t("settings.dailyGoal")}
+          />
+          <p className="set-hint">{t("settings.dailyGoalHint")}</p>
+        </section>
+
         <section className="set-row set-toggle-row">
           <label className="set-toggle">
             <input

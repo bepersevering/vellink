@@ -79,6 +79,14 @@ export const ja: Record<string, string> = {
   "graph.readingNotes": "読書ノート",
 
   // ステータスバー
+  "status.goal": "今日 {written}/{goal}",
+  "status.goalDone": "目標達成 · {goal} 文字",
+  "status.goalHint": "今日 {written} / {goal} 文字執筆",
+  "status.streak": "連続 {days} 日執筆",
+  "settings.dailyGoal": "一日の執筆目標",
+  "settings.dailyGoalValue": "{goal} 文字 / 日",
+  "settings.dailyGoalOff": "オフ",
+  "settings.dailyGoalHint": "ステータスバーに毎日の執筆量を表示します。0 でオフ。",
   "status.saved": "保存済み",
   "status.savedAt": "保存済み · {time}",
   "status.saving": "保存中…",

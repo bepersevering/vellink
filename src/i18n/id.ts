@@ -79,6 +79,14 @@ export const id: Record<string, string> = {
   "graph.readingNotes": "Catatan Bacaan",
 
   // StatusBar
+  "status.goal": "Hari ini {written}/{goal}",
+  "status.goalDone": "Target tercapai · {goal} karakter",
+  "status.goalHint": "Hari ini menulis {written} / {goal} karakter",
+  "status.streak": "Rentetan menulis: {days} hari",
+  "settings.dailyGoal": "Target menulis harian",
+  "settings.dailyGoalValue": "{goal} karakter / hari",
+  "settings.dailyGoalOff": "Mati",
+  "settings.dailyGoalHint": "Menampilkan jumlah tulisan harian di bilah status. 0 untuk mematikan.",
   "status.saved": "Tersimpan",
   "status.savedAt": "Tersimpan · {time}",
   "status.saving": "Menyimpan…",

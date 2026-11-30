@@ -79,6 +79,14 @@ export const zhCN: Record<string, string> = {
   "graph.readingNotes": "读书笔记",
 
   // StatusBar
+  "status.goal": "今日 {written}/{goal}",
+  "status.goalDone": "已达成 · {goal} 字",
+  "status.goalHint": "今日已写 {written} / {goal} 字",
+  "status.streak": "连续写作 {days} 天",
+  "settings.dailyGoal": "每日写作目标",
+  "settings.dailyGoalValue": "{goal} 字 / 天",
+  "settings.dailyGoalOff": "关闭",
+  "settings.dailyGoalHint": "在状态栏显示每天的写作量。设为 0 关闭。",
   "status.saved": "已保存",
   "status.savedAt": "已保存 · {time}",
   "status.saving": "正在保存…",

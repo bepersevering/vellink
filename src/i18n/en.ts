@@ -79,6 +79,14 @@ export const en: Record<string, string> = {
   "graph.readingNotes": "Reading Notes",
 
   // StatusBar
+  "status.goal": "Today {written}/{goal}",
+  "status.goalDone": "Goal reached · {goal} chars",
+  "status.goalHint": "Written today {written} of {goal} characters",
+  "status.streak": "Writing streak: {days} days",
+  "settings.dailyGoal": "Daily writing goal",
+  "settings.dailyGoalValue": "{goal} chars / day",
+  "settings.dailyGoalOff": "Off",
+  "settings.dailyGoalHint": "Track how much you write each day in the status bar. 0 turns it off.",
   "status.saved": "Saved",
   "status.savedAt": "Saved · {time}",
   "status.saving": "Saving…",

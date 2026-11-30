@@ -79,6 +79,14 @@ export const th: Record<string, string> = {
   "graph.readingNotes": "บันทึกการอ่าน",
 
   // StatusBar
+  "status.goal": "วันนี้ {written}/{goal}",
+  "status.goalDone": "บรรลุเป้าหมาย · {goal} อักขระ",
+  "status.goalHint": "เขียนวันนี้ {written} / {goal} อักขระ",
+  "status.streak": "เขียนต่อเนื่อง {days} วัน",
+  "settings.dailyGoal": "เป้าหมายการเขียนรายวัน",
+  "settings.dailyGoalValue": "{goal} อักขระ / วัน",
+  "settings.dailyGoalOff": "ปิด",
+  "settings.dailyGoalHint": "แสดงปริมาณการเขียนรายวันในแถบสถานะ ตั้งเป็น 0 เพื่อปิด",
   "status.saved": "บันทึกแล้ว",
   "status.savedAt": "บันทึกแล้ว · {time}",
   "status.saving": "กำลังบันทึก…",

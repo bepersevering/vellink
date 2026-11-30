@@ -79,6 +79,14 @@ export const vi: Record<string, string> = {
   "graph.readingNotes": "Ghi chú đọc sách",
 
   // StatusBar
+  "status.goal": "Hôm nay {written}/{goal}",
+  "status.goalDone": "Đạt mục tiêu · {goal} ký tự",
+  "status.goalHint": "Hôm nay đã viết {written} / {goal} ký tự",
+  "status.streak": "Chuỗi ngày viết: {days} ngày",
+  "settings.dailyGoal": "Mục tiêu viết hằng ngày",
+  "settings.dailyGoalValue": "{goal} ký tự / ngày",
+  "settings.dailyGoalOff": "Tắt",
+  "settings.dailyGoalHint": "Hiển thị lượng viết mỗi ngày trên thanh trạng thái. Đặt 0 để tắt.",
   "status.saved": "Đã lưu",
   "status.savedAt": "Đã lưu · {time}",
   "status.saving": "Đang lưu…",
