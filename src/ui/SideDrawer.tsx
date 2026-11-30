@@ -4,6 +4,7 @@ import { t } from "../i18n";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import type { OutlineEntry } from "../core/outline";
 import type { PluginInfo } from "./data";
+import type { LinkOccurrence } from "../core/links";
 
 export type PanelTab = "outline" | "plugins" | "ai" | "graph";
 
@@ -13,6 +14,12 @@ interface Props {
   onTabChange: (t: PanelTab) => void;
   outline: OutlineEntry[];
   onJump: (offset: number) => void;
+  /** Real wiki-link data for the graph tab. */
+  backlinks: LinkOccurrence[];
+  outgoing: LinkOccurrence[];
+  unresolved: string[];
+  /** Open a document by id, optionally at a source offset. */
+  onOpenDoc: (id: string, offset?: number) => void;
   plugins: PluginInfo[];
   pluginErrors?: string[];
   onTogglePlugin: (id: string) => void;
@@ -33,6 +40,10 @@ export function SideDrawer({
   onTabChange,
   outline,
   onJump,
+  backlinks,
+  outgoing,
+  unresolved,
+  onOpenDoc,
   plugins,
   pluginErrors = [],
   onTogglePlugin,
@@ -120,34 +131,59 @@ export function SideDrawer({
       </div>
 
       <div className={`panel ${tab === "graph" ? "on" : ""}`}>
-        <svg className="graph" viewBox="0 0 260 280">
-          <path
-            d="M130 130 L62 70 M130 130 L200 76 M130 130 L70 195 M130 130 L196 198 M62 70 L70 195 M200 76 L196 198"
-            stroke="#dcdcd6"
-            strokeWidth="1"
-            fill="none"
-          />
-          <circle cx="130" cy="130" r="13" fill="#5b6ec9" />
-          <text x="130" y="134" textAnchor="middle" fontSize="8" fill="#fff" fontFamily="sans-serif">
-            {t("graph.core")}
-          </text>
-          <circle cx="62" cy="70" r="8" fill="#8a6fc9" />
-          <circle cx="200" cy="76" r="9" fill="#3f9e77" />
-          <circle cx="70" cy="195" r="7" fill="#c98a2e" />
-          <circle cx="196" cy="198" r="10" fill="#8a6fc9" />
-          <text x="62" y="52" textAnchor="middle" fontSize="9" fill="#7a7a75" fontFamily="sans-serif">
-            {t("graph.secondBrain")}
-          </text>
-          <text x="200" y="59" textAnchor="middle" fontSize="9" fill="#7a7a75" fontFamily="sans-serif">
-            {t("graph.atomicNotes")}
-          </text>
-          <text x="70" y="216" textAnchor="middle" fontSize="9" fill="#7a7a75" fontFamily="sans-serif">
-            {t("graph.deepWork")}
-          </text>
-          <text x="196" y="222" textAnchor="middle" fontSize="9" fill="#7a7a75" fontFamily="sans-serif">
-            {t("graph.readingNotes")}
-          </text>
-        </svg>
+        <div className="link-section">
+          <div className="link-section-head">
+            {t("graph.backlinks")} <span className="link-count">{backlinks.length}</span>
+          </div>
+          {backlinks.length === 0 && (
+            <div className="panel-empty">{t("graph.noBacklinks")}</div>
+          )}
+          {backlinks.map((link, index) => (
+            <button
+              key={`${link.fromId}-${link.offset}-${index}`}
+              className="link-item"
+              onClick={() => onOpenDoc(link.fromId, link.offset)}
+              title={`${link.fromTitle} → [[${link.target}]]`}
+            >
+              <Icon name="left" />
+              <span className="link-item-text">{link.fromTitle}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="link-section">
+          <div className="link-section-head">
+            {t("graph.outgoing")} <span className="link-count">{outgoing.length}</span>
+          </div>
+          {outgoing.length === 0 && (
+            <div className="panel-empty">{t("graph.noOutgoing")}</div>
+          )}
+          {outgoing.map((link, index) => (
+            <button
+              key={`${link.target}-${link.offset}-${index}`}
+              className="link-item"
+              onClick={() => onOpenDoc(link.target)}
+              title={`[[${link.target}]]`}
+            >
+              <Icon name="right" />
+              <span className="link-item-text">{link.target}</span>
+            </button>
+          ))}
+        </div>
+
+        {unresolved.length > 0 && (
+          <div className="link-section">
+            <div className="link-section-head">
+              {t("graph.unresolved")} <span className="link-count">{unresolved.length}</span>
+            </div>
+            {unresolved.map((target) => (
+              <div key={target} className="link-item link-unresolved" title={target}>
+                <Icon name="right" />
+                <span className="link-item-text">{target}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </aside>
   );

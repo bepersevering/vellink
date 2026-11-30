@@ -30,6 +30,11 @@ import { applyCustomCss } from "./core/custom-css";
 import { findOrphanAssets } from "./core/orphan-assets";
 import { fitWithin, needsResize } from "./core/image-resize";
 import { findRelativeImages, rewriteImagePaths } from "./core/import-images";
+import {
+  backlinksFor,
+  buildLinkIndex,
+  outgoingFor,
+} from "./core/links";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -1142,6 +1147,32 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const activeDoc = activeId ? workspaceRef.current?.get(activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
+
+  // Wiki-link index: recompute when the doc list changes or the active source is edited.
+  // activeDoc.source covers typing; docs covers create/delete/rename and external reloads.
+  const linkSourceRevision = activeDoc?.source;
+  const linkIndex = useMemo(() => {
+    const ws = workspaceRef.current;
+    const snapshots = docs.map((doc) => {
+      const full = ws?.get(doc.id);
+      return { id: doc.id, title: doc.title, source: full?.source ?? "" };
+    });
+    return buildLinkIndex(snapshots);
+  }, [docs, linkSourceRevision]);
+  const backlinks = activeId ? backlinksFor(linkIndex, activeId) : [];
+  const outgoing = activeId ? outgoingFor(linkIndex, activeId) : [];
+  /** Open a linked document by id or title (outgoing targets may be a title). */
+  const openLinkTarget = useCallback(
+    (target: string, offset?: number) => {
+      const ws = workspaceRef.current;
+      if (!ws) return;
+      const direct = ws.get(target);
+      const byTitle = ws.summaries().find((d) => d.title.toLowerCase() === target.toLowerCase());
+      const id = direct ? target : byTitle?.id;
+      if (id) openNoteHit(id, offset ?? 0, 0);
+    },
+    [openNoteHit],
+  );
   const saveState: SaveState | "dirty" = (() => {
     if (!activeId) return "idle";
     const doc = workspaceRef.current?.get(activeId);
@@ -1214,6 +1245,10 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onTabChange={setActiveTab}
           outline={outline}
           onJump={jumpTo}
+          backlinks={backlinks}
+          outgoing={outgoing}
+          unresolved={linkIndex.unresolved}
+          onOpenDoc={openLinkTarget}
           plugins={plugins}
           pluginErrors={pluginErrors}
           onTogglePlugin={togglePlugin}
