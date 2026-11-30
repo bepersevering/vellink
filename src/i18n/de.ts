@@ -11,6 +11,11 @@ export const de: Record<string, string> = {
   "titlebar.sidePanel": "Seitenleiste",
   "titlebar.toggleSidePanel": "Seitenleiste ein-/ausblenden",
   "titlebar.toggleTheme": "Design wechseln",
+  "titlebar.windowControls": "Fenstersteuerung",
+  "titlebar.minimize": "Minimieren",
+  "titlebar.maximize": "Maximieren",
+  "titlebar.restore": "Wiederherstellen",
+  "titlebar.close": "Schließen",
   "titlebar.settings": "Einstellungen",
   "titlebar.language": "Sprache wechseln",
 

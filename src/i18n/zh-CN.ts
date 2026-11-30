@@ -11,6 +11,11 @@ export const zhCN: Record<string, string> = {
   "titlebar.sidePanel": "侧边面板",
   "titlebar.toggleSidePanel": "切换侧边面板",
   "titlebar.toggleTheme": "切换主题",
+  "titlebar.windowControls": "窗口控制",
+  "titlebar.minimize": "最小化",
+  "titlebar.maximize": "最大化",
+  "titlebar.restore": "还原",
+  "titlebar.close": "关闭",
   "titlebar.settings": "设置",
   "titlebar.language": "切换语言",
 

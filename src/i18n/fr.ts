@@ -11,6 +11,11 @@ export const fr: Record<string, string> = {
   "titlebar.sidePanel": "Panneau latéral",
   "titlebar.toggleSidePanel": "Afficher/masquer le panneau latéral",
   "titlebar.toggleTheme": "Changer de thème",
+  "titlebar.windowControls": "Contrôles de la fenêtre",
+  "titlebar.minimize": "Réduire",
+  "titlebar.maximize": "Agrandir",
+  "titlebar.restore": "Restaurer",
+  "titlebar.close": "Fermer",
   "titlebar.settings": "Paramètres",
   "titlebar.language": "Changer de langue",
 

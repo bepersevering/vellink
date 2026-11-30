@@ -11,6 +11,11 @@ export const id: Record<string, string> = {
   "titlebar.sidePanel": "Panel samping",
   "titlebar.toggleSidePanel": "Tampilkan/sembunyikan panel samping",
   "titlebar.toggleTheme": "Ganti tema",
+  "titlebar.windowControls": "Kontrol jendela",
+  "titlebar.minimize": "Minimalkan",
+  "titlebar.maximize": "Maksimalkan",
+  "titlebar.restore": "Pulihkan",
+  "titlebar.close": "Tutup",
   "titlebar.settings": "Pengaturan",
   "titlebar.language": "Ganti bahasa",
 

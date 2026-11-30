@@ -11,6 +11,11 @@ export const vi: Record<string, string> = {
   "titlebar.sidePanel": "Bảng điều khiển bên",
   "titlebar.toggleSidePanel": "Hiện/ẩn bảng bên",
   "titlebar.toggleTheme": "Đổi giao diện",
+  "titlebar.windowControls": "Điều khiển cửa sổ",
+  "titlebar.minimize": "Thu nhỏ",
+  "titlebar.maximize": "Phóng to",
+  "titlebar.restore": "Khôi phục",
+  "titlebar.close": "Đóng",
   "titlebar.settings": "Cài đặt",
   "titlebar.language": "Đổi ngôn ngữ",
 

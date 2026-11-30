@@ -11,6 +11,11 @@ export const th: Record<string, string> = {
   "titlebar.sidePanel": "แผงด้านข้าง",
   "titlebar.toggleSidePanel": "สลับแผงด้านข้าง",
   "titlebar.toggleTheme": "เปลี่ยนธีม",
+  "titlebar.windowControls": "ตัวควบคุมหน้าต่าง",
+  "titlebar.minimize": "ย่อหน้าต่าง",
+  "titlebar.maximize": "ขยายหน้าต่าง",
+  "titlebar.restore": "คืนขนาด",
+  "titlebar.close": "ปิด",
   "titlebar.settings": "การตั้งค่า",
   "titlebar.language": "เปลี่ยนภาษา",
 

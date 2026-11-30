@@ -11,6 +11,11 @@ export const fil: Record<string, string> = {
   "titlebar.sidePanel": "Side panel",
   "titlebar.toggleSidePanel": "I-toggle ang side panel",
   "titlebar.toggleTheme": "Palitan ang theme",
+  "titlebar.windowControls": "Mga kontrol ng window",
+  "titlebar.minimize": "I-minimize",
+  "titlebar.maximize": "I-maximize",
+  "titlebar.restore": "I-restore",
+  "titlebar.close": "Isara",
   "titlebar.settings": "Mga setting",
   "titlebar.language": "Palitan ang wika",
 

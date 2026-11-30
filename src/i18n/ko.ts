@@ -11,6 +11,11 @@ export const ko: Record<string, string> = {
   "titlebar.sidePanel": "사이드 패널",
   "titlebar.toggleSidePanel": "사이드 패널 표시/숨기기",
   "titlebar.toggleTheme": "테마 전환",
+  "titlebar.windowControls": "창 컨트롤",
+  "titlebar.minimize": "최소화",
+  "titlebar.maximize": "최대화",
+  "titlebar.restore": "복원",
+  "titlebar.close": "닫기",
   "titlebar.settings": "설정",
   "titlebar.language": "언어 전환",
 

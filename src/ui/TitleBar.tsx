@@ -1,5 +1,7 @@
 import { Icon } from "./Icon";
 import { t } from "../i18n";
+import { WindowControls } from "./WindowControls";
+import type { WindowChrome } from "../core/desktop/platform";
 
 export type AppMode = "focus" | "manage";
 export type Theme = "light" | "dark";
@@ -7,6 +9,8 @@ export type Theme = "light" | "dark";
 interface Props {
   mode: AppMode;
   theme: Theme;
+  /** Which window controls to draw (E4). */
+  chrome: WindowChrome;
   leftOpen: boolean;
   rightOpen: boolean;
   docName: string;
@@ -21,6 +25,7 @@ interface Props {
 export function TitleBar({
   mode,
   theme,
+  chrome,
   leftOpen,
   rightOpen,
   docName,
@@ -32,9 +37,10 @@ export function TitleBar({
   onOpenSettings,
 }: Props) {
   return (
-    // data-tauri-drag-region: macOS uses an overlay title bar (no system title bar strip),
-    // so this area must declare itself draggable or the window won't move
-    <header className="titlebar" data-tauri-drag-region>
+    // data-tauri-drag-region makes the bar draggable and, with the
+    // allow-internal-toggle-maximize permission, enables double-click maximize
+    // on Windows/Linux. macOS keeps its native traffic lights.
+    <header className="titlebar" data-tauri-drag-region data-window-chrome={chrome}>
       <div className="win-dots" aria-hidden="true" data-tauri-drag-region>
         <span className="dot r" />
         <span className="dot y" />
@@ -117,6 +123,7 @@ export function TitleBar({
         >
           <Icon name="set" />
         </button>
+        {chrome === "custom" && <WindowControls />}
       </div>
     </header>
   );

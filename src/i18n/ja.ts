@@ -11,6 +11,11 @@ export const ja: Record<string, string> = {
   "titlebar.sidePanel": "サイドパネル",
   "titlebar.toggleSidePanel": "サイドパネルの表示 / 非表示",
   "titlebar.toggleTheme": "テーマを切り替え",
+  "titlebar.windowControls": "ウィンドウ操作",
+  "titlebar.minimize": "最小化",
+  "titlebar.maximize": "最大化",
+  "titlebar.restore": "元に戻す",
+  "titlebar.close": "閉じる",
   "titlebar.settings": "設定",
   "titlebar.language": "言語を切り替え",
 

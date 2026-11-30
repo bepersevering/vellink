@@ -37,6 +37,7 @@ import {
 } from "./core/links";
 import { copySlice, copyText } from "./core/copy-source";
 import { postProvider, uploadImage } from "./core/image-host";
+import { windowChrome } from "./core/desktop/platform";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -1200,6 +1201,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const activeDoc = activeId ? workspaceRef.current?.get(activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
+  const chrome = windowChrome(isDesktop(), navigator.userAgent);
 
   // Wiki-link index: recompute when the doc list changes or the active source is edited.
   // activeDoc.source covers typing; docs covers create/delete/rename and external reloads.
@@ -1240,6 +1242,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       <TitleBar
         mode={mode}
         theme={theme}
+        chrome={chrome}
         leftOpen={mode === "manage" && leftOpen}
         rightOpen={mode === "manage" && rightOpen}
         docName={docTitle}
