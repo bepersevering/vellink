@@ -35,6 +35,8 @@ export interface TitleRenamerDeps {
    * mistake the just-renamed document for one deleted externally.
    */
   beforeRename?: (from: string, to: string) => void;
+  /** Called after a successful rename+rekey: id-dependent data (e.g. revisions) can follow. */
+  afterRename?: (from: string, to: string) => void;
   onError?: (error: unknown, from: string, to: string) => void;
 }
 
@@ -152,6 +154,7 @@ export class TitleRenamer {
       this.deps.beforeRename?.(job.id, target);
       await this.deps.files.rename(job.id, target);
       this.deps.workspace.rekey(job.id, target);
+      this.deps.afterRename?.(job.id, target);
 
       const moved = this.deps.workspace.get(target);
       if (moved && moved.source !== moved.savedSource) this.deps.autosave.schedule(moved);

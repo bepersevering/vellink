@@ -46,6 +46,8 @@ export interface RevisionStore {
   record(docId: string, source: string, manual?: boolean, label?: string): Revision[];
   /** Remove all revisions for a document (e.g. after deleting it). */
   removeDoc(docId: string): void;
+  /** Follow a document id change (file rename); ids include the full path on desktop. */
+  rekey(from: string, to: string): void;
   /** Remove everything (settings reset / privacy). */
   clear(): void;
 }
@@ -108,6 +110,10 @@ export function createRevisionStore(storageArg?: Storage | null): RevisionStore 
     },
     removeDoc(docId) {
       write(read().filter((r) => r.docId !== docId));
+    },
+    rekey(from, to) {
+      if (from === to) return;
+      write(read().map((r) => (r.docId === from ? { ...r, docId: to } : r)));
     },
     clear() {
       write([]);

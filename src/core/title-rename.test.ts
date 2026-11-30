@@ -256,6 +256,31 @@ describe("TitleRenamer", () => {
     renamer.dispose();
   });
 
+  it("calls afterRename only after a successful rename, so id-bound data can follow", async () => {
+    vi.useFakeTimers();
+    const workspace = new Workspace([doc(OLD, "# Old\n\nBody")]);
+    const store = workspace.store(OLD)!;
+    const { files } = fakeFiles();
+    const seen: Array<[string, string]> = [];
+    const renamer = new TitleRenamer(
+      {
+        files,
+        workspace,
+        autosave: fakeAutosave(),
+        afterRename: (from, to) => seen.push([from, to]),
+      },
+      900,
+    );
+
+    observeActive(renamer, workspace);
+    typeSource(store, "# New\n\nBody");
+    observeActive(renamer, workspace);
+    await vi.advanceTimersByTimeAsync(1000);
+
+    expect(seen).toEqual([[OLD, `${ROOT}/New.md`]]);
+    renamer.dispose();
+  });
+
   it("flush applies a pending rename immediately (used on ⌘S / directory change)", async () => {
     const workspace = new Workspace([doc(OLD, "# Old\n\nBody")]);
     const store = workspace.store(OLD)!;

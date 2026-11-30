@@ -52,6 +52,13 @@ describe("RevisionStore", () => {
     expect(store.list().map((r) => r.docId)).toEqual(["b.md"]);
   });
 
+  it("follows document id changes on rename", () => {
+    const store = createRevisionStore(memoryStorage());
+    store.record("old.md", "a".repeat(20));
+    store.rekey("old.md", "new.md");
+    expect(store.list()[0].docId).toBe("new.md");
+  });
+
   it("clears everything", () => {
     const store = createRevisionStore(memoryStorage());
     store.record("a.md", "content");

@@ -265,6 +265,10 @@ export default function App() {
             detectorRef.current?.markOwn(from, to);
             mutationRef.current += 1;
           },
+          afterRename: (from, to) => {
+            // File-backed ids are paths: move the document's revision history with it.
+            revisionStoreRef.current?.rekey(from, to);
+          },
           onError: (error) =>
             showToast(t("toast.renameFailed", { message: errorMessage(error) })),
         });
@@ -682,6 +686,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       await autosave?.settled(id);
       mutationRef.current += 1;
       void backendRef.current?.remove(id);
+      // Drop that document's snapshots too — no orphan history accumulates.
+      revisionStoreRef.current?.removeDoc(id);
 
       // Desktop: after deletion, trash images no document references (move to trash, don't delete outright)
       const files = filesRef.current;
