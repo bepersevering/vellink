@@ -33,6 +33,7 @@ function fakeFiles(options: { fail?: boolean; sameName?: boolean } = {}) {
     trashDir: `${ROOT}/.vellink-trash`,
     pathFor: (title: string) => `${ROOT}/${slugifyTitle(title)}.md`,
     newPath: async (title: string) => `${ROOT}/${slugifyTitle(title)}.md`,
+    newPathIn: async (dir: string, title: string) => `${dir}/${slugifyTitle(title)}.md`,
     async pathForTitle(title: string, keep?: string) {
       if (options.sameName && keep) return keep;
       const target = `${ROOT}/${slugifyTitle(title)}.md`;

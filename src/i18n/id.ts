@@ -40,6 +40,10 @@ export const id: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "Pohon file",
+  "drawer.rootFolder": "Folder akar",
+  "drawer.newInFolder": "Dokumen baru di {folder}",
+  "toast.moved": "Dipindahkan",
+  "toast.moveFailed": "Gagal memindahkan: {message}",
   "drawer.files": "File",
   "drawer.newDoc": "Dokumen baru",
   "drawer.unsaved": "Perubahan belum disimpan",

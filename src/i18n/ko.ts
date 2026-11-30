@@ -40,6 +40,10 @@ export const ko: Record<string, string> = {
 
   // 파일 드로어
   "drawer.fileTree": "파일 트리",
+  "drawer.rootFolder": "루트 폴더",
+  "drawer.newInFolder": "{folder}에 새 문서 만들기",
+  "toast.moved": "이동했습니다",
+  "toast.moveFailed": "이동 실패: {message}",
   "drawer.files": "파일",
   "drawer.newDoc": "새 문서",
   "drawer.unsaved": "저장되지 않은 변경 사항",

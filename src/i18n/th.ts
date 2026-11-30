@@ -40,6 +40,10 @@ export const th: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "ต้นไม้ไฟล์",
+  "drawer.rootFolder": "โฟลเดอร์ราก",
+  "drawer.newInFolder": "สร้างเอกสารใหม่ใน {folder}",
+  "toast.moved": "ย้ายแล้ว",
+  "toast.moveFailed": "ย้ายไม่สำเร็จ: {message}",
   "drawer.files": "ไฟล์",
   "drawer.newDoc": "เอกสารใหม่",
   "drawer.unsaved": "การเปลี่ยนแปลงที่ยังไม่บันทึก",

@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
+import { buildFileTree, type TreeNode } from "../core/file-tree";
 
 export interface FileItem {
   id: string;
@@ -22,10 +23,14 @@ interface Props {
   onDelete: (id: string) => void | Promise<void>;
   /** 拖拽重排；不传时行不可拖（桌面端文件树顺序由磁盘决定）。 */
   onReorder?: (ids: string[]) => void;
-  /** 桌面端的工作区目录；浏览器版为 null（不显示目录条）。 */
+  /** 桌面端的工作区目录；浏览器版为 null（不显示目录条，列表平铺）。 */
   workspaceDir?: string | null;
   onOpenFolder?: () => void;
   onRevealFolder?: () => void;
+  /** 在某个文件夹里新建文档（绝对目录路径）；仅桌面树模式有值。 */
+  onNewInFolder?: (dir: string) => void;
+  /** 把文档移动到目标文件夹（绝对目录路径）；仅桌面树模式有值。 */
+  onMoveDoc?: (id: string, targetDir: string) => void;
 }
 
 function folderName(path: string): string {
@@ -53,12 +58,37 @@ export function FileDrawer({
   workspaceDir = null,
   onOpenFolder,
   onRevealFolder,
+  onNewInFolder,
+  onMoveDoc,
 }: Props) {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const dragIdRef = useRef<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
+  /** 折叠的文件夹（rel 路径集合），localStorage 持久化。 */
+  const [collapsedDirs, setCollapsedDirs] = useState<Set<string>>(() => {
+    try {
+      const raw = JSON.parse(window.localStorage.getItem("vellink-tree-collapsed:v1") ?? "[]");
+      return new Set(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  const toggleDir = (rel: string) => {
+    setCollapsedDirs((prev) => {
+      const next = new Set(prev);
+      if (next.has(rel)) next.delete(rel);
+      else next.add(rel);
+      try {
+        window.localStorage.setItem("vellink-tree-collapsed:v1", JSON.stringify([...next]));
+      } catch {
+        /* private mode: in-memory only */
+      }
+      return next;
+    });
+  };
 
   const dropOn = (targetId: string) => {
     // 用 ref 而不是 state：dragstart 的 setDragId 是异步的，同一轮 drop
@@ -74,6 +104,16 @@ export function FileDrawer({
     dragIdRef.current = null;
     setDragId(null);
     setOverId(null);
+  };
+
+  /** 树模式拖放：把拖起的文档移动到目标文件夹（绝对路径）。 */
+  const moveTo = (targetDir: string) => {
+    const source = dragIdRef.current;
+    if (!source || !onMoveDoc) return;
+    dragIdRef.current = null;
+    setDragId(null);
+    setOverId(null);
+    onMoveDoc(source, targetDir);
   };
 
   useEffect(() => {
@@ -139,66 +179,203 @@ export function FileDrawer({
           </button>
         </div>
       )}
-      <div className="tree">
-        {docs.map((doc) => {
-          const active = doc.id === activeId;
-          const pending = pendingDelete === doc.id;
-          return (
-            <div
-              key={doc.uid || doc.id}
-              className={`tree-row ${active ? "active" : ""} ${pending ? "pending" : ""} ${dragId === doc.id ? "dragging" : ""} ${overId === doc.id ? "drag-over" : ""}`}
-              draggable={Boolean(onReorder)}
-              onDragStart={(e) => {
-                dragIdRef.current = doc.id;
-                setDragId(doc.id);
-                e.dataTransfer.effectAllowed = "move";
-              }}
-              onDragEnd={() => { dragIdRef.current = null; setDragId(null); setOverId(null); }}
-              onDragOver={(e) => {
-                if (!dragIdRef.current) return;
-                e.preventDefault();
-                e.dataTransfer.dropEffect = "move";
-                setOverId(doc.id);
-              }}
-              onDrop={(e) => {
-                e.preventDefault();
-                dropOn(doc.id);
-              }}
-              onClick={() => onSelect(doc.id)}
-              role="button"
-              tabIndex={0}
-              aria-current={active}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  onSelect(doc.id);
-                }
-              }}
-            >
-              <span className="filedot" />
-              <span
-                className="tree-label"
-                title={doc.fileName ? `${doc.title}\n${doc.fileName}` : doc.title}
-              >
-                {doc.title}
-              </span>
-              {doc.dirty && <span className="dirty-dot" title={t("drawer.unsaved")} />}
-              <button
-                className={`doc-del ${pending ? "confirm" : ""}`}
-                title={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
-                aria-label={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  requestDelete(doc.id);
-                }}
-              >
-                <Icon name={pending ? "check" : "close"} />
-              </button>
-            </div>
-          );
-        })}
+      <div
+        className={`tree ${overId === ":root:" ? "drop-root" : ""}`}
+        onDragOver={(e) => {
+          // Only the free space between rows is a root-drop target; rows handle their own.
+          if (!dragIdRef.current || !onMoveDoc) return;
+          e.preventDefault();
+          e.dataTransfer.dropEffect = "move";
+          setOverId(":root:");
+        }}
+        onDrop={(e) => {
+          if (overId !== ":root:") return;
+          e.preventDefault();
+          moveTo(workspaceDir ?? "");
+        }}
+        onDragEnd={() => { dragIdRef.current = null; setDragId(null); setOverId(null); }}
+      >
+        {workspaceDir ? renderTree() : renderFlat()}
         {docs.length === 0 && <div className="tree-empty">{t("drawer.empty")}</div>}
       </div>
     </aside>
   );
+
+  /** 桌面树模式：按工作区目录分层的真实文件夹树。 */
+  function renderTree() {
+    const tree = useMemo(() => buildFileTree(docs, workspaceDir), [docs, workspaceDir]);
+    const hasFolders = tree.some((node) => node.type === "folder");
+    return (
+      <>
+        {hasFolders && (
+          <div
+            className={`tree-row root-row ${overId === ":root:" ? "over" : ""}`}
+            onDragOver={(e) => {
+              if (!dragIdRef.current || !onMoveDoc) return;
+              e.preventDefault();
+              e.stopPropagation();
+              e.dataTransfer.dropEffect = "move";
+              setOverId(":root:");
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              moveTo(workspaceDir ?? "");
+            }}
+          >
+            <Icon name="folder" />
+            <span className="tree-label">{t("drawer.rootFolder")}</span>
+          </div>
+        )}
+        {tree.map((node) => renderNode(node, 0))}
+      </>
+    );
+  }
+
+  function renderNode(node: TreeNode, depth: number) {
+    if (node.type === "folder") {
+      const absDir = `${(workspaceDir ?? "").replace(/[\\/]+$/, "")}/${node.rel}`;
+      const isCollapsed = collapsedDirs.has(node.rel);
+      const dropKey = `dir:${node.rel}`;
+      return (
+        <div key={`dir:${node.rel}`}>
+          <div
+            className={`tree-row dir-row ${overId === dropKey ? "over" : ""}`}
+            style={{ paddingLeft: `${12 + depth * 14}px` }}
+            role="button"
+            tabIndex={0}
+            onDragOver={(e) => {
+              if (!dragIdRef.current || !onMoveDoc) return;
+              e.preventDefault();
+              e.stopPropagation();
+              e.dataTransfer.dropEffect = "move";
+              setOverId(dropKey);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              moveTo(absDir);
+            }}
+            onClick={() => toggleDir(node.rel)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                toggleDir(node.rel);
+              }
+            }}
+          >
+            <span className={`dir-chevron ${isCollapsed ? "" : "open"}`}>
+              <Icon name="chevron" />
+            </span>
+            <Icon name="folder" />
+            <span className="tree-label" title={node.rel}>{node.name}</span>
+            {onNewInFolder && (
+              <button
+                className="doc-del dir-new"
+                title={t("drawer.newInFolder", { folder: node.name })}
+                aria-label={t("drawer.newInFolder", { folder: node.name })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onNewInFolder(absDir);
+                }}
+              >
+                <Icon name="plus" />
+              </button>
+            )}
+          </div>
+          {!isCollapsed && node.children.map((child) => renderNode(child, depth + 1))}
+        </div>
+      );
+    }
+    return renderDocRow(node.doc, depth);
+  }
+
+  function renderDocRow(doc: FileItem, depth = 0) {
+    const active = doc.id === activeId;
+    const pending = pendingDelete === doc.id;
+    const dropKey = `doc:${doc.uid}`;
+    return (
+      <div
+        key={doc.uid || doc.id}
+        className={`tree-row doc-row ${active ? "active" : ""} ${pending ? "pending" : ""} ${dragId === doc.id ? "dragging" : ""} ${overId === dropKey ? "over" : ""}`}
+        style={workspaceDir ? { paddingLeft: `${12 + depth * 14}px` } : undefined}
+        draggable
+        onDragStart={(e) => {
+          dragIdRef.current = doc.id;
+          setDragId(doc.id);
+          e.dataTransfer.effectAllowed = "move";
+        }}
+        onDragEnd={() => { dragIdRef.current = null; setDragId(null); setOverId(null); }}
+        onDragOver={(e) => {
+          if (!dragIdRef.current) return;
+          if (onMoveDoc) {
+            // Tree mode: dropping onto a doc row moves into that doc's folder.
+            if (dragIdRef.current === doc.id) return;
+            e.preventDefault();
+            e.stopPropagation();
+            e.dataTransfer.dropEffect = "move";
+            setOverId(dropKey);
+          } else {
+            // Flat mode: original reorder semantics need the default-allowed drop.
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            setOverId(dropKey);
+          }
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (onMoveDoc) {
+            moveTo(relOfDoc(doc));
+            return;
+          }
+          dropOn(doc.id);
+        }}
+        onClick={() => onSelect(doc.id)}
+        role="button"
+        tabIndex={0}
+        aria-current={active}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onSelect(doc.id);
+          }
+        }}
+      >
+        <span className="filedot" />
+        <span
+          className="tree-label"
+          title={doc.fileName ? `${doc.title}\n${doc.fileName}` : doc.title}
+        >
+          {doc.title}
+        </span>
+        {doc.dirty && <span className="dirty-dot" title={t("drawer.unsaved")} />}
+        <button
+          className={`doc-del ${pending ? "confirm" : ""}`}
+          title={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
+          aria-label={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
+          onClick={(e) => {
+            e.stopPropagation();
+            requestDelete(doc.id);
+          }}
+        >
+          <Icon name={pending ? "check" : "close"} />
+        </button>
+      </div>
+    );
+  }
+
+  function relOfDoc(doc: FileItem): string {
+    if (!workspaceDir) return "";
+    const normRoot = workspaceDir.replace(/[\\/]+$/, "");
+    if (!doc.id.startsWith(normRoot)) return "";
+    const rel = doc.id.slice(normRoot.length + 1);
+    const slash = rel.lastIndexOf("/");
+    return slash === -1 ? "" : rel.slice(0, slash);
+  }
+
+  /** 浏览器平铺模式：保持原有拖拽排序行为。 */
+  function renderFlat() {
+    return docs.map((doc) => renderDocRow(doc));
+  }
 }

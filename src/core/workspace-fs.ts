@@ -50,6 +50,8 @@ export interface FileWorkspaceBackend extends WorkspaceBackend {
   pathFor(title: string): string;
   /** Build a unique path asynchronously (for new documents; avoids existing files in the directory). */
   newPath(title: string): Promise<string>;
+  /** Same as newPath but inside an absolute subdirectory of the root (folder-tree "new here"). */
+  newPathIn(dir: string, title: string): Promise<string>;
   /**
    * Compute a rename target from a title; `keep` is the document's current path (it may resolve
    * back to itself, meaning no rename is needed). Returning `keep` means "the filename already
@@ -168,6 +170,10 @@ export function createFileWorkspaceBackend(
 
     newPath(title) {
       return uniquePathIn(rootKey(), title);
+    },
+
+    newPathIn(dir, title) {
+      return uniquePathIn(dir, title);
     },
 
     async pathForTitle(title, keep) {

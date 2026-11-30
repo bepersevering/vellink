@@ -586,16 +586,57 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   /* ------------------------------ Document actions ------------------------------ */
 
   const createDoc = useCallback(
-    async (template?: DocTemplate) => {
+    async (template?: DocTemplate, folder?: string) => {
       const workspace = workspaceRef.current;
+      const files = filesRef.current;
       if (!workspace) return;
       const title = template?.name ?? t("doc.untitled");
       // File backend: reserve a disk path (avoiding existing names) before creating the document
-      const id = filesRef.current ? await filesRef.current.newPath(title) : undefined;
+      const id = files
+        ? folder && "newPathIn" in files
+          ? await files.newPathIn(folder, title)
+          : await files.newPath(title)
+        : undefined;
       const doc = workspace.create(title, id, template?.source);
       // A new doc starts at its template size: the first save should only count what the user adds.
       seenCharsRef.current.set(doc.id, doc.source.length);
-      showToast(template ? t("toast.docCreated") : t("toast.docCreated"));
+      showToast(t("toast.docCreated"));
+    },
+    [showToast],
+  );
+
+  /**
+   * Move a document to another folder (desktop file tree drag & drop).
+   * The file rename does the real move; then the same re-keying as a title rename runs,
+   * so autosave, revisions and the goal baseline follow the new path.
+   */
+  const moveDoc = useCallback(
+    async (id: string, targetDir: string) => {
+      const files = filesRef.current;
+      const workspace = workspaceRef.current;
+      if (!files || !workspace) return;
+      const fileName = id.split(/[\\/]/).filter(Boolean).pop();
+      if (!fileName) return;
+      const to = `${targetDir.replace(/[\\/]+$/, "")}/${fileName}`;
+      if (to === id) return;
+      try {
+        // Flush pending writes for this doc first, or the debounce resurrects the old path.
+        await renamerRef.current?.flush();
+        await autosaveRef.current?.flush();
+        detectorRef.current?.markOwn(id, to);
+        mutationRef.current += 1;
+        await files.rename(id, to);
+        workspace.rekey(id, to);
+        revisionStoreRef.current?.rekey(id, to);
+        const seen = seenCharsRef.current.get(id);
+        if (seen !== undefined) {
+          seenCharsRef.current.delete(id);
+          seenCharsRef.current.set(to, seen);
+        }
+        showToast(t("toast.moved"));
+      } catch (error) {
+        showToast(t("toast.moveFailed", { message: errorMessage(error) }));
+      }
     },
     [showToast],
   );
@@ -1477,6 +1518,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onDelete={deleteDoc}
           onReorder={storage.kind === "browser" ? reorderDocs : undefined}
           workspaceDir={storage.root}
+          onNewInFolder={(dir) => void createDoc(undefined, dir)}
+          onMoveDoc={(id, dir) => void moveDoc(id, dir)}
           onOpenFolder={() => void switchFolder()}
           onRevealFolder={() => void revealFolder()}
         />

@@ -40,6 +40,10 @@ export const it: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "Albero dei file",
+  "drawer.rootFolder": "Cartella radice",
+  "drawer.newInFolder": "Nuovo documento in {folder}",
+  "toast.moved": "Spostato",
+  "toast.moveFailed": "Spostamento non riuscito: {message}",
   "drawer.files": "File",
   "drawer.newDoc": "Nuovo documento",
   "drawer.unsaved": "Modifiche non salvate",

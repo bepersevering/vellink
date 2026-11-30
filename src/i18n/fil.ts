@@ -40,6 +40,10 @@ export const fil: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "File tree",
+  "drawer.rootFolder": "Root folder",
+  "drawer.newInFolder": "Bagong dokumento sa {folder}",
+  "toast.moved": "Naipatupad ang paglipat",
+  "toast.moveFailed": "Bigo ang paglipat: {message}",
   "drawer.files": "Mga file",
   "drawer.newDoc": "Bagong dokumento",
   "drawer.unsaved": "Mga hindi na-save na pagbabago",

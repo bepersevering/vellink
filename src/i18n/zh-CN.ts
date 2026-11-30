@@ -40,6 +40,10 @@ export const zhCN: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "文件树",
+  "drawer.rootFolder": "根目录",
+  "drawer.newInFolder": "在 {folder} 中新建文档",
+  "toast.moved": "已移动",
+  "toast.moveFailed": "移动失败：{message}",
   "drawer.files": "文件",
   "drawer.newDoc": "新建文档",
   "drawer.unsaved": "有未保存的修改",

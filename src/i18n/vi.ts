@@ -40,6 +40,10 @@ export const vi: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "Cây tệp",
+  "drawer.rootFolder": "Thư mục gốc",
+  "drawer.newInFolder": "Tạo tài liệu mới trong {folder}",
+  "toast.moved": "Đã di chuyển",
+  "toast.moveFailed": "Di chuyển thất bại: {message}",
   "drawer.files": "Tệp",
   "drawer.newDoc": "Tài liệu mới",
   "drawer.unsaved": "Thay đổi chưa lưu",

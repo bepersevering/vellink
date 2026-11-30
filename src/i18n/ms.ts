@@ -40,6 +40,10 @@ export const ms: Record<string, string> = {
 
   // FileDrawer
   "drawer.fileTree": "Pokok fail",
+  "drawer.rootFolder": "Folder akar",
+  "drawer.newInFolder": "Dokumen baharu dalam {folder}",
+  "toast.moved": "Dipindahkan",
+  "toast.moveFailed": "Gagal memindahkan: {message}",
   "drawer.files": "Fail",
   "drawer.newDoc": "Dokumen baharu",
   "drawer.unsaved": "Perubahan belum disimpan",
