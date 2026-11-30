@@ -14,7 +14,7 @@ import {
   type Settings,
   type ThemeMode,
 } from "../core/settings";
-import { t } from "../i18n";
+import { listLocales, setLocale, t, useLocale } from "../i18n";
 import { Icon } from "./Icon";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
@@ -32,6 +32,7 @@ interface Props {
 
 export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const { locale } = useLocale();
 
   useEffect(() => {
     if (!open) return;
@@ -238,6 +239,25 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
             spellCheck={false}
           />
           <p className="set-hint">{t("settings.customCssHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.language")}</span>
+          </div>
+          <select
+            className="set-select"
+            value={locale}
+            onChange={(event) => setLocale(event.target.value as typeof locale)}
+            aria-label={t("settings.language")}
+          >
+            {listLocales().map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+          <p className="set-hint">{t("settings.languageHint")}</p>
         </section>
 
         <footer className="export-actions">

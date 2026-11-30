@@ -284,5 +284,7 @@ export const en: Record<string, string> = {
   "settings.seconds": "{value}s",
   "settings.reset": "Reset",
   "settings.done": "Done",
+  "settings.language": "Language",
+  "settings.languageHint": "Choose the interface language. Changes apply immediately.",
   "cmd.settings": "Open settings",
 };

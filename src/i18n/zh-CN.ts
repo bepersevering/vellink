@@ -284,5 +284,7 @@ export const zhCN: Record<string, string> = {
   "settings.seconds": "{value} 秒",
   "settings.reset": "恢复默认",
   "settings.done": "完成",
+  "settings.language": "界面语言",
+  "settings.languageHint": "选择界面语言，切换后立即生效。",
   "cmd.settings": "打开设置",
 };

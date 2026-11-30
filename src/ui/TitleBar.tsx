@@ -1,5 +1,5 @@
 import { Icon } from "./Icon";
-import { t, toggleLocale } from "../i18n";
+import { t } from "../i18n";
 
 export type AppMode = "focus" | "manage";
 export type Theme = "light" | "dark";
@@ -95,7 +95,7 @@ export function TitleBar({
         </button>
         <button
           className="icon-btn"
-          onClick={toggleLocale}
+          onClick={onOpenSettings}
           title={t("titlebar.language")}
           aria-label={t("titlebar.language")}
         >

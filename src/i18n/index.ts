@@ -8,13 +8,65 @@
 import { useSyncExternalStore } from "react";
 import { en } from "./en";
 import { zhCN } from "./zh-CN";
+import { ja } from "./ja";
+import { ko } from "./ko";
+import { fr } from "./fr";
+import { es } from "./es";
+import { de } from "./de";
+import { it } from "./it";
+import { th } from "./th";
+import { vi } from "./vi";
+import { id } from "./id";
+import { ms } from "./ms";
+import { fil } from "./fil";
 
-export type Locale = "en" | "zh-CN";
+export type Locale =
+  | "en"
+  | "zh-CN"
+  | "ja"
+  | "ko"
+  | "fr"
+  | "es"
+  | "de"
+  | "it"
+  | "th"
+  | "vi"
+  | "id"
+  | "ms"
+  | "fil";
 
 const PACKS: Record<Locale, Record<string, string>> = {
   en,
   "zh-CN": zhCN,
+  ja,
+  ko,
+  fr,
+  es,
+  de,
+  it,
+  th,
+  vi,
+  id,
+  ms,
+  fil,
 };
+
+/** Native names — shown in the language picker so users find their own language. */
+const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
+  { id: "en", label: "English" },
+  { id: "zh-CN", label: "简体中文" },
+  { id: "ja", label: "日本語" },
+  { id: "ko", label: "한국어" },
+  { id: "fr", label: "Français" },
+  { id: "es", label: "Español" },
+  { id: "de", label: "Deutsch" },
+  { id: "it", label: "Italiano" },
+  { id: "th", label: "ไทย" },
+  { id: "vi", label: "Tiếng Việt" },
+  { id: "id", label: "Bahasa Indonesia" },
+  { id: "ms", label: "Bahasa Melayu" },
+  { id: "fil", label: "Filipino" },
+];
 
 const STORAGE_KEY = "vellink-locale";
 
@@ -36,10 +88,59 @@ const storage = {
   },
 };
 
+function isLocale(value: string | null): value is Locale {
+  return value !== null && Object.prototype.hasOwnProperty.call(PACKS, value);
+}
+
+/**
+ * Map a browser language tag (e.g. "zh-TW", "pt-BR", "en-US") to a pack.
+ * Match on the primary subtag so regional variants still land somewhere useful;
+ * zh-TW maps to Simplified Chinese as the only Chinese pack available.
+ */
+function matchBrowserLocale(tag: string | undefined): Locale | null {
+  if (!tag) return null;
+  const primary = tag.toLowerCase().split("-")[0];
+  switch (primary) {
+    case "en":
+      return "en";
+    case "zh":
+      return "zh-CN";
+    case "ja":
+      return "ja";
+    case "ko":
+      return "ko";
+    case "fr":
+      return "fr";
+    case "es":
+      return "es";
+    case "de":
+      return "de";
+    case "it":
+      return "it";
+    case "th":
+      return "th";
+    case "vi":
+      return "vi";
+    case "id":
+      return "id";
+    case "ms":
+      return "ms";
+    case "fil":
+    case "tl":
+      return "fil";
+    default:
+      return null;
+  }
+}
+
 function detectLocale(): Locale {
   const saved = storage.get();
-  if (saved === "en" || saved === "zh-CN") return saved;
-  return navigator.language?.toLowerCase().startsWith("zh") ? "zh-CN" : "en";
+  if (isLocale(saved)) return saved;
+  return (
+    matchBrowserLocale(
+      typeof navigator !== "undefined" ? navigator.language : undefined,
+    ) ?? "en"
+  );
 }
 
 let current: Locale =
@@ -58,8 +159,10 @@ export function setLocale(locale: Locale): void {
   for (const notify of listeners) notify();
 }
 
+/** Cycle to the next locale. Kept for keyboard shortcuts; the UI uses a picker. */
 export function toggleLocale(): void {
-  setLocale(current === "en" ? "zh-CN" : "en");
+  const index = LOCALES.findIndex((entry) => entry.id === current);
+  setLocale(LOCALES[(index + 1) % LOCALES.length].id);
 }
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string;
@@ -71,6 +174,8 @@ export function t(key: string, params?: Record<string, string | number>): string
       text = text.replaceAll(`{${name}}`, String(value));
     }
   }
+  // t() is called for plugin-provided labels too; a real i18n key resolves to
+  // text, an arbitrary label passes through untouched.
   return text;
 }
 
@@ -85,9 +190,6 @@ export function useLocale(): { locale: Locale; t: Translate } {
   return { locale: current, t };
 }
 
-export function listLocales(): Array<{ id: Locale; label: string }> {
-  return [
-    { id: "en", label: "English" },
-    { id: "zh-CN", label: "简体中文" },
-  ];
+export function listLocales(): ReadonlyArray<{ id: Locale; label: string }> {
+  return LOCALES;
 }

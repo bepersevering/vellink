@@ -1891,6 +1891,17 @@ body[data-t="dark"] .find-hit-on {
   border-radius: 7px;
   padding: 7px 10px;
 }
+.set-select {
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  background: var(--bg-sub);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 10px;
+  cursor: pointer;
+}
 .set-css {
   width: 100%;
   min-height: 76px;
