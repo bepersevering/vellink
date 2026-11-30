@@ -67,6 +67,27 @@ export const commands: CommandItem[] = [
     action: "new-from-template",
   },
   {
+    id: "c-ai-continue",
+    label: "cmd.aiSelContinue",
+    icon: "ai",
+    group: "group.ai",
+    action: "ai-selection-continue",
+  },
+  {
+    id: "c-ai-polish",
+    label: "cmd.aiSelPolish",
+    icon: "ai",
+    group: "group.ai",
+    action: "ai-polish",
+  },
+  {
+    id: "c-ai-translate",
+    label: "cmd.aiSelTranslate",
+    icon: "ai",
+    group: "group.ai",
+    action: "ai-translate",
+  },
+  {
     id: "c-save",
     label: "cmd.save",
     icon: "cloud",

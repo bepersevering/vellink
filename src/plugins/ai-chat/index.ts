@@ -28,7 +28,27 @@ export interface AIService {
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
   ask(question: string): Promise<AskResult>;
+  /**
+   * Streaming variant of ask(): onDelta fires per text chunk for progressive rendering.
+   * Same retrieval + answer pipeline as ask().
+   */
+  askStream(
+    question: string,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<AskResult>;
   appendToDocument(result: AskResult): void;
+  /**
+   * Editor-integration ops: transform a text selection via the configured model.
+   * The host owns selection access and applying the result; the plugin owns prompting.
+   * `signal` lets the host cancel a long request.
+   */
+  editAction(
+    kind: "continue" | "polish" | "translate",
+    text: string,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<string>;
 }
 
 const SERVICE = "vellink:ai";
@@ -114,6 +134,64 @@ function createService(ctx: PluginContext): AIService {
       ];
       const answer = await provider.chat(messages, { temperature: 0.2 });
       return { answer, sources };
+    },
+    async askStream(question, onDelta, signal) {
+      if (!provider) throw new Error("尚未配置 AI 模型与 Key");
+      const doc = ctx.documents.getDocument();
+      if (indexedVersion !== doc.version || store.size() === 0) await reindex();
+
+      const matches = (await store.query(hashEmbed(question), 4)).filter((match) => match.score > 0.02);
+      const sources = matches.map((match) => ({
+        text: match.text,
+        headings: (match.metadata?.headings as string[] | undefined) ?? [],
+        score: match.score,
+      }));
+      const context = sources.length
+        ? sources.map((s) => `[${s.headings.join(" > ") || "正文"}]\n${s.text}`).join("\n\n")
+        : "（未召回相关内容）";
+
+      const messages: ChatMessage[] = [
+        {
+          role: "system",
+          content:
+            "你是文档助手。只根据提供的文档片段回答用户问题；引用片段标题，不编造内容。若片段不足以回答，明确说明。",
+        },
+        { role: "user", content: `文档片段：\n${context}\n\n问题：${question}` },
+      ];
+      const answer = await provider.chatStream(messages, {
+        temperature: 0.2,
+        onDelta,
+        signal,
+      });
+      return { answer, sources };
+    },
+    async editAction(kind, text, onDelta, signal) {
+      if (!provider) throw new Error("尚未配置 AI 模型与 Key");
+      const prompts: Record<typeof kind, { system: string; user: string }> = {
+        continue: {
+          system:
+            "你是写作助手。根据给定文本自然续写，保持语言、语气与格式一致。直接输出续写内容，不要重复原文，不要解释。",
+          user: text,
+        },
+        polish: {
+          system:
+            "你是文字编辑。润色给定文本：修正语病、让表达更流畅专业，保持原意与 Markdown 结构不变。直接输出润色后的全文，不要解释。",
+          user: text,
+        },
+        translate: {
+          system:
+            "你是翻译。把给定文本翻译成另一种语言：中文译英文，其他语言译中文。保持 Markdown 结构不变。直接输出译文，不要解释。",
+          user: text,
+        },
+      };
+      const { system, user } = prompts[kind];
+      return provider.chatStream(
+        [
+          { role: "system", content: system },
+          { role: "user", content: user },
+        ],
+        { temperature: 0.4, onDelta, signal },
+      );
     },
     appendToDocument(result) {
       const doc = ctx.documents.getDocument();

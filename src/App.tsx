@@ -184,6 +184,9 @@ export default function App() {
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() => loadCustomTemplates());
+  /** Non-null while an AI selection op is in flight; shows a status chip. */
+  const [aiWorking, setAiWorking] = useState<string | null>(null);
+  const aiAbortRef = useRef<AbortController | null>(null);
   /** Bump to refresh the dialog after recording/restoring a revision. */
   const [revisionTick, setRevisionTick] = useState(0);
   const activeStoreRef = useRef<DocumentStore | null>(null);
@@ -916,6 +919,58 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     [showToast],
   );
 
+  /** AI selection ops (continue / polish / translate) through the ai-chat plugin's provider. */
+  const runAIEdit = async (kind: "continue" | "polish" | "translate") => {
+    const editor = editorRef.current;
+    const service = runtimeRef.current?.contribution<unknown>("providers", "ai-chat.provider")?.value as
+      | {
+          configured(): boolean;
+          editAction(
+            kind2: "continue" | "polish" | "translate",
+            text: string,
+            onDelta: (delta: string) => void,
+            signal?: AbortSignal,
+          ): Promise<string>;
+        }
+      | undefined;
+    if (!editor || !service?.configured()) {
+      // Point the user at the AI panel for configuration.
+      setActiveTab("ai");
+      if (mode === "focus") changeMode("manage");
+      setRightOpen(true);
+      showToast(t("ai.notConfigured"));
+      return;
+    }
+    const sel = editor.selectionRange();
+    const doc = activeIdRef.current ? workspaceRef.current?.get(activeIdRef.current) : undefined;
+    const selected = sel && doc ? doc.source.slice(sel.from, sel.to) : "";
+    if (!sel || sel.from === sel.to || !selected.trim()) {
+      showToast(t("ai.needSelection"));
+      return;
+    }
+    const controller = new AbortController();
+    aiAbortRef.current = controller;
+    setAiWorking(t("ai.working"));
+    try {
+      const result = await service.editAction(kind, selected, () => {}, controller.signal);
+      if (kind === "continue") {
+        // Continue inserts after the selection; polish/translate replace it.
+        editor.replaceRange(sel.to, sel.to, result);
+      } else {
+        editor.replaceRange(sel.from, sel.to, result);
+      }
+      showToast(t("ai.done"));
+    } catch (error) {
+      if ((error as Error)?.name === "AbortError") showToast(t("ai.stopped"));
+      else showToast(t("ai.failed", { message: error instanceof Error ? error.message : String(error) }));
+    } finally {
+      aiAbortRef.current = null;
+      setAiWorking(null);
+    }
+  };
+
+  const stopAIEdit = () => aiAbortRef.current?.abort();
+
   /** Copy Markdown source (selection if any, else whole document) to the clipboard. */
   const copySource = useCallback(async () => {
     const doc = activeIdRef.current
@@ -1293,6 +1348,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         if (mode === "focus") changeMode("manage");
         showToast(t("toast.aiContinue"));
         break;
+      case "ai-selection-continue":
+        void runAIEdit("continue");
+        break;
+      case "ai-polish":
+        void runAIEdit("polish");
+        break;
+      case "ai-translate":
+        void runAIEdit("translate");
+        break;
       case "sync":
         void runtimeRef.current?.runCommand("webdav.sync").then(({ ok, notified }) => {
           if (!notified) showToast(ok ? t("toast.syncDone") : t("toast.syncNeedConfig"));
@@ -1475,6 +1539,14 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       />
 
       <UpdateNotice updater={updater} />
+
+      {aiWorking && (
+        <div className="ai-working" role="status">
+          <span className="ai-working-dot" aria-hidden="true" />
+          <span>{aiWorking}</span>
+          <button onClick={stopAIEdit}>{t("ai.stop")}</button>
+        </div>
+      )}
 
       <TemplateDialog
         open={templateOpen}

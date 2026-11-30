@@ -3,7 +3,7 @@
  * 刻意不静态 import 插件实现：只通过 runtime 的 Provider 贡献点拿到结构化服务，
  * 保持插件入口是独立 chunk（卸载插件时 UI 自动降级为「未安装」）。
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import { DEEPSEEK_DEFAULTS } from "../core/ai/provider";
 import { t } from "../i18n";
@@ -19,6 +19,11 @@ interface AIService {
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
   ask(question: string): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
+  askStream(
+    question: string,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
   appendToDocument(result: { answer: string; sources: Array<{ headings: string[]; score: number }> }): void;
 }
 interface WebDavService {
@@ -44,6 +49,7 @@ export function ServicePanel({ runtime, notify }: Props) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<{ text: string; sources: string[] } | null>(null);
   const [busy, setBusy] = useState(false);
+  const askAbortRef = useRef<AbortController | null>(null);
   const [davUrl, setDavUrl] = useState("");
   const [davAccount, setDavAccount] = useState("");
   const [davPath, setDavPath] = useState("");
@@ -81,6 +87,8 @@ export function ServicePanel({ runtime, notify }: Props) {
     try {
       await ai.configure({ baseUrl, model, account }, apiKey);
       setApiKey("");
+      // Refresh hasKey immediately, or the Ask button stays disabled until a reload.
+      setAiHasKey(true);
       notify(t("service.ai.saved"));
     } catch (error) {
       notify(t("service.configFailed", { message: error instanceof Error ? error.message : String(error) }));
@@ -90,17 +98,34 @@ export function ServicePanel({ runtime, notify }: Props) {
   const ask = async () => {
     if (!ai || !question.trim()) return;
     setBusy(true);
+    setAnswer({ text: "", sources: [] });
+    // Streaming: the answer grows as deltas arrive; the abort controller backs the stop button.
+    const controller = new AbortController();
+    askAbortRef.current = controller;
     try {
-      const result = await ai.ask(question.trim());
+      const result = await ai.askStream(
+        question.trim(),
+        (delta) => setAnswer((prev) => (prev ? { ...prev, text: prev.text + delta } : { text: delta, sources: [] })),
+        controller.signal,
+      );
       setAnswer({
         text: result.answer,
         sources: result.sources.map((s) => `${s.headings.join(" > ") || t("service.ai.body")} · ${s.score.toFixed(2)}`),
       });
     } catch (error) {
-      notify(t("service.askFailed", { message: error instanceof Error ? error.message : String(error) }));
+      if ((error as Error)?.name === "AbortError") {
+        notify(t("service.ai.stopped"));
+      } else {
+        notify(t("service.askFailed", { message: error instanceof Error ? error.message : String(error) }));
+      }
     } finally {
+      askAbortRef.current = null;
       setBusy(false);
     }
+  };
+
+  const stopAsk = () => {
+    askAbortRef.current?.abort();
   };
 
   const writeBack = () => {
@@ -163,9 +188,16 @@ export function ServicePanel({ runtime, notify }: Props) {
               placeholder={t("service.ai.question")}
               aria-label={t("service.ai.questionLabel")}
             />
-            <button className="service-btn primary" onClick={ask} disabled={busy || !aiHasKey}>
-              {busy ? t("service.ai.busy") : t("service.ai.ask")}
-            </button>
+            <div className="service-actions">
+              <button className="service-btn primary" onClick={ask} disabled={busy || !aiHasKey}>
+                {busy ? t("service.ai.busy") : t("service.ai.ask")}
+              </button>
+              {busy && (
+                <button className="service-btn" onClick={stopAsk}>
+                  {t("service.ai.stop")}
+                </button>
+              )}
+            </div>
             {answer && (
               <div className="service-answer">
                 <div className="service-label">{t("service.ai.answer")}</div>

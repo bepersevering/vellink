@@ -2325,3 +2325,45 @@ body[data-t="dark"] .find-hit-on {
 .template-use {
   align-self: flex-end;
 }
+
+/* ---------- AI working chip ---------- */
+.ai-working {
+  position: fixed;
+  right: 16px;
+  bottom: 64px;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  color: var(--text-main);
+  animation: export-in 0.16s ease-out;
+}
+.ai-working-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: ai-pulse 1s ease-in-out infinite;
+}
+@keyframes ai-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.8); }
+}
+.ai-working button {
+  border: none;
+  background: none;
+  color: var(--text-sub);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0 2px;
+}
+.ai-working button:hover {
+  color: var(--text-main);
+  text-decoration: underline;
+}

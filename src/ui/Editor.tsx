@@ -63,6 +63,11 @@ export interface EditorHandle {
   insertMarkdown(text: string, options?: { block?: boolean }): boolean;
   /** Replace the whole document (version restore); one undo step via DocumentStore. */
   replaceAll(source: string): boolean;
+  /**
+   * Replace a source-coordinate range with new text (AI selection ops).
+   * One undo step via DocumentStore; keeps the caret at the end of the inserted text.
+   */
+  replaceRange(from: number, to: number, text: string): boolean;
   /** 打开查找替换浮层（⌘F）；已有选区时以选区为初始查询。 */
   openFind(): void;
   closeFind(): void;
@@ -659,6 +664,17 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       replaceAll: (source: string) => {
         if (!bridgeRef.current) return false;
         commitSource(source, 0);
+        return true;
+      },
+      replaceRange: (from: number, to: number, text: string) => {
+        if (!bridgeRef.current) return false;
+        const current = bridgeRef.current.source ?? source;
+        if (from < 0 || to > current.length || from > to) return false;
+        const next = current.slice(0, from) + text + current.slice(to);
+        const caret = Math.min(next.length, from + text.length);
+        commitSource(next, caret);
+        // Programmatic edit: commitSource writes PM and the store; CM needs its own sync.
+        sourceEditorRef.current?.setDocument(next, caret);
         return true;
       },
       openFind,
