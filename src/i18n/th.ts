@@ -210,6 +210,8 @@ export const th: Record<string, string> = {
   // Export
   "cmd.export": "ส่งออกเอกสารปัจจุบัน",
   "cmd.copySource": "คัดลอกซอร์ส Markdown",
+  "cmd.toggleFocusMode": "สลับโหมดโฟกัส",
+  "cmd.toggleTheme": "สลับธีมสว่าง / มืด",
   "export.title": "ส่งออก",
   "export.formatLabel": "รูปแบบ",
   "export.group.exchange": "แลกเปลี่ยน (แก้ไขได้)",

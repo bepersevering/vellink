@@ -210,6 +210,8 @@ export const ko: Record<string, string> = {
   // 내보내기
   "cmd.export": "현재 문서 내보내기",
   "cmd.copySource": "Markdown 소스 복사",
+  "cmd.toggleFocusMode": "집중 모드 전환",
+  "cmd.toggleTheme": "라이트 / 다크 테마 전환",
   "export.title": "내보내기",
   "export.formatLabel": "형식",
   "export.group.exchange": "교환용(편집 가능)",

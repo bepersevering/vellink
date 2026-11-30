@@ -210,6 +210,8 @@ export const zhCN: Record<string, string> = {
   // 导出
   "cmd.export": "导出当前文档",
   "cmd.copySource": "复制 Markdown 源码",
+  "cmd.toggleFocusMode": "切换专注模式",
+  "cmd.toggleTheme": "切换亮色 / 暗色主题",
   "export.title": "导出",
   "export.formatLabel": "格式",
   "export.group.exchange": "文档交换（可继续编辑）",

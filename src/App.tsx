@@ -1070,6 +1070,13 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     showToast(manage ? t("toast.manageMode") : t("toast.focusMode"));
   };
 
+  /** Explicit light/dark choice stops following the OS appearance. */
+  const toggleTheme = useCallback(() => {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    setSettings((prev) => ({ ...prev, theme: next }));
+    showToast(next === "dark" ? t("toast.darkTheme") : t("toast.lightTheme"));
+  }, [theme, showToast]);
+
   const togglePlugin = async (id: string) => {
     const runtime = runtimeRef.current;
     const plugin = runtime?.get(id);
@@ -1152,6 +1159,12 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       case "copy-source":
         void copySource();
         break;
+      case "toggle-focus":
+        changeMode(mode === "focus" ? "manage" : "focus");
+        break;
+      case "toggle-theme":
+        toggleTheme();
+        break;
       case "insert-table":
         setTableOpen(true);
         break;
@@ -1212,12 +1225,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         rightOpen={mode === "manage" && rightOpen}
         docName={docTitle}
         onModeChange={changeMode}
-        onThemeToggle={() => {
-          // Clicking the sun/moon = an explicit light/dark choice; stop following the system (which is the user's intent)
-          const next: Theme = theme === "dark" ? "light" : "dark";
-          setSettings((prev) => ({ ...prev, theme: next }));
-          showToast(next === "dark" ? t("toast.darkTheme") : t("toast.lightTheme"));
-        }}
+        onThemeToggle={toggleTheme}
         onToggleLeft={() => setLeftOpen((v) => !v)}
         onToggleRight={() => setRightOpen((v) => !v)}
         onOpenPalette={() => setPaletteOpen(true)}

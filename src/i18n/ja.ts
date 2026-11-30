@@ -210,6 +210,8 @@ export const ja: Record<string, string> = {
   // エクスポート
   "cmd.export": "現在のドキュメントをエクスポート",
   "cmd.copySource": "Markdown ソースをコピー",
+  "cmd.toggleFocusMode": "フォーカスモードを切り替え",
+  "cmd.toggleTheme": "ライト / ダークテーマを切り替え",
   "export.title": "エクスポート",
   "export.formatLabel": "形式",
   "export.group.exchange": "交換用（編集可能）",

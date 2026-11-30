@@ -210,6 +210,8 @@ export const fil: Record<string, string> = {
   // Export
   "cmd.export": "I-export ang kasalukuyang dokumento",
   "cmd.copySource": "Kopyahin ang Markdown source",
+  "cmd.toggleFocusMode": "I-toggle ang focus mode",
+  "cmd.toggleTheme": "I-toggle ang light / dark theme",
   "export.title": "I-export",
   "export.formatLabel": "Format",
   "export.group.exchange": "Exchange (editable pa rin)",

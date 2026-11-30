@@ -14,7 +14,20 @@ export interface CommandItem {
   id: string;
   /** i18n key；显示文案经 t() 解析，运行时翻译。 */
   label: string;
-  icon: "edit" | "ai" | "cloud" | "file" | "folder" | "search" | "down" | "up" | "set" | "chart" | "code";
+  icon:
+    | "edit"
+    | "ai"
+    | "cloud"
+    | "file"
+    | "folder"
+    | "search"
+    | "down"
+    | "up"
+    | "set"
+    | "chart"
+    | "code"
+    | "eye"
+    | "sun";
   hint?: string;
   group: string;
   action: string;
@@ -116,6 +129,20 @@ export const commands: CommandItem[] = [
     hint: "⌘⇧C",
     group: "group.recent",
     action: "copy-source",
+  },
+  {
+    id: "c-focus-mode",
+    label: "cmd.toggleFocusMode",
+    icon: "eye",
+    group: "group.recent",
+    action: "toggle-focus",
+  },
+  {
+    id: "c-theme",
+    label: "cmd.toggleTheme",
+    icon: "sun",
+    group: "group.recent",
+    action: "toggle-theme",
   },
   {
     id: "c-settings",

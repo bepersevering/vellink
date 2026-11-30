@@ -210,6 +210,8 @@ export const en: Record<string, string> = {
   // Export
   "cmd.export": "Export current document",
   "cmd.copySource": "Copy Markdown source",
+  "cmd.toggleFocusMode": "Toggle focus mode",
+  "cmd.toggleTheme": "Toggle light / dark theme",
   "export.title": "Export",
   "export.formatLabel": "Format",
   "export.group.exchange": "Exchange (still editable)",

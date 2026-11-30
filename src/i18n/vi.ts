@@ -210,6 +210,8 @@ export const vi: Record<string, string> = {
   // Export
   "cmd.export": "Xuất tài liệu hiện tại",
   "cmd.copySource": "Sao chép nguồn Markdown",
+  "cmd.toggleFocusMode": "Chuyển đổi chế độ tập trung",
+  "cmd.toggleTheme": "Chuyển đổi giao diện sáng / tối",
   "export.title": "Xuất",
   "export.formatLabel": "Định dạng",
   "export.group.exchange": "Trao đổi (vẫn chỉnh sửa được)",

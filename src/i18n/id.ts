@@ -210,6 +210,8 @@ export const id: Record<string, string> = {
   // Export
   "cmd.export": "Ekspor dokumen saat ini",
   "cmd.copySource": "Salin sumber Markdown",
+  "cmd.toggleFocusMode": "Alihkan mode fokus",
+  "cmd.toggleTheme": "Alihkan tema terang / gelap",
   "export.title": "Ekspor",
   "export.formatLabel": "Format",
   "export.group.exchange": "Pertukaran (masih dapat diedit)",
