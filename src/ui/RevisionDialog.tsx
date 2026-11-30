@@ -8,7 +8,7 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Revision } from "../core/revisions";
-import { deltaBetween, groupByDay, sourceStats } from "../core/revisions";
+import { deltaBetween, diffLines, groupByDay, sourceStats } from "../core/revisions";
 import { t, useLocale } from "../i18n";
 import { Icon } from "./Icon";
 
@@ -57,6 +57,7 @@ export function RevisionDialog({
   const { locale } = useLocale();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
+  const [showDiff, setShowDiff] = useState(true);
 
   useEffect(() => {
     if (!open) return;
@@ -148,8 +149,28 @@ export function RevisionDialog({
                     {t("revision.charsDelta", { delta })}
                     {stats ? ` · ${t("revision.snapshotStats", { chars: stats.chars, lines: stats.lines })}` : ""}
                   </span>
+                  <button
+                    className="revision-diff-toggle"
+                    onClick={() => setShowDiff((v) => !v)}
+                    aria-pressed={showDiff}
+                  >
+                    {showDiff ? t("revision.showSource") : t("revision.showDiff")}
+                  </button>
                 </div>
-                <pre className="revision-source">{selected.source}</pre>
+                {showDiff ? (
+                  <div className="revision-source revision-diff">
+                    {diffLines(selected.source, currentSource).map((line, i) => (
+                      <div key={i} className={`diff-line ${line.kind}`}>
+                        <span className="diff-mark">
+                          {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}
+                        </span>
+                        <span>{line.text || " "}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <pre className="revision-source">{selected.source}</pre>
+                )}
               </>
             ) : (
               <div className="panel-empty">{t("revision.selectHint")}</div>

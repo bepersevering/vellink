@@ -6,6 +6,8 @@ export const id: Record<string, string> = {
   "toast.revisionSaved": "Snapshot disimpan",
   "toast.revisionRestored": "Dipulihkan (dapat dibatalkan)",
   "toast.revisionFailed": "Gagal memulihkan",
+  "revision.showDiff": "Lihat perbedaan",
+  "revision.showSource": "Lihat sumber",
   "revision.title": "Riwayat versi",
   "revision.empty": "Belum ada snapshot — dibuat otomatis setelah setiap penyimpanan",
   "revision.today": "Hari ini",

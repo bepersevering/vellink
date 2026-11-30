@@ -6,6 +6,8 @@ export const ms: Record<string, string> = {
   "toast.revisionSaved": "Snapsyot disimpan",
   "toast.revisionRestored": "Versi dipulihkan (boleh dibatalkan)",
   "toast.revisionFailed": "Gagal memulihkan",
+  "revision.showDiff": "Lihat perbezaan",
+  "revision.showSource": "Lihat sumber",
   "revision.title": "Sejarah versi",
   "revision.empty": "Tiada snapsyot lagi — dijana automatik selepas setiap simpanan",
   "revision.today": "Hari ini",

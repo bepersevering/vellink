@@ -6,6 +6,8 @@ export const zhCN: Record<string, string> = {
   "toast.revisionSaved": "已保存快照",
   "toast.revisionRestored": "已恢复到该版本（仍可撤销）",
   "toast.revisionFailed": "恢复失败",
+  "revision.showDiff": "查看差异",
+  "revision.showSource": "查看原文",
   "revision.title": "版本历史",
   "revision.empty": "还没有快照——每次保存后会自动生成一个",
   "revision.today": "今天",

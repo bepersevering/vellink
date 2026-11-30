@@ -6,6 +6,8 @@ export const de: Record<string, string> = {
   "toast.revisionSaved": "Snapshot gespeichert",
   "toast.revisionRestored": "Version wiederhergestellt (rückgängig machbar)",
   "toast.revisionFailed": "Wiederherstellung fehlgeschlagen",
+  "revision.showDiff": "Unterschiede anzeigen",
+  "revision.showSource": "Quelltext anzeigen",
   "revision.title": "Versionsverlauf",
   "revision.empty": "Noch keine Snapshots — werden bei jedem Speichern automatisch erstellt",
   "revision.today": "Heute",

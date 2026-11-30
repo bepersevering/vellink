@@ -3,6 +3,7 @@ import {
   appendRevision,
   createRevision,
   deltaBetween,
+  diffLines,
   groupByDay,
   MIN_REVISION_DELTA,
   revisionsFor,
@@ -89,6 +90,36 @@ describe("deltaBetween", () => {
   it("reports the character delta", () => {
     expect(deltaBetween("abc", "abcde")).toBe(2);
     expect(deltaBetween("abcde", "a")).toBe(-4);
+  });
+});
+
+describe("diffLines", () => {
+  it("marks only the changed middle lines", () => {
+    const old = "a\nb\nc\nd";
+    const next = "a\nB\nc\nd";
+    expect(diffLines(old, next)).toEqual([
+      { kind: "same", text: "a" },
+      { kind: "removed", text: "b" },
+      { kind: "added", text: "B" },
+      { kind: "same", text: "c" },
+      { kind: "same", text: "d" },
+    ]);
+  });
+
+  it("marks deletions and additions", () => {
+    expect(diffLines("keep\ngone\nend", "keep\nnew\nend")).toEqual([
+      { kind: "same", text: "keep" },
+      { kind: "removed", text: "gone" },
+      { kind: "added", text: "new" },
+      { kind: "same", text: "end" },
+    ]);
+  });
+
+  it("returns all same lines for identical text", () => {
+    expect(diffLines("x\ny", "x\ny")).toEqual([
+      { kind: "same", text: "x" },
+      { kind: "same", text: "y" },
+    ]);
   });
 });
 

@@ -6,6 +6,8 @@ export const ko: Record<string, string> = {
   "toast.revisionSaved": "스냅샷을 저장했습니다",
   "toast.revisionRestored": "복원했습니다 (실행 취소 가능)",
   "toast.revisionFailed": "복원하지 못했습니다",
+  "revision.showDiff": "변경 사항 보기",
+  "revision.showSource": "원문 보기",
   "revision.title": "버전 기록",
   "revision.empty": "스냅샷이 없습니다. 저장할 때마다 자동 생성됩니다",
   "revision.today": "오늘",

@@ -6,6 +6,8 @@ export const it: Record<string, string> = {
   "toast.revisionSaved": "Snapshot salvato",
   "toast.revisionRestored": "Versione ripristinata (annullabile)",
   "toast.revisionFailed": "Ripristino non riuscito",
+  "revision.showDiff": "Mostra differenze",
+  "revision.showSource": "Mostra sorgente",
   "revision.title": "Cronologia versioni",
   "revision.empty": "Nessuno snapshot — generato automaticamente a ogni salvataggio",
   "revision.today": "Oggi",

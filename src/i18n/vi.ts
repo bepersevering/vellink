@@ -6,6 +6,8 @@ export const vi: Record<string, string> = {
   "toast.revisionSaved": "Đã lưu ảnh chụp",
   "toast.revisionRestored": "Đã khôi phục (có thể hoàn tác)",
   "toast.revisionFailed": "Khôi phục thất bại",
+  "revision.showDiff": "Xem khác biệt",
+  "revision.showSource": "Xem nguồn",
   "revision.title": "Lịch sử phiên bản",
   "revision.empty": "Chưa có ảnh chụp — tự tạo sau mỗi lần lưu",
   "revision.today": "Hôm nay",

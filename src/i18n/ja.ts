@@ -6,6 +6,8 @@ export const ja: Record<string, string> = {
   "toast.revisionSaved": "スナップショットを保存しました",
   "toast.revisionRestored": "復元しました（元に戻せます）",
   "toast.revisionFailed": "復元できませんでした",
+  "revision.showDiff": "差分を表示",
+  "revision.showSource": "原文を表示",
   "revision.title": "バージョン履歴",
   "revision.empty": "スナップショットはまだありません。保存ごとに自動生成されます",
   "revision.today": "今日",

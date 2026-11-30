@@ -6,6 +6,8 @@ export const th: Record<string, string> = {
   "toast.revisionSaved": "บันทึกภาพรวมแล้ว",
   "toast.revisionRestored": "คืนค่แล้ว (สามารถย้อนกลับได้)",
   "toast.revisionFailed": "คืนค่าไม่สำเร็จ",
+  "revision.showDiff": "ดูความแตกต่าง",
+  "revision.showSource": "ดูต้นฉบับ",
   "revision.title": "ประวัติเวอร์ชัน",
   "revision.empty": "ยังไม่มีภาพรวม จะสร้างอัตโนมัติหลังบันทึกทุกครั้ง",
   "revision.today": "วันนี้",

@@ -1979,7 +1979,30 @@ body[data-t="dark"] .find-hit-on {
   font-size: 10px;
 }
 .revision-preview { display: flex; flex-direction: column; min-width: 0; }
-.revision-preview-head { font-size: 11px; color: var(--text-sub); padding: 0 0 8px; }
+.revision-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-sub);
+  padding: 0 0 8px;
+}
+.revision-diff-toggle {
+  border: 1px solid var(--border);
+  background: var(--bg-sub);
+  color: var(--text-sub);
+  border-radius: 5px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.revision-diff-toggle:hover { background: var(--bg-hover); color: var(--text); }
+.revision-diff { padding: 8px 0; }
+.diff-line { display: flex; gap: 8px; padding: 0 10px; white-space: pre-wrap; word-break: break-word; }
+.diff-line.added { background: rgba(63, 158, 119, 0.12); color: var(--green); }
+.diff-line.removed { background: rgba(201, 96, 90, 0.12); color: var(--red); }
+.diff-mark { flex: none; width: 10px; text-align: center; opacity: 0.8; }
 .revision-source {
   flex: 1;
   overflow: auto;

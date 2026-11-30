@@ -117,6 +117,50 @@ export function deltaBetween(older: string, newer: string): number {
   return newer.length - older.length;
 }
 
+export interface DiffLine {
+  kind: "same" | "added" | "removed";
+  text: string;
+}
+
+/**
+ * Line-level diff for the preview pane.
+ *
+ * Uses a common prefix/suffix trim — not a full LCS. That is intentional:
+ * the goal is to show "what this version had that the current one doesn't"
+ * for the common case (a paragraph deleted or rewritten), not to produce a
+ * patch file. It is O(n) and pauses nothing while typing.
+ */
+export function diffLines(oldSource: string, newSource: string): DiffLine[] {
+  const oldLines = oldSource.split("\n");
+  const newLines = newSource.split("\n");
+  let prefix = 0;
+  while (
+    prefix < oldLines.length &&
+    prefix < newLines.length &&
+    oldLines[prefix] === newLines[prefix]
+  ) prefix += 1;
+
+  let suffix = 0;
+  while (
+    suffix < oldLines.length - prefix &&
+    suffix < newLines.length - prefix &&
+    oldLines[oldLines.length - 1 - suffix] === newLines[newLines.length - 1 - suffix]
+  ) suffix += 1;
+
+  const out: DiffLine[] = [];
+  for (let i = 0; i < prefix; i += 1) out.push({ kind: "same", text: oldLines[i] });
+  for (let i = prefix; i < oldLines.length - suffix; i += 1) {
+    out.push({ kind: "removed", text: oldLines[i] });
+  }
+  for (let i = prefix; i < newLines.length - suffix; i += 1) {
+    out.push({ kind: "added", text: newLines[i] });
+  }
+  for (let i = newLines.length - suffix; i < newLines.length; i += 1) {
+    out.push({ kind: "same", text: newLines[i] });
+  }
+  return out;
+}
+
 /** Group revisions by local calendar day label (provided by caller for i18n). */
 export function groupByDay(
   revisions: readonly Revision[],

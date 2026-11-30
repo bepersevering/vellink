@@ -6,6 +6,8 @@ export const fil: Record<string, string> = {
   "toast.revisionSaved": "Na-save ang snapshot",
   "toast.revisionRestored": "Na-restore (maaaring i-undo)",
   "toast.revisionFailed": "Hindi na-restore",
+  "revision.showDiff": "Tingnan ang diff",
+  "revision.showSource": "Tingnan ang source",
   "revision.title": "Kasaysayan ng bersyon",
   "revision.empty": "Wala pang snapshot — awtomatikong ginagawa pagkatapos ng bawat save",
   "revision.today": "Ngayon",
