@@ -36,6 +36,7 @@ import {
   outgoingFor,
 } from "./core/links";
 import { copySlice, copyText } from "./core/copy-source";
+import { postProvider, uploadImage } from "./core/image-host";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -728,12 +729,30 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
             continue;
           }
           const root = filesRef.current?.root;
-          const target =
-            isDesktop() && root
-              ? await desktopAssets.write(root, name, bytes)
-              : dataUriOf(bytes, file.type);
+          let target: string | null = null;
+          const host = settingsRef.current.imageHost;
+          // Optional image host: upload first, fall back to local on any failure so a
+          // misconfigured host never interrupts writing. Only POST is wired here; S3
+          // needs a SigV4 adapter supplied by the host environment.
+          if (host.enabled && host.endpoint && host.kind === "post") {
+            try {
+              target = await uploadImage(postProvider, host, name, bytes, fetch);
+            } catch {
+              target = null;
+            }
+          }
+          if (!target) {
+            target =
+              isDesktop() && root
+                ? await desktopAssets.write(root, name, bytes)
+                : dataUriOf(bytes, file.type);
+          }
           editorRef.current?.insertMarkdown(imageMarkdown(file.name, target), { block: true });
-          showToast(t("toast.imageInserted"));
+          showToast(
+            host.enabled && host.endpoint && target.startsWith("http")
+              ? t("toast.imageUploaded")
+              : t("toast.imageInserted"),
+          );
         } catch (error) {
           showToast(t("toast.imageFailed", { message: errorMessage(error) }));
         }

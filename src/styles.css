@@ -867,6 +867,22 @@ body.number-headings .doc-body h6::before { content: ""; }
   height: 280px;
 }
 
+/* Image host config in settings */
+.image-host-config {
+  margin: 4px 0 8px;
+  padding: 4px 12px;
+  border-left: 2px solid var(--accent-soft);
+  background: var(--bg-sub);
+  border-radius: 0 6px 6px 0;
+}
+.image-host-note {
+  margin: 4px 0 8px;
+  padding: 8px;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
 /* Wiki-link panel (backlinks / outgoing) */
 .link-section {
   padding: 8px 4px 12px;

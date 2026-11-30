@@ -15,6 +15,7 @@ import {
   type ThemeMode,
 } from "../core/settings";
 import { listLocales, setLocale, t, useLocale } from "../i18n";
+import { normalizeImageHost } from "../core/image-host";
 import { Icon } from "./Icon";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
@@ -240,6 +241,114 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
           />
           <p className="set-hint">{t("settings.customCssHint")}</p>
         </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.imageHost.enabled}
+              onChange={(e) =>
+                patch({ imageHost: { ...settings.imageHost, enabled: e.target.checked } })
+              }
+            />
+            <span className="set-label">{t("settings.imageHost.enable")}</span>
+          </label>
+          <p className="set-hint">{t("settings.imageHost.hint")}</p>
+        </section>
+
+        {settings.imageHost.enabled && (
+          <div className="image-host-config">
+            <section className="set-row">
+              <div className="set-head">
+                <span className="set-label">{t("settings.imageHost.provider")}</span>
+              </div>
+              <select
+                className="set-select"
+                value={settings.imageHost.kind}
+                onChange={(e) =>
+                  patch({
+                    imageHost: normalizeImageHost({
+                      ...settings.imageHost,
+                      kind: e.target.value,
+                    }),
+                  })
+                }
+                aria-label={t("settings.imageHost.provider")}
+              >
+                <option value="post">{t("settings.imageHost.kind.post")}</option>
+                <option value="s3">{t("settings.imageHost.kind.s3")}</option>
+              </select>
+            </section>
+
+            <section className="set-row">
+              <div className="set-head">
+                <span className="set-label">{t("settings.imageHost.endpoint")}</span>
+              </div>
+              <input
+                className="set-text"
+                type="url"
+                value={settings.imageHost.endpoint}
+                onChange={(e) =>
+                  patch({ imageHost: { ...settings.imageHost, endpoint: e.target.value } })
+                }
+                placeholder="https://img.example.com"
+                aria-label={t("settings.imageHost.endpoint")}
+              />
+            </section>
+
+            <section className="set-row">
+              <div className="set-head">
+                <span className="set-label">{t("settings.imageHost.bucket")}</span>
+              </div>
+              <input
+                className="set-text"
+                type="text"
+                value={settings.imageHost.bucket}
+                onChange={(e) =>
+                  patch({ imageHost: { ...settings.imageHost, bucket: e.target.value } })
+                }
+                placeholder={t("settings.imageHost.bucketPlaceholder")}
+                aria-label={t("settings.imageHost.bucket")}
+              />
+            </section>
+
+            <section className="set-row">
+              <div className="set-head">
+                <span className="set-label">{t("settings.imageHost.urlTemplate")}</span>
+              </div>
+              <input
+                className="set-text"
+                type="text"
+                value={settings.imageHost.urlTemplate}
+                onChange={(e) =>
+                  patch({ imageHost: { ...settings.imageHost, urlTemplate: e.target.value } })
+                }
+                placeholder="{host}/{bucket}/{name}"
+                aria-label={t("settings.imageHost.urlTemplate")}
+              />
+              <p className="set-hint">{t("settings.imageHost.urlTemplateHint")}</p>
+            </section>
+
+            <section className="set-row">
+              <div className="set-head">
+                <span className="set-label">{t("settings.imageHost.headers")}</span>
+              </div>
+              <textarea
+                className="set-css"
+                value={settings.imageHost.headersJson}
+                onChange={(e) =>
+                  patch({ imageHost: { ...settings.imageHost, headersJson: e.target.value } })
+                }
+                placeholder='{"X-Api-Key": "..."}'
+                aria-label={t("settings.imageHost.headers")}
+                spellCheck={false}
+              />
+              <p className="set-hint">{t("settings.imageHost.headersHint")}</p>
+            </section>
+
+            <p className="set-hint image-host-note">{t("settings.imageHost.note")}</p>
+          </div>
+        )}
 
         <section className="set-row">
           <div className="set-head">

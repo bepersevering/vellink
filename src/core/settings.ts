@@ -10,6 +10,8 @@
  * hand-corrupted values back into the valid range, so what you read is always a usable Settings.
  */
 
+import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
+
 export type ThemeMode = "light" | "dark" | "system";
 
 export interface Settings {
@@ -33,6 +35,8 @@ export interface Settings {
   headingNumbers: boolean;
   /** Root directory for relative image paths when exporting HTML; empty means no rewriting. */
   imageBase: string;
+  /** Optional image host (C8). Disabled by default; secrets live in CredentialStore, not here. */
+  imageHost: ImageHostSettings;
 }
 
 export const LIMITS = {
@@ -54,6 +58,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxImageEdge: 2048,
   headingNumbers: false,
   imageBase: "",
+  imageHost: { ...DEFAULT_IMAGE_HOST },
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -109,6 +114,7 @@ export function normalizeSettings(raw: unknown): Settings {
     maxImageEdge: clampNumber(input.maxImageEdge, 0, 4096, DEFAULT_SETTINGS.maxImageEdge),
     headingNumbers: input.headingNumbers === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
+    imageHost: normalizeImageHost(input.imageHost),
   };
 }
 
