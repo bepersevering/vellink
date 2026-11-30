@@ -25,7 +25,10 @@ import {
 import { defaultKeymap, indentLess, indentMore } from "@codemirror/commands";
 import {
   bracketMatching,
+  codeFolding,
   defaultHighlightStyle,
+  foldGutter,
+  foldKeymap,
   indentOnInput,
   syntaxHighlighting,
 } from "@codemirror/language";
@@ -233,6 +236,19 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
         doc: callbacks.current.initialValue,
         extensions: [
           lineNumbers(),
+          // Code folding for headings, lists and fenced code blocks — the same
+          // source-mode affordance Typora offers. Markers are markup only: they
+          // never enter the document, so DocumentStore stays the undo authority.
+          foldGutter({
+            markerDOM: (open) => {
+              const el = document.createElement("span");
+              el.className = `cm-fold-marker ${open ? "open" : "closed"}`;
+              el.textContent = open ? "▾" : "▸";
+              el.title = open ? "Fold" : "Unfold";
+              return el;
+            },
+          }),
+          codeFolding(),
           highlightActiveLineGutter(),
           highlightActiveLine(),
           drawSelection(),
@@ -246,6 +262,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
           findHighlight,
           keymap.of([
             ...closeBracketsKeymap,
+            ...foldKeymap,
             { key: "Tab", run: listIndent(false), shift: listIndent(true) },
             ...defaultKeymap.filter((b) => b.key !== "Tab"),
           ]),

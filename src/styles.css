@@ -1902,6 +1902,33 @@ body[data-t="dark"] .find-hit-on {
   padding: 7px 10px;
   cursor: pointer;
 }
+
+/* CodeMirror source-view fold gutter */
+.cm-fold-marker {
+  display: inline-block;
+  width: 14px;
+  text-align: center;
+  color: var(--text-hint);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 0.12s;
+}
+.cm-gutterElement:hover .cm-fold-marker { opacity: 1; }
+.cm-fold-marker.open { color: var(--accent); }
+.cm-foldedLines {
+  color: var(--text-hint);
+  background: var(--bg-hover);
+  border-radius: 3px;
+  padding: 0 4px;
+}
+.cm-foldPlaceholder {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  border-radius: 3px;
+  padding: 0 5px;
+}
 .set-css {
   width: 100%;
   min-height: 76px;
