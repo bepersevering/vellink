@@ -1,7 +1,7 @@
-name: 发布构建
+name: Desktop Release Build
 
-# tag 推送 → 三平台签名构建 + 发布 Release（含 latest.json，自动更新从这里取）；
-# 手动触发 → 只产出 workflow artifacts，不碰 Release。
+# Tag push → signed builds on all platforms + publish a Release (with latest.json, which the
+# updater fetches); manual trigger → produces workflow artifacts only, never touches Releases.
 on:
   push:
     tags: ["v*"]
@@ -15,58 +15,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # 发版前的唯一闸门。
+  # The single gate before any release build.
   #
-  # 以前的写法是每个平台各自检查密钥，缺了就各打一条 warning 继续构建——
-  # 结果是 tag 发版照样「成功」，但 Release 里没有 latest.json，
-  # 已安装的用户从此收不到更新，而且没有一处是红色的。
+  # Previously each platform checked the key itself and merely warned on missing keys, then
+  # kept building — a tag release would still "succeed" but the Release had no latest.json,
+  # installed users stopped receiving updates, and nothing anywhere turned red.
   preflight:
-    name: 校验发版条件
+    name: Verify release preconditions
     runs-on: ubuntu-latest
     steps:
-      - name: 检查更新签名密钥
+      - name: Check update signing key
         env:
           KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           REF: ${{ github.ref }}
           REF_TYPE: ${{ github.ref_type }}
         run: |
-          # 去掉可能被带进来的换行/空格：从密码管理器复制常常会多一个回车
+          # Strip stray whitespace/newlines: copying from a password manager often adds a trailing newline
           KEY_TRIMMED="$(printf '%s' "$KEY" | tr -d '[:space:]')"
 
           if [ -z "$KEY_TRIMMED" ]; then
             if [ "$REF_TYPE" = "tag" ] || [[ "$REF" == refs/tags/v* ]]; then
-              echo "::error title=缺少更新签名密钥::tag 发版需要 TAURI_SIGNING_PRIVATE_KEY：没有它就不会产出 latest.json，已安装的用户收不到更新。请在 Settings → Secrets and variables → Actions 添加该 secret（名字必须一字不差，值是 ~/.vellink/updater.key 的全文）；只想出包不发版，请改用「手动触发」。"
+              echo "::error title=Missing update signing key::A tag release requires TAURI_SIGNING_PRIVATE_KEY: without it no latest.json is produced and installed users stop receiving updates. Add the secret in Settings → Secrets and variables → Actions (the name must match exactly; the value is the full text of ~/.vellink/updater.key). To build packages without publishing, use the manual trigger instead."
               exit 1
             fi
-            echo "::notice title=未配置签名密钥::手动触发：只产出安装包，不含自动更新产物。"
-            echo "### 更新签名：未配置（手动触发，仅安装包）" >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice title=No signing key configured::Manual trigger: produces installers only, without auto-update artifacts."
+            echo "### Update signing: not configured (manual trigger, installers only)" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
-          # 名字对了、值填错也要拦。minisign 私钥是 base64，首段解码是
-          # "untrusted comment: "；随手编一个字符串过不了签名，报错还很难懂。
+          # A correct name with a wrong value must also be rejected. A minisign private key is
+          # base64 whose first decoded segment is "untrusted comment: "; an arbitrary string
+          # would fail signing later with a very confusing error.
           case "$KEY_TRIMMED" in
             dW50cnVzdGVk*) ;;
             *)
-              echo "::error title=签名密钥格式不对::TAURI_SIGNING_PRIVATE_KEY 的值必须是 ~/.vellink/updater.key 的全文：base64 单行、以 dW50cnVzdGVk 开头、约 348 个字符。当前这个值不是密钥（长度 ${#KEY_TRIMMED}），签名一定失败。"
+              echo "::error title=Invalid signing key format::TAURI_SIGNING_PRIVATE_KEY must be the full text of ~/.vellink/updater.key: single-line base64 starting with dW50cnVzdGVk, roughly 348 characters. This value is not a key (length ${#KEY_TRIMMED}); signing would certainly fail."
               exit 1
               ;;
           esac
           if [ "${#KEY_TRIMMED}" -lt 200 ]; then
-            echo "::error title=签名密钥不完整::值只有 ${#KEY_TRIMMED} 个字符，私钥至少 200 字符，复制时可能被截断了。"
+            echo "::error title=Signing key looks truncated::The value is only ${#KEY_TRIMMED} characters; a private key is at least 200 characters, so it may have been cut off while copying."
             exit 1
           fi
 
-          echo "签名密钥已配置（${#KEY_TRIMMED} 字符）"
-          echo "### 更新签名：已配置" >> "$GITHUB_STEP_SUMMARY"
+          echo "Signing key configured (${#KEY_TRIMMED} characters)"
+          echo "### Update signing: configured" >> "$GITHUB_STEP_SUMMARY"
 
   build:
     name: ${{ matrix.label }}
     needs: preflight
     strategy:
       fail-fast: false
-      # latest.json 是同一个文件，每个 job 都是「读出已有平台 → 加自己 → 写回」。
-      # 并行跑会互相覆盖（后写的把前一个平台的条目吃掉），所以串行出包。
+      # latest.json is a single file and every job does "read existing platforms → add own → write back".
+      # Running in parallel would overwrite each other (later jobs clobber earlier platforms' entries),
+      # so builds run serially.
       max-parallel: 1
       matrix:
         include:
@@ -88,46 +90,46 @@ jobs:
             bundles: nsis,msi
     runs-on: ${{ matrix.platform }}
     steps:
-      - name: 检出代码
+      - name: Check out source
         uses: actions/checkout@v7
 
-      - name: 安装 Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - name: 安装 Rust
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
         with:
-          # macOS 两个架构各自出包；其它平台用默认 host target
+          # Both macOS architectures build here; other platforms use the default host target
           targets: ${{ matrix.platform == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
-      - name: 缓存 Rust 产物
+      - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
           key: ${{ matrix.label }}
 
-      - name: 安装 Linux 系统依赖
+      - name: Install Linux system dependencies
         if: matrix.platform == 'ubuntu-22.04'
         run: |
           sudo apt-get update
-          # libfuse2：AppImage 打包工具自己也是 AppImage，22.04 上缺它就跑不起来
+          # libfuse2: the AppImage packaging tool is itself an AppImage and won't run on 22.04 without it
           sudo apt-get install -y \
             libwebkit2gtk-4.1-dev build-essential curl wget file libssl-dev \
             libayatana-appindicator3-dev librsvg2-dev patchelf libfuse2 xdg-utils
 
-      - name: 安装前端依赖
+      - name: Install frontend dependencies
         run: npm ci
 
-      - name: 校验版本号一致
+      - name: Verify version consistency
         run: npm run version:check
 
-      # 没有签名私钥时关掉 updater 产物，让手动触发的构建照样出安装包。
-      # tag 发版走到这里时 key 一定存在（preflight 已经拦住），
-      # 落进 else 只可能是手动触发，提示已经在 preflight 里给过，这里不再重复刷屏。
-      - name: 准备更新签名
+      # Without a signing private key, disable updater artifacts so manual builds still produce installers.
+      # On a tag release the key is guaranteed to exist here (preflight already gated it);
+      # the else branch can only be a manual trigger, and the notice was already shown there.
+      - name: Prepare update signing
         id: signing
         shell: bash
         env:
@@ -140,24 +142,24 @@ jobs:
             printf '%s\n' '{"bundle":{"createUpdaterArtifacts":false}}' > src-tauri/tauri.nosign.json
           fi
 
-      - name: 构建并上传安装包
+      - name: Build and upload installers
         uses: tauri-apps/tauri-action@v1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-          # 需要 macOS 公证时在仓库 secrets 里补齐这组变量，tauri 会自动识别：
+          # For macOS notarization, add these repository secrets; Tauri picks them up automatically:
           # APPLE_CERTIFICATE / APPLE_CERTIFICATE_PASSWORD / APPLE_SIGNING_IDENTITY
           # APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID
         with:
           args: ${{ matrix.targetArgs }} --bundles ${{ matrix.bundles }} ${{ steps.signing.outputs.extra }}
           tagName: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
           releaseName: ${{ startsWith(github.ref, 'refs/tags/v') && format('Vellink {0}', github.ref_name) || '' }}
-          # 更新器读 releases/latest/download/latest.json，草稿和预发布都不算 latest
+          # The updater reads releases/latest/download/latest.json; drafts and prereleases don't count as latest
           releaseDraft: false
           prerelease: ${{ contains(github.ref_name, '-') }}
           generateReleaseNotes: true
           uploadUpdaterJson: true
-          # Windows 用 NSIS 的 setup.exe 做更新包（passive 安装更安静）
+          # Windows uses the NSIS setup.exe as the update artifact (passive install is quieter)
           updaterJsonPreferNsis: true
           uploadWorkflowArtifacts: true

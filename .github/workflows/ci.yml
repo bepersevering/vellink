@@ -13,31 +13,31 @@ concurrency:
 
 jobs:
   frontend:
-    name: 单测 / 类型检查 / 前端构建
+    name: Unit tests / type check / frontend build
     runs-on: ubuntu-latest
     steps:
-      - name: 检出代码
+      - name: Check out source
         uses: actions/checkout@v7
 
-      - name: 安装 Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - name: 安装依赖
+      - name: Install dependencies
         run: npm ci
 
-      - name: 版本号一致性
+      - name: Verify version consistency
         run: npm run version:check
 
-      - name: 单元测试
+      - name: Unit tests
         run: npm test
 
-      - name: 类型检查与前端构建
+      - name: Type check and frontend build
         run: npm run build
 
-      - name: 上传前端构建产物
+      - name: Upload frontend build artifacts
         uses: actions/upload-artifact@v7
         with:
           name: web-dist
@@ -46,27 +46,27 @@ jobs:
           retention-days: 7
 
   shell:
-    name: Tauri Rust 壳编译检查与测试
+    name: Tauri Rust shell compile check and tests
     runs-on: macos-latest
     steps:
-      - name: 检出代码
+      - name: Check out source
         uses: actions/checkout@v7
 
-      - name: 安装 Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
 
-      - name: 安装 Rust
+      - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
 
-      - name: 缓存 Rust 产物
+      - name: Cache Rust build artifacts
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri -> target
 
-      - name: 安装前端依赖
+      - name: Install frontend dependencies
         run: npm ci
 
       - name: cargo check
