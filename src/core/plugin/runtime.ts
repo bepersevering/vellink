@@ -167,7 +167,9 @@ export class PluginRuntime {
         throw new Error("CredentialStore 未配置");
       },
     };
-    this.fetchImpl = options.fetch ?? fetch;
+    // Bind: a bare `fetch` reference loses its receiver when called as a method and
+    // throws "Illegal invocation" in the plugin context.
+    this.fetchImpl = options.fetch ?? fetch.bind(globalThis);
   }
 
   /**

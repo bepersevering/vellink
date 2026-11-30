@@ -21,6 +21,14 @@ export interface ChatOptions {
 export interface AIProvider {
   readonly id: string;
   chat(messages: ChatMessage[], options?: ChatOptions): Promise<string>;
+  /**
+   * Streaming chat: calls `onDelta` with each text chunk as it arrives and resolves with the
+   * full text. Falls back to plain `chat` when the server does not support SSE streaming.
+   */
+  chatStream(
+    messages: ChatMessage[],
+    options: ChatOptions & { onDelta?: (delta: string) => void },
+  ): Promise<string>;
 }
 
 export interface OpenAICompatConfig {
@@ -34,6 +42,29 @@ export interface OpenAICompatConfig {
 interface ChatCompletionResponse {
   choices?: Array<{ message?: { content?: string } }>;
   error?: { message?: string };
+}
+
+interface StreamChunk {
+  choices?: Array<{ delta?: { content?: string }, message?: { content?: string } }>;
+  error?: { message?: string };
+}
+
+/**
+ * Extract text from one SSE `data:` payload.
+ * Returns the delta text, or null for keep-alive comments / `[DONE]` / empty deltas.
+ * Exported for tests — SSE framing is fiddly and worth covering directly.
+ */
+export function parseStreamChunk(payload: string): string | null {
+  if (payload === "[DONE]") return null;
+  if (!payload.trim()) return null;
+  let parsed: StreamChunk;
+  try {
+    parsed = JSON.parse(payload) as StreamChunk;
+  } catch {
+    return null; // tolerate partial/keep-alive garbage rather than killing the stream
+  }
+  if (parsed.error) throw new Error(`AI 服务返回错误: ${parsed.error.message ?? "未知错误"}`);
+  return parsed.choices?.[0]?.delta?.content ?? parsed.choices?.[0]?.message?.content ?? null;
 }
 
 export class OpenAICompatProvider implements AIProvider {
@@ -70,6 +101,82 @@ export class OpenAICompatProvider implements AIProvider {
     const content = data.choices?.[0]?.message?.content;
     if (!content) throw new Error("AI 服务返回空内容");
     return content;
+  }
+
+  async chatStream(
+    messages: ChatMessage[],
+    options: ChatOptions & { onDelta?: (delta: string) => void } = {},
+  ): Promise<string> {
+    const response = await this.doFetch(this.endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${this.config.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: this.config.model,
+        messages,
+        stream: true,
+        ...(options.temperature !== undefined ? { temperature: options.temperature } : {}),
+        ...(options.maxTokens !== undefined ? { max_tokens: options.maxTokens } : {}),
+      }),
+      ...(options.signal ? { signal: options.signal } : {}),
+    });
+
+    // Server refused or ignored `stream: true`: fall back to the plain chat path.
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!response.ok || !contentType.includes("text/event-stream")) {
+      const data = (await response.json().catch(() => ({}))) as ChatCompletionResponse;
+      if (!response.ok) throw new Error(`AI 服务返回 ${response.status}: ${data.error?.message ?? "未知错误"}`);
+      const content = data.choices?.[0]?.message?.content;
+      if (content) {
+        options.onDelta?.(content);
+        return content;
+      }
+      // 200 but no usable body: nothing to stream, be honest about it.
+      throw new Error("AI 服务返回空内容");
+    }
+
+    if (!response.body) throw new Error("AI 服务返回空响应体");
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let full = "";
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        // SSE events are separated by blank lines; payloads start with "data: ".
+        let boundary = buffer.indexOf("\n\n");
+        while (boundary !== -1) {
+          const event = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          for (const line of event.split("\n")) {
+            if (!line.startsWith("data:")) continue;
+            const delta = parseStreamChunk(line.slice(5).trim());
+            if (delta) {
+              full += delta;
+              options.onDelta?.(delta);
+            }
+          }
+          boundary = buffer.indexOf("\n\n");
+        }
+      }
+      // Flush any trailing event not terminated by a blank line.
+      for (const line of buffer.split("\n")) {
+        if (!line.startsWith("data:")) continue;
+        const delta = parseStreamChunk(line.slice(5).trim());
+        if (delta) {
+          full += delta;
+          options.onDelta?.(delta);
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+    if (!full) throw new Error("AI 服务返回空内容");
+    return full;
   }
 }
 
