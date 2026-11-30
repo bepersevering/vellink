@@ -114,6 +114,8 @@ export const th: Record<string, string> = {
   "toast.cannotDeleteLast": "ต้องมีเอกสารอย่างน้อยหนึ่งฉบับ",
   "toast.savedNow": "บันทึกแล้ว",
   "toast.saveFailed": "บันทึกไม่สำเร็จ — พื้นที่เก็บข้อมูลอาจเต็ม",
+  "toast.copiedSource": "คัดลอกซอร์ส Markdown แล้ว",
+  "toast.copyFailed": "ไม่สามารถเข้าถึงคลิปบอร์ด",
   "toast.imageInserted": "แทรกรูปภาพแล้ว",
   "toast.imageTooLarge": "รูปภาพแต่ละรูปต้องมีขนาดต่ำกว่า 20MB",
   "toast.storageFull": "ที่เก็บของเบราว์เซอร์เต็ม: ลบบันทึกที่มีรูปภาพขนาดใหญ่ หรือใช้แอปเดสก์ท็อป",
@@ -207,6 +209,7 @@ export const th: Record<string, string> = {
   "find.replacedAll": "แทนที่ {count} จุดที่ตรงกันแล้ว",
   // Export
   "cmd.export": "ส่งออกเอกสารปัจจุบัน",
+  "cmd.copySource": "คัดลอกซอร์ส Markdown",
   "export.title": "ส่งออก",
   "export.formatLabel": "รูปแบบ",
   "export.group.exchange": "แลกเปลี่ยน (แก้ไขได้)",

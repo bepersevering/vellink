@@ -35,6 +35,7 @@ import {
   buildLinkIndex,
   outgoingFor,
 } from "./core/links";
+import { copySlice, copyText } from "./core/copy-source";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -770,6 +771,20 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     setExportOpen(true);
   }, []);
 
+  /** Copy Markdown source (selection if any, else whole document) to the clipboard. */
+  const copySource = useCallback(async () => {
+    const doc = activeIdRef.current
+      ? workspaceRef.current?.get(activeIdRef.current)
+      : undefined;
+    if (!doc) {
+      showToast(t("toast.copyFailed"));
+      return;
+    }
+    const text = copySlice(doc.source, editorRef.current?.selectionRange() ?? null);
+    const ok = await copyText(text);
+    showToast(ok ? t("toast.copiedSource") : t("toast.copyFailed"));
+  }, [showToast]);
+
   const runExport = useCallback(
     async (format: ExportFormat, scope: ExportScope) => {
       const workspace = workspaceRef.current;
@@ -1018,6 +1033,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       } else if (key === "e") {
         e.preventDefault();
         openExport();
+      } else if (key === "c" && e.shiftKey) {
+        e.preventDefault();
+        void copySource();
       } else if (key === "t" && e.shiftKey) {
         e.preventDefault();
         setTableOpen(true);
@@ -1042,7 +1060,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showToast, locale, createDoc, importDocs, saveNow, switchFolder, openExport, updater]);
+  }, [showToast, locale, createDoc, importDocs, saveNow, switchFolder, openExport, copySource, updater]);
 
   const changeMode = (m: AppMode) => {
     setMode(m);
@@ -1130,6 +1148,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         break;
       case "export":
         openExport();
+        break;
+      case "copy-source":
+        void copySource();
         break;
       case "insert-table":
         setTableOpen(true);

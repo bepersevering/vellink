@@ -114,6 +114,8 @@ export const zhCN: Record<string, string> = {
   "toast.cannotDeleteLast": "至少保留一篇文档",
   "toast.savedNow": "已保存",
   "toast.saveFailed": "保存失败，存储空间可能已满",
+  "toast.copiedSource": "已复制 Markdown 源码",
+  "toast.copyFailed": "无法访问剪贴板",
   "toast.imageInserted": "图片已插入",
   "toast.imageTooLarge": "单张图片不能超过 20MB",
   "toast.storageFull": "浏览器存储空间已满：请删掉一些含大图的笔记，或改用桌面版",
@@ -207,6 +209,7 @@ export const zhCN: Record<string, string> = {
   "find.replacedAll": "已替换 {count} 处",
   // 导出
   "cmd.export": "导出当前文档",
+  "cmd.copySource": "复制 Markdown 源码",
   "export.title": "导出",
   "export.formatLabel": "格式",
   "export.group.exchange": "文档交换（可继续编辑）",

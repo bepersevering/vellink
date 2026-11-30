@@ -14,7 +14,7 @@ export interface CommandItem {
   id: string;
   /** i18n key；显示文案经 t() 解析，运行时翻译。 */
   label: string;
-  icon: "edit" | "ai" | "cloud" | "file" | "folder" | "search" | "down" | "up" | "set" | "chart";
+  icon: "edit" | "ai" | "cloud" | "file" | "folder" | "search" | "down" | "up" | "set" | "chart" | "code";
   hint?: string;
   group: string;
   action: string;
@@ -108,6 +108,14 @@ export const commands: CommandItem[] = [
     hint: "⌘E",
     group: "group.recent",
     action: "export",
+  },
+  {
+    id: "c-copy-source",
+    label: "cmd.copySource",
+    icon: "code",
+    hint: "⌘⇧C",
+    group: "group.recent",
+    action: "copy-source",
   },
   {
     id: "c-settings",

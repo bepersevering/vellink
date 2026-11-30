@@ -114,6 +114,8 @@ export const ja: Record<string, string> = {
   "toast.cannotDeleteLast": "ドキュメントは 1 件以上残してください",
   "toast.savedNow": "保存しました",
   "toast.saveFailed": "保存に失敗しました — ストレージが満杯の可能性があります",
+  "toast.copiedSource": "Markdown ソースをコピーしました",
+  "toast.copyFailed": "クリップボードにアクセスできません",
   "toast.imageInserted": "画像を挿入しました",
   "toast.imageTooLarge": "1 枚の画像は 20MB 未満にしてください",
   "toast.storageFull": "ブラウザのストレージが満杯です：大きな画像を含むノートを削除するか、デスクトップアプリを使用してください",
@@ -207,6 +209,7 @@ export const ja: Record<string, string> = {
   "find.replacedAll": "{count} 件置換しました",
   // エクスポート
   "cmd.export": "現在のドキュメントをエクスポート",
+  "cmd.copySource": "Markdown ソースをコピー",
   "export.title": "エクスポート",
   "export.formatLabel": "形式",
   "export.group.exchange": "交換用（編集可能）",

@@ -114,6 +114,8 @@ export const ko: Record<string, string> = {
   "toast.cannotDeleteLast": "문서는 최소 한 개 이상 남겨 주세요",
   "toast.savedNow": "저장했습니다",
   "toast.saveFailed": "저장 실패 — 저장 공간이 가득 찼을 수 있습니다",
+  "toast.copiedSource": "Markdown 소스를 복사했습니다",
+  "toast.copyFailed": "클립보드에 접근할 수 없습니다",
   "toast.imageInserted": "이미지를 삽입했습니다",
   "toast.imageTooLarge": "이미지 한 장은 20MB 미만이어야 합니다",
   "toast.storageFull": "브라우저 저장소가 가득 찼습니다. 큰 이미지가 포함된 노트를 삭제하거나 데스크톱 앱을 사용하세요",
@@ -207,6 +209,7 @@ export const ko: Record<string, string> = {
   "find.replacedAll": "{count}개 바꿨습니다",
   // 내보내기
   "cmd.export": "현재 문서 내보내기",
+  "cmd.copySource": "Markdown 소스 복사",
   "export.title": "내보내기",
   "export.formatLabel": "형식",
   "export.group.exchange": "교환용(편집 가능)",

@@ -114,6 +114,8 @@ export const fr: Record<string, string> = {
   "toast.cannotDeleteLast": "Conservez au moins un document",
   "toast.savedNow": "Enregistré",
   "toast.saveFailed": "Échec de l'enregistrement — le stockage est peut-être plein",
+  "toast.copiedSource": "Source Markdown copiée",
+  "toast.copyFailed": "Impossible d'accéder au presse-papiers",
   "toast.imageInserted": "Image insérée",
   "toast.imageTooLarge": "Une seule image ne doit pas dépasser 20 Mo",
   "toast.storageFull": "Le stockage du navigateur est plein : supprimez les notes contenant de grandes images ou utilisez l'application de bureau",
@@ -207,6 +209,7 @@ export const fr: Record<string, string> = {
   "find.replacedAll": "{count} occurrences remplacées",
   // Export
   "cmd.export": "Exporter le document actuel",
+  "cmd.copySource": "Copier la source Markdown",
   "export.title": "Exporter",
   "export.formatLabel": "Format",
   "export.group.exchange": "Échange (toujours modifiable)",

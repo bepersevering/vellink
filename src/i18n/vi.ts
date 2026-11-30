@@ -114,6 +114,8 @@ export const vi: Record<string, string> = {
   "toast.cannotDeleteLast": "Phải giữ lại ít nhất một tài liệu",
   "toast.savedNow": "Đã lưu",
   "toast.saveFailed": "Lưu thất bại — bộ nhớ có thể đã đầy",
+  "toast.copiedSource": "Đã sao chép nguồn Markdown",
+  "toast.copyFailed": "Không thể truy cập bảng nhớ tạm",
   "toast.imageInserted": "Đã chèn hình ảnh",
   "toast.imageTooLarge": "Mỗi hình ảnh phải nhỏ hơn 20MB",
   "toast.storageFull": "Bộ nhớ trình duyệt đã đầy: hãy xóa ghi chú có ảnh lớn hoặc dùng ứng dụng máy tính để bàn",
@@ -207,6 +209,7 @@ export const vi: Record<string, string> = {
   "find.replacedAll": "Đã thay thế {count} kết quả",
   // Export
   "cmd.export": "Xuất tài liệu hiện tại",
+  "cmd.copySource": "Sao chép nguồn Markdown",
   "export.title": "Xuất",
   "export.formatLabel": "Định dạng",
   "export.group.exchange": "Trao đổi (vẫn chỉnh sửa được)",

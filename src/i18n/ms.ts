@@ -114,6 +114,8 @@ export const ms: Record<string, string> = {
   "toast.cannotDeleteLast": "Simpan sekurang-kurangnya satu dokumen",
   "toast.savedNow": "Disimpan",
   "toast.saveFailed": "Gagal menyimpan — storan mungkin penuh",
+  "toast.copiedSource": "Sumber Markdown disalin",
+  "toast.copyFailed": "Tidak dapat mengakses papan keratan",
   "toast.imageInserted": "Gambar disisipkan",
   "toast.imageTooLarge": "Satu gambar mestilah bawah 20MB",
   "toast.storageFull": "Storan penyemak imbas penuh: buang nota dengan gambar besar, atau guna aplikasi desktop",
@@ -207,6 +209,7 @@ export const ms: Record<string, string> = {
   "find.replacedAll": "Mengganti {count} padanan",
   // Export
   "cmd.export": "Eksport dokumen semasa",
+  "cmd.copySource": "Salin sumber Markdown",
   "export.title": "Eksport",
   "export.formatLabel": "Format",
   "export.group.exchange": "Pertukaran (masih boleh diedit)",

@@ -114,6 +114,8 @@ export const fil: Record<string, string> = {
   "toast.cannotDeleteLast": "Panatilihin ang hindi bababa sa isang dokumento",
   "toast.savedNow": "Nai-save",
   "toast.saveFailed": "Nabigo ang pag-save — baka puno na ang storage",
+  "toast.copiedSource": "Nakopya ang Markdown source",
+  "toast.copyFailed": "Hindi ma-access ang clipboard",
   "toast.imageInserted": "Na-insert ang imahe",
   "toast.imageTooLarge": "Ang isang imahe ay dapat mas mababa sa 20MB",
   "toast.storageFull": "Puno na ang storage ng browser: tanggalin ang mga talang may malalaking imahe, o gamitin ang desktop app",
@@ -207,6 +209,7 @@ export const fil: Record<string, string> = {
   "find.replacedAll": "Napalitan ang {count} na tugma",
   // Export
   "cmd.export": "I-export ang kasalukuyang dokumento",
+  "cmd.copySource": "Kopyahin ang Markdown source",
   "export.title": "I-export",
   "export.formatLabel": "Format",
   "export.group.exchange": "Exchange (editable pa rin)",
