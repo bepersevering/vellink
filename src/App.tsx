@@ -255,6 +255,13 @@ export default function App() {
       const workspace = new Workspace(initial);
       workspaceRef.current = workspace;
 
+      // Seed a baseline snapshot for every loaded document, so the first edit
+      // can always be rolled back even before the first autosave fires.
+      for (const doc of initial) {
+        revisionStoreRef.current?.record(doc.id, doc.source);
+      }
+      setRevisionTick((n) => n + 1);
+
       // File backend only: rename the corresponding file when the title changes
       if (env.files) {
         renamerRef.current = new TitleRenamer({
