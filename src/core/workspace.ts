@@ -221,13 +221,13 @@ export class Workspace {
    *
    * `id` 由调用方给时以它为准（文件后端把 id 绑成 .md 路径），否则走 idFactory。
    */
-  create(title?: string, id?: string): WorkspaceDoc {
+  create(title?: string, id?: string, source?: string): WorkspaceDoc {
     const name = this.uniqueTitle(title ?? this.fallbackTitle);
     const timestamp = this.now();
     const doc: WorkspaceDoc = {
       id: id ?? this.idFactory(name),
       title: name,
-      source: newDocumentSource(name),
+      source: source ?? newDocumentSource(name),
       savedSource: "",
       createdAt: timestamp,
       updatedAt: timestamp,

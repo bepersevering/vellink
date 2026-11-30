@@ -1797,8 +1797,7 @@ body[data-t="dark"] .find-hit-on {
   background: var(--bg);
   box-shadow: var(--shadow);
   outline: none;
-  animation: export-in 0.16s ease-out;
-}
+  animation: export-in 0.16s ease-out;}
 @keyframes export-in {
   from {
     opacity: 0;
@@ -2223,4 +2222,106 @@ body[data-t="dark"] .find-hit-on {
   .print-sheet {
     display: block !important;
   }
+}
+
+/* ---------- template dialog ---------- */
+.template-dialog {
+  width: 560px;
+}
+.template-save {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.template-save .set-text {
+  flex: 1;
+}
+.template-save-btn {
+  white-space: nowrap;
+}
+.template-body {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 12px;
+  min-height: 240px;
+}
+.template-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow-y: auto;
+  max-height: 300px;
+}
+.template-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-main);
+  text-align: left;
+  cursor: pointer;
+}
+.template-item:last-child {
+  border-bottom: none;
+}
+.template-item:hover {
+  background: var(--bg-sub);
+}
+.template-item.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.template-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.template-del {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.template-del:hover {
+  background: var(--danger-soft, rgba(200, 60, 60, 0.14));
+  color: #c04040;
+}
+.template-empty {
+  padding: 12px 10px;
+}
+.template-preview {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.template-source {
+  margin: 0;
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-sub);
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-y: auto;
+  max-height: 240px;
+}
+.template-use {
+  align-self: flex-end;
 }

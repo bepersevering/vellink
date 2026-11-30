@@ -38,10 +38,18 @@ import {
 import { copySlice, copyText } from "./core/copy-source";
 import { postProvider, uploadImage } from "./core/image-host";
 import { dayKey, goalProgress, normalizeLog, pruneLog, recordProgress, streakOf, type DailyLog } from "./core/goals";
+import {
+  addCustomTemplate,
+  loadCustomTemplates,
+  saveCustomTemplates,
+  type CustomTemplate,
+  type DocTemplate,
+} from "./core/templates";
 import { windowChrome } from "./core/desktop/platform";
 import { createRevisionStore, type RevisionStore } from "./core/revision-store";
 import type { Revision } from "./core/revisions";
 import { RevisionDialog } from "./ui/RevisionDialog";
+import { TemplateDialog } from "./ui/TemplateDialog";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -174,6 +182,8 @@ export default function App() {
   const seenCharsRef = useRef<Map<string, number>>(new Map());
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
   const [revisionOpen, setRevisionOpen] = useState(false);
+  const [templateOpen, setTemplateOpen] = useState(false);
+  const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() => loadCustomTemplates());
   /** Bump to refresh the dialog after recording/restoring a revision. */
   const [revisionTick, setRevisionTick] = useState(0);
   const activeStoreRef = useRef<DocumentStore | null>(null);
@@ -572,16 +582,41 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
 
   /* ------------------------------ Document actions ------------------------------ */
 
-  const createDoc = useCallback(async () => {
-    const workspace = workspaceRef.current;
-    if (!workspace) return;
-    const title = t("doc.untitled");
-    // File backend: reserve a disk path (avoiding existing names) before creating the document
-    const id = filesRef.current ? await filesRef.current.newPath(title) : undefined;
-    const doc = workspace.create(title, id);
-    // A new doc starts empty: its first save should count fully toward the daily goal.
-    seenCharsRef.current.set(doc.id, doc.source.length);
-    showToast(t("toast.docCreated"));
+  const createDoc = useCallback(
+    async (template?: DocTemplate) => {
+      const workspace = workspaceRef.current;
+      if (!workspace) return;
+      const title = template?.name ?? t("doc.untitled");
+      // File backend: reserve a disk path (avoiding existing names) before creating the document
+      const id = filesRef.current ? await filesRef.current.newPath(title) : undefined;
+      const doc = workspace.create(title, id, template?.source);
+      // A new doc starts at its template size: the first save should only count what the user adds.
+      seenCharsRef.current.set(doc.id, doc.source.length);
+      showToast(template ? t("toast.docCreated") : t("toast.docCreated"));
+    },
+    [showToast],
+  );
+
+  /** Persist the current document as a reusable template. */
+  const saveCurrentAsTemplate = useCallback(
+    (name: string, source: string) => {
+      setCustomTemplates((list) => {
+        const next = addCustomTemplate(list, name, source);
+        saveCustomTemplates(next);
+        return next;
+      });
+      showToast(t("tpl.saved"));
+    },
+    [showToast],
+  );
+
+  const deleteTemplate = useCallback((id: string) => {
+    setCustomTemplates((list) => {
+      const next = list.filter((entry) => entry.id !== id);
+      saveCustomTemplates(next);
+      return next;
+    });
+    showToast(t("tpl.deleted"));
   }, [showToast]);
 
   /** Insert an empty table via insertMarkdown's block mode so the current line isn't split. */
@@ -1232,6 +1267,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       case "new-doc":
         void createDoc();
         break;
+      case "new-from-template":
+        setTemplateOpen(true);
+        break;
       case "import":
         void importDocs();
         break;
@@ -1437,6 +1475,19 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       />
 
       <UpdateNotice updater={updater} />
+
+      <TemplateDialog
+        open={templateOpen}
+        custom={customTemplates}
+        currentSource={activeDoc?.source ?? ""}
+        onPick={(tpl) => {
+          setTemplateOpen(false);
+          void createDoc(tpl);
+        }}
+        onSaveCustom={saveCurrentAsTemplate}
+        onDeleteCustom={deleteTemplate}
+        onClose={() => setTemplateOpen(false)}
+      />
 
       <RevisionDialog
         open={revisionOpen}

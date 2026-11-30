@@ -60,6 +60,13 @@ export const commands: CommandItem[] = [
     action: "new-doc",
   },
   {
+    id: "c-new-template",
+    label: "cmd.newFromTemplate",
+    icon: "edit",
+    group: "group.recent",
+    action: "new-from-template",
+  },
+  {
     id: "c-save",
     label: "cmd.save",
     icon: "cloud",
