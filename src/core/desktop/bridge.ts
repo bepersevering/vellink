@@ -34,6 +34,9 @@ export const desktopFs = {
     call<FsEntry>("fs_write_markdown", { path, contents }),
   trash: (path: string, trashDir: string) =>
     call<string>("fs_trash_markdown", { path, trash_dir: trashDir }),
+  /** 把整个子文件夹移入回收站目录（文件夹树删除）。 */
+  trashFolder: (path: string, trashDir: string) =>
+    call<string>("fs_trash_folder", { path, trash_dir: trashDir }),
   rename: (from: string, to: string) =>
     call<FsEntry>("fs_rename_markdown", { from, to }),
   reveal: (path: string) => call<void>("fs_reveal", { path }),

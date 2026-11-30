@@ -13,6 +13,7 @@ const ROOT = "/docs";
 function fakeDisk(initial: Record<string, { content: string; modified: number }> = {}) {
   const store = new Map(Object.entries(initial));
   const trashed: Array<{ path: string; dir: string }> = [];
+  const trashedFolders: Array<{ path: string; dir: string }> = [];
   let clock = 2000;
 
   const deps: FileBackendDeps = {
@@ -48,6 +49,13 @@ function fakeDisk(initial: Record<string, { content: string; modified: number }>
       store.delete(path);
       return `${dir}/trashed.md`;
     },
+    async trashFolder(path, dir) {
+      trashedFolders.push({ path, dir });
+      for (const key of [...store.keys()]) {
+        if (key.startsWith(`${path}/`)) store.delete(key);
+      }
+      return `${dir}/trashed-folder`;
+    },
     async rename(from, to) {
       const file = store.get(from);
       if (!file) throw new Error(`no such file: ${from}`);
@@ -64,7 +72,7 @@ function fakeDisk(initial: Record<string, { content: string; modified: number }>
     },
   };
 
-  return { deps, store, trashed };
+  return { deps, store, trashed, trashedFolders };
 }
 
 describe("slugifyTitle", () => {
@@ -161,6 +169,25 @@ describe("File backend", () => {
       { path: `${ROOT}/a.md`, dir: `${ROOT}/.vellink-trash` },
     ]);
     expect(backend.trashDir).toBe(`${ROOT}/.vellink-trash`);
+  });
+
+  it("trashFolder moves the whole subfolder into the workspace trash directory", async () => {
+    const disk = fakeDisk({
+      [`${ROOT}/notes/a.md`]: { content: "# A", modified: 1 },
+      [`${ROOT}/notes/deep/b.md`]: { content: "# B", modified: 2 },
+      [`${ROOT}/keep.md`]: { content: "# Keep", modified: 3 },
+    });
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+
+    await backend.trashFolder(`${ROOT}/notes`);
+
+    expect(disk.trashedFolders).toEqual([
+      { path: `${ROOT}/notes`, dir: `${ROOT}/.vellink-trash` },
+    ]);
+    // Files under the trashed folder are gone; siblings stay untouched
+    expect(disk.store.has(`${ROOT}/notes/a.md`)).toBe(false);
+    expect(disk.store.has(`${ROOT}/notes/deep/b.md`)).toBe(false);
+    expect(disk.store.has(`${ROOT}/keep.md`)).toBe(true);
   });
 
   it("listMeta lists metadata only, for incremental polling diffs", async () => {

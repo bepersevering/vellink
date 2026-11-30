@@ -15,6 +15,7 @@ pub fn run() {
             fs::fs_read_markdown,
             fs::fs_write_markdown,
             fs::fs_trash_markdown,
+            fs::fs_trash_folder,
             fs::fs_rename_markdown,
             fs::fs_watch_start,
             fs::fs_watch_stop,

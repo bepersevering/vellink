@@ -38,6 +38,8 @@ export interface FileBackendDeps {
   write(path: string, contents: string): Promise<FileEntry>;
   /** Move to the trash directory and return the new path. */
   trash(path: string, trashDir: string): Promise<string>;
+  /** Move a whole subdirectory into the trash directory and return the new path. */
+  trashFolder(path: string, trashDir: string): Promise<string>;
   /** Rename within the same directory (atomic move); should error if the target already exists. */
   rename(from: string, to: string): Promise<FileEntry>;
 }
@@ -60,6 +62,8 @@ export interface FileWorkspaceBackend extends WorkspaceBackend {
   pathForTitle(title: string, keep?: string): Promise<string>;
   /** Rename a file to `to` (same directory). */
   rename(from: string, to: string): Promise<void>;
+  /** Trash a whole subfolder of the workspace (folder-tree delete; recoverable via .vellink-trash). */
+  trashFolder(dir: string): Promise<void>;
   /** List metadata only, for external-change detection. */
   listMeta(): Promise<FileEntry[]>;
   read(id: string): Promise<string>;
@@ -217,6 +221,10 @@ export function createFileWorkspaceBackend(
     async remove(id) {
       await deps.trash(id, trashDir);
       reserved.delete(id);
+    },
+
+    async trashFolder(dir) {
+      await deps.trashFolder(dir, trashDir);
     },
 
     async listMeta() {

@@ -54,6 +54,9 @@ function fakeFiles(options: { fail?: boolean; sameName?: boolean } = {}) {
     async remove() {
       return undefined;
     },
+    async trashFolder() {
+      return undefined;
+    },
     async listMeta() {
       return [];
     },

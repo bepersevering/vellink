@@ -248,6 +248,66 @@ pub fn fs_trash_markdown(path: String, trash_dir: String) -> Result<String, Stri
     Ok(to_string_path(&destination))
 }
 
+/// Recursively copy a directory (fallback when a rename can't move across volumes).
+fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::create_dir_all(dst)?;
+    for item in fs::read_dir(src)?.flatten() {
+        let from = item.path();
+        let to = dst.join(item.file_name());
+        if item.file_type()?.is_dir() {
+            copy_dir_recursive(&from, &to)?;
+        } else {
+            fs::copy(&from, &to)?;
+        }
+    }
+    Ok(())
+}
+
+/// Move a whole subfolder of the workspace into the trash directory (folder-tree delete).
+///
+/// Same safety rules as `fs_trash_markdown`: the folder lands in `.vellink-trash/` (recoverable),
+/// never deleted outright. Hidden directories are refused so the app can never trash its own
+/// bookkeeping (`.vellink-trash` itself, `.vellink-assets`, …).
+#[tauri::command(rename_all = "snake_case")]
+pub fn fs_trash_folder(path: String, trash_dir: String) -> Result<String, String> {
+    let source = PathBuf::from(&path);
+    if !source.is_absolute() {
+        return Err(format!("path must be absolute: {path}"));
+    }
+    if !source.is_dir() {
+        return Err(format!("not a directory: {path}"));
+    }
+    let name = source
+        .file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_default();
+    if name.is_empty() || name.starts_with('.') {
+        return Err(format!("refusing to trash hidden directory: {path}"));
+    }
+    fs::create_dir_all(&trash_dir)
+        .map_err(|err| format!("failed to create trash directory: {err}"))?;
+
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_millis())
+        .unwrap_or(0);
+    let mut destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{name}"));
+    let mut index = 2;
+    while destination.exists() {
+        destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{index}-{name}"));
+        index += 1;
+    }
+
+    if fs::rename(&source, &destination).is_err() {
+        // Cross-volume move: rename fails, so copy everything then delete the original.
+        copy_dir_recursive(&source, &destination)
+            .map_err(|err| format!("failed to move to trash: {err}"))?;
+        fs::remove_dir_all(&source)
+            .map_err(|err| format!("failed to remove source after copy: {err}"))?;
+    }
+    Ok(to_string_path(&destination))
+}
+
 #[tauri::command]
 pub fn fs_rename_markdown(from: String, to: String) -> Result<FsEntry, String> {
     let source = markdown_path(&from)?;
@@ -630,6 +690,32 @@ mod tests {
         assert!(is_ignored(Path::new("/docs/.a.md.vellink.tmp")));
         assert!(is_ignored(Path::new("/docs/.hidden.md")));
         assert!(!is_ignored(Path::new("/docs/a.md")));
+    }
+
+    #[test]
+    fn trashes_folder_recursively_and_refuses_hidden_dirs() {
+        let root = temp_dir("fs-trash-folder");
+        let folder = root.join("notes");
+        fs::create_dir_all(folder.join("sub")).unwrap();
+        fs::write(folder.join("a.md"), "# a").unwrap();
+        fs::write(folder.join("sub").join("b.md"), "# b").unwrap();
+
+        let trash = to_string_path(&root.join(".vellink-trash"));
+        // Hidden directories are bookkeeping: never trashable
+        assert!(fs_trash_folder(to_string_path(&root.join(".vellink-trash")), trash.clone()).is_err());
+
+        let moved = fs_trash_folder(to_string_path(&folder), trash.clone()).unwrap();
+        assert!(Path::new(&moved).is_dir());
+        assert!(!folder.exists());
+        assert_eq!(fs::read_to_string(Path::new(&moved).join("a.md")).unwrap(), "# a");
+        assert_eq!(
+            fs::read_to_string(Path::new(&moved).join("sub").join("b.md")).unwrap(),
+            "# b"
+        );
+        // Relative paths are rejected
+        assert!(fs_trash_folder("notes".to_string(), trash).is_err());
+
+        let _ = fs::remove_dir_all(&root);
     }
 
     #[test]

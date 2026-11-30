@@ -2410,6 +2410,19 @@ body[data-t="dark"] .find-hit-on {
 .tree-row.dir-row:hover .dir-new {
   opacity: 1;
 }
+/* Folder delete follows the same two-step confirm look as doc delete. */
+.dir-del {
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.tree-row.dir-row:hover .dir-del,
+.tree-row.dir-row .dir-del.confirm {
+  opacity: 1;
+}
+.tree-row.dir-row.pending {
+  background: var(--danger-soft, rgba(220, 38, 38, 0.1));
+  color: var(--danger, #dc2626);
+}
 .tree-row.doc-row.over {
   outline: none;
 }

@@ -31,6 +31,8 @@ interface Props {
   onNewInFolder?: (dir: string) => void;
   /** 把文档移动到目标文件夹（绝对目录路径）；仅桌面树模式有值。 */
   onMoveDoc?: (id: string, targetDir: string) => void;
+  /** 删除整个文件夹（移入回收站）；仅桌面树模式有值。 */
+  onDeleteFolder?: (dir: string) => void;
 }
 
 function folderName(path: string): string {
@@ -60,8 +62,11 @@ export function FileDrawer({
   onRevealFolder,
   onNewInFolder,
   onMoveDoc,
+  onDeleteFolder,
 }: Props) {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  /** 两步确认中的文件夹（rel 路径）：与文档删除同一套防误触机制。 */
+  const [pendingDirDelete, setPendingDirDelete] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
   const dragIdRef = useRef<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
@@ -117,13 +122,16 @@ export function FileDrawer({
   };
 
   useEffect(() => {
-    if (!pendingDelete) return;
+    if (!pendingDelete && !pendingDirDelete) return;
     if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setPendingDelete(null), 3000);
+    timerRef.current = window.setTimeout(() => {
+      setPendingDelete(null);
+      setPendingDirDelete(null);
+    }, 3000);
     return () => {
       if (timerRef.current) window.clearTimeout(timerRef.current);
     };
-  }, [pendingDelete]);
+  }, [pendingDelete, pendingDirDelete]);
 
   const requestDelete = (id: string) => {
     if (pendingDelete === id) {
@@ -132,6 +140,16 @@ export function FileDrawer({
       return;
     }
     setPendingDelete(id);
+  };
+
+  /** 文件夹删除的两步确认：第一次点变红，3 秒内再点才真删。 */
+  const requestDirDelete = (rel: string, absDir: string) => {
+    if (pendingDirDelete === rel) {
+      setPendingDirDelete(null);
+      onDeleteFolder?.(absDir);
+      return;
+    }
+    setPendingDirDelete(rel);
   };
 
   return (
@@ -237,10 +255,11 @@ export function FileDrawer({
       const absDir = `${(workspaceDir ?? "").replace(/[\\/]+$/, "")}/${node.rel}`;
       const isCollapsed = collapsedDirs.has(node.rel);
       const dropKey = `dir:${node.rel}`;
+      const pending = pendingDirDelete === node.rel;
       return (
         <div key={`dir:${node.rel}`}>
           <div
-            className={`tree-row dir-row ${overId === dropKey ? "over" : ""}`}
+            className={`tree-row dir-row ${overId === dropKey ? "over" : ""} ${pending ? "pending" : ""}`}
             style={{ paddingLeft: `${12 + depth * 14}px` }}
             role="button"
             tabIndex={0}
@@ -256,7 +275,11 @@ export function FileDrawer({
               e.stopPropagation();
               moveTo(absDir);
             }}
-            onClick={() => toggleDir(node.rel)}
+            onClick={() => {
+              // 确认状态下点击行等于取消确认，不切换折叠
+              if (pendingDirDelete === node.rel) setPendingDirDelete(null);
+              else toggleDir(node.rel);
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -280,6 +303,19 @@ export function FileDrawer({
                 }}
               >
                 <Icon name="plus" />
+              </button>
+            )}
+            {onDeleteFolder && (
+              <button
+                className={`doc-del dir-del ${pending ? "confirm" : ""}`}
+                title={pending ? t("drawer.confirmDeleteFolder", { name: node.name }) : t("drawer.deleteFolder", { name: node.name })}
+                aria-label={pending ? t("drawer.confirmDeleteFolder", { name: node.name }) : t("drawer.deleteFolder", { name: node.name })}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  requestDirDelete(node.rel, absDir);
+                }}
+              >
+                <Icon name={pending ? "check" : "close"} />
               </button>
             )}
           </div>

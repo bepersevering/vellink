@@ -700,6 +700,54 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     [showToast],
   );
 
+  /**
+   * Trash a whole folder from the desktop file tree (two-step confirm in the drawer).
+   *
+   * Every open document inside the folder leaves the workspace the same way `deleteDoc`
+   * does (cancel pending writes first so nothing resurrects a trashed file). If the folder
+   * holds every document, a fresh one is created at the root first — the workspace always
+   * keeps at least one document, and the trashed content stays recoverable in
+   * `.vellink-trash/`.
+   */
+  const deleteFolder = useCallback(
+    async (dir: string) => {
+      const files = filesRef.current;
+      const workspace = workspaceRef.current;
+      if (!files || !workspace) return;
+      const norm = dir.replace(/[\\/]+$/, "");
+      if (norm === files.root.replace(/[\\/]+$/, "")) return;
+      const ids = docs
+        .map((doc) => doc.id)
+        .filter((id) => id.startsWith(`${norm}/`) || id.startsWith(`${norm}\\`));
+      if (ids.length === 0) return;
+      try {
+        // Folder holds every document: park a fresh one at the root first so the
+        // workspace never drops to zero (Workspace.remove refuses the last doc).
+        if (ids.length >= docs.length) {
+          const id = await files.newPath(t("doc.untitled"));
+          workspace.create(t("doc.untitled"), id);
+          seenCharsRef.current.set(id, 0);
+        }
+        for (const id of ids) {
+          renamerRef.current?.cancel(id);
+          autosaveRef.current?.cancel(id);
+        }
+        await Promise.all(ids.map((id) => autosaveRef.current?.settled(id)));
+        mutationRef.current += 1;
+        await files.trashFolder(dir);
+        for (const id of ids) {
+          workspace.remove(id);
+          revisionStoreRef.current?.removeDoc(id);
+          seenCharsRef.current.delete(id);
+        }
+        showToast(t("toast.folderDeleted"));
+      } catch (error) {
+        showToast(t("toast.folderDeleteFailed", { message: errorMessage(error) }));
+      }
+    },
+    [docs, showToast],
+  );
+
   /** Persist the current document as a reusable template. */
   const saveCurrentAsTemplate = useCallback(
     (name: string, source: string) => {
@@ -1618,6 +1666,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           workspaceDir={storage.root}
           onNewInFolder={(dir) => void createDoc(undefined, dir)}
           onMoveDoc={(id, dir) => void moveDoc(id, dir)}
+          onDeleteFolder={(dir) => void deleteFolder(dir)}
           onOpenFolder={() => void switchFolder()}
           onRevealFolder={() => void revealFolder()}
         />

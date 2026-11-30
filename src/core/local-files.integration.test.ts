@@ -53,6 +53,17 @@ function nodeDisk(): FileBackendDeps {
       await rename(path, target);
       return target;
     },
+    async trashFolder(path, trashDir) {
+      const { mkdir, cp } = await import("node:fs/promises");
+      await mkdir(trashDir, { recursive: true });
+      const target = join(trashDir, `${Date.now()}-${basename(path)}`);
+      await rename(path, target).catch(async () => {
+        // 跨卷 rename 失败时退化为复制后删除（与 Rust 端 fs_trash_folder 一致）
+        await cp(path, target, { recursive: true });
+        await rm(path, { recursive: true, force: true });
+      });
+      return target;
+    },
     async rename(from, to) {
       await rename(from, to);
       return entryOf(to);
