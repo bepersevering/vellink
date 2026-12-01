@@ -33,6 +33,26 @@ describe("Code tokenization", () => {
     expect(tokens.some((t) => t.kind === "string")).toBe(true);
   });
 
+  it("leaves an explicit plain-text fence completely uncoloured", () => {
+    for (const lang of ["text", "plain", "Plain"]) {
+      const tokens = tokenize('const x = "a" // note', lang);
+      expect(tokens).toEqual([{ kind: "plain", text: 'const x = "a" // note' }]);
+    }
+    expect(tokenize("", "text")).toEqual([]);
+  });
+
+  it("uses the language's own keyword table instead of one global union", () => {
+    const js = tokenize("const x = def", "js");
+    expect(js.filter((t) => t.kind === "keyword").map((t) => t.text)).toEqual(["const"]);
+
+    const py = tokenize("def f():\n  const = 1", "py");
+    const words = py.filter((t) => t.kind === "keyword").map((t) => t.text);
+    expect(words).toEqual(["def"]);
+
+    // Aliases must resolve to the same family (`ts` → TypeScript, `rs` → Rust)
+    expect(tokenize("fn main", "rs").some((t) => t.kind === "keyword" && t.text === "fn")).toBe(true);
+  });
+
   it("doesn't end a string early on an escaped quote", () => {
     const tokens = tokenize('"a\\"b" + 1', "js");
     expect(tokens.find((t) => t.kind === "string")?.text).toBe('"a\\"b"');

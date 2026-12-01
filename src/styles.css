@@ -3205,3 +3205,112 @@ body[data-t="dark"] .find-hit-on {
   background: var(--border);
   margin: 0 3px;
 }
+
+/* --------------------------- Code block language (G8) --------------------------- */
+/* Chip pinned to the block's top-right corner; menu opens leftwards so it never
+   pushes past the right edge of the writing column. */
+.code-lang {
+  position: fixed;
+  z-index: 26;
+  transform: translateX(-100%);
+  font-family: var(--font-ui);
+}
+.code-lang-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-hint);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+.code-lang-chip:hover,
+.code-lang-chip.on {
+  opacity: 1;
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.code-lang-menu {
+  position: absolute;
+  top: 27px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 248px;
+  padding: 7px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  /* A touch warmer than the page so the card reads as a layer even on white */
+  background: var(--bg);
+  box-shadow: 0 18px 44px rgb(20 20 30 / 16%), 0 2px 8px rgb(20 20 30 / 7%);
+}
+.code-lang-search {
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg-sub);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  outline: none;
+}
+.code-lang-search:focus {
+  border-color: var(--violet);
+}
+.code-lang-list {
+  display: flex;
+  flex-direction: column;
+  /* 10 rows of 26px: the list always ends on a whole row instead of a clipped one */
+  max-height: 260px;
+  overflow-y: auto;
+}
+.code-lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.code-lang-row.active {
+  background: var(--bg-sub);
+}
+.code-lang-row.current {
+  color: var(--violet);
+  font-weight: 600;
+}
+.code-lang-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.code-lang-id {
+  flex: none;
+  color: var(--text-hint);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.code-lang-empty {
+  padding: 10px 8px;
+  color: var(--text-hint);
+  font-size: 12px;
+}

@@ -32,7 +32,9 @@ import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { moveTableCell } from "../core/view/table-move";
 import { columnAlign, inTable, tableCommand, type TableAction, type TableAlign } from "../core/view/table-edit";
+import { codeBlockAt, setCodeBlockLang } from "../core/view/code-lang-edit";
 import { TableToolbar } from "./TableToolbar";
+import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
 import { t } from "../i18n";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
@@ -210,6 +212,29 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     active: false,
     align: null,
   });
+  /**
+   * 代码块语言选择器（G8）：命中的代码块位置、当前语言、以及它在屏幕上的位置。
+   * 位置用视口坐标（chip 是 fixed），随滚动重算——正文滚动发生在 .editor 内部，
+   * 嵌套绝对定位反而要处理两个坐标系。
+   */
+  const [codeState, setCodeState] = useState<{
+    pos: number;
+    lang: string;
+    anchor: CodeAnchor;
+  } | null>(null);
+  const codeStateRef = useRef<typeof codeState>(null);
+  const [codeOpen, setCodeOpen] = useState(false);
+  /**
+   * 菜单是否展开（ref 同步镜像）。展开期间冻结 chip 的目标块：鼠标移进菜单会让
+   * 编辑器收到 mouseleave，若照常重算就会把 chip 的目标清掉、菜单当场消失。
+   */
+  const codeOpenRef = useRef(false);
+  const setCodeMenu = useCallback((open: boolean) => {
+    codeOpenRef.current = open;
+    setCodeOpen(open);
+  }, []);
+  /** 鼠标悬停的代码块位置（优先于光标，方便直接点另一个块的语言）。 */
+  const hoverCodePosRef = useRef<number | null>(null);
   const sourceEditorRef = useRef<SourceEditorHandle>(null);
   const viewRef = useRef<EditorView | null>(null);
   const bridgeRef = useRef<ViewBridge | null>(null);
@@ -801,6 +826,81 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     );
   }, []);
 
+  /** 代码块在视口里的矩形；完全滚出编辑区时返回 null（chip 跟着隐藏）。 */
+  const measureCodeAnchor = useCallback((view: EditorView, pos: number): CodeAnchor | null => {
+    const dom = view.nodeDOM(pos);
+    if (!(dom instanceof HTMLElement)) return null;
+    const box = dom.getBoundingClientRect();
+    const scroller = hostRef.current?.closest(".editor");
+    const frame = scroller instanceof HTMLElement ? scroller.getBoundingClientRect() : null;
+    if (frame && (box.bottom < frame.top + 4 || box.top > frame.bottom - 4)) return null;
+    return {
+      top: Math.round(Math.max(box.top, frame?.top ?? 0) + 6),
+      // 贴着代码块右内边缘，并夹在可视区内，避免横向滚动后 chip 飘出窗口
+      right: Math.round(Math.min(box.right, frame?.right ?? window.innerWidth) - 6),
+      bottom: Math.round(box.bottom),
+    };
+  }, []);
+
+  /**
+   * 重新计算「当前该显示哪个代码块的语言 chip」。
+   *
+   * 优先看鼠标悬停的块（想改另一个块的语言时不必先点进去），否则看光标所在的块。
+   * 内容与位置都没变时不 setState，避免每次按键/滚动都重渲染。
+   */
+  const refreshCodeBar = useCallback(
+    (state: EditorState, view: EditorView) => {
+      // 菜单展开时 chip 与菜单都不动：滚动/悬停变化不该把正在选语言的浮层抽走
+      if (codeOpenRef.current) return;
+      const clear = () => {
+        if (!codeStateRef.current) return;
+        codeStateRef.current = null;
+        setCodeState(null);
+      };
+      const hover = hoverCodePosRef.current;
+      let pos: number | null = null;
+      if (hover !== null && state.doc.nodeAt(hover)?.type.name === "codeBlock") pos = hover;
+      else {
+        const caret = codeBlockAt(state);
+        if (caret) pos = caret.pos;
+      }
+      if (pos === null) return clear();
+
+      const node = state.doc.nodeAt(pos);
+      if (!node || node.type.name !== "codeBlock") return clear();
+      const anchor = measureCodeAnchor(view, pos);
+      if (!anchor) return clear();
+
+      const lang = String(node.attrs.lang ?? "");
+      const prev = codeStateRef.current;
+      if (
+        prev &&
+        prev.pos === pos &&
+        prev.lang === lang &&
+        prev.anchor.top === anchor.top &&
+        prev.anchor.right === anchor.right
+      ) {
+        return;
+      }
+      const next = { pos, lang, anchor };
+      codeStateRef.current = next;
+      setCodeState(next);
+    },
+    [measureCodeAnchor],
+  );
+
+  /** 选中语言：写回围栏属性，高亮插件随后重建装饰，光标交还编辑器。 */
+  const pickCodeLang = useCallback((lang: string) => {
+    const view = viewRef.current;
+    const target = codeStateRef.current;
+    if (!view || !target) return;
+    // 先解除「菜单冻结」：dispatch 引发的 refreshCodeBar 只在未展开时才更新 chip
+    codeOpenRef.current = false;
+    setCodeOpen(false);
+    setCodeBlockLang(target.pos, lang)(view.state, view.dispatch);
+    view.focus();
+  }, []);
+
   const runTableAction = useCallback((action: TableAction) => {
     const view = viewRef.current;
     if (!view) return;
@@ -863,6 +963,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         // 公式和代码高亮只改 DOM、不改 PM 文档；无条件调用保证外部回灌
         // （fromSourceRef 分支之前）和首次挂载也能着色。两个函数都幂等。
         syncTableState(next);
+        refreshCodeBar(next, view);
         renderMath(host);
         renderFrontmatterCards(host);
         void renderExtensionBlocks(host);
@@ -877,6 +978,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     });
     viewRef.current = view;
     syncTableState(state);
+    refreshCodeBar(state, view);
     renderMath(host);
     renderFrontmatterCards(host);
     void renderExtensionBlocks(host);
@@ -909,6 +1011,48 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     host.addEventListener("compositionstart", onCompositionStart);
     host.addEventListener("compositionend", onCompositionEnd);
 
+    // 代码块语言 chip 的跟随：悬停切换目标块，滚动重算屏幕坐标。
+    // 一次 rAF 合并连续事件，避免 mousemove 每帧都算一遍几何。
+    let codeRaf = 0;
+    const scheduleCodeRefresh = () => {
+      if (codeRaf) return;
+      codeRaf = window.requestAnimationFrame(() => {
+        codeRaf = 0;
+        const v = viewRef.current;
+        if (v) refreshCodeBar(v.state, v);
+      });
+    };
+    const onCodeHover = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const pre = target?.closest?.("pre");
+      if (!pre || !host.contains(pre)) {
+        if (hoverCodePosRef.current === null) return;
+        hoverCodePosRef.current = null;
+        scheduleCodeRefresh();
+        return;
+      }
+      let pos: number;
+      try {
+        // posAtDOM 给的是内容起点（块位置 + 1）
+        pos = view.posAtDOM(pre, 0) - 1;
+      } catch {
+        return;
+      }
+      if (hoverCodePosRef.current === pos) return;
+      hoverCodePosRef.current = pos;
+      scheduleCodeRefresh();
+    };
+    const onCodeHoverEnd = () => {
+      if (hoverCodePosRef.current === null) return;
+      hoverCodePosRef.current = null;
+      scheduleCodeRefresh();
+    };
+    const codeScroller = host.closest(".editor");
+    host.addEventListener("mousemove", onCodeHover);
+    host.addEventListener("mouseleave", onCodeHoverEnd);
+    codeScroller?.addEventListener("scroll", scheduleCodeRefresh, { passive: true });
+    window.addEventListener("resize", scheduleCodeRefresh);
+
     const initial = bridge.fromPM(state, false);
     cursorRef.current = initial.cursor;
     setSource(initial.source);
@@ -936,6 +1080,12 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       host.removeEventListener("click", onCardClick);
       host.removeEventListener("compositionstart", onCompositionStart);
       host.removeEventListener("compositionend", onCompositionEnd);
+      host.removeEventListener("mousemove", onCodeHover);
+      host.removeEventListener("mouseleave", onCodeHoverEnd);
+      codeScroller?.removeEventListener("scroll", scheduleCodeRefresh);
+      window.removeEventListener("resize", scheduleCodeRefresh);
+      if (codeRaf) window.cancelAnimationFrame(codeRaf);
+      hoverCodePosRef.current = null;
       view.destroy();
       viewRef.current = null;
       bridgeRef.current = null;
@@ -945,6 +1095,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   // 切换视图时把光标带到另一侧：同一份映射，不重新解析、不重排文档。
   useEffect(() => {
     if (mode === "source") {
+      // 切到源码视图时语言菜单没有意义（chip 靠 WYSIWYG 的块位置定位），顺手收起
+      if (codeOpenRef.current) {
+        codeOpenRef.current = false;
+        setCodeOpen(false);
+      }
       sourceEditorRef.current?.focusAt(cursorRef.current.source);
       return;
     }
@@ -1013,6 +1168,14 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         visible={mode === "wysiwyg" && tableState.active}
         align={tableState.align}
         onAction={runTableAction}
+      />
+      <CodeLangPicker
+        anchor={mode === "wysiwyg" ? codeState?.anchor ?? null : null}
+        lang={codeState?.lang ?? ""}
+        open={codeOpen && Boolean(codeState)}
+        onToggle={() => setCodeMenu(!codeOpenRef.current)}
+        onPick={pickCodeLang}
+        onClose={() => setCodeMenu(false)}
       />
       <div className="editor" id="editor">
         <div
