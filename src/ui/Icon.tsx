@@ -30,7 +30,8 @@ export type IconName =
   | "dwn"
   | "trash"
   | "minus"
-  | "fit";
+  | "fit"
+  | "pin";
 
 export function Icon({
   name,
@@ -149,6 +150,9 @@ export function IconSprite() {
       </symbol>
       <symbol id="i-fit" viewBox="0 0 24 24">
         <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path d="M9 3h6M10 3v6.5L7 13h10l-3-3.5V3M12 13v8" />
       </symbol>
     </svg>
   );

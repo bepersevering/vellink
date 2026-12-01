@@ -141,6 +141,9 @@ Six contribution points are declared: commands, menus, views, block renderers, s
 | M6.29 | Mermaid diagrams | ` ```mermaid ` blocks render as SVG, covering flowcharts, sequences and Gantt; mermaid is dynamically imported on demand and syntax errors show the reason. HTML / PDF exports keep a readable source block. ([checklist](./功能差距清单.md), Chinese) |
 | M6.30 | Typography details | Settings toggle for heading numbers (CSS counters, display only); images accept `![alt](url =300x200 "title")` with size and tooltip, exported as width/height attributes. ([checklist](./功能差距清单.md), Chinese) |
 | M6.31 | Image path base | Settings accept an export image base path; relative image URLs get prefixed in HTML export for static blogs, while external/data/anchor URLs stay untouched. ([checklist](./功能差距清单.md), Chinese) |
+| M6.32 | Code block language picker | A chip on the block's top-right corner (shown when the caret is inside or the pointer hovers); its menu lists 52 fence languages with search plus a custom escape hatch. Highlighting switched from one global keyword union to per-family tables, so `const` no longer lights up in a Python block; explicit `text` fences render plain. ([checklist](./功能差距清单.md), Chinese) |
+| M6.33 | Image lightbox | Clicking an image opens a full-screen preview with a 9-stop zoom ladder, drag-to-pan once zoomed, wrapped left/right cycling through the document's images, and Esc to close — all without touching the editor's selection or scroll position. ([checklist](./功能差距清单.md), Chinese) |
+| M6.34 | Document tabs | A tab strip above the editor: drag to reorder, pin to keep at the front, close (middle click works too), unsaved dot per tab. Each document remembers its own caret and scroll offset, and the strip is restored on restart from localStorage. Single-file mode hides the strip. ([checklist](./功能差距清单.md), Chinese) |
 | M6 | 10-user beta polish → public release | In progress |
 
 ## Design Principles

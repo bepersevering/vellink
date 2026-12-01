@@ -84,6 +84,9 @@ export interface EditorHandle {
   /** 打开查找替换浮层（⌘F）；已有选区时以选区为初始查询。 */
   openFind(): void;
   closeFind(): void;
+  /** 编辑区滚动位置：切换文档标签时保存/恢复阅读位置（G10）。 */
+  scrollTop(): number;
+  setScrollTop(value: number): void;
 }
 
 /**
@@ -756,6 +759,20 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       },
       openFind,
       closeFind,
+      scrollTop: () => {
+        const scroller = hostRef.current?.closest(".editor");
+        return scroller instanceof HTMLElement ? scroller.scrollTop : 0;
+      },
+      setScrollTop: (value: number) => {
+        const scroller = hostRef.current?.closest(".editor");
+        if (!(scroller instanceof HTMLElement)) return;
+        const apply = () => {
+          scroller.scrollTop = Math.max(0, value);
+        };
+        apply();
+        // seek() 会顺带 scrollIntoView，下一帧再压一次，位置才不会被拉回去
+        window.requestAnimationFrame(apply);
+      },
     }),
     [openFind, closeFind, sourceSelectionRange],
   );

@@ -3460,3 +3460,131 @@ body[data-t="dark"] .find-hit-on {
 .lightbox-nav.prev svg {
   transform: rotate(180deg);
 }
+
+/* ------------------------------ Document tabs (G10) ------------------------------ */
+.editor-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.doc-tabbar {
+  display: flex;
+  flex: none;
+  align-items: stretch;
+  gap: 2px;
+  height: 34px;
+  padding: 0 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: var(--bg-sub);
+  border-bottom: 1px solid var(--border);
+  scrollbar-width: none;
+}
+.doc-tabbar::-webkit-scrollbar {
+  height: 0;
+}
+.doc-tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 1px;
+  min-width: 92px;
+  max-width: 210px;
+  padding: 0 2px 0 9px;
+  border-radius: 7px 7px 0 0;
+  color: var(--text-sub);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  cursor: default;
+  transition: background 120ms ease, color 120ms ease;
+}
+.doc-tab:hover {
+  background: color-mix(in srgb, var(--bg) 60%, transparent);
+  color: var(--text);
+}
+.doc-tab.on {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--border), 0 -2px 0 0 var(--accent) inset;
+}
+.doc-tab.dragging {
+  opacity: 0.45;
+}
+.doc-tab.drop-before::before,
+.doc-tab.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.doc-tab.drop-before::before {
+  left: -1px;
+}
+.doc-tab.drop-after::after {
+  right: -1px;
+}
+.doc-tab-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.doc-tab-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-tab-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.doc-tab-act {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-hint);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 120ms ease, background 120ms ease;
+}
+.doc-tab:hover .doc-tab-act,
+.doc-tab.on .doc-tab-act,
+.doc-tab.pinned .doc-tab-act.on {
+  opacity: 1;
+}
+.doc-tab-act:hover {
+  background: var(--bg-active);
+  color: var(--text);
+}
+.doc-tab-act.on {
+  color: var(--accent);
+}
+.doc-tab-act svg {
+  width: 12px;
+  height: 12px;
+}

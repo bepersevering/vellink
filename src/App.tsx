@@ -12,6 +12,20 @@ import { buildOutline, type OutlineEntry } from "./core/outline";
 import { fallbackDocument, seedDocuments } from "./core/seed";
 import { Workspace, type DocSummary, type ExternalFile } from "./core/workspace";
 import {
+  EMPTY_TABS,
+  closeTab,
+  moveTab,
+  nextActiveAfterClose,
+  openTab,
+  parseTabs,
+  reconcileTabs,
+  rekeyTab,
+  serializeTabs,
+  togglePin,
+  type TabsState,
+} from "./core/tabs";
+import { TabBar, type TabItem } from "./ui/TabBar";
+import {
   openSingleFile,
   resolveWorkspaceEnv,
   switchToFolderRoot,
@@ -125,6 +139,17 @@ export interface RecentEntry {
   at: number;
 }
 
+/** Open tabs (order + pins + active) survive restarts — G10. */
+const TABS_KEY = "vellink:tabs:v1";
+
+function readStoredTabs(): string | null {
+  try {
+    return window.localStorage.getItem(TABS_KEY);
+  } catch {
+    return null;
+  }
+}
+
 const RECENTS_KEY = "vellink:recents:v1";
 const RECENTS_LIMIT = 8;
 
@@ -164,6 +189,9 @@ export default function App() {
     source: 0,
     sourceText: "",
   });
+  /** Latest stats for callbacks that must not be rebuilt on every keystroke (tab sessions). */
+  const statsRef = useRef(stats);
+  statsRef.current = stats;
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Bumped when a built-in renderer's settings change so the editor refreshes its diagrams. */
@@ -215,6 +243,18 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [docs, setDocs] = useState<DocSummary[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
+  /**
+   * Open-document tabs (G10). `tabsRef` mirrors the state so callbacks that must not be
+   * rebuilt on every open/close (select, close, rename) can read the latest order.
+   */
+  const [tabs, setTabs] = useState<TabsState>(EMPTY_TABS);
+  const tabsRef = useRef<TabsState>(tabs);
+  tabsRef.current = tabs;
+  /**
+   * Per-document reading position (G10). Switching tabs rebuilds the editor, so the caret
+   * and the scroll offset would otherwise reset to the top of the document every time.
+   */
+  const sessionsRef = useRef<Map<string, { source: number; scroll: number }>>(new Map());
   const [active, setActive] = useState<{ id: string; store: DocumentStore } | null>(null);
   const [outline, setOutline] = useState<OutlineEntry[]>([]);
   const [saveStates, setSaveStates] = useState<Record<string, SaveState>>({});
@@ -403,6 +443,13 @@ export default function App() {
           afterRename: (from, to) => {
             // File-backed ids are paths: move the document's revision history with it.
             revisionStoreRef.current?.rekey(from, to);
+            // …and its tab, or the note would vanish from the strip and pop back at the end
+            setTabs((prev) => rekeyTab(prev, from, to));
+            const session = sessionsRef.current.get(from);
+            if (session) {
+              sessionsRef.current.delete(from);
+              sessionsRef.current.set(to, session);
+            }
             // Keep the goal baseline so post-rename saves don't count pre-rename text again.
             const seen = seenCharsRef.current.get(from);
             if (seen !== undefined) {
@@ -415,9 +462,29 @@ export default function App() {
         });
       }
 
+      // Restore the tabs from last session: drop documents that no longer exist and
+      // bring the active one back into the strip, then re-activate it before the
+      // subscription starts so the first render already shows the right document.
+      const storedTabs = parseTabs(readStoredTabs());
+      // Re-activate first: `reconcileTabs` pulls the workspace's *current* document in,
+      // and the constructor's default (the first loaded file) is not what the user left open.
+      if (storedTabs.activeId && workspace.get(storedTabs.activeId)) {
+        workspace.setActive(storedTabs.activeId);
+      }
+      setTabs(
+        reconcileTabs(
+          { ids: storedTabs.ids, pinned: storedTabs.pinned },
+          (id) => workspace.get(id) !== undefined,
+          workspace.activeId,
+        ),
+      );
+
       const sync = () => {
-        setDocs(workspace.summaries());
+        const nextDocs = workspace.summaries();
+        setDocs(nextDocs);
         setActiveId(workspace.activeId);
+        const known = new Set(nextDocs.map((doc) => doc.id));
+        setTabs((prev) => reconcileTabs(prev, (id) => known.has(id), workspace.activeId));
       };
       sync();
       unsubscribe = workspace.subscribe(sync);
@@ -456,6 +523,16 @@ export default function App() {
       if (doc) autosave.schedule(doc);
     }
   }, [docs]);
+
+  // Tab strip persistence: order, pins and the active document survive a restart.
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      window.localStorage.setItem(TABS_KEY, serializeTabs(tabs, activeId));
+    } catch {
+      /* private mode / quota — the session still works, it just will not restore */
+    }
+  }, [tabs, activeId, ready]);
 
   // Disk changes: filesystem events first; 30-second polling is a fallback (network drives / lost events)
   useEffect(() => {
@@ -1375,30 +1452,75 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     };
   }, [printSheet, showToast]);
 
-  const selectDoc = useCallback((id: string) => {
-    const workspace = workspaceRef.current;
-    if (!workspace) return;
-    workspace.setActive(id);
+  /** Snapshot the caret/scroll of the document we are leaving. */
+  const saveSession = useCallback((id: string | null) => {
+    if (!id) return;
+    sessionsRef.current.set(id, {
+      source: statsRef.current.source,
+      scroll: editorRef.current?.scrollTop() ?? 0,
+    });
   }, []);
+
+  /** Library-wide search hit / tab switch target: seek after the next mount. */
+  const pendingSeekRef = useRef<{
+    id: string;
+    offset: number;
+    length: number;
+    /** Restore the scroll position too (tab switching); search hits omit it. */
+    scroll?: number;
+  } | null>(null);
+  const seekTokenRef = useRef(0);
+
+  /** Open a document (adding a tab) and restore its last position. */
+  const goToDoc = useCallback(
+    (id: string) => {
+      const workspace = workspaceRef.current;
+      if (!workspace) return;
+      setTabs((prev) => openTab(prev, id));
+      if (workspace.activeId === id) return;
+      saveSession(workspace.activeId);
+      const session = sessionsRef.current.get(id);
+      if (session) {
+        pendingSeekRef.current = { id, offset: session.source, length: 0, scroll: session.scroll };
+      }
+      workspace.setActive(id);
+    },
+    [saveSession],
+  );
+
+  const selectDoc = goToDoc;
+
+  /** Close a tab. The document, its autosave and its file stay untouched. */
+  const closeDoc = useCallback(
+    (id: string) => {
+      const workspace = workspaceRef.current;
+      const current = tabsRef.current;
+      if (!workspace || current.pinned.includes(id)) return;
+      const nextActive = nextActiveAfterClose(current, id, workspace.activeId);
+      setTabs(closeTab(current, id));
+      if (nextActive && nextActive !== workspace.activeId) goToDoc(nextActive);
+    },
+    [goToDoc],
+  );
 
   const jumpTo = useCallback((offset: number) => {
     editorRef.current?.seek(offset);
   }, []);
 
-  /** Library-wide search hit: switch to that document and jump to the source offset. */
-  const pendingSeekRef = useRef<{ id: string; offset: number; length: number } | null>(null);
-  const seekTokenRef = useRef(0);
-
-  const openNoteHit = useCallback((id: string, offset: number, length: number) => {
-    const workspace = workspaceRef.current;
-    if (!workspace) return;
-    if (workspace.activeId === id) {
-      editorRef.current?.seek(offset, length);
-      return;
-    }
-    pendingSeekRef.current = { id, offset, length };
-    workspace.setActive(id);
-  }, []);
+  const openNoteHit = useCallback(
+    (id: string, offset: number, length: number) => {
+      const workspace = workspaceRef.current;
+      if (!workspace) return;
+      if (workspace.activeId === id) {
+        editorRef.current?.seek(offset, length);
+        return;
+      }
+      goToDoc(id);
+      // goToDoc may have queued a session restore; the explicit hit wins
+      pendingSeekRef.current = { id, offset, length };
+    },
+    [goToDoc],
+  );
 
   // Switching documents rebuilds the editor: wait until it mounts the new store before seeking; don't rely on a single rAF
   useEffect(() => {
@@ -1410,7 +1532,12 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     const trySeek = () => {
       if (token !== seekTokenRef.current) return;
       attempts += 1;
-      if (editorRef.current?.seek(pending.offset, pending.length)) return;
+      if (editorRef.current?.seek(pending.offset, pending.length)) {
+        if (typeof pending.scroll === "number") {
+          editorRef.current?.setScrollTop(pending.scroll);
+        }
+        return;
+      }
       if (attempts < 12) window.setTimeout(trySeek, 40);
     };
     const timer = window.setTimeout(trySeek, 40);
@@ -1709,6 +1836,17 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
 
   /* ------------------------------ Render ------------------------------ */
 
+  /** Tab strip items: the open order from core/tabs, resolved against the live documents. */
+  const tabItems = useMemo<TabItem[]>(() => {
+    const byId = new Map(docs.map((doc) => [doc.id, doc]));
+    const pinned = new Set(tabs.pinned);
+    return tabs.ids.flatMap((id) => {
+      const doc = byId.get(id);
+      if (!doc) return [];
+      return [{ id: doc.id, title: doc.title, dirty: doc.dirty, pinned: pinned.has(doc.id) }];
+    });
+  }, [tabs, docs]);
+
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const activeDoc = activeId ? workspaceRef.current?.get(activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
@@ -1800,23 +1938,36 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onPickTag={setTagFilter}
         />
 
-        <Editor
-          key={activeSummary?.uid ?? "empty"}
-          ref={editorRef}
-          store={active && active.id === activeId ? active.store : null}
-          docId={activeId ?? ""}
-          docUid={activeSummary?.uid ?? ""}
-          docName={docTitle}
-          mode={editorMode}
-          onStats={handleStats}
-          typewriter={settings.typewriter}
-          focusLines={settings.focusLines}
-          settingsVersion={rendererVersion}
-          onNotify={showToast}
-          onImages={(files) => void handleImages(files)}
-          onEditProperties={() => setPropsOpen(true)}
-          spellcheck={settings.spellcheck}
-        />
+        <div className="editor-column">
+          {/* Single-file mode shows exactly one document: a tab strip would be noise */}
+          {!storage.singleFile && (
+            <TabBar
+              tabs={tabItems}
+              activeId={activeId}
+              onSelect={selectDoc}
+              onClose={closeDoc}
+              onTogglePin={(id) => setTabs((prev) => togglePin(prev, id))}
+              onMove={(from, to) => setTabs((prev) => moveTab(prev, from, to))}
+            />
+          )}
+          <Editor
+            key={activeSummary?.uid ?? "empty"}
+            ref={editorRef}
+            store={active && active.id === activeId ? active.store : null}
+            docId={activeId ?? ""}
+            docUid={activeSummary?.uid ?? ""}
+            docName={docTitle}
+            mode={editorMode}
+            onStats={handleStats}
+            typewriter={settings.typewriter}
+            focusLines={settings.focusLines}
+            settingsVersion={rendererVersion}
+            onNotify={showToast}
+            onImages={(files) => void handleImages(files)}
+            onEditProperties={() => setPropsOpen(true)}
+            spellcheck={settings.spellcheck}
+          />
+        </div>
 
         <SideDrawer
           tab={activeTab}
