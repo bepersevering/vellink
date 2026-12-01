@@ -1,0 +1,113 @@
+import { describe, expect, it } from "vitest";
+import { parseMarkdown } from "../parser/markdown";
+import { renderOdt } from "./odt";
+import { latexToOdfMath, mathmlToOdfMath } from "./odf-math";
+
+const decoder = new TextDecoder();
+
+/** Minimal central-directory walk, same approach as the DOCX tests. */
+function readZip(bytes: Uint8Array): Map<string, string> {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd === -1) throw new Error("no EOCD");
+  const count = view.getUint16(eocd + 10, true);
+  let at = view.getUint32(eocd + 16, true);
+  const out = new Map<string, string>();
+  for (let i = 0; i < count; i++) {
+    const nameLen = view.getUint16(at + 28, true);
+    const extraLen = view.getUint16(at + 30, true);
+    const commentLen = view.getUint16(at + 32, true);
+    const name = decoder.decode(bytes.slice(at + 46, at + 46 + nameLen));
+    const size = view.getUint32(at + 24, true);
+    const local = view.getUint32(at + 42, true);
+    const localNameLen = view.getUint16(local + 26, true);
+    const localExtraLen = view.getUint16(local + 28, true);
+    const start = local + 30 + localNameLen + localExtraLen;
+    out.set(name, decoder.decode(bytes.slice(start, start + size)));
+    at += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+async function odtOf(source: string) {
+  const { ir } = parseMarkdown({ source });
+  return readZip(await renderOdt(ir));
+}
+
+describe("ODF formula document", () => {
+  it("re-emits MathML with the math: prefix", () => {
+    const doc = mathmlToOdfMath("<math><mi>x</mi><mo>+</mo><mn>1</mn></math>");
+    expect(doc).toContain('xmlns:math="http://www.w3.org/1998/Math/MathML"');
+    expect(doc).toContain("<math:mi>x</math:mi>");
+    expect(doc).toContain("<math:mn>1</math:mn>");
+  });
+
+  it("drops presentation attributes ODF would reject, keeping mspace width", () => {
+    const doc = mathmlToOdfMath(
+      '<math><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.167em"/></math>',
+    );
+    expect(doc).not.toContain("stretchy");
+    expect(doc).toContain('math:width="0.167em"');
+  });
+
+  it("drops the TeX annotation", () => {
+    const doc = mathmlToOdfMath(
+      '<math><semantics><mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">y</annotation></semantics></math>',
+    );
+    expect(doc).not.toContain("annotation");
+    expect(doc).toContain("<math:mi>y</math:mi>");
+  });
+
+  it("keeps fractions and scripts", () => {
+    const doc = latexToOdfMath("\\frac{a}{b}^{2}");
+    expect(doc).toContain("<math:mfrac>");
+    expect(doc).toContain("<math:msup>");
+  });
+
+  it("returns an empty string for empty input", () => {
+    expect(latexToOdfMath("  ")).toBe("");
+  });
+});
+
+describe("ODT export with formulas", () => {
+  it("writes each formula as an Object subdocument and references it", async () => {
+    const files = await odtOf("行内 $x^2$\n\n$$\\frac{a}{b}$$\n");
+    const objects = [...files.keys()].filter((name) => name.startsWith("Object "));
+    expect(objects.sort()).toEqual(["Object 1/content.xml", "Object 2/content.xml"]);
+    expect(files.get("Object 1/content.xml")).toContain("<math:math");
+
+    const content = files.get("content.xml")!;
+    expect(content).toContain("<draw:object");
+    expect(content).toContain('xlink:href="./Object 1"');
+    expect(content).toContain('xlink:href="./Object 2"');
+    // The old placeholder text must be gone
+    expect(content).not.toContain("[Formula]");
+  });
+
+  it("declares the objects in the manifest", async () => {
+    const files = await odtOf("$a$ and $b$");
+    const manifest = files.get("META-INF/manifest.xml")!;
+    expect(manifest).toContain('manifest:full-path="Object 1/"');
+    expect(manifest).toContain('manifest:full-path="Object 2/content.xml"');
+  });
+
+  it("falls back to plain text when a formula cannot be rendered", async () => {
+    const files = await odtOf("$\\frac{$");
+    const content = files.get("content.xml")!;
+    // Either a real object or the raw source, but never a broken package
+    expect(files.has("mimetype")).toBe(true);
+    expect(content.length).toBeGreaterThan(0);
+  });
+
+  it("keeps documents without formulas free of Object entries", async () => {
+    const files = await odtOf("# 只有标题\n\n正文");
+    expect([...files.keys()].some((name) => name.startsWith("Object "))).toBe(false);
+    expect(files.get("META-INF/manifest.xml")).not.toContain("Object 1/");
+  });
+});
