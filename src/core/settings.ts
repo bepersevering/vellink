@@ -41,6 +41,10 @@ export interface Settings {
   dailyGoal: number;
   /** PlantUML server base URL; empty means the public server (see plantuml-view). */
   plantUmlServer: string;
+  /** Smart punctuation while typing: -- → —, ... → …, straight quotes → curly. */
+  smartPunctuation: boolean;
+  /** Browser spellcheck in the WYSIWYG view (the source view stays clean on purpose). */
+  spellcheck: boolean;
 }
 
 export const LIMITS = {
@@ -66,6 +70,8 @@ export const DEFAULT_SETTINGS: Settings = {
   imageHost: { ...DEFAULT_IMAGE_HOST },
   dailyGoal: LIMITS.dailyGoal.default,
   plantUmlServer: "",
+  smartPunctuation: false,
+  spellcheck: true,
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -124,6 +130,8 @@ export function normalizeSettings(raw: unknown): Settings {
     imageHost: normalizeImageHost(input.imageHost),
     dailyGoal: clampNumber(input.dailyGoal, LIMITS.dailyGoal.min, LIMITS.dailyGoal.max, DEFAULT_SETTINGS.dailyGoal),
     plantUmlServer: typeof input.plantUmlServer === "string" ? input.plantUmlServer.slice(0, 500) : "",
+    smartPunctuation: Boolean(input.smartPunctuation),
+    spellcheck: input.spellcheck === undefined ? DEFAULT_SETTINGS.spellcheck : Boolean(input.spellcheck),
   };
 }
 

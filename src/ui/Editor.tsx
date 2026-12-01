@@ -108,6 +108,8 @@ interface Props {
   onNotify?: (message: string) => void;
   /** 打开文档属性面板（点击 frontmatter 卡片）。 */
   onEditProperties?: () => void;
+  /** 浏览器拼写检查（仅富文本视图；源码视图故意不启用）。 */
+  spellcheck?: boolean;
   /** 粘进来 / 拖进来的图片，由 App 决定落盘方式，再回调本组件插入。 */
   onImages?: (files: File[]) => void;
   /** 打字机模式：当前行保持在窗口垂直中央。 */
@@ -194,6 +196,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     typewriter,
     focusLines,
     onEditProperties,
+    spellcheck = true,
     settingsVersion,
   },
   ref,
@@ -213,6 +216,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const cursorRef = useRef({ pm: 1, source: 0 });
   const editPropsRef = useRef(onEditProperties);
   editPropsRef.current = onEditProperties;
+  useEffect(() => {
+    viewRef.current?.setProps({ attributes: { spellcheck: spellcheck ? "true" : "false" } });
+  }, [spellcheck]);
+
   const modeRef = useRef(mode);
   modeRef.current = mode;
   useEffect(() => {
@@ -824,6 +831,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     });
     const view = new EditorView(host, {
       state,
+      // 拼写检查由设置为准：PM 默认不声明该属性，不同 WebView 的默认值也不一致
+      attributes: { spellcheck: spellcheck ? "true" : "false" },
       dispatchTransaction(tr) {
         const next = view.state.apply(tr);
         view.updateState(next);

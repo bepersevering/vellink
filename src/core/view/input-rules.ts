@@ -55,6 +55,67 @@ const taskItemRule = new InputRule(/^\[([ xX])\]\s$/, (state, match, start, end)
   return tr.delete(start, end);
 });
 
+/* ---------------------------- smart punctuation --------------------------- */
+
+/**
+ * Smart punctuation is opt-in: CJK writers often want the straight ASCII quote they typed,
+ * and `--` may be part of prose or code. The flag is module state so the settings panel can
+ * flip it without rebuilding the editor (and therefore without losing the caret).
+ */
+let smartPunctuationEnabled = false;
+
+export function setSmartPunctuation(enabled: boolean): void {
+  smartPunctuationEnabled = enabled;
+}
+
+export function isSmartPunctuationEnabled(): boolean {
+  return smartPunctuationEnabled;
+}
+
+/**
+ * `word--` → `word—`.
+ *
+ * The guard excludes a preceding dash or space, so the `---` divider line stays intact and a
+ * standalone `--` is left alone (it is far more likely to be deliberate than a dash).
+ */
+const emDashRule = new InputRule(/([^\s-])--$/, (state, _match, start, end) => {
+  if (!smartPunctuationEnabled) return null;
+  return state.tr.replaceWith(start + 1, end, state.schema.text("—"));
+});
+
+/** `...` → `…`. */
+const ellipsisRule = new InputRule(/\.\.\.$/, (state, _match, start, end) => {
+  if (!smartPunctuationEnabled) return null;
+  return state.tr.replaceWith(start, end, state.schema.text("…"));
+});
+
+/**
+ * Straight quote → curly quote.
+ *
+ * Deciding open vs close from the previous character alone gets Chinese wrong: `他说"你好"`
+ * would open twice. So the paragraph's own quote balance decides first — an unclosed opening
+ * quote means this one closes. When balanced, only a preceding Latin letter/digit (or a
+ * closing bracket) forces a closing form, which keeps `it's` an apostrophe while CJK text
+ * still opens.
+ */
+function quoteRule(straight: '"' | "'"): InputRule {
+  const [open, close] = straight === '"' ? ["“", "”"] : ["‘", "’"];
+  const countOf = (text: string, char: string) => text.split(char).length - 1;
+  return new InputRule(new RegExp(`${straight === '"' ? '"' : "'"}$`), (state, _match, start, end) => {
+    if (!smartPunctuationEnabled) return null;
+    const $pos = state.doc.resolve(start);
+    const offset = $pos.parentOffset;
+    const before = offset > 0 ? $pos.parent.textBetween(offset - 1, offset) : "";
+    const preceding = $pos.parent.textBetween(0, offset);
+    const unbalanced = countOf(preceding, open) > countOf(preceding, close);
+    const afterWord = /[0-9A-Za-z)\]]/.test(before);
+    const opens = !unbalanced && !afterWord;
+    return state.tr.insertText(opens ? open : close, start, end);
+  });
+}
+
+const smartQuotes = [quoteRule('"'), quoteRule("'")];
+
 /* --------------------------------- inline --------------------------------- */
 
 /**
@@ -95,6 +156,9 @@ const codeRule = markRule(/(?:^|[^`])`([^`\n]+)`$/, S.marks.code, 1);
 /** Rules in firing order: block syntax first, inline marks last. */
 export const markdownInputRules: readonly InputRule[] = [
   headingRule,
+  emDashRule,
+  ellipsisRule,
+  ...smartQuotes,
   blockquoteRule,
   orderedListRule,
   bulletListRule,

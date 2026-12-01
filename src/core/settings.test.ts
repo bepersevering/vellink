@@ -150,3 +150,21 @@ describe("writing mode preferences", () => {
     expect(s.focusLines).toBe(false);
   });
 });
+
+describe("typing settings (G7)", () => {
+  it("keeps smart punctuation off by default", () => {
+    expect(normalizeSettings({}).smartPunctuation).toBe(false);
+    expect(normalizeSettings({ smartPunctuation: true }).smartPunctuation).toBe(true);
+  });
+
+  it("turns spell check on by default but respects an explicit false", () => {
+    expect(normalizeSettings({}).spellcheck).toBe(true);
+    expect(normalizeSettings({ spellcheck: false }).spellcheck).toBe(false);
+  });
+
+  it("coerces junk values to booleans", () => {
+    const settings = normalizeSettings({ smartPunctuation: "yes", spellcheck: 0 } as never);
+    expect(settings.smartPunctuation).toBe(true);
+    expect(settings.spellcheck).toBe(false);
+  });
+});

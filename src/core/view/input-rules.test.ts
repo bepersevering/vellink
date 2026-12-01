@@ -5,7 +5,7 @@
  * is enough to simulate real typing: every character goes through `handleTextInput` exactly
  * like the browser would, and unhandled characters are inserted the way PM would insert them.
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
 import { parseMarkdown } from "../parser/markdown";
@@ -19,6 +19,7 @@ import {
   enterAsHorizontalRule,
   enterChain,
   exitEmptyBlockquote,
+  setSmartPunctuation,
   splitTaskItem,
 } from "./input-rules";
 import { exitEmptyListItem } from "./list-type";
@@ -252,6 +253,40 @@ describe("guards", () => {
     ed.select(cellPos).type("- ");
     expect(ed.state.doc.firstChild!.type).toBe(S.nodes.table);
     expect(ed.state.doc.firstChild!.textContent).toContain("- ");
+  });
+});
+
+describe("smart punctuation", () => {
+  afterEach(() => setSmartPunctuation(false));
+
+  it("leaves markers alone while the switch is off", () => {
+    const ed = blankEditor().type('a--b...c "x"');
+    expect(ed.state.doc.firstChild!.textContent).toBe('a--b...c "x"');
+  });
+
+  it("converts -- to an em dash and ... to an ellipsis when enabled", () => {
+    setSmartPunctuation(true);
+    const ed = blankEditor().type("结束--等等...");
+    expect(ed.state.doc.firstChild!.textContent).toBe("结束—等等…");
+  });
+
+  it("never turns a divider line into a dash", () => {
+    setSmartPunctuation(true);
+    const ed = blankEditor().type("---");
+    expect(ed.state.doc.firstChild!.textContent).toBe("---");
+  });
+
+  it("turns straight quotes into an opening and a closing quote", () => {
+    setSmartPunctuation(true);
+    const ed = blankEditor().type('他说"你好"，然后走了');
+    const text = ed.state.doc.firstChild!.textContent;
+    expect(text).toBe("他说“你好”，然后走了");
+  });
+
+  it("uses an apostrophe inside words", () => {
+    setSmartPunctuation(true);
+    const ed = blankEditor().type("it's fine");
+    expect(ed.state.doc.firstChild!.textContent).toBe("it’s fine");
   });
 });
 

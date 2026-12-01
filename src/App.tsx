@@ -3,6 +3,7 @@ import type { DocumentStore } from "./core/store";
 import type { PluginRuntime, PluginSummary } from "./core/plugin/runtime";
 import { globalContributions } from "./core/plugin/contributions";
 import { setPlantUmlServer } from "./core/view/builtin-renderers";
+import { setSmartPunctuation } from "./core/view/input-rules";
 import { inlineDiagramBlocks } from "./core/export/diagram-images";
 import { resolveDiagramDataUri } from "./core/view/block-renderers";
 import { createPluginRuntime, persistPluginEnabled } from "./plugins/loader";
@@ -171,6 +172,11 @@ export default function App() {
     setPlantUmlServer(settings.plantUmlServer);
     setRendererVersion((version) => version + 1);
   }, [settings.plantUmlServer]);
+
+  // 智能标点随时可开关：标记写在模块里，切换不需要重建编辑器（不丢光标）
+  useEffect(() => {
+    setSmartPunctuation(settings.smartPunctuation);
+  }, [settings.smartPunctuation]);
   /** Whether the OS is in dark mode: only consulted when the theme follows the system. */
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false,
@@ -1809,6 +1815,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onNotify={showToast}
           onImages={(files) => void handleImages(files)}
           onEditProperties={() => setPropsOpen(true)}
+          spellcheck={settings.spellcheck}
         />
 
         <SideDrawer

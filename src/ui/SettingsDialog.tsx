@@ -192,6 +192,30 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
           <label className="set-toggle">
             <input
               type="checkbox"
+              checked={settings.smartPunctuation}
+              onChange={(e) => patch({ smartPunctuation: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.smartPunctuation")}</span>
+          </label>
+          <p className="set-hint">{t("settings.smartPunctuationHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.spellcheck}
+              onChange={(e) => patch({ spellcheck: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.spellcheck")}</span>
+          </label>
+          <p className="set-hint">{t("settings.spellcheckHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
               checked={settings.headingNumbers}
               onChange={(e) => patch({ headingNumbers: e.target.checked })}
             />
