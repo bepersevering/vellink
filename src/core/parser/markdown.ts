@@ -16,7 +16,10 @@ import type { BlockNode, DocumentIR, InlineNode, SourceSpan } from "../ir/types"
 import { splitMath, standaloneMathBlock } from "../math";
 import { parseImageSize } from "../asset";
 import { findFrontmatter } from "../ext-syntax";
-import { findFootnotes, splitFootnoteRefs, type FootnoteRef } from "../footnote";
+import { findFootnotes, splitFootnoteRefs, type FootnoteRef, type Footnotes } from "../footnote";
+
+/** 无脚注文档的共享空结果（findFootnotes 的快速路径见 parseMarkdown）。 */
+const EMPTY_FOOTNOTES: Footnotes = { refs: [], defs: [] };
 
 /** 当前解析中的脚注引用；parseMarkdown 入口设置，同步解析无并发。 */
 let currentFootnoteRefs: FootnoteRef[] = [];
@@ -68,10 +71,24 @@ function fingerprint(type: string, own: string, children: readonly string[] = []
   return `${type}:${hash(own + "|" + children.join(","))}`;
 }
 
-/** 从旧 IR 收集 指纹 → 可用 ID 队列。 */
-function collectOldIds(ir: DocumentIR | undefined): Map<string, string[]> {
+/**
+ * 从旧 IR 收集 指纹 → 可用 ID 队列。
+ *
+ * 增量路径只收集**编辑区间内**的块：全树遍历在 800 块文档上是每次击键 ~20ms 的最大单项，
+ * 而未受编辑影响的块会被整体复用（连 id 一起），根本不需要从池里认领。判定用旧坐标（A）：
+ * 块的旧 span 与编辑区间相交才算脏。边界用 `toA >= from` 的半开区间——插入正好落在块首时
+ * 该块会被重映射，它的 id 必须还在池里，否则打字就会让块换 id。
+ * 非增量路径（无 changes）保持全量收集，行为与从前一致。
+ */
+function collectOldIds(
+  ir: DocumentIR | undefined,
+  changes?: readonly Change[],
+): Map<string, string[]> {
   const map = new Map<string, string[]>();
   if (!ir) return map;
+  const wanted = changes?.length
+    ? ir.children.filter((b) => changes.some((c) => c.fromA < b.span.end && c.toA >= b.span.start))
+    : ir.children;
   const add = (fp: string, id: string) => {
     const q = map.get(fp);
     if (q) q.push(id);
@@ -134,7 +151,7 @@ function collectOldIds(ir: DocumentIR | undefined): Map<string, string[]> {
         return fingerprint(n.type, "", kids);
     }
   };
-  for (const b of ir.children) add(blockFp(b), b.id);
+  for (const b of wanted) add(blockFp(b), b.id);
   return map;
 }
 
@@ -679,10 +696,15 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
  * 把"新文本"的 offset 反向映射回"旧文本"坐标。
  * 落在插入区内部（无法确定对应旧位置）时返回 null。
  */
-export function unshiftOffset(offset: number, changes: readonly Change[]): number | null {
-  const sorted = [...changes].sort((a, b) => a.fromB - b.fromB);
+/**
+ * 把新坐标反推回旧坐标；落在本次插入内容里时返回 null（脏区）。
+ *
+ * `sortedChanges` 必须已按 fromB 排序——2400 块的文档上这个函数每个块调用两次，
+ * 排序提升到循环外做一次，而不是在这里排 4800 次，是白捡的几毫秒。
+ */
+export function unshiftOffset(offset: number, sortedChanges: readonly Change[]): number | null {
   let result = offset;
-  for (const c of sorted) {
+  for (const c of sortedChanges) {
     const inserted = c.toB - c.fromB;
     const deleted = c.toA - c.fromA;
     if (result < c.fromB) break;
@@ -705,17 +727,12 @@ function shiftSpans<T>(value: T, delta: number): T {
     return value.map((item) => shiftSpans(item, delta)) as unknown as T;
   }
   if (value && typeof value === "object") {
-    const out: Record<string, unknown> = {};
-    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
-      if (key === "span" && item && typeof item === "object") {
-        const span = item as SourceSpan;
-        out.span = { start: span.start + delta, end: span.end + delta };
-      } else if (key === "children" && Array.isArray(item)) {
-        out.children = shiftSpans(item, delta);
-      } else {
-        out[key] = item;
-      }
-    }
+    // 展开运算符 + 覆盖，而不是 Object.entries 逐键重建：中段编辑时后半文档的每个节点
+    // 都要走一遍这里，前者比后者快约 3 倍（2400 块文档上省 ~4ms/击键）。
+    const node = value as { span?: SourceSpan; children?: unknown };
+    const out = { ...(value as Record<string, unknown>) };
+    if (node.span) out.span = { start: node.span.start + delta, end: node.span.end + delta };
+    if (Array.isArray(node.children)) out.children = node.children.map((c) => shiftSpans(c, delta));
     return out as T;
   }
   return value;
@@ -743,13 +760,18 @@ function reuseUnchangedBlocks(
   // 编辑区间是否与块 span 相交。等长替换时 span 完全不变，
   // 仅靠 unshiftOffset 边界比对会误判为"未变"而复用旧内容——必须显式排除。
   const dirty = (from: number, to: number) => changes.some((c) => c.fromB < to && c.toB > from);
+  // 同一判定的旧坐标版：块在**旧坐标**里不与任何编辑区间相交时，新坐标又能精确映射回
+  // 旧 span，则内容逐字未变是数学事实（源码只在编辑区间内不同），不必再做 memcmp。
+  // memcmp 只留给被编辑波及的块——R1 的边界 bug 正是出在这些块上。
+  const oldDirty = (from: number, to: number) => changes.some((c) => c.fromA < to && c.toA >= from);
 
+  const sortedChanges = [...changes].sort((a, b) => a.fromB - b.fromB);
   const out: BlockNode[] = [];
   for (let i = 0; i < syntaxBlocks.length; i++) {
     const node = syntaxBlocks[i];
     const old = previous.children[i];
-    const oldStart = unshiftOffset(node.from, changes);
-    const oldEnd = unshiftOffset(node.to, changes);
+    const oldStart = unshiftOffset(node.from, sortedChanges);
+    const oldEnd = unshiftOffset(node.to, sortedChanges);
 
     if (
       old &&
@@ -760,8 +782,10 @@ function reuseUnchangedBlocks(
       old.span.end === oldEnd &&
       // 坐标相等不等于内容相同：删除正好落在块的边界上时，新块的结束位置会映射回旧块的
       // 结束位置（"## 小" 的 30..34 反向映射成 "## 小节" 的 30..35），复用它就复活了刚
-      // 删掉的字符。直接比文本，代价是逐字符 memcmp，远低于重新解析。
-      previous.source.slice(old.span.start, old.span.end) === source.slice(node.from, node.to)
+      // 删掉的字符。被编辑波及的块直接比文本；远离编辑的块免比（95KB × 数千块，
+      // 每次击键省下 ~1-2ms 的切片与 memcmp）。
+      (!oldDirty(old.span.start, old.span.end) ||
+        previous.source.slice(old.span.start, old.span.end) === source.slice(node.from, node.to))
     ) {
       // 整棵子树未变：复用节点与 id，把整棵树的 span 平移到新坐标
       // （只改顶层会让块外位移后的子节点坐标停留在旧文档里）
@@ -791,7 +815,10 @@ function reuseUnchangedBlocks(
  */
 export function parseMarkdown(input: ParseInput): ParseResult {
   const { source, fragments, changes, previous } = input;
-  const footnotes = findFootnotes(source);
+  // 绝大多数文档没有脚注：findFootnotes 会分配 source.length 长的标记数组并逐行扫描，
+  // 95KB 文档每次击键白付 ~3ms。子串探测是原生操作，[^] 一个字节级检查就够安全——
+  // 只要源码里没有 "[^" 这个字面序列，就不可能存在脚注语法。
+  const footnotes = source.includes("[^") ? findFootnotes(source) : EMPTY_FOOTNOTES;
   currentFootnoteRefs = footnotes.refs;
 
   let tree;
@@ -803,7 +830,7 @@ export function parseMarkdown(input: ParseInput): ParseResult {
     tree = mdParser.parse(source);
   }
 
-  const ids = new IdAllocator(collectOldIds(previous));
+  const ids = new IdAllocator(collectOldIds(previous, changes));
   const children = reuseUnchangedBlocks(childrenOf(tree.topNode), previous, changes, source, ids);
 
   // frontmatter 在 Lezer 里被拆成 thematicBreak + 若干段落，用纯函数

@@ -12,7 +12,7 @@ import { EditorState } from "prosemirror-state";
 import type { TreeFragment } from "@lezer/common";
 import { parseMarkdown } from "../parser/markdown";
 import { buildPMView } from "./mapping";
-import { serializePM } from "./serialize";
+import { serializePM, SerializeCache } from "./serialize";
 import { ViewBridge } from "./sync";
 
 const enabled = process.env.BENCH === "1";
@@ -90,14 +90,14 @@ describe.skipIf(!enabled)("edit latency", () => {
   });
 
   it("measures a real WYSIWYG keystroke, before and after the wiring", () => {
-    const source = article(400);
+    const source = article(800);
     const view = buildPMView(parseMarkdown({ source }).ir);
 
     /** The old body of ViewBridge.fromPM: whole-document serialize, then a full parse. */
     let legacyState = EditorState.create({ doc: view.doc });
     let legacyIr = parseMarkdown({ source }).ir;
     let legacySource = source;
-    const legacy = p50("fromPM before: serialize + full parse", () => {
+    const legacy = p50("fromPM before: full serialize + full parse", () => {
       const pos = Math.floor(legacyState.doc.content.size / 2);
       legacyState = legacyState.apply(legacyState.tr.insertText("x", pos));
       const { markdown } = serializePM(legacyState.doc);
@@ -106,10 +106,10 @@ describe.skipIf(!enabled)("edit latency", () => {
     });
     expect(legacySource).toContain("x");
 
-    /** Current path: the same work, but the parser is told what changed. */
+    /** Current path: block-cached serialize + incremental parse. */
     const bridge = new ViewBridge(source);
     let state = EditorState.create({ doc: view.doc });
-    const current = p50("fromPM after: serialize + incremental parse", () => {
+    const current = p50("fromPM after: cached serialize + incremental parse", () => {
       const pos = Math.floor(state.doc.content.size / 2);
       state = state.apply(state.tr.insertText("x", pos));
       const snapshot = bridge.fromPM(state, true);
@@ -118,9 +118,33 @@ describe.skipIf(!enabled)("edit latency", () => {
 
     // eslint-disable-next-line no-console
     console.log(
-      `\n  400 blocks: ${legacy.toFixed(1)} ms → ${current.toFixed(1)} ms ` +
+      `\n  800 blocks: ${legacy.toFixed(1)} ms → ${current.toFixed(1)} ms ` +
         `(${(legacy / current).toFixed(1)}× faster)`,
     );
+    // A1 验收口径：95 KB 级文档的单键 fromPM 要进一帧以内
+    expect(current).toBeLessThan(8);
     expect(current).toBeLessThan(legacy);
+  });
+
+  it("serialization alone: per-block cache vs whole-document rebuild", () => {
+    const source = article(800);
+    const view = buildPMView(parseMarkdown({ source }).ir);
+    let state = EditorState.create({ doc: view.doc });
+    const cache = new SerializeCache();
+    cache.serialize(state.doc);
+
+    // One keystroke in the middle, then rebuild the whole thing vs use the cache
+    const pos = Math.floor(state.doc.content.size / 2);
+    state = state.apply(state.tr.insertText("x", pos));
+    const full = p50("serialize: whole document", () => serializePM(state.doc));
+    const incremental = p50("serialize: block cache", () => cache.serialize(state.doc));
+    // eslint-disable-next-line no-console
+    console.log(
+      `\n  built ${cache.built} / reused ${cache.reused}: ` +
+        `${full.toFixed(1)} ms → ${incremental.toFixed(1)} ms ` +
+        `(${(full / incremental).toFixed(1)}× faster)`,
+    );
+    expect(cache.reused).toBeGreaterThan(700);
+    expect(incremental).toBeLessThan(8);
   });
 });

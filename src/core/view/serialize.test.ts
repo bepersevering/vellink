@@ -302,16 +302,6 @@ describe("Mermaid 往返", () => {
   });
 });
 
-describe("Mermaid 往返", () => {
-  it("mermaid 代码块往返后仍是 mermaid 围栏", () => {
-    const src = "```mermaid\ngraph TD; A-->B;\n```\n";
-    const { markdown, ir1, ir2 } = roundtrip(src);
-    expect(markdown).toContain("```mermaid");
-    expect(markdown).toContain("A-->B");
-    expect(fp(ir2)).toEqual(fp(ir1));
-  });
-});
-
 describe("PlantUML 往返", () => {
   it("plantuml 代码块往返后仍是 plantuml 围栏，源码不丢", () => {
     const src = "```plantuml\n@startuml\nAlice -> Bob: hello\n@enduml\n```\n";
@@ -329,5 +319,143 @@ describe("图片尺寸往返", () => {
     expect(markdown).toContain("=300x200");
     expect(markdown).toContain('"说明"');
     expect(fp(ir2)).toEqual(fp(ir1));
+  });
+});
+
+/* ---------------- 增量序列化（A1 块级缓存） ---------------- */
+
+import { SerializeCache } from "./serialize";
+import { validateAnchors, type PMView } from "./mapping";
+
+/** 形状像真实文档的源码：标题 / 行内标记 / 引用 / 列表 / 表格 / 围栏 / 公式 / 图片。 */
+function varied(blocks: number): string {
+  const out: string[] = [];
+  for (let i = 0; i < blocks; i += 1) {
+    out.push(`## 小节 ${i}`, "");
+    out.push(
+      `这是第 ${i} 段正文，含 **粗体**、\`代码\`、[链接](https://example.com/${i}) 与 *斜体*。`,
+      "",
+    );
+    if (i === 0) out.push(`![图](pic-${i}.png =300x200 "说明")`, "");
+    if (i % 4 === 0) out.push("> 引用一行文字", "");
+    if (i % 4 === 1) out.push("- 甲项", `- 乙项 \`代码 ${i}\``, "");
+    if (i % 4 === 2) out.push(`| 列一 | 列二 |`, `| --- | :---: |`, `| 甲 ${i} | 乙 |`, "");
+    if (i % 4 === 3) out.push("```js", `const v${i} = ${i}; // 注释`, "```", "");
+    out.push(`$$E = mc^2$$`, "");
+  }
+  return out.join("\n");
+}
+
+/** 可复现的随机数（mulberry32），让失败可以重放。 */
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** 增量结果必须与全量逐字节一致（markdown 与锚点），且锚点逐字符对应源码。 */
+function assertSameAsFull(doc: PMNode2, cache: SerializeCache): void {
+  const incremental = cache.serialize(doc);
+  const reference = serializePM(doc);
+  expect(incremental.markdown).toBe(reference.markdown);
+  expect(incremental.anchors).toEqual(reference.anchors);
+  const view = { doc, anchors: incremental.anchors } as unknown as PMView;
+  expect(validateAnchors(view, incremental.markdown)).toEqual([]);
+}
+
+type PMNode2 = ReturnType<typeof buildPMView>["doc"];
+
+describe("增量序列化（A1 块级缓存）", () => {
+  it("未编辑的文档与全量序列化完全一致", () => {
+    const src = varied(10);
+    const { doc } = buildPMView(parseMarkdown({ source: src }).ir);
+    assertSameAsFull(doc, new SerializeCache());
+  });
+
+  it("随机编辑 300 步：增量 ≡ 全量，锚点始终逐字符对应源码", () => {
+    const rng = mulberry32(20261201);
+    const source = varied(8);
+    const view = buildPMView(parseMarkdown({ source }).ir);
+    const schema = view.doc.type.schema;
+    let doc = view.doc;
+    const cache = new SerializeCache();
+
+    for (let step = 0; step < 300; step += 1) {
+      // 只在真实文本节点内部插入 / 删除，保证每一步都是合法文档（等价于真实打字）
+      const spots: Array<{ from: number; to: number }> = [];
+      doc.descendants((node, pos) => {
+        if (node.isText && (node.text ?? "").length > 0)
+          spots.push({ from: pos, to: pos + (node.text ?? "").length });
+      });
+      expect(spots.length).toBeGreaterThan(0);
+      const spot = spots[Math.floor(rng() * spots.length)];
+      const at = spot.from + Math.floor(rng() * (spot.to - spot.from));
+      const t = new Transform(doc);
+      if (rng() < 0.6) t.insert(at, schema.text(`步${step}`));
+      else t.delete(Math.max(spot.from, at - 4), Math.min(spot.to, at + 4));
+      doc = t.doc;
+
+      assertSameAsFull(doc, cache);
+    }
+  });
+
+  it("只重建被编辑的块：改一处，其余全部复用", () => {
+    const source = varied(30);
+    const { doc } = buildPMView(parseMarkdown({ source }).ir);
+    const cache = new SerializeCache();
+    cache.serialize(doc);
+    expect(cache.built).toBeGreaterThanOrEqual(30);
+    expect(cache.reused).toBe(0);
+
+    // 在正中间的某个文本节点里插一个字
+    const texts: Array<{ pos: number }> = [];
+    doc.descendants((node, pos) => {
+      if (node.isText && (node.text ?? "").length > 2) texts.push({ pos });
+    });
+    const target = texts[Math.floor(texts.length / 2)];
+    const t = new Transform(doc);
+    t.insert(target.pos + 1, doc.type.schema.text("x"));
+    const edited = t.doc;
+
+    cache.serialize(edited);
+    // 文本节点所在的块会重建；列表/引用/表格内部改动会连带外层块，最多也就几个
+    expect(cache.built).toBeLessThanOrEqual(4);
+    expect(cache.reused).toBeGreaterThanOrEqual(26);
+
+    // 同一份文档再序列化一次：全部命中
+    cache.serialize(edited);
+    expect(cache.built).toBe(0);
+    expect(cache.reused).toBeGreaterThanOrEqual(30);
+  });
+
+  it("前面的块变长后，后面块的锚点整体平移且仍然精确", () => {
+    const source = varied(6);
+    const { doc } = buildPMView(parseMarkdown({ source }).ir);
+    const cache = new SerializeCache();
+
+    // 在第一个段落里插入 20 个字符
+    let at = -1;
+    doc.descendants((node, pos) => {
+      if (at < 0 && node.isText && node.textContent.includes("粗体")) at = pos + 2;
+    });
+    const t = new Transform(doc);
+    t.insert(at, doc.type.schema.text("0123456789abcdefghij"));
+    const edited = t.doc;
+
+    const result = cache.serialize(edited);
+    const markdown = result.markdown;
+    const view = { doc: edited, anchors: result.anchors } as unknown as PMView;
+    expect(validateAnchors(view, markdown)).toEqual([]);
+    // 后面的小节标题还在，且锚点直接落在它的文本上
+    const laterHeading = markdown.indexOf("## 小节 5");
+    expect(laterHeading).toBeGreaterThan(0);
+    const hit = result.anchors.find(
+      (a) => markdown.slice(a.sourceFrom, a.sourceFrom + a.length) === "小节 5",
+    );
+    expect(hit).toBeDefined();
   });
 });

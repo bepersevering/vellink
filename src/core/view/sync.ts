@@ -18,7 +18,8 @@
  * Deliberately out of scope:
  * - No undo stack (unifying PM's own history with DocumentStore is left for later).
  * - No IME composition handling (to be verified in a real browser).
- * - No incremental serialization (see the design notes in serialize.ts).
+ * - Incremental serialization now exists (see `SerializeCache` in serialize.ts); incremental
+ *   serialization of *nested* blocks (a 10k-line code block) remains future work.
  */
 
 import type { TreeFragment } from "@lezer/common";
@@ -28,7 +29,7 @@ import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { diagnostics } from "../diagnostics";
 import { buildPMView, pmToSource, sourceToPM, type PMView } from "./mapping";
-import { serializePM } from "./serialize";
+import { SerializeCache } from "./serialize";
 import { diffSource } from "./text-diff";
 
 /** Cursor snapshot after a sync. */
@@ -60,6 +61,8 @@ export class ViewBridge {
   private mapping: PMView;
   /** Lezer tree fragments for the current source; empty means "parse in full next time". */
   private fragments: readonly TreeFragment[] = [];
+  /** Block-level serialization cache (A1); per-bridge state, never shared across documents. */
+  private serializer = new SerializeCache();
 
   constructor(initialSource: string) {
     this.sourceText = initialSource;
@@ -90,7 +93,12 @@ export class ViewBridge {
   fromPM(state: EditorState, docChanged: boolean): SyncSnapshot {
     const pm = state.selection.from;
     if (docChanged) {
-      const { markdown, anchors } = serializePM(state.doc);
+      // Block-cached serialization (A1): only blocks whose PM object is new are rebuilt;
+      // unchanged siblings are re-used byte-for-byte. The metric goes into the diagnostics
+      // buffer next to `parse` — the two halves of the keystroke path, measured separately.
+      const started = performance.now();
+      const { markdown, anchors } = this.serializer.serialize(state.doc);
+      diagnostics.observe("serialize", performance.now() - started);
       const parsed = this.reparse(markdown);
       this.sourceText = markdown;
       this.documentIR = parsed.ir;

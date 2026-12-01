@@ -404,6 +404,99 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
 }
 
 /**
+ * Serialize one top-level block in isolation.
+ *
+ * Positions are collected relative to the block, and the anchors are therefore relative too —
+ * the caller shifts them into document coordinates. Every top-level block serializes with an
+ * empty prefix (blockquote/list prefixes only exist *inside* a block), which is what makes
+ * per-block caching possible: the block's bytes depend on nothing but the block.
+ */
+function serializeBlockEntry(block: PMNode): { markdown: string; anchors: SerializeAnchor[] } {
+  const posOfRel = new Map<PMNode, number>();
+  block.descendants((node, pos) => {
+    if (node.isText) posOfRel.set(node, pos);
+  });
+  const w = Writer.create((node) => posOfRel.get(node) ?? 0);
+  blockToMarkdown(block, w, "");
+  return { markdown: w.toString(), anchors: w.anchors };
+}
+
+/**
+ * Incremental reverse serialization: per-block cache, assembled per keystroke.
+ *
+ * The piece-table insight, applied at block granularity: on every WYSIWYG change, ProseMirror
+ * rebuilds only the edited path of the document — every untouched top-level block is the *same
+ * object* it was before (structural sharing). So a `WeakMap` keyed on the node object is a
+ * correct cache with no invalidation logic: an edit re-serializes exactly the blocks whose
+ * objects are new, and everything else is re-used verbatim. Like the parser's block reuse
+ * (R1), correctness rests on identity, not on comparing content.
+ *
+ * Assembly re-derives the two coordinate systems per block:
+ * - **source offsets**: unchanged blocks keep their bytes, but their absolute offsets shift when
+ *   an earlier block changes length, so each block's relative anchors are shifted by the
+ *   running source position;
+ * - **PM offsets**: same story — an earlier block that grew shifts every later block's PM
+ *   positions, so anchors are shifted by the running `nodeSize` sum.
+ *
+ * Rebuilding the shifted anchor array is O(total anchors) per keystroke, which is the honest
+ * cost of an absolute-coordinate API — microseconds against the milliseconds the cache saves.
+ * The full path (`serializePM`) is kept unchanged as the reference implementation: the equality
+ * tests compare the two byte-for-byte, markdown *and* anchors.
+ *
+ * Like the parser side, deliberately not persisted, not shared across documents: a cache is
+ * per-ViewBridge state.
+ */
+export class SerializeCache {
+  private blocks = new WeakMap<PMNode, { markdown: string; anchors: SerializeAnchor[] }>();
+  /** Blocks built vs reused by the most recent `serialize` — what the bench asserts on. */
+  built = 0;
+  reused = 0;
+
+  serialize(doc: PMNode): SerializeResult {
+    const parts: string[] = [];
+    const anchors: SerializeAnchor[] = [];
+    let sourcePos = 0;
+    let pmPos = 0;
+    let first = true;
+    this.built = 0;
+    this.reused = 0;
+
+    doc.forEach((block) => {
+      // One blank line between blocks, exactly what the full writer emits as its separator
+      if (!first) {
+        parts.push("\n");
+        sourcePos += 1;
+      }
+      first = false;
+
+      let entry = this.blocks.get(block);
+      if (entry) {
+        this.reused += 1;
+      } else {
+        entry = serializeBlockEntry(block);
+        this.blocks.set(block, entry);
+        this.built += 1;
+      }
+      parts.push(entry.markdown);
+      // pmPos is the block's own start (its open token). `block.descendants` positions are
+      // relative to the block's *content* start — one past the open token — hence the +1.
+      for (const a of entry.anchors)
+        anchors.push({
+          pmFrom: pmPos + 1 + a.pmFrom,
+          sourceFrom: sourcePos + a.sourceFrom,
+          length: a.length,
+        });
+      sourcePos += entry.markdown.length;
+      pmPos += block.nodeSize;
+    });
+
+    let markdown = parts.join("");
+    if (markdown && !markdown.endsWith("\n")) markdown += "\n";
+    return { markdown, anchors };
+  }
+}
+
+/**
  * Serialize a ProseMirror document to canonical markdown and produce fresh anchors.
  */
 export function serializePM(doc: PMNode): SerializeResult {
