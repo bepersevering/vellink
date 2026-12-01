@@ -61,6 +61,9 @@ import { RevisionDialog } from "./ui/RevisionDialog";
 import { TemplateDialog } from "./ui/TemplateDialog";
 import { PropertyDialog } from "./ui/PropertyDialog";
 import { buildTagTree, collectTags, docsWithTag, type TagNode } from "./core/tags";
+import { parseMarkdown } from "./core/parser/markdown";
+import { LibrarySearchDialog } from "./ui/LibrarySearchDialog";
+import type { LibraryDoc, ReplacePlan } from "./core/library-search";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -238,6 +241,7 @@ export default function App() {
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [propsOpen, setPropsOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   /** 标签筛选：null 表示不过滤文件树。 */
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [tagIndex, setTagIndex] = useState<{ tree: TagNode[]; perDoc: Map<string, string[]> }>({
@@ -260,7 +264,10 @@ export default function App() {
   const runtimeRef = useRef<PluginRuntime | null>(null);
   const [runtimeReady, setRuntimeReady] = useState<PluginRuntime | null>(null);
   const activeIdRef = useRef<string | null>(null);
+  /** 全库搜索要读最新的文档列表，但不需要因此重建回调。 */
+  const docsRef = useRef<DocSummary[]>([]);
   activeIdRef.current = activeId;
+  docsRef.current = docs;
   /** File names follow titles: once a title edit settles, rename the file on disk. */
   const renamerRef = useRef<TitleRenamer | null>(null);
   /** External-change detector, wired up by the watcher effect below. */
@@ -1142,6 +1149,38 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     [showToast],
   );
 
+  /** 全库搜索的数据源：每次查询时现取快照，避免把整库文本塞进 state。 */
+  const getLibraryDocs = useCallback((): LibraryDoc[] => {
+    const workspace = workspaceRef.current;
+    if (!workspace) return [];
+    return docsRef.current.map((summary) => ({
+      id: summary.id,
+      title: summary.title,
+      source: workspace.get(summary.id)?.source ?? "",
+    }));
+  }, []);
+
+  /** 全库替换：逐篇走各自的 store，于是每篇都留下一步可撤销的记录。 */
+  const applyLibraryReplace = useCallback(
+    (plans: ReplacePlan[]) => {
+      const workspace = workspaceRef.current;
+      if (!workspace) return;
+      let docsChanged = 0;
+      let total = 0;
+      for (const plan of plans) {
+        const store = workspace.store(plan.id);
+        if (!store) continue;
+        const ir = parseMarkdown({ source: plan.source }).ir;
+        store.apply([{ type: "replaceDocument", children: ir.children, source: plan.source }]);
+        docsChanged += 1;
+        total += plan.count;
+      }
+      setSearchOpen(false);
+      showToast(t("toast.replacedInLibrary", { count: total, docs: docsChanged }));
+    },
+    [showToast],
+  );
+
   /** 属性面板保存：整篇替换源码，走编辑器句柄 = 一步撤销 + 两个视图同步 + 自动保存。 */
   const saveProperties = useCallback(
     (nextSource: string) => {
@@ -1447,7 +1486,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         setPaletteOpen((v) => !v);
       } else if (key === "f") {
         e.preventDefault();
-        editorRef.current?.openFind();
+        if (e.shiftKey) setSearchOpen(true);
+        else editorRef.current?.openFind();
       } else if (key === "z") {
         e.preventDefault();
         const ok = e.shiftKey
@@ -1637,6 +1677,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         break;
       case "toggle-theme":
         toggleTheme();
+        break;
+      case "search-library":
+        setSearchOpen(true);
         break;
       case "properties":
         setPropsOpen(true);
@@ -1831,6 +1874,18 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         onSaveCustom={saveCurrentAsTemplate}
         onDeleteCustom={deleteTemplate}
         onClose={() => setTemplateOpen(false)}
+      />
+
+      <LibrarySearchDialog
+        open={searchOpen}
+        getDocs={getLibraryDocs}
+        tagIndex={tagIndex.perDoc}
+        onOpenHit={(id, offset) => {
+          setSearchOpen(false);
+          openNoteHit(id, offset, 0);
+        }}
+        onReplace={applyLibraryReplace}
+        onClose={() => setSearchOpen(false)}
       />
 
       <PropertyDialog
