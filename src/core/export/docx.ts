@@ -9,6 +9,10 @@
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { createZip, textEntry, type ZipEntry } from "./zip";
 import { latexToOmml } from "./omml";
+import { fitWidth, imageSize, pxToEmu } from "./image-size";
+
+/** Widest a picture may get: 6 inches, i.e. the text column of a Letter page with 1" margins. */
+const MAX_IMAGE_EMU = pxToEmu(6 * 96);
 
 function esc(s: string): string {
   return s
@@ -77,13 +81,25 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "image": {
         const id = `rId${ctx.images.length + 1}`;
         const match = /^data:image\/(png|jpeg|gif|webp);base64,(.+)$/s.exec(n.url);
-        if (match) {
-          const bin = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
-          ctx.images.push({ id, data: bin, ext: match[1] === "jpeg" ? "jpeg" : match[1] });
-        } else {
-          ctx.images.push({ id, data: new Uint8Array(), ext: "png" });
+        const bin = match ? Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0)) : new Uint8Array();
+        ctx.images.push({ id, data: bin, ext: match ? (match[1] === "jpeg" ? "jpeg" : match[1]) : "png" });
+
+        // Size the frame from the real pixel dimensions; a fixed box would squash every
+        // picture into the same 10.6 × 7 cm rectangle.
+        const measured = bin.length ? imageSize(bin) : null;
+        let cx = 3810000;
+        let cy = 2540000;
+        if (n.width) {
+          // Explicit `![alt](url =300x200)` wins over whatever the file says
+          cx = pxToEmu(n.width);
+          const ratio = n.height && n.width ? n.height / n.width : measured ? measured.height / measured.width : 0.75;
+          cy = pxToEmu(Math.max(1, Math.round(n.width * ratio)));
+        } else if (measured) {
+          const fitted = fitWidth(measured, MAX_IMAGE_EMU / 9525);
+          cx = pxToEmu(fitted.width);
+          cy = pxToEmu(fitted.height);
         }
-        out += `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="3810000" cy="2540000"/><wp:docPr id="${ctx.images.length}" name="image${ctx.images.length}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="image"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="3810000" cy="2540000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+        out += `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${ctx.images.length}" name="image${ctx.images.length}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="0" name="image"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
         break;
       }
     }

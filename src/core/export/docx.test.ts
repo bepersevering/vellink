@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { renderDocx } from "./docx";
 import { createZip, textEntry } from "./zip";
@@ -155,6 +156,35 @@ describe("DOCX 生成", () => {
     const xml = decode(files.get("word/document.xml")!);
     expect(xml).toContain("[ghost]");
     expect(files.has("word/footnotes.xml")).toBe(false);
+  });
+
+  it("图片按真实像素尺寸换算，不再固定成 10.6×7cm", async () => {
+    // 1×1 PNG → 1 px = 9525 EMU
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+    const files = await docxOf(`![图](data:image/png;base64,${png})`);
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain('<wp:extent cx="9525" cy="9525"/>');
+    expect(xml).not.toContain("3810000");
+  });
+
+  it("IR 里带显示尺寸时优先于图片自身像素", async () => {
+    // CommonMark link targets cannot contain spaces, so the `=300x150` form never reaches
+    // the parser; the attribute can still be set programmatically, and export must honour it.
+    const ir = {
+      children: [
+        {
+          type: "paragraph",
+          id: "p1",
+          span: { start: 0, end: 1 },
+          children: [
+            { type: "image", id: "i1", span: { start: 0, end: 1 }, url: "a.png", alt: "图", width: 300, height: 150 },
+          ],
+        },
+      ],
+    } as unknown as DocumentIR;
+    const files = readZip(await renderDocx(ir));
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain('<wp:extent cx="2857500" cy="1428750"/>');
   });
 
   it("特殊字符被转义，不会破坏 XML", async () => {

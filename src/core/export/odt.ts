@@ -10,6 +10,7 @@
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { createZip, textEntry } from "./zip";
 import { latexToOdfMath } from "./odf-math";
+import { fitWidth, imageSize, pxToCm } from "./image-size";
 
 function esc(s: string): string {
   return s
@@ -22,6 +23,8 @@ function esc(s: string): string {
 /** Formulas live as separate OLE-ish subdocuments; this collects them while walking. */
 interface Ctx {
   formulas: string[];
+  /** Embedded pictures, written into Pictures/ and listed in the manifest. */
+  images: { ext: string; data: Uint8Array }[];
   /** label → body, collected before the walk (definitions usually sit at the end). */
   footnoteDefs: Map<string, string>;
   /** How many footnotes have been emitted, used for `text:note-citation`. */
@@ -98,9 +101,28 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         out += formulaFrame(ctx.formulas.push(content) - 1, n.value, false);
         break;
       }
-      case "image":
-        out += `[${esc(n.alt)}]`;
+      case "image": {
+        const match = /^data:image\/(png|jpeg|gif|webp);base64,(.+)$/s.exec(n.url);
+        if (!match) {
+          // Remote or relative images are not embedded: an ODT that silently points at the
+          // author's disk is worse than a visible placeholder.
+          out += `[${esc(n.alt || n.url)}]`;
+          break;
+        }
+        const bin = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
+        const ext = match[1] === "jpeg" ? "jpg" : match[1];
+        const index = ctx.images.push({ ext, data: bin }) - 1;
+        // ODF frames are laid out at the stated size and never re-flowed, so measure first
+        const measured = bin.length ? imageSize(bin) : null;
+        const fitted = measured
+          ? fitWidth(measured, Math.round((15 / 2.54) * 96))
+          : { width: 480, height: 320 };
+        const width = pxToCm(n.width ?? fitted.width);
+        const ratio = n.width && n.height ? n.height / n.width : fitted.height / fitted.width;
+        const height = pxToCm(n.height ?? Math.max(1, Math.round((n.width ?? fitted.width) * ratio)));
+        out += `<draw:frame draw:style-name="Figure" draw:name="Image${index + 1}" text:anchor-type="as-char" svg:width="${width}cm" svg:height="${height}cm"><draw:image xlink:href="Pictures/image${index + 1}.${ext}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
         break;
+      }
     }
   }
   return out;
@@ -170,19 +192,35 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
 
 const MIMETYPE = "application/vnd.oasis.opendocument.text";
 
-function manifestFor(formulas: number): string {
+const MIME_BY_EXT: Record<string, string> = {
+  png: "image/png",
+  jpg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+};
+
+function manifestFor(formulas: number, images: readonly { ext: string }[]): string {
   // Each formula is a subdocument directory; both the folder and its content.xml need an entry
   const objects = Array.from({ length: formulas }, (_, i) =>
     `<manifest:file-entry manifest:full-path="Object ${i + 1}/" manifest:media-type=""/>` +
     `<manifest:file-entry manifest:full-path="Object ${i + 1}/content.xml" manifest:media-type="text/xml"/>`,
   ).join("");
+  const pictures = images.length
+    ? `<manifest:file-entry manifest:full-path="Pictures/" manifest:media-type=""/>` +
+      images
+        .map(
+          (image, i) =>
+            `<manifest:file-entry manifest:full-path="Pictures/image${i + 1}.${image.ext}" manifest:media-type="${MIME_BY_EXT[image.ext] ?? "image/png"}"/>`,
+        )
+        .join("")
+    : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
 <manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.2">
 <manifest:file-entry manifest:full-path="/" manifest:media-type="${MIMETYPE}"/>
 <manifest:file-entry manifest:full-path="content.xml" manifest:media-type="text/xml"/>
 <manifest:file-entry manifest:full-path="styles.xml" manifest:media-type="text/xml"/>
 <manifest:file-entry manifest:full-path="meta.xml" manifest:media-type="text/xml"/>
-${objects}</manifest:manifest>`;
+${objects}${pictures}</manifest:manifest>`;
 }
 
 const STYLES = `<?xml version="1.0" encoding="UTF-8"?>
@@ -196,7 +234,7 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   const footnoteDefs = new Map<string, string>();
   collectFootnoteDefs(nodes, footnoteDefs);
-  const ctx: Ctx = { formulas: [], footnoteDefs, footnoteCount: 0 };
+  const ctx: Ctx = { formulas: [], images: [], footnoteDefs, footnoteCount: 0 };
   const body = blocks(nodes, ctx);
   const content = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -206,15 +244,20 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
 <style:style style:name="Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style>
 <style:style style:name="FormulaBlock" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>
 <style:style style:name="Formula" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
+<style:style style:name="Figure" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
 </office:automatic-styles>
 <office:body><office:text>${body}</office:text></office:body>
 </office:document-content>`;
   return createZip([
     textEntry("mimetype", MIMETYPE),
-    textEntry("META-INF/manifest.xml", manifestFor(ctx.formulas.length)),
+    textEntry("META-INF/manifest.xml", manifestFor(ctx.formulas.length, ctx.images)),
     textEntry("content.xml", content),
     textEntry("styles.xml", STYLES),
     textEntry("meta.xml", `<?xml version="1.0" encoding="UTF-8"?><office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"><office:meta/></office:document-meta>`),
     ...ctx.formulas.map((formula, i) => textEntry(`Object ${i + 1}/content.xml`, formula)),
+    ...ctx.images.map((image, i) => ({
+      name: `Pictures/image${i + 1}.${image.ext}`,
+      data: image.data,
+    })),
   ]);
 }

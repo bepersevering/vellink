@@ -120,6 +120,29 @@ describe("ODT export with formulas", () => {
     expect(files.get("content.xml")).toContain("[ghost]");
   });
 
+  it("内嵌 data URI 图片：Pictures/ 条目 + draw:image 引用 + manifest 登记", async () => {
+    // 1×1 PNG
+    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+    const files = await odtOf(`![图](data:image/png;base64,${png})`);
+    expect(files.has("Pictures/image1.png")).toBe(true);
+    const content = files.get("content.xml")!;
+    expect(content).toContain("<draw:image");
+    expect(content).toContain('xlink:href="Pictures/image1.png"');
+    expect(content).toContain('svg:width="');
+    expect(content).not.toContain("[图]");
+
+    const manifest = files.get("META-INF/manifest.xml")!;
+    expect(manifest).toContain('manifest:full-path="Pictures/"');
+    expect(manifest).toContain('manifest:full-path="Pictures/image1.png"');
+    expect(manifest).toContain('manifest:media-type="image/png"');
+  });
+
+  it("远程图片保留占位文本，不去引用作者本机路径", async () => {
+    const files = await odtOf("![远程](https://example.com/a.png)");
+    expect(files.get("content.xml")).toContain("[远程]");
+    expect(files.get("content.xml")).not.toContain("draw:image");
+  });
+
   it("keeps documents without formulas free of Object entries", async () => {
     const files = await odtOf("# 只有标题\n\n正文");
     expect([...files.keys()].some((name) => name.startsWith("Object "))).toBe(false);
