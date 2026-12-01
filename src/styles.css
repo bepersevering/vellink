@@ -23,6 +23,11 @@
   /* Writing area typography: overridden on <html> by the settings panel (applySettings in core/settings.ts) */
   --doc-font: 16px;
   --doc-width: 720px;
+  /* Reading surface colours. They live in variables (rather than inline in .doc-body) so a theme
+     pack can actually reach them — a hardcoded colour inside a [data-t="dark"] block cannot be
+     overridden by any variable a theme sets. */
+  --doc-text: #373734;
+  --doc-pre-text: #4a4a55;
 }
 
 * {
@@ -354,7 +359,7 @@ svg {
   font-family: var(--font-doc);
   font-size: var(--doc-font);
   line-height: 1.9;
-  color: #373734;
+  color: var(--doc-text);
 }
 .doc-body p {
   margin: 0 0 20px;
@@ -409,7 +414,7 @@ svg {
   padding: 16px 18px;
   margin: 22px 0;
   overflow-x: auto;
-  color: #4a4a55;
+  color: var(--doc-pre-text);
 }
 .doc-body pre code {
   background: none;
@@ -1172,7 +1177,10 @@ body.number-headings .doc-body h6::before { content: ""; }
 }
 
 /* ---------- dark theme ---------- */
-body[data-t="dark"] {
+/* The variables live on `html`, not `body`: theme packs set theirs there too, and a declaration
+   on body would shadow them regardless of source order (direct beats inherited). Only the
+   element-level dark rules below stay keyed on body. */
+html[data-t="dark"] {
   --bg: #1e1e20;
   --bg-sub: #252527;
   --bg-hover: #303033;
@@ -1186,12 +1194,8 @@ body[data-t="dark"] {
   --accent-soft: #2f3550;
   --accent-text: #aab6f2;
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-}
-body[data-t="dark"] .doc-body {
-  color: #d6d6d2;
-}
-body[data-t="dark"] .doc-body pre {
-  color: #b9b9c4;
+  --doc-text: #d6d6d2;
+  --doc-pre-text: #b9b9c4;
 }
 body[data-t="dark"] .palette-back {
   background: rgba(0, 0, 0, 0.5);
@@ -3587,4 +3591,125 @@ body[data-t="dark"] .find-hit-on {
 .doc-tab-act svg {
   width: 12px;
   height: 12px;
+}
+
+/* ---------------------------- Theme packs (G13) ---------------------------- */
+.theme-pick {
+  margin-top: 10px;
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.theme-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+}
+.theme-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-sub);
+}
+.theme-card.on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent) inset;
+}
+/* A pack that does not cover the current mode still selectable, but visibly "not in effect" */
+.theme-card.partial .theme-swatch {
+  opacity: 0.45;
+}
+.theme-swatch {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 40px;
+  height: 40px;
+  padding: 0 7px;
+  border: 1px solid;
+  border-radius: 6px;
+}
+.theme-swatch-line {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--sw-text);
+}
+.theme-swatch-line.short {
+  width: 62%;
+  background: var(--sw-sub);
+  opacity: 0.7;
+}
+.theme-swatch-accent {
+  width: 40%;
+  height: 3px;
+  margin-top: 3px;
+  border-radius: 2px;
+  background: var(--sw-accent);
+}
+.theme-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.theme-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-name svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  color: var(--accent);
+}
+.theme-by {
+  overflow: hidden;
+  color: var(--text-hint);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.theme-actions .service-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+.theme-actions .service-btn svg {
+  width: 13px;
+  height: 13px;
+}
+/* Delete is the only irreversible action here: it should not look like the other two */
+.theme-actions .service-btn.theme-del:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+.theme-file {
+  display: none;
 }

@@ -6,7 +6,6 @@
  */
 
 import { desktopExport, isDesktop } from "../desktop/bridge";
-import type { ExportPayload } from ".";
 
 /** 保存对话框里的类型名；格式名中英文一致，不必过 i18n。 */
 const FILTER_NAMES: Record<string, string> = {
@@ -28,13 +27,27 @@ function joinPath(dir: string, name: string): string {
   return trimmed ? `${trimmed}/${name}` : name;
 }
 
+/**
+ * Anything the save dialog can write.
+ *
+ * Deliberately narrower than `ExportPayload`: a theme pack is also "a string the user wants to
+ * put on disk", and it has no `format`. Structural typing lets both callers share one path
+ * (native dialog on desktop, download in the browser) instead of a second implementation.
+ */
+export interface SaveableFile {
+  fileName: string;
+  contents: string | Uint8Array;
+  mime: string;
+  extension: string;
+}
+
 export interface SaveOptions {
   /** 保存对话框的初始目录（通常是当前工作区）。 */
   defaultDir?: string | null;
 }
 
 export async function saveExportFile(
-  payload: ExportPayload,
+  payload: SaveableFile,
   options: SaveOptions = {},
 ): Promise<SaveResult> {
   if (!isDesktop()) {
@@ -66,7 +79,7 @@ export async function saveExportFile(
 }
 
 /** 浏览器端下载：Blob + 一次点击，不进任何外部服务。 */
-function download(payload: ExportPayload): void {
+function download(payload: SaveableFile): void {
   const blob = new Blob(
     [typeof payload.contents === "string" ? payload.contents : payload.contents.slice()],
     { type: payload.mime },

@@ -16,7 +16,9 @@ import {
 } from "../core/settings";
 import { listLocales, setLocale, t, useLocale } from "../i18n";
 import { normalizeImageHost } from "../core/image-host";
+import type { ResolvedTheme, ThemePack } from "../core/theme-pack";
 import { Icon } from "./Icon";
+import { ThemePicker } from "./ThemePicker";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
   { id: "light", label: "settings.theme.light" },
@@ -29,9 +31,26 @@ interface Props {
   settings: Settings;
   onChange: (next: Settings) => void;
   onClose: () => void;
+  /** Installed packs (built-ins included); only the parent touches storage. */
+  themePacks: readonly ThemePack[];
+  /** Light/dark actually in effect, for the card previews. */
+  resolvedTheme: ResolvedTheme;
+  onImportThemePack: (pack: ThemePack) => void;
+  onRemoveThemePack: (id: string) => void;
+  onNotify: (message: string) => void;
 }
 
-export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
+export function SettingsDialog({
+  open,
+  settings,
+  onChange,
+  onClose,
+  themePacks,
+  resolvedTheme,
+  onImportThemePack,
+  onRemoveThemePack,
+  onNotify,
+}: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const { locale } = useLocale();
 
@@ -132,6 +151,26 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
             ))}
           </div>
           <p className="set-hint">{t("settings.themeHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.themePack")}</span>
+          </div>
+          <ThemePicker
+            packs={themePacks}
+            selectedId={settings.themePack}
+            theme={resolvedTheme}
+            onSelect={(id) => patch({ themePack: id })}
+            onImport={onImportThemePack}
+            onRemove={(id) => {
+              // Selecting nothing is the only sane state once the active pack is gone
+              if (settings.themePack === id) patch({ themePack: "" });
+              onRemoveThemePack(id);
+            }}
+            onNotify={onNotify}
+          />
+          <p className="set-hint">{t("settings.themePackHint")}</p>
         </section>
 
         <section className="set-row">

@@ -132,6 +132,9 @@ describe("applying styles", () => {
   it("'Reset to defaults' is disabled only on full equality", () => {
     expect(isDefaultSettings({ ...DEFAULT_SETTINGS })).toBe(true);
     expect(isDefaultSettings({ ...DEFAULT_SETTINGS, theme: "dark" })).toBe(false);
+    // A chosen theme pack or hand-written CSS is a change too: Reset must stay clickable
+    expect(isDefaultSettings({ ...DEFAULT_SETTINGS, themePack: "builtin:ink" })).toBe(false);
+    expect(isDefaultSettings({ ...DEFAULT_SETTINGS, customCss: ".doc-body{}" })).toBe(false);
   });
 });
 

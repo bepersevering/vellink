@@ -25,6 +25,15 @@ import {
   type TabsState,
 } from "./core/tabs";
 import { TabBar, type TabItem } from "./ui/TabBar";
+import { themeCssFor, composeStyles, type ThemePack } from "./core/theme-pack";
+import {
+  allThemePacks,
+  effectivePack,
+  loadThemePacks,
+  removeThemePack as removePackFrom,
+  saveThemePacks,
+  upsertThemePack,
+} from "./core/theme-pack-store";
 import {
   openSingleFile,
   resolveWorkspaceEnv,
@@ -210,6 +219,32 @@ export default function App() {
     () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false,
   );
   const theme = resolveTheme(settings.theme, systemDark);
+  /**
+   * Imported theme packs. Kept out of `settings`: a pack can carry 40 KB of CSS, and settings are
+   * rewritten on every slider tick.
+   */
+  const [userPacks, setUserPacks] = useState<ThemePack[]>(() => loadThemePacks());
+  const themePacks = useMemo(() => allThemePacks(userPacks), [userPacks]);
+  /** The pack in effect; a deleted id falls back to the built-in stylesheet. */
+  const activePack = effectivePack(themePacks, settings.themePack);
+
+  const importThemePack = useCallback((pack: ThemePack) => {
+    setUserPacks((previous) => {
+      const next = upsertThemePack(previous, pack);
+      saveThemePacks(next);
+      return next;
+    });
+    // Importing is also "I want to try this": select it, rather than making the user hunt for it
+    setSettings((previous) => ({ ...previous, themePack: pack.id }));
+  }, []);
+
+  const deleteThemePack = useCallback((id: string) => {
+    setUserPacks((previous) => {
+      const next = removePackFrom(previous, id);
+      saveThemePacks(next);
+      return next;
+    });
+  }, []);
   /**
    * The one-time startup effect (workspace setup) needs the latest settings.
    * Use a ref instead of putting settings in the deps: that would reinitialize the whole workspace.
@@ -1580,11 +1615,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     settingsRef.current = settings;
     // Write CSS variables during the layout phase: a frame later, a user with a saved 20px font would briefly see 16px
     applySettings(settings);
-    applyCustomCss(document, settings.customCss);
+    // Theme pack first, custom CSS second: the user's own tweaks win over a pack's colours
+    applyCustomCss(
+      document,
+      composeStyles(themeCssFor(activePack, theme), settings.customCss),
+    );
     document.body.classList.toggle("number-headings", settings.headingNumbers);
     saveSettings(settings);
     autosaveRef.current?.setDelay(settings.autosaveMs);
-  }, [settings]);
+  }, [settings, activePack, theme]);
 
   useEffect(() => {
     // When following the system, track appearance changes; with a fixed light/dark theme this listener does nothing
@@ -1597,6 +1636,10 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   }, []);
 
   useEffect(() => {
+    // Both elements carry the mode: `body` because the stylesheet keys its own dark rules off it,
+    // `html` because theme packs set their variables there (so any rule a user writes on body
+    // still overrides them — see themeCssFor).
+    document.documentElement.dataset.t = theme;
     document.body.dataset.t = theme;
   }, [theme]);
 
@@ -2078,6 +2121,11 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         settings={settings}
         onChange={setSettings}
         onClose={() => setSettingsOpen(false)}
+        themePacks={themePacks}
+        resolvedTheme={theme}
+        onImportThemePack={importThemePack}
+        onRemoveThemePack={deleteThemePack}
+        onNotify={showToast}
       />
 
       <TableDialog

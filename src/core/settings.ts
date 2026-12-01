@@ -27,7 +27,9 @@ export interface Settings {
   typewriter: boolean;
   /** Focus paragraph: current paragraph stays clear, the rest fade out. */
   focusLines: boolean;
-  /** User-defined CSS (external links stripped), injected into the editor. */
+  /** Active theme pack id (empty = built-in stylesheet). Packs themselves live in theme storage. */
+  themePack: string;
+  /** User-defined CSS (external links stripped), injected into the editor. Overrides the theme. */
   customCss: string;
   /** Max edge length for pasted images; 0 means no compression. */
   maxImageEdge: number;
@@ -59,6 +61,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lineWidth: LIMITS.lineWidth.default,
   // Follow the system by default: a writing app shouldn't show a glaring white board on a dark desktop
   theme: "system",
+  themePack: "",
   autosaveMs: LIMITS.autosaveMs.default,
   typewriter: false,
   focusLines: false,
@@ -123,6 +126,7 @@ export function normalizeSettings(raw: unknown): Settings {
     ),
     typewriter: input.typewriter === true,
     focusLines: input.focusLines === true,
+    themePack: typeof input.themePack === "string" ? input.themePack.slice(0, 80) : "",
     customCss: typeof input.customCss === "string" ? input.customCss.slice(0, 20000) : "",
     maxImageEdge: clampNumber(input.maxImageEdge, 0, 4096, DEFAULT_SETTINGS.maxImageEdge),
     headingNumbers: input.headingNumbers === true,
@@ -191,13 +195,20 @@ export function resolveTheme(mode: ThemeMode, systemDark: boolean): "light" | "d
   return mode;
 }
 
-/** Whether it equals defaults (used by the 'Reset to defaults' button to decide whether to disable). */
+/**
+ * Whether it equals defaults (used by the 'Reset to defaults' button to decide whether to disable).
+ *
+ * `customCss` and `themePack` count: choosing a theme is a visible change, and leaving the button
+ * disabled would strand anyone who picked one and wants the plain look back.
+ */
 export function isDefaultSettings(settings: Settings): boolean {
   return (
     settings.fontSize === DEFAULT_SETTINGS.fontSize &&
     settings.lineWidth === DEFAULT_SETTINGS.lineWidth &&
     settings.theme === DEFAULT_SETTINGS.theme &&
-    settings.autosaveMs === DEFAULT_SETTINGS.autosaveMs
+    settings.autosaveMs === DEFAULT_SETTINGS.autosaveMs &&
+    settings.themePack === DEFAULT_SETTINGS.themePack &&
+    settings.customCss === DEFAULT_SETTINGS.customCss
   );
 }
 
