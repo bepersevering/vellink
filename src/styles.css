@@ -3101,3 +3101,107 @@ body[data-t="dark"] .find-hit-on {
   color: var(--text-mid);
   text-align: right;
 }
+
+/* ----------------------------- Table toolbar (G4) ----------------------------- */
+.editor-shell {
+  position: relative;
+}
+.table-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.tb-group {
+  display: flex;
+  gap: 2px;
+}
+.tb-btn {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tb-btn:hover {
+  background: var(--bg-sub);
+  color: var(--text);
+}
+.tb-btn.on {
+  background: color-mix(in srgb, var(--violet) 16%, transparent);
+  border-color: color-mix(in srgb, var(--violet) 45%, transparent);
+  color: var(--text);
+}
+.tb-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 3px;
+}
+
+/* ----------------------------- Table toolbar (G4) ----------------------------- */
+.editor-shell {
+  position: relative;
+}
+.table-toolbar {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 12%);
+}
+.tb-group {
+  display: flex;
+  gap: 2px;
+}
+.tb-btn {
+  min-width: 26px;
+  height: 24px;
+  padding: 0 5px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+.tb-btn:hover {
+  background: var(--bg-sub);
+  color: var(--text);
+}
+.tb-btn.on {
+  background: color-mix(in srgb, var(--violet) 16%, transparent);
+  border-color: color-mix(in srgb, var(--violet) 45%, transparent);
+  color: var(--text);
+}
+.tb-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 3px;
+}

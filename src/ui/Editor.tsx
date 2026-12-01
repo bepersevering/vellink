@@ -31,6 +31,8 @@ import { createMarkdownInputRules, demoteHeadingOnBackspace, enterChain } from "
 import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { moveTableCell } from "../core/view/table-move";
+import { columnAlign, inTable, tableCommand, type TableAction, type TableAlign } from "../core/view/table-edit";
+import { TableToolbar } from "./TableToolbar";
 import { t } from "../i18n";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
@@ -203,6 +205,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 ) {
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
+  /** 光标是否在表格内 + 当前列对齐，用来显示表格工具条。 */
+  const [tableState, setTableState] = useState<{ active: boolean; align: TableAlign }>({
+    active: false,
+    align: null,
+  });
   const sourceEditorRef = useRef<SourceEditorHandle>(null);
   const viewRef = useRef<EditorView | null>(null);
   const bridgeRef = useRef<ViewBridge | null>(null);
@@ -785,6 +792,22 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     };
   }, [onImages]);
 
+  /** 光标进出表格、或列对齐变化时才 setState，避免每次按键都重渲染工具条。 */
+  const syncTableState = useCallback((state: EditorState) => {
+    const active = inTable(state.doc, state.selection.from);
+    const align = active ? columnAlign(state) : null;
+    setTableState((prev) =>
+      prev.active === active && prev.align === align ? prev : { active, align },
+    );
+  }, []);
+
+  const runTableAction = useCallback((action: TableAction) => {
+    const view = viewRef.current;
+    if (!view) return;
+    tableCommand(action)(view.state, view.dispatch);
+    view.focus();
+  }, []);
+
   // 挂载 ProseMirror；store 变化（切换文档）时整体重建视图
   useEffect(() => {
     const host = hostRef.current;
@@ -839,6 +862,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         // PM 重绘 DOM 后把公式占位节点换成 KaTeX 输出；幂等，不会重复渲染
         // 公式和代码高亮只改 DOM、不改 PM 文档；无条件调用保证外部回灌
         // （fromSourceRef 分支之前）和首次挂载也能着色。两个函数都幂等。
+        syncTableState(next);
         renderMath(host);
         renderFrontmatterCards(host);
         void renderExtensionBlocks(host);
@@ -852,6 +876,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       },
     });
     viewRef.current = view;
+    syncTableState(state);
     renderMath(host);
     renderFrontmatterCards(host);
     void renderExtensionBlocks(host);
@@ -984,6 +1009,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
   return (
     <main className="editor-shell">
+      <TableToolbar
+        visible={mode === "wysiwyg" && tableState.active}
+        align={tableState.align}
+        onAction={runTableAction}
+      />
       <div className="editor" id="editor">
         <div
           ref={wrapRef}

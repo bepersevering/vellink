@@ -25,7 +25,11 @@ export function tableLocation(doc: PMNode, pos: number): Location | null {
   doc.descendants((node, nodePos) => {
     if (node.type !== S.nodes.table) return;
     if (pos < nodePos || pos > nodePos + node.nodeSize) return;
+    // PM's forEach second argument is the accumulated *offset*, not the index: keep an
+    // explicit row counter, otherwise every row after the first reports the wrong index.
+    let rowIndex = 0;
     node.forEach((row, rowOffset) => {
+      const currentRow = rowIndex++;
       if (result) return;
       const rowPos = nodePos + 1 + rowOffset;
       if (pos < rowPos || pos > rowPos + row.nodeSize) return;
@@ -36,7 +40,7 @@ export function tableLocation(doc: PMNode, pos: number): Location | null {
       row.forEach((cell) => {
         if (result) return;
         if (pos >= cellPos && pos <= cellPos + cell.nodeSize) {
-          result = { table: node, tablePos: nodePos, rowIndex: rowOffset, colIndex };
+          result = { table: node, tablePos: nodePos, rowIndex: currentRow, colIndex };
         }
         cellPos += cell.nodeSize;
         colIndex += 1;
