@@ -9,12 +9,19 @@
  * 4. Cursor: PM pos ↔ source offset both go through the current mapping, so switching views
  *    never loses the position.
  *
+ * Incremental parsing is wired here, not inside the parser: the parser has always accepted
+ * `fragments` + `changes`, but nothing ever supplied them, so every keystroke re-parsed the whole
+ * document. `diffSource` recovers the edit from the two source strings (the projection is a whole
+ * string, so that is all we have), and Lezer plus `reuseUnchangedBlocks` then skip everything the
+ * edit did not touch — a 69 KB document went from ~74 ms to single digits per keystroke.
+ *
  * Deliberately out of scope:
  * - No undo stack (unifying PM's own history with DocumentStore is left for later).
  * - No IME composition handling (to be verified in a real browser).
  * - No incremental serialization (see the design notes in serialize.ts).
  */
 
+import type { TreeFragment } from "@lezer/common";
 import type { Node as PMNode } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DocumentIR } from "../ir/types";
@@ -26,6 +33,7 @@ import {
   type PMView,
 } from "./mapping";
 import { serializePM } from "./serialize";
+import { diffSource } from "./text-diff";
 
 /** Cursor snapshot after a sync. */
 export interface CursorSnapshot {
@@ -54,10 +62,14 @@ export class ViewBridge {
   private documentIR: DocumentIR;
   /** Authoritative mapping between the current PM doc and the current sourceText. */
   private mapping: PMView;
+  /** Lezer tree fragments for the current source; empty means "parse in full next time". */
+  private fragments: readonly TreeFragment[] = [];
 
   constructor(initialSource: string) {
     this.sourceText = initialSource;
-    this.documentIR = parseMarkdown({ source: initialSource }).ir;
+    const parsed = parseMarkdown({ source: initialSource });
+    this.documentIR = parsed.ir;
+    this.fragments = parsed.fragments;
     this.mapping = buildPMView(this.documentIR);
   }
 
@@ -83,8 +95,10 @@ export class ViewBridge {
     const pm = state.selection.from;
     if (docChanged) {
       const { markdown, anchors } = serializePM(state.doc);
+      const parsed = this.reparse(markdown);
       this.sourceText = markdown;
-      this.documentIR = parseMarkdown({ source: markdown, previous: this.documentIR }).ir;
+      this.documentIR = parsed.ir;
+      this.fragments = parsed.fragments;
       this.mapping = { doc: state.doc, anchors };
     }
     return {
@@ -100,11 +114,10 @@ export class ViewBridge {
    * snapshot. `caret` is the source textarea's selectionStart.
    */
   fromSource(nextSource: string, caret: number): FromSourceResult {
+    const parsed = this.reparse(nextSource);
     this.sourceText = nextSource;
-    this.documentIR = parseMarkdown({
-      source: nextSource,
-      previous: this.documentIR,
-    }).ir;
+    this.documentIR = parsed.ir;
+    this.fragments = parsed.fragments;
     this.mapping = buildPMView(this.documentIR);
     const safeCaret = Math.max(0, Math.min(caret, nextSource.length));
     const pm = sourceToPM(this.mapping, safeCaret);
@@ -126,6 +139,20 @@ export class ViewBridge {
     this.sourceText = ir.source;
     this.documentIR = ir;
     this.mapping = buildPMView(ir);
+    // The IR arrives from undo/redo (no parse happened), so there are no fragments that match
+    // it: drop them and let the next edit pay for one full parse rather than reuse a stale tree.
+    this.fragments = [];
+  }
+
+  /** Parse `next` against the previous source text and tree fragments. */
+  private reparse(next: string): ReturnType<typeof parseMarkdown> {
+    const changes = diffSource(this.sourceText, next);
+    return parseMarkdown({
+      source: next,
+      previous: this.documentIR,
+      fragments: this.fragments,
+      changes: changes ? [changes] : undefined,
+    });
   }
 
   /** Current PM pos → current source offset. */

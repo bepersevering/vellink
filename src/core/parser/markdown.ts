@@ -630,6 +630,35 @@ export function unshiftOffset(
 }
 
 /**
+ * 把整棵子树的 span 平移 delta。
+ *
+ * 复用块时只改顶层 span 是不够的：块内每个行内节点都带自己的 span，一旦块整体位移
+ * （在前面插了字），子节点的坐标就会停留在旧文档里。视图靠这些 span 做双向映射，
+ * 错一格光标就跳错位置——这是「复用」最容易埋的静默错误。
+ */
+function shiftSpans<T>(value: T, delta: number): T {
+  if (!delta) return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => shiftSpans(item, delta)) as unknown as T;
+  }
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+      if (key === "span" && item && typeof item === "object") {
+        const span = item as SourceSpan;
+        out.span = { start: span.start + delta, end: span.end + delta };
+      } else if (key === "children" && Array.isArray(item)) {
+        out.children = shiftSpans(item, delta);
+      } else {
+        out[key] = item;
+      }
+    }
+    return out as T;
+  }
+  return value;
+}
+
+/**
  * 对未受编辑影响的顶层块，直接复用旧 IR 子树，只更新 span。
  * 判定依据：新块的 span 反向映射回旧坐标后，与旧块 span 完全一致
  * （意味着源文本逐字未变，类型与子树必然相同）。
@@ -666,10 +695,16 @@ function reuseUnchangedBlocks(
       oldStart !== null &&
       oldEnd !== null &&
       old.span.start === oldStart &&
-      old.span.end === oldEnd
+      old.span.end === oldEnd &&
+      // 坐标相等不等于内容相同：删除正好落在块的边界上时，新块的结束位置会映射回旧块的
+      // 结束位置（"## 小" 的 30..34 反向映射成 "## 小节" 的 30..35），复用它就复活了刚
+      // 删掉的字符。直接比文本，代价是逐字符 memcmp，远低于重新解析。
+      previous.source.slice(old.span.start, old.span.end) ===
+        source.slice(node.from, node.to)
     ) {
-      // 整棵子树未变：复用节点与 id，只更新 span 到新坐标。
-      out.push({ ...old, span: { start: node.from, end: node.to } });
+      // 整棵子树未变：复用节点与 id，把整棵树的 span 平移到新坐标
+      // （只改顶层会让块外位移后的子节点坐标停留在旧文档里）
+      out.push(shiftSpans(old, node.from - old.span.start));
     } else {
       const block = mapBlock(node, source, ids);
       if (block) out.push(block);
