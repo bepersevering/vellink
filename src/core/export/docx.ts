@@ -8,6 +8,7 @@
 
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { createZip, textEntry, type ZipEntry } from "./zip";
+import { latexToOmml } from "./omml";
 
 function esc(s: string): string {
   return s
@@ -32,9 +33,17 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "strong":
       case "emphasis": {
         const mark = n.type === "strong" ? "<w:b/>" : "<w:i/>";
-        out += `<w:r>${mark}${inline(n.children, ctx)
+        // Bold/italic flatten the child runs into one run. An equation cannot live inside
+        // <w:r> (OMML only nests in a paragraph), so pull any m:oMath out and append it after.
+        const equations: string[] = [];
+        const flattened = inline(n.children, ctx)
+          .replace(/<m:oMath>[\s\S]*?<\/m:oMath>/g, (found) => {
+            equations.push(found);
+            return "";
+          })
           .replace(/<w:r>/g, "")
-          .replace(/<\/w:r>/g, "")}</w:r>`;
+          .replace(/<\/w:r>/g, "");
+        out += `<w:r>${mark}${flattened}</w:r>${equations.join("")}`;
         break;
       }
       case "inlineCode":
@@ -50,7 +59,8 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         out += `<w:r><w:t>[[${esc(n.target)}]]</w:t></w:r>`;
         break;
       case "inlineMath":
-        out += `<w:r><w:t>${esc(`$${n.value}$`)}</w:t></w:r>`;
+        // Native Word equation (OMML), not "$…$" text: the formula stays selectable and editable
+        out += latexToOmml(n.value);
         break;
       case "image": {
         const id = `rId${ctx.images.length + 1}`;
@@ -118,9 +128,16 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
         out += "</w:tbl>";
         break;
       }
-      case "mathBlock":
-        out += paragraph(`[Formula] ${node.value}`);
+      case "mathBlock": {
+        // Standalone equation: centred paragraph, same OMML conversion as inline
+        const omml = latexToOmml(node.value);
+        if (omml) {
+          out += `<w:p><m:oMathPara><m:oMathParaPr><m:jc m:val="center"/></m:oMathParaPr>${omml}</m:oMathPara></w:p>`;
+        } else {
+          out += paragraph(node.value);
+        }
         break;
+      }
       case "frontmatter":
       case "toc":
       case "footnoteDef":
@@ -174,7 +191,7 @@ export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise
     )
     .join("");
   const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
 <w:body>${body}<w:sectPr/></w:body></w:document>`;
 
   const entries: ZipEntry[] = [

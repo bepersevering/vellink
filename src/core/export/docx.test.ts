@@ -97,6 +97,33 @@ describe("DOCX 生成", () => {
     expect(files.get(media[0])!.length).toBeGreaterThan(0);
   });
 
+  it("公式输出成 Word 原生 OMML，而不是美元符文本", async () => {
+    const files = await docxOf("行内 $x^2$ 与块级：\n\n$$\\frac{a}{b}$$\n");
+    const xml = decode(files.get("word/document.xml")!);
+    // Namespace declaration is mandatory for Word to accept m:oMath
+    expect(xml).toContain('xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"');
+    expect(xml).toContain("<m:oMath>");
+    expect(xml).toContain("<m:f>");
+    // The old placeholder must be gone
+    expect(xml).not.toContain("[Formula]");
+    expect(xml).not.toContain("$x^2$");
+  });
+
+  it("粗体里的公式被提到段落层，不会嵌进 run", async () => {
+    const files = await docxOf("**粗 $x$ 体**");
+    const xml = decode(files.get("word/document.xml")!);
+    // No run may contain an equation: OMML only nests under a paragraph
+    expect(xml).not.toMatch(/<w:r>(?:(?!<\/w:r>)[\s\S])*<m:oMath>/);
+    expect(xml).toContain("<m:oMath>");
+  });
+
+  it("块级公式独占居中段落", async () => {
+    const files = await docxOf("$$a + b$$");
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain("<m:oMathPara>");
+    expect(xml).toContain('<m:jc m:val="center"/>');
+  });
+
   it("特殊字符被转义，不会破坏 XML", async () => {
     const files = await docxOf("正文 <tag> & \"引号\"");
     const xml = decode(files.get("word/document.xml")!);
