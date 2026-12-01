@@ -1,0 +1,279 @@
+/**
+ * Markdown input rules, driven through the real plugin (no DOM, no EditorView).
+ *
+ * The plugin only needs `state`, `composing` and `dispatch` from the view, so a fake view
+ * is enough to simulate real typing: every character goes through `handleTextInput` exactly
+ * like the browser would, and unhandled characters are inserted the way PM would insert them.
+ */
+import { describe, expect, it } from "vitest";
+import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
+import type { EditorView } from "prosemirror-view";
+import { parseMarkdown } from "../parser/markdown";
+import { buildPMView } from "./mapping";
+import { serializePM } from "./serialize";
+import { vellinkSchema as S } from "./schema";
+import {
+  createMarkdownInputRules,
+  demoteHeadingOnBackspace,
+  enterAsCodeBlock,
+  enterAsHorizontalRule,
+  enterChain,
+  exitEmptyBlockquote,
+  splitTaskItem,
+} from "./input-rules";
+import { exitEmptyListItem } from "./list-type";
+import { undoInputRule } from "prosemirror-inputrules";
+
+const inputRulePlugin = createMarkdownInputRules();
+
+/** A one-paragraph document with the caret at its start. */
+function blankEditor() {
+  const doc = S.nodes.doc.create(null, [S.nodes.paragraph.create()]);
+  return editorFor(doc, 1);
+}
+
+/** Document parsed from markdown, caret placed at the end of the last textblock. */
+function editorForMarkdown(source: string) {
+  const doc = buildPMView(parseMarkdown({ source }).ir).doc;
+  return editorFor(doc, Selection.atEnd(doc));
+}
+
+function editorFor(doc: ReturnType<typeof S.nodes.doc.create>, caret: number | Selection) {
+  let state = EditorState.create({
+    doc,
+    plugins: [inputRulePlugin],
+    selection: typeof caret === "number" ? TextSelection.create(doc, caret) : caret,
+  });
+  // Only `composing` / `state` / `dispatch` are read by the input rules plugin.
+  const view = {
+    composing: false,
+    get state() {
+      return state;
+    },
+    dispatch(tr: Transaction) {
+      state = state.apply(tr);
+    },
+  } as unknown as EditorView;
+  return {
+    get state() {
+      return state;
+    },
+    /** Type character by character, exactly like a browser would. */
+    type(text: string) {
+      for (const ch of text) {
+        const { from, to } = state.selection;
+        const handle = inputRulePlugin.props.handleTextInput!;
+        const handled = handle.call(inputRulePlugin, view, from, to, ch, () => state.tr);
+        if (!handled) state = state.apply(state.tr.insertText(ch, from, to));
+      }
+      return this;
+    },
+    /** Run a command the way the keymap would. */
+    run(command: (state: EditorState, dispatch?: (tr: Transaction) => void) => boolean) {
+      command(state, (tr) => {
+        state = state.apply(tr);
+      });
+      return this;
+    },
+    /** Move the caret, as a click would. */
+    select(pos: number) {
+      state = state.apply(state.tr.setSelection(TextSelection.create(state.doc, pos)));
+      return this;
+    },
+    markdown() {
+      return serializePM(state.doc).markdown;
+    },
+  };
+}
+
+describe("headings", () => {
+  it("`## ` turns the paragraph into a level-2 heading and drops the markers", () => {
+    const ed = blankEditor().type("## ");
+    const node = ed.state.doc.firstChild!;
+    expect(node.type).toBe(S.nodes.heading);
+    expect(node.attrs.level).toBe(2);
+    expect(node.textContent).toBe("");
+  });
+
+  it("supports every level from 1 to 6", () => {
+    for (let level = 1; level <= 6; level++) {
+      const ed = blankEditor().type(`${"#".repeat(level)} `);
+      expect(ed.state.doc.firstChild!.attrs.level).toBe(level);
+    }
+  });
+
+  it("leaves seven hashes alone", () => {
+    const ed = blankEditor().type("####### ");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.paragraph);
+    expect(ed.state.doc.firstChild!.textContent).toBe("####### ");
+  });
+
+  it("keeps text typed after the marker inside the heading", () => {
+    const ed = blankEditor().type("## 标题").type("正文");
+    expect(ed.state.doc.firstChild!.textContent).toBe("标题正文");
+    expect(ed.markdown()).toBe("## 标题正文\n");
+  });
+
+  it("only fires at the start of the block", () => {
+    const ed = blankEditor().type("文字##");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.paragraph);
+    expect(ed.state.doc.firstChild!.textContent).toBe("文字##");
+  });
+});
+
+describe("lists and quotes", () => {
+  it("`- ` opens a bullet list", () => {
+    const ed = blankEditor().type("- ");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.bulletList);
+    expect(ed.markdown()).toBe("- \n");
+  });
+
+  it("`1. ` opens an ordered list and keeps the typed number", () => {
+    const ed = blankEditor().type("3. ");
+    const list = ed.state.doc.firstChild!;
+    expect(list.type).toBe(S.nodes.orderedList);
+    expect(list.attrs.start).toBe(3);
+  });
+
+  it("`> ` opens a blockquote", () => {
+    const ed = blankEditor().type("> ");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.blockquote);
+  });
+
+  it("`[ ] ` inside a list item makes it a task item", () => {
+    const ed = blankEditor().type("- ").type("[ ] ");
+    const item = ed.state.doc.firstChild!.firstChild!;
+    expect(item.type).toBe(S.nodes.listItem);
+    expect(item.attrs.checked).toBe(false);
+    expect(ed.markdown()).toBe("- [ ] \n");
+  });
+
+  it("`[x] ` marks the task as done", () => {
+    const ed = blankEditor().type("- ").type("[x] ");
+    expect(ed.state.doc.firstChild!.firstChild!.attrs.checked).toBe(true);
+  });
+});
+
+describe("inline marks", () => {
+  it("`**粗体**` becomes strong", () => {
+    const ed = blankEditor().type("**粗体**");
+    expect(ed.markdown()).toBe("**粗体**\n");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.strong);
+  });
+
+  it("`*斜体*` becomes em and does not eat a bold marker", () => {
+    const ed = blankEditor().type("*斜体*");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.em);
+  });
+
+  it("`_斜体_` becomes em", () => {
+    const ed = blankEditor().type("_斜体_");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.em);
+  });
+
+  it("keeps snake_case intact", () => {
+    const ed = blankEditor().type("a_b_c");
+    expect(ed.markdown()).toBe("a_b_c\n");
+  });
+
+  it("`` `代码` `` becomes inline code", () => {
+    const ed = blankEditor().type("`代码`");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.code);
+  });
+
+  it("preserves the word typed before the marker", () => {
+    const ed = blankEditor().type("前面 **粗**");
+    expect(ed.markdown()).toBe("前面 **粗**\n");
+  });
+});
+
+describe("enter shortcuts", () => {
+  it("turns a ```js line into a code block", () => {
+    const ed = blankEditor().type("```js").run(enterAsCodeBlock());
+    const node = ed.state.doc.firstChild!;
+    expect(node.type).toBe(S.nodes.codeBlock);
+    expect(node.attrs.lang).toBe("js");
+  });
+
+  it("turns a --- line into a divider plus an empty paragraph", () => {
+    const ed = blankEditor().type("---").run(enterAsHorizontalRule());
+    expect(ed.state.doc.childCount).toBe(2);
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.horizontalRule);
+    expect(ed.state.doc.lastChild!.type).toBe(S.nodes.paragraph);
+    expect(ed.state.selection.$from.parent.type).toBe(S.nodes.paragraph);
+  });
+
+  it("leaves ordinary text to the normal Enter handling", () => {
+    const ed = blankEditor().type("普通文字");
+    const handled = enterChain(exitEmptyListItem())(ed.state, () => {});
+    expect(handled).toBe(false); // baseKeymap's splitBlock still runs downstream
+    expect(ed.state.doc.childCount).toBe(1);
+    expect(ed.state.doc.firstChild!.textContent).toBe("普通文字");
+  });
+
+  it("continues a task list with an unchecked item", () => {
+    const ed = editorForMarkdown("- [x] 完成\n").run(splitTaskItem());
+    expect(ed.state.doc.firstChild!.childCount).toBe(2);
+    const second = ed.state.doc.firstChild!.lastChild!;
+    expect(second.attrs.checked).toBe(false);
+  });
+
+  it("ignores Enter in a plain bullet list", () => {
+    const ed = editorForMarkdown("- 甲\n");
+    expect(splitTaskItem()(ed.state, undefined)).toBe(false);
+  });
+
+  it("leaves an empty blockquote on Enter", () => {
+    const ed = editorForMarkdown("> \n").run(enterChain(exitEmptyListItem()));
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.paragraph);
+    expect(ed.state.doc.firstChild!.textContent).toBe("");
+  });
+
+  it("stays inside a blockquote that still has text", () => {
+    const ed = editorForMarkdown("> 引用\n");
+    expect(exitEmptyBlockquote()(ed.state, undefined)).toBe(false);
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.blockquote);
+  });
+});
+
+describe("guards", () => {
+  it("never rewrites text inside a code block", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.codeBlock.create({ lang: "md" }, [S.text("x")]),
+    ]);
+    const ed = editorFor(doc, 2).type("## ");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.codeBlock);
+    expect(ed.state.doc.firstChild!.textContent).toBe("x## ");
+  });
+
+  it("does not create blocks inside a table cell", () => {
+    const ed = editorForMarkdown("| a | b |\n| --- | --- |\n| c | d |\n");
+    const cellPos = 3; // inside the first cell's text
+    ed.select(cellPos).type("- ");
+    expect(ed.state.doc.firstChild!.type).toBe(S.nodes.table);
+    expect(ed.state.doc.firstChild!.textContent).toContain("- ");
+  });
+});
+
+describe("backspace", () => {
+  it("drops heading formatting before merging with the block above", () => {
+    const ed = editorForMarkdown("## 标题\n").select(1).run(demoteHeadingOnBackspace());
+    const node = ed.state.doc.firstChild!;
+    expect(node.type).toBe(S.nodes.paragraph);
+    expect(node.textContent).toBe("标题");
+  });
+
+  it("does nothing when the caret is not at the block start", () => {
+    const ed = editorForMarkdown("## 标题\n").select(2);
+    expect(demoteHeadingOnBackspace()(ed.state, undefined)).toBe(false);
+  });
+});
+
+describe("undo", () => {
+  it("Backspace right after an input rule restores the raw marker text", () => {
+    const ed = blankEditor().type("## ").run((state, dispatch) => undoInputRule(state, dispatch));
+    const node = ed.state.doc.firstChild!;
+    expect(node.type).toBe(S.nodes.paragraph);
+    expect(node.textContent).toBe("## ");
+  });
+});

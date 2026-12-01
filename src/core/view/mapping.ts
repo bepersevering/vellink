@@ -135,11 +135,12 @@ function blockToPM(
       spans.set(t, { start, end: start + node.value.length });
       return T.codeBlock.create({ lang: node.lang ?? null }, [t]);
     }
-    case "blockquote":
-      return T.blockquote.create(
-        null,
-        node.children.map((c) => blockToPM(c, spans, source)!).filter(Boolean),
-      );
+    case "blockquote": {
+      const blocks = node.children.map((c) => blockToPM(c, spans, source)!).filter(Boolean);
+      // PM's blockquote requires block+ : a `> ` line with no content still needs a paragraph,
+      // otherwise the node has no textblock and the caret can never get inside it.
+      return T.blockquote.create(null, blocks.length ? blocks : [T.paragraph.create(null, [])]);
+    }
     case "list": {
       const items = node.children.map((item) => {
         const blocks = item.children.map((c) => blockToPM(c, spans, source)!).filter(Boolean);

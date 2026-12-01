@@ -8,7 +8,7 @@ import {
 } from "react";
 import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
-import { baseKeymap, toggleMark } from "prosemirror-commands";
+import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";
 import { liftListItem, sinkListItem } from "prosemirror-schema-list";
 import type { DocumentIR } from "../core/ir/types";
@@ -26,6 +26,8 @@ import { clipboardHtml, htmlToMarkdown } from "../core/paste-html";
 import { createHighlightPlugin } from "../core/view/highlight-plugin";
 import { createAutoPairPlugin } from "../core/view/auto-pair";
 import { createEmojiPlugin } from "../core/view/emoji-plugin";
+import { createMarkdownInputRules, demoteHeadingOnBackspace, enterChain } from "../core/view/input-rules";
+import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { moveTableCell } from "../core/view/table-move";
 import { t } from "../i18n";
@@ -783,7 +785,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           "Mod-Shift-7": convertListCommand("bullet"),
           "Mod-Shift-8": convertListCommand("ordered"),
           "Mod-Shift-9": convertListCommand("task"),
-          Enter: exitEmptyListItem(),
+          Enter: enterChain(exitEmptyListItem()),
+          // 刚被输入规则改写的块（比如刚打出 `## `）按退格可退回原样；
+          // 标题行首退格先退回普通段落，再按一次才与上一段合并
+          Backspace: chainCommands(undoInputRule, demoteHeadingOnBackspace()),
           // 表格内 Alt + 方向键移动当前行 / 列（Markdown 无列宽概念，改成列顺序）
           "Alt-ArrowUp": moveTableCell("row", -1),
           "Alt-ArrowDown": moveTableCell("row", 1),
@@ -795,6 +800,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         createHighlightPlugin(),
         createAutoPairPlugin(),
         createEmojiPlugin(),
+        // 打字即成型：`## ` 变标题、`- ` 变列表、`**粗**` 变粗体等
+        createMarkdownInputRules(),
       ],
     });
     const view = new EditorView(host, {

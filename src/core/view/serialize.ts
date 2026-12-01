@@ -133,12 +133,21 @@ class Writer {
 }
 
 /**
- * Inline escaping: a conservative strategy, escaping only characters that would actually
- * break the structure. The regex is global and backslashes come first — this avoids
- * mixed-up ordering when double-escaping existing escape sequences.
+ * Inline escaping: escape only characters that would actually break the structure.
+ *
+ * Backslashes, backticks and asterisks are always escaped (a lone `*` can still open
+ * emphasis between words, e.g. `2*3*4`). Underscores are escaped only outside words:
+ * CommonMark forbids intraword `_` emphasis, so `snake_case` can stay readable instead of
+ * turning every save into `snake\_case`.
  */
 function escapeInline(text: string): string {
-  return text.replace(/([\\*_`])/g, "\\$1");
+  return text.replace(/([\\`*])|_/g, (_marker, always: string | undefined, offset: number, whole: string) => {
+    if (always) return `\\${always}`;
+    const before = whole[offset - 1] ?? "";
+    const after = whole[offset + 1] ?? "";
+    const intraword = /[\p{L}\p{N}]/u.test(before) && /[\p{L}\p{N}]/u.test(after);
+    return intraword ? "_" : "\\_";
+  });
 }
 
 /** Code fence: if the content contains a longer backtick run, lengthen the fence to avoid premature closing. */
