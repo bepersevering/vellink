@@ -6,7 +6,7 @@
 
 > A Markdown editor built for writers: an immersive, distraction-free writing surface plus extensible knowledge management — and every capability is a plugin.
 
-Vellink puts two usually mutually exclusive things together: **the UI disappears while you write, and everything is at hand when you manage**. By default you only see the editor and a minimal toolbar; the file tree, outline, plugins, AI assistant and graph view all live in drawers, one click away. More importantly, cloud sync, AI knowledge base, and syntax extensions all exist as plugins — nothing is hard-wired into the kernel.
+Vellink puts two usually mutually exclusive things together: **the UI disappears while you write, and everything is at hand when you manage**. By default you only see the editor and a minimal toolbar; the file tree, outline, plugins, AI assistant and backlink panel all live in drawers, one click away. More importantly, cloud sync, AI knowledge base, and syntax extensions all exist as plugins — nothing is hard-wired into the kernel.
 
 ## Why
 
@@ -16,13 +16,13 @@ Vellink's answer: **a unified document model (IR) as the kernel, with everything
 
 ## Core Features
 
-- **Dual modes**: Focus mode hides the UI completely; Manage mode unfolds the file tree, outline, plugin panel, AI assistant and graph
+- **Dual modes**: Focus mode hides the UI completely; Manage mode unfolds the file tree, outline, plugin panel, AI assistant and backlink panel
 - **WYSIWYG + source dual view**: both views share cursor position and undo stack via a unified document IR
 - **Unified document IR**: an AST with bidirectional source maps — the common foundation for the editor, AI rewriting, plugins and collaboration
 - **Plugin-first**: six contribution points (commands, menus, view panels, block renderers, syntax, providers); plugins are written in TypeScript
 - **Your files stay yours**: the desktop app reads and writes a regular folder of `.md` files — nothing is locked in a database; the file name follows the first heading, deletions move to `.vellink-trash`, and a filesystem watcher reloads external edits the moment they land
-- **Local-first cloud sync**: the VFS abstraction unifies local and cloud storage; WebDAV / S3 / GitHub / Yuque are all plugins; Yjs handles offline merge
-- **AI knowledge base**: structure-aware semantic chunking, vector retrieval + backlink graph recall, swappable AI providers (DeepSeek / Ollama / any OpenAI-compatible endpoint)
+- **Local-first sync**: the VFS abstraction unifies local and remote storage; WebDAV is the first storage plugin, and other backends can plug into the same interface. Offline edits are preserved as conflict copies rather than silently overwritten
+- **AI assistant**: structure-aware chunking and lexical vector retrieval for the active document, streamed answers with selection-based continue / polish / translate, swappable AI providers (DeepSeek / Ollama / any OpenAI-compatible endpoint)
 - **MCP bridging (planned)**: act as an MCP client calling external tools, and as an MCP server exposing documents and retrieval to other agents
 - **Find & replace**: both views search the text you actually see (WYSIWYG text vs raw Markdown), highlight every hit, and replace one or all in a single undo step
 - **Search everything**: the command palette (`⌘P`) searches every document's title and body as you type, shows a snippet per hit, and jumps straight to the word — title hits rank first
@@ -35,7 +35,7 @@ Vellink's answer: **a unified document model (IR) as the kernel, with everything
 - **Code highlight**: WYSIWYG code blocks colour keywords, strings, numbers and comments; the source view and HTML exports use the same palette
 - **Extended syntax**: YAML frontmatter, `[TOC]`, heading anchors, footnotes, heading numbers and image sizing
 - **Web paste**: content copied from a browser is converted to Markdown on paste (headings, lists, emphasis, links, code, tables, images)
-- **i18n**: English and Simplified Chinese UI, extensible locale packs
+- **i18n**: 13 locale packs (English, Simplified Chinese, Japanese, Korean, French, Spanish, German, Italian, Thai, Vietnamese, Indonesian, Malay, Filipino) with a key-parity test
 - **Three platforms**: macOS / Windows / Linux
 
 ## Getting Started
@@ -51,7 +51,7 @@ cd vellink
 npm install
 npm run dev            # browser dev server (quick UI verification)
 npm run tauri dev      # desktop app
-npm test               # run unit tests (428 tests)
+npm test               # run unit tests (539 tests)
 npx tsc --noEmit       # type check
 ```
 
@@ -68,13 +68,13 @@ Architecture design and the phased plan: [`开发清单.md`](./开发清单.md) 
 
 ```
 L4  Plugins           cloud storage · AI knowledge base · syntax · UI extensions
-L3  App services      retrieval · sync · graph · AI service bus
-L2  Extension runtime contribution points · Worker sandbox · permissions · lifecycle
+L3  App services      retrieval · sync · link index · AI service bus
+L2  Extension runtime contribution points · permission gating · lifecycle
 L1  Platform kernel   IR · commands · event bus · transactions
-L0  Host              Tauri 2 (Rust) · filesystem · SQLite · OS keychain
+L0  Host              Tauri 2 (Rust) · filesystem · atomic writes · OS dialogs
 ```
 
-Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + six contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain / SQLite + sqlite-vec / Yjs arrive with the Tauri packaging stage.
+Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + six contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
 
 ## Plugin Development
 
@@ -82,18 +82,20 @@ A plugin is an ESM module with a `manifest.json` that declares what it contribut
 
 ```json
 {
-  "id": "storage.webdav",
-  "activationEvents": ["onStorageProvider:webdav"],
-  "permissions": ["net:*", "keychain:read"],
+  "id": "webdav",
+  "name": "WebDAV",
+  "version": "0.1.0",
+  "entry": "./index.ts",
+  "activationEvents": ["onStartup"],
+  "permissions": ["storage", "credentials", "network", "documents:read"],
   "contributes": {
-    "storageProviders": [{ "scheme": "webdav", "label": "WebDAV" }],
-    "commands": [{ "id": "webdav.sync", "title": "Sync now" }]
-  },
-  "main": "./dist/index.js"
+    "commands": [{ "command": "webdav.sync", "title": "Sync now" }],
+    "providers": [{ "kind": "vfs", "id": "webdav.provider" }]
+  }
 }
 ```
 
-Six contribution points: commands & menus, views & panels, block renderers, syntax & parsing, storage providers, AI providers.
+Six contribution points are declared: commands, menus, views, block renderers, syntax and providers. Commands, block renderers and providers have live consumers today; menu / view / syntax rendering is declared but not yet wired into the host UI (tracked in the gap plan).
 
 ## Roadmap
 

@@ -6,7 +6,7 @@
 
 > 一个为写作者设计的 Markdown 编辑器：沉浸无扰的写作界面，加上可扩展的知识管理，一切能力皆可插拔。
 
-Vellink 把两件通常互斥的事放在一起——**写作时界面隐形，管理时信息尽在掌握**。默认只有编辑器和极简工具栏；文件树、大纲、插件、AI 助手、关系图谱都藏在抽屉里，需要时一键展开。更重要的是，云同步、AI 知识库、语法扩展等能力全部以插件形式存在，而不是被写死在内核里。
+Vellink 把两件通常互斥的事放在一起——**写作时界面隐形，管理时信息尽在掌握**。默认只有编辑器和极简工具栏；文件树、大纲、插件、AI 助手、反链面板都藏在抽屉里，需要时一键展开。更重要的是，同步、AI 助手、语法扩展等能力全部以插件形式存在，而不是被写死在内核里。
 
 ## 为什么做这个
 
@@ -16,13 +16,13 @@ Vellink 的选择是：**以统一文档模型（IR）为内核，把一切上�
 
 ## 核心特性
 
-- **双模式**：写作模式界面完全隐形；管理模式展开文件树、大纲、插件面板、AI 助手、关系图谱
+- **双模式**：写作模式界面完全隐形；管理模式展开文件树、大纲、插件面板、AI 助手、反链面板
 - **所见即所得 + 源码双视图**：基于统一文档 IR，两种视图共享光标位置与撤销栈
 - **统一文档 IR**：带双向 source map 的 AST，是编辑器、AI 改写、插件、协同的共同底座
 - **插件优先**：命令、菜单、视图面板、块渲染器、语法、Provider 六类贡献点，插件用 TypeScript 编写
 - **文件始终是你的**：桌面端读写的就是一个普通的 `.md` 文件夹，不锁进数据库；文件名跟随首个一级标题，删除进 `.vellink-trash`，外部改动由文件监听即时回灌
-- **本地优先的云同步**：VFS 抽象统一本地与云端，WebDAV / S3 / GitHub / 语雀等均为插件；Yjs 做离线合并
-- **AI 知识库**：基于文档结构语义切片，向量检索 + 双向链接图谱召回，AI Provider 可替换（DeepSeek / Ollama / OpenAI 兼容）
+- **本地优先的同步**：VFS 抽象统一本地与远端，WebDAV 是第一个存储插件，其他后端可按同一接口接入；离线编辑以冲突副本保留，不静默覆盖
+- **AI 助手**：当前文档的结构化切片与词面向量检索，流式回答与选中续写 / 润色 / 翻译，AI Provider 可替换（DeepSeek / Ollama / OpenAI 兼容）
 - **MCP 双向桥接**：既作为客户端调用外部工具，也作为服务端把文档与检索能力暴露给其他 Agent
 - **查找替换**：两种视图都能用，搜的是你真正看见的字（WYSIWYG 搜可见文本、源码视图搜原始 Markdown）；全部命中高亮，替换一处或全部只占一步撤销
 - **全库搜索**：命令面板（`⌘P`）边打边搜所有文档的标题与正文，每条命中带上下文片段，回车直接跳到那个词并选中；标题命中排在最前
@@ -35,7 +35,7 @@ Vellink 的选择是：**以统一文档模型（IR）为内核，把一切上�
 - **代码高亮**：所见即所得视图里的代码块按关键字 / 字符串 / 数字 / 注释着色，源码视图与导出 HTML 一致
 - **扩展语法**：YAML frontmatter 属性卡、`[TOC]` 自动目录、标题锚点跳转、脚注、自动编号与图片尺寸
 - **网页粘贴**：从浏览器复制的内容粘贴时自动转成 Markdown（标题 / 列表 / 粗斜体 / 链接 / 代码 / 表格 / 图片）
-- **国际化**：内置英文与简体中文界面，语言包可扩展
+- **国际化**：13 个语言包（英、简中、日、韩、法、西、德、意、泰、越、印尼、马来、菲律宾），并有键位一致性单测
 - **三平台**：macOS / Windows / Linux
 
 ## 快速开始
@@ -51,7 +51,7 @@ cd vellink
 npm install
 npm run dev            # 浏览器热更新（快速验收 UI）
 npm run tauri dev      # 启动桌面应用
-npm test               # 运行核心单测（428 项）
+npm test               # 运行核心单测（539 项）
 npx tsc --noEmit       # 类型检查
 ```
 
@@ -67,14 +67,14 @@ npx tsc --noEmit       # 类型检查
 ## 架构
 
 ```
-L4  插件层         云存储 · AI 知识库 · 语法 · 界面增强
-L3  应用服务       检索 · 同步 · 图谱 · AI 服务总线
-L2  扩展运行时     贡献点 · Worker 沙箱 · 权限 · 生命周期
+L4  插件层         云存储 · AI 助手 · 语法 · 界面增强
+L3  应用服务       检索 · 同步 · 链接索引 · AI 服务总线
+L2  扩展运行时     贡献点 · 权限门控 · 生命周期
 L1  平台内核       IR · 命令 · 事件总线 · 事务
-L0  宿主层         Tauri 2 (Rust) · 文件系统 · SQLite · 密钥链
+L0  宿主层         Tauri 2 (Rust) · 文件系统 · 原子写 · 系统对话框
 ```
 
-技术栈：TypeScript（主）+ Rust（Tauri 宿主壳）、React、ProseMirror（WYSIWYG，已接入）、CodeMirror 6（源码视图，已接入）、Lezer Markdown 解析（两视图同源）、ESM 插件运行时 + 六类贡献点（已接入）、WebDAV VFS + ETag 同步（已接入）、OpenAI 兼容 AIProvider + 内存向量检索（已接入）、OS 密钥链 / SQLite + sqlite-vec / Yjs（Tauri 打包阶段接入）。
+技术栈：TypeScript（主）+ Rust（Tauri 宿主壳）、React、ProseMirror（WYSIWYG，已接入）、CodeMirror 6（源码视图，已接入）、Lezer Markdown 解析（两视图同源）、ESM 插件运行时 + 六类贡献点（已接入）、WebDAV VFS + ETag 同步（已接入）、OpenAI 兼容 AIProvider + 内存向量检索（已接入）、OS 密钥链、SQLite + sqlite-vec 与 Yjs 为规划项；当前凭据存本地，向量检索在内存中运行。
 
 ## 插件开发
 
@@ -82,18 +82,20 @@ L0  宿主层         Tauri 2 (Rust) · 文件系统 · SQLite · 密钥链
 
 ```json
 {
-  "id": "storage.webdav",
-  "activationEvents": ["onStorageProvider:webdav"],
-  "permissions": ["net:*", "keychain:read"],
+  "id": "webdav",
+  "name": "WebDAV",
+  "version": "0.1.0",
+  "entry": "./index.ts",
+  "activationEvents": ["onStartup"],
+  "permissions": ["storage", "credentials", "network", "documents:read"],
   "contributes": {
-    "storageProviders": [{ "scheme": "webdav", "label": "WebDAV" }],
-    "commands": [{ "id": "webdav.sync", "title": "立即同步" }]
-  },
-  "main": "./dist/index.js"
+    "commands": [{ "command": "webdav.sync", "title": "立即同步" }],
+    "providers": [{ "kind": "vfs", "id": "webdav.provider" }]
+  }
 }
 ```
 
-六类贡献点：命令与菜单、视图与面板、块渲染器、语法与解析、存储 Provider、AI Provider。
+六类贡献点已声明：命令、菜单、视图、块渲染器、语法与 Provider。命令、块渲染器、Provider 已有真实消费方；菜单 / 视图 / 语法目前只注册、尚未接入宿主 UI（见差距清单）。
 
 ## 路线图
 
