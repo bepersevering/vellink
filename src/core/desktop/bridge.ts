@@ -7,6 +7,8 @@
  *    既不进主包，也不会在浏览器里因缺少 `__TAURI_INTERNALS__` 抛错。
  */
 
+import { diagnostics } from "../diagnostics";
+
 export interface FsEntry {
   path: string;
   name: string;
@@ -85,6 +87,9 @@ export async function onFsChanged(handler: (paths: string[]) => void): Promise<(
   if (!isDesktop()) return () => undefined;
   const { listen } = await import("@tauri-apps/api/event");
   const unlisten = await listen<string[]>(FS_CHANGED, (event) => {
+    // Counted at the edge, before debouncing: the interesting question ("is the watcher even
+    // firing on this filesystem?") is about raw events, not about coalesced scans.
+    diagnostics.count("fs.events");
     handler(Array.isArray(event.payload) ? event.payload : []);
   });
   return () => {

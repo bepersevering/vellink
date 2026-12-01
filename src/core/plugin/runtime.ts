@@ -6,6 +6,7 @@
  */
 
 import { log } from "../log";
+import { diagnostics } from "../diagnostics";
 import type { DocumentIR } from "../ir/types";
 import type { ApplyOptions, Op } from "../transaction/types";
 import type { DocumentStore } from "../store";
@@ -231,6 +232,7 @@ export class PluginRuntime {
                 const result = await handler(record.context);
                 return result === false ? false : true;
               } catch (error) {
+                this.failed(manifest.id, "command failed", error);
                 this.notify(`插件 ${manifest.name} 执行失败：${messageOf(error)}`);
                 return false;
               }
@@ -269,6 +271,7 @@ export class PluginRuntime {
           this.contributions.register(manifest.id, "providers", provider.id, provider),
         );
     } catch (error) {
+      this.failed(manifest.id, "install failed", error);
       this.rollback(record.installDisposers);
       this.records.delete(manifest.id);
       throw error;
@@ -308,6 +311,7 @@ export class PluginRuntime {
       const added = record.runtimeDisposers.splice(before);
       this.rollback(added);
       record.error = messageOf(error);
+      this.failed(record.manifest.id, "activation failed", error);
       this.notify(`插件 ${record.manifest.name} 激活失败：${record.error}`);
       return false;
     }
@@ -320,6 +324,7 @@ export class PluginRuntime {
     try {
       await record.module.deactivate?.();
     } catch (error) {
+      this.failed(record.manifest.id, "deactivation threw", error);
       this.notify(`插件 ${record.manifest.name} 停用异常：${messageOf(error)}`);
     }
     this.rollback(record.runtimeDisposers);
@@ -402,6 +407,19 @@ export class PluginRuntime {
         location: v.location,
       })),
     };
+  }
+
+  /**
+   * 插件失败的统一记账点。
+   *
+   * 用户看到的是 toast（瞬时、易错过），诊断面板看的是计数与条目（持久、可导出）。
+   * 两者都记，是因为「某个插件一直在报错」只有在计数上才看得出来 —— 单独一条 toast
+   * 消失在三条正常提示之间，和没有提示是一样的。messageOf 的堆栈由详情通道保留。
+   */
+  private failed(id: string, what: string, error: unknown): void {
+    diagnostics.count("plugin.errors");
+    diagnostics.count(`plugin.errors:${id}`);
+    diagnostics.record("warn", `plugin:${id}`, `${what}: ${messageOf(error)}`, error);
   }
 
   private rollback(disposers: Array<() => void>): void {

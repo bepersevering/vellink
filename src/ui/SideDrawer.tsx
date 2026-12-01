@@ -1,5 +1,7 @@
 import { Icon, type IconName } from "./Icon";
 import { ServicePanel } from "./ServicePanel";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { FaultProbe } from "./FaultProbe";
 import { t } from "../i18n";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import type { OutlineEntry } from "../core/outline";
@@ -95,22 +97,28 @@ export function SideDrawer({
           <div className="plugin-empty">{t("plugins.loading")}</div>
         )}
         {plugins.map((p) => (
-          <div className="plugin-card" key={p.id}>
-            <div className="plugin-top">
-              <div className={`plugin-ico ${p.tone}`}>
-                <Icon name={p.icon as IconName} />
+          // One boundary per plugin card: a broken plugin panel degrades to its own card and the
+          // other plugins (and the rest of the drawer) keep working. Wildcard-aware, so the
+          // diagnostics self-check can crash "whichever panel renders first".
+          <ErrorBoundary key={p.id} name={`plugin:${p.id}`} title={p.name} variant="inline">
+            <FaultProbe slot={`plugin:${p.id}`} any />
+            <div className="plugin-card">
+              <div className="plugin-top">
+                <div className={`plugin-ico ${p.tone}`}>
+                  <Icon name={p.icon as IconName} />
+                </div>
+                <span className="plugin-name">{p.name}</span>
+                <button
+                  className={`toggle ${p.enabled ? "on" : ""}`}
+                  onClick={() => onTogglePlugin(p.id)}
+                  aria-label={t(p.enabled ? "plugins.disable" : "plugins.enable", { name: p.name })}
+                  aria-pressed={p.enabled}
+                />
               </div>
-              <span className="plugin-name">{p.name}</span>
-              <button
-                className={`toggle ${p.enabled ? "on" : ""}`}
-                onClick={() => onTogglePlugin(p.id)}
-                aria-label={t(p.enabled ? "plugins.disable" : "plugins.enable", { name: p.name })}
-                aria-pressed={p.enabled}
-              />
+              <div className="plugin-desc">{p.desc}</div>
+              <span className="plugin-tag">{p.tag}</span>
             </div>
-            <div className="plugin-desc">{p.desc}</div>
-            <span className="plugin-tag">{p.tag}</span>
-          </div>
+          </ErrorBoundary>
         ))}
         <div
           className="plugin-card"
@@ -127,7 +135,9 @@ export function SideDrawer({
       </div>
 
       <div className={`panel ${tab === "ai" ? "on" : ""}`}>
-        <ServicePanel runtime={runtime} notify={notify} />
+        <ErrorBoundary name="plugin:services" title={t("tab.ai")} variant="block">
+          <ServicePanel runtime={runtime} notify={notify} />
+        </ErrorBoundary>
       </div>
 
       <div className={`panel ${tab === "graph" ? "on" : ""}`}>

@@ -16,6 +16,7 @@ import {
 } from "../core/settings";
 import { listLocales, setLocale, t, useLocale } from "../i18n";
 import { normalizeImageHost } from "../core/image-host";
+import { requestDiagnostics } from "../core/diagnostics";
 import type { ResolvedTheme, ThemePack } from "../core/theme-pack";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
@@ -467,6 +468,18 @@ export function SettingsDialog({
             ))}
           </select>
           <p className="set-hint">{t("settings.languageHint")}</p>
+        </section>
+
+        {/* The panel itself lives outside <App> (it has to survive a crashed app tree); this is
+            only the second entry point, next to ⌘⌥D. */}
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.diagnostics")}</span>
+          </div>
+          <button className="service-btn" onClick={() => requestDiagnostics()}>
+            {t("settings.diagnosticsOpen")}
+          </button>
+          <p className="set-hint">{t("settings.diagnosticsHint")}</p>
         </section>
 
         <footer className="export-actions">

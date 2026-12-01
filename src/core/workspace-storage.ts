@@ -9,6 +9,7 @@
  */
 
 import type { WorkspaceDoc } from "./workspace";
+import { diagnostics } from "./diagnostics";
 
 export interface WorkspaceBackend {
   /** 首次启动（无索引）返回 null，由调用方决定是否写入种子文档。 */
@@ -280,6 +281,11 @@ export class Autosave {
       this.hooks.onState?.(doc.id, "idle");
       this.hooks.onSaved?.(doc.id, doc.source);
     } catch (error) {
+      // Autosave failures are silent by nature (the toast is the only signal), so they also go
+      // into the counter the diagnostics panel shows: "why did my last paragraph vanish" is
+      // unanswerable without a count of failed writes.
+      diagnostics.count("autosave.errors");
+      diagnostics.record("warn", "autosave", `save failed for ${doc.id}`, error);
       this.hooks.onState?.(doc.id, "error");
       this.hooks.onError?.(doc.id, error);
     }

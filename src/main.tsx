@@ -3,6 +3,11 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import { isDesktop } from "./core/desktop/bridge";
 import { windowChrome } from "./core/desktop/platform";
+import { attachLogSink, installGlobalCapture } from "./core/diagnostics";
+import { setVerboseLogging } from "./core/log";
+import { DiagnosticsHost } from "./ui/DiagnosticsPanel";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
+import { FaultProbe } from "./ui/FaultProbe";
 // KaTeX's htmlAndMathml output relies on its CSS to hide the MathML layer (for screen readers only);
 // without it, the HTML layer and the MathML annotation stack up and render the formula twice.
 import "katex/dist/katex.min.css";
@@ -24,8 +29,27 @@ if (isDesktop()) {
   document.body.dataset.chrome = chrome;
 }
 
+/**
+ * Diagnostics are wired before the first render, not inside a component:
+ *
+ * - `installGlobalCapture` must be listening before React mounts, or a failure in the very first
+ *   render never reaches the buffer.
+ * - `attachLogSink` makes the log seam a second consumer of the ring buffer, so the panel shows
+ *   the same lines the console does without any call site knowing they exist.
+ *
+ * `<DiagnosticsHost>` sits *outside* the root boundary on purpose: when the app tree is what
+ * crashed, the surface that explains the crash has to be the one thing that still opens.
+ */
+installGlobalCapture(window);
+attachLogSink();
+setVerboseLogging(import.meta.env.DEV);
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary name="root" variant="screen">
+      <FaultProbe slot="root" />
+      <App />
+    </ErrorBoundary>
+    <DiagnosticsHost />
   </React.StrictMode>,
 );

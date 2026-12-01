@@ -119,6 +119,8 @@ import { ExportDialog, type ExportScope } from "./ui/ExportDialog";
 import { TableDialog } from "./ui/TableDialog";
 import { SettingsDialog } from "./ui/SettingsDialog";
 import { IconSprite } from "./ui/Icon";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
+import { FaultProbe } from "./ui/FaultProbe";
 import { commands as commandItems, type PluginInfo, type CommandItem } from "./ui/data";
 
 /** Tauri command errors are strings; local exceptions use their message. */
@@ -2004,23 +2006,33 @@ export default function App() {
               onMove={(from, to) => setTabs((prev) => moveTab(prev, from, to))}
             />
           )}
-          <Editor
-            key={activeSummary?.uid ?? "empty"}
-            ref={editorRef}
-            store={active && active.id === activeId ? active.store : null}
-            docId={activeId ?? ""}
-            docUid={activeSummary?.uid ?? ""}
-            docName={docTitle}
-            mode={editorMode}
-            onStats={handleStats}
-            typewriter={settings.typewriter}
-            focusLines={settings.focusLines}
-            settingsVersion={rendererVersion}
-            onNotify={showToast}
-            onImages={(files) => void handleImages(files)}
-            onEditProperties={() => setPropsOpen(true)}
-            spellcheck={settings.spellcheck}
-          />
+          {/* Editor failure stays inside the editing surface: the shell (tree, tabs, status bar,
+              settings) must survive so the user can switch documents or open source view. */}
+          <ErrorBoundary
+            name="editor"
+            title={t("crash.editorTitle")}
+            variant="block"
+            resetKeys={[activeId ?? "", editorMode]}
+          >
+            <FaultProbe slot="editor" />
+            <Editor
+              key={activeSummary?.uid ?? "empty"}
+              ref={editorRef}
+              store={active && active.id === activeId ? active.store : null}
+              docId={activeId ?? ""}
+              docUid={activeSummary?.uid ?? ""}
+              docName={docTitle}
+              mode={editorMode}
+              onStats={handleStats}
+              typewriter={settings.typewriter}
+              focusLines={settings.focusLines}
+              settingsVersion={rendererVersion}
+              onNotify={showToast}
+              onImages={(files) => void handleImages(files)}
+              onEditProperties={() => setPropsOpen(true)}
+              spellcheck={settings.spellcheck}
+            />
+          </ErrorBoundary>
         </div>
 
         <SideDrawer

@@ -11,6 +11,7 @@ import { ViewBridge } from "../core/view/sync";
 import { expandReplacement, findMatches } from "../core/find";
 import { buildPMTextMap, locateInPM } from "../core/find-pm";
 import { isImageType } from "../core/asset";
+import { diagnostics } from "../core/diagnostics";
 import { renderMath } from "../core/view/math-view";
 import { renderExtSyntax } from "../core/view/ext-view";
 import { renderFrontmatter } from "../core/view/frontmatter-view";
@@ -953,6 +954,17 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         createMarkdownInputRules(),
       ],
     });
+    /**
+     * 输入延迟采样：从按键 / beforeinput 到达，到 PM 完成 DOM 更新（含公式、图表、代码高亮
+     * 这些后处理）为止。这是用户真正感知的那段，而不是 `apply()` 的耗时。
+     *
+     * 只在 docChanged 事务上记；程序性事务（撤销回灌、外部写入）没有起始时间戳，直接跳过，
+     * 否则「切换文档」会被算成一次巨大的击键延迟，把 p95 永久污染。
+     */
+    let inputAt = 0;
+    const markInput = () => {
+      inputAt = performance.now();
+    };
     const view = new EditorView(host, {
       state,
       // 拼写检查由设置为准：PM 默认不声明该属性，不同 WebView 的默认值也不一致
@@ -969,6 +981,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         renderFrontmatterCards(host);
         void renderExtensionBlocks(host);
         if (bridgeRef.current) renderExtSyntax(host, bridgeRef.current.source);
+        if (tr.docChanged && inputAt) {
+          diagnostics.observe("input", performance.now() - inputAt);
+          inputAt = 0;
+        }
         // 源码输入 / 撤销回灌引发的事务不再反向提交，避免循环
         if (fromSourceRef.current) return;
         // 输入法组合中的中间态：不序列化、不进撤销栈
@@ -1025,6 +1041,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     host.addEventListener("click", onImageClick, true);
     host.addEventListener("compositionstart", onCompositionStart);
     host.addEventListener("compositionend", onCompositionEnd);
+    // 两种入口都标时间：普通输入只有 keydown，输入法 / 粘贴 / 拖拽不会走 keydown，只有
+    // beforeinput。都挂 capture，确保先于 PM 自己的处理拿到时间戳。
+    host.addEventListener("keydown", markInput, true);
+    host.addEventListener("beforeinput", markInput, true);
 
     // 代码块语言 chip 的跟随：悬停切换目标块，滚动重算屏幕坐标。
     // 一次 rAF 合并连续事件，避免 mousemove 每帧都算一遍几何。
@@ -1095,6 +1115,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       host.removeEventListener("click", onImageClick, true);
       host.removeEventListener("compositionstart", onCompositionStart);
       host.removeEventListener("compositionend", onCompositionEnd);
+      host.removeEventListener("keydown", markInput, true);
+      host.removeEventListener("beforeinput", markInput, true);
       host.removeEventListener("mousemove", onCodeHover);
       host.removeEventListener("mouseleave", onCodeHoverEnd);
       codeScroller?.removeEventListener("scroll", scheduleCodeRefresh);

@@ -26,6 +26,7 @@ import type { Node as PMNode } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
+import { diagnostics } from "../diagnostics";
 import { buildPMView, pmToSource, sourceToPM, type PMView } from "./mapping";
 import { serializePM } from "./serialize";
 import { diffSource } from "./text-diff";
@@ -142,12 +143,18 @@ export class ViewBridge {
   /** Parse `next` against the previous source text and tree fragments. */
   private reparse(next: string): ReturnType<typeof parseMarkdown> {
     const changes = diffSource(this.sourceText, next);
-    return parseMarkdown({
+    const started = performance.now();
+    const parsed = parseMarkdown({
       source: next,
       previous: this.documentIR,
       fragments: this.fragments,
       changes: changes ? [changes] : undefined,
     });
+    // One counter and one latency series, both read by the diagnostics panel. Parsing is the
+    // hot path of every keystroke; without a p95 here, "feels slow" is the only available report.
+    diagnostics.count("parse.runs");
+    diagnostics.observe("parse", performance.now() - started);
+    return parsed;
   }
 
   /** Current PM pos → current source offset. */
