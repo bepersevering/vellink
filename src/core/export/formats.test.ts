@@ -5,14 +5,19 @@ import { renderEpub } from "./epub";
 import { renderOdt } from "./odt";
 
 const decoder = new TextDecoder();
-function decode(bytes: Uint8Array): string { return decoder.decode(bytes); }
+function decode(bytes: Uint8Array): string {
+  return decoder.decode(bytes);
+}
 
 /** Same ZIP unpacking as docx.test, used to verify the output is a valid package. */
 function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
   for (let i = bytes.length - 22; i >= 0; i--) {
-    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
   }
   if (eocd === -1) throw new Error("no EOCD");
   const count = view.getUint16(eocd + 10, true);
@@ -30,7 +35,8 @@ function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
   return out;
 }
 
-const SOURCE = "# Chapter One\n\nBody **bold**.\n\n- Alpha\n- Beta\n\n| A | B |\n|---|---|\n| 1 | 2 |\n";
+const SOURCE =
+  "# Chapter One\n\nBody **bold**.\n\n- Alpha\n- Beta\n\n| A | B |\n|---|---|\n| 1 | 2 |\n";
 
 describe("EPUB export", () => {
   it("puts mimetype first with the correct content", async () => {
@@ -43,7 +49,9 @@ describe("EPUB export", () => {
   });
 
   it("contains OPF / nav / body, with the body produced by the HTML renderer", async () => {
-    const entries = readZip(await renderEpub(parseMarkdown({ source: SOURCE }).ir, { title: "Book" }));
+    const entries = readZip(
+      await renderEpub(parseMarkdown({ source: SOURCE }).ir, { title: "Book" }),
+    );
     expect(entries.has("META-INF/container.xml")).toBe(true);
     const opf = decode(entries.get("OEBPS/content.opf")!);
     expect(opf).toContain("<dc:title>Book</dc:title>");
@@ -66,9 +74,7 @@ describe("EPUB export", () => {
 describe("ODT export", () => {
   it("contains the required ODF entries and the correct mimetype", async () => {
     const entries = readZip(await renderOdt(parseMarkdown({ source: SOURCE }).ir));
-    expect(decode(entries.get("mimetype")!)).toBe(
-      "application/vnd.oasis.opendocument.text",
-    );
+    expect(decode(entries.get("mimetype")!)).toBe("application/vnd.oasis.opendocument.text");
     expect(entries.has("content.xml")).toBe(true);
     expect(entries.has("META-INF/manifest.xml")).toBe(true);
     expect(entries.has("styles.xml")).toBe(true);

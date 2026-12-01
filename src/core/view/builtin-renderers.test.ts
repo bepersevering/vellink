@@ -15,10 +15,11 @@ describe("built-in block renderers", () => {
   it("registers both diagram languages through the generic contribution point", () => {
     expect(findBlockRenderer("MERMAID")?.lang).toBe("mermaid");
     expect(findBlockRenderer("plantuml")?.lang).toBe("plantuml");
-    expect(listBlockRenderers().map((renderer) => renderer.lang).sort()).toEqual([
-      "mermaid",
-      "plantuml",
-    ]);
+    expect(
+      listBlockRenderers()
+        .map((renderer) => renderer.lang)
+        .sort(),
+    ).toEqual(["mermaid", "plantuml"]);
   });
 
   it("keeps readable source in export through the renderer hook", () => {

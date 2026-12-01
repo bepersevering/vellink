@@ -39,7 +39,7 @@ export function findImageIndex(images: readonly GalleryImage[], src: string): nu
 /** Wrap-around stepping, so → on the last image returns to the first. */
 export function stepIndex(index: number, delta: number, total: number): number {
   if (total <= 0) return 0;
-  return ((index + delta) % total + total) % total;
+  return (((index + delta) % total) + total) % total;
 }
 
 /** Zoom stops. Dense near 1:1, sparse beyond — same ladder a preview tool uses. */

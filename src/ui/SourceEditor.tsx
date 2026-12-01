@@ -35,7 +35,12 @@ import {
 import { markdown } from "@codemirror/lang-markdown";
 import { emojiCandidates } from "../core/emoji";
 import { indentListLine } from "../core/list-indent";
-import { autocompletion, closeBrackets, closeBracketsKeymap, type CompletionContext } from "@codemirror/autocomplete";
+import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  type CompletionContext,
+} from "@codemirror/autocomplete";
 
 /** Show emoji candidates when the user types :smi. */
 const emojiCompletion = (context: CompletionContext) => {
@@ -47,18 +52,20 @@ const emojiCompletion = (context: CompletionContext) => {
 };
 
 /** Tab / Shift+Tab on list items: indent by two spaces; non-list items use CodeMirror's default behavior. */
-const listIndent = (outdent: boolean) => (view: EditorView): boolean => {
-  const line = view.state.doc.lineAt(view.state.selection.main.head);
-  const next = indentListLine(line.text, outdent);
-  if (next === null || next === line.text) {
-    return (outdent ? indentLess : indentMore)(view);
-  }
-  view.dispatch({
-    changes: { from: line.from, to: line.to, insert: next },
-    selection: { anchor: view.state.selection.main.head + (next.length - line.text.length) },
-  });
-  return true;
-};
+const listIndent =
+  (outdent: boolean) =>
+  (view: EditorView): boolean => {
+    const line = view.state.doc.lineAt(view.state.selection.main.head);
+    const next = indentListLine(line.text, outdent);
+    if (next === null || next === line.text) {
+      return (outdent ? indentLess : indentMore)(view);
+    }
+    view.dispatch({
+      changes: { from: line.from, to: line.to, insert: next },
+      selection: { anchor: view.state.selection.main.head + (next.length - line.text.length) },
+    });
+    return true;
+  };
 
 export interface SourceEditorHandle {
   /** Sync the CM document when source is updated externally (PM edit / undo), without writing back to the bridge. */
@@ -172,9 +179,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
           try {
             view.dispatch({
               changes: { from: 0, to: view.state.doc.length, insert: text },
-              selection: EditorSelection.cursor(
-                Math.max(0, Math.min(caret, text.length)),
-              ),
+              selection: EditorSelection.cursor(Math.max(0, Math.min(caret, text.length))),
             });
           } finally {
             applyingRef.current = false;
@@ -185,8 +190,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
           if (!view) return;
           const total = view.state.doc.length;
           const start = Math.max(0, Math.min(caret, total));
-          const stop =
-            end === undefined ? start : Math.max(start, Math.min(end, total));
+          const stop = end === undefined ? start : Math.max(start, Math.min(end, total));
           view.dispatch({
             selection: EditorSelection.range(start, stop),
             scrollIntoView: true,
@@ -306,10 +310,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
         window.setTimeout(() => {
           const v = viewRef.current;
           if (v)
-            callbacks.current.onCompositionEnd(
-              v.state.doc.toString(),
-              v.state.selection.main.head,
-            );
+            callbacks.current.onCompositionEnd(v.state.doc.toString(), v.state.selection.main.head);
         }, 0);
       };
       view.dom.addEventListener("compositionend", onCompositionEnd);
@@ -317,7 +318,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
       return () => {
         view.dom.removeEventListener("compositionend", onCompositionEnd);
         view.dom.removeEventListener("mousedown", onGutterClick, true);
-      view.destroy();
+        view.destroy();
         viewRef.current = null;
       };
     }, []);

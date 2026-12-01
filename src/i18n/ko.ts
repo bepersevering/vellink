@@ -31,7 +31,7 @@ export const ko: Record<string, string> = {
   "props.yes": "예",
   "props.no": "아니요",
   "props.errorEmptyKey": "모든 속성에 이름이 필요합니다",
-  "props.errorBadKey": "이름에 \":\" 또는 \"#\"을 쓸 수 없습니다: {key}",
+  "props.errorBadKey": '이름에 ":" 또는 "#"을 쓸 수 없습니다: {key}',
   "props.errorDuplicate": "속성 이름이 중복됩니다: {key}",
   "tags.files": "파일",
   "tags.tab": "태그",
@@ -62,9 +62,11 @@ export const ko: Record<string, string> = {
   "search.cancel": "취소",
   "search.close": "닫기",
   "settings.smartPunctuation": "스마트 문장 부호",
-  "settings.smartPunctuationHint": "입력할 때 -- 를 — 로, ... 를 … 로, 곧은 따옴표를 굽은 따옴표로 바꿉니다. ASCII를 그대로 두기 위해 기본은 꺼짐입니다.",
+  "settings.smartPunctuationHint":
+    "입력할 때 -- 를 — 로, ... 를 … 로, 곧은 따옴표를 굽은 따옴표로 바꿉니다. ASCII를 그대로 두기 위해 기본은 꺼짐입니다.",
   "settings.spellcheck": "맞춤법 검사",
-  "settings.spellcheckHint": "리치 텍스트 보기에서 틀린 단어에 밑줄을 표시합니다. 소스 보기에서는 일부러 끕니다.",
+  "settings.spellcheckHint":
+    "리치 텍스트 보기에서 틀린 단어에 밑줄을 표시합니다. 소스 보기에서는 일부러 끕니다.",
   "table.toolbar": "표",
   "table.rowBefore": "위에 행 삽입",
   "table.rowAfter": "아래에 행 삽입",
@@ -254,8 +256,10 @@ export const ko: Record<string, string> = {
   "toast.imageUploaded": "이미지를 업로드하고 삽입했습니다",
   "toast.imageInserted": "이미지를 삽입했습니다",
   "toast.imageTooLarge": "이미지 한 장은 20MB 미만이어야 합니다",
-  "toast.storageFull": "브라우저 저장소가 가득 찼습니다. 큰 이미지가 포함된 노트를 삭제하거나 데스크톱 앱을 사용하세요",
-  "toast.browserImageTooLarge": "브라우저에서는 붙여넣는 이미지를 1.5MB 미만으로 유지하세요. 더 큰 이미지는 데스크톱 앱을 사용하세요",
+  "toast.storageFull":
+    "브라우저 저장소가 가득 찼습니다. 큰 이미지가 포함된 노트를 삭제하거나 데스크톱 앱을 사용하세요",
+  "toast.browserImageTooLarge":
+    "브라우저에서는 붙여넣는 이미지를 1.5MB 미만으로 유지하세요. 더 큰 이미지는 데스크톱 앱을 사용하세요",
   "toast.imageFailed": "이미지를 삽입할 수 없습니다: {message}",
   "toast.externalUpdated": "디스크의 변경 내용을 다시 불러왔습니다",
   "toast.desktopOnly": "폴더 열기는 데스크톱 앱에서 사용할 수 있습니다",
@@ -304,9 +308,11 @@ export const ko: Record<string, string> = {
   "service.dav.save": "연결 저장",
   "service.dav.saved": "WebDAV 설정을 저장했습니다",
   "service.dav.syncNow": "지금 동기화",
-  "service.dav.syncReport": "동기화 완료 · 업로드 {uploads} / 다운로드 {downloads} / 충돌 {conflicts}",
+  "service.dav.syncReport":
+    "동기화 완료 · 업로드 {uploads} / 다운로드 {downloads} / 충돌 {conflicts}",
   "service.dav.syncFailed": "동기화 실패: {message}",
-  "service.dav.note": "오프라인 편집 내용은 로컬에 저장되며, 온라인 복귀 시 ETag로 병합됩니다. 충돌은 .conflict 사본으로 남습니다.",
+  "service.dav.note":
+    "오프라인 편집 내용은 로컬에 저장되며, 온라인 복귀 시 ETag로 병합됩니다. 충돌은 .conflict 사본으로 남습니다.",
 
   // 업데이트
   "update.checking": "업데이트 확인 중…",
@@ -348,15 +354,20 @@ export const ko: Record<string, string> = {
   // 내보내기
   "cmd.export": "현재 문서 내보내기",
   "tpl.meeting": "회의록",
-  "tpl.meetingBody": "# 회의록\n\n- **날짜**:\n- **참석자**:\n\n## 안건\n\n1. \n\n## 논의 내용\n\n\n## 실행 항목\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# 회의록\n\n- **날짜**:\n- **참석자**:\n\n## 안건\n\n1. \n\n## 논의 내용\n\n\n## 실행 항목\n\n- [ ] ",
   "tpl.weekly": "주간 보고",
-  "tpl.weeklyBody": "# 주간 보고\n\n## 이번 주 완료\n\n- \n\n## 진행 중\n\n- \n\n## 다음 주 계획\n\n- \n\n## 리스크 및 요청 사항\n\n- ",
+  "tpl.weeklyBody":
+    "# 주간 보고\n\n## 이번 주 완료\n\n- \n\n## 진행 중\n\n- \n\n## 다음 주 계획\n\n- \n\n## 리스크 및 요청 사항\n\n- ",
   "tpl.reading": "독서 노트",
-  "tpl.readingBody": "# 독서 노트\n\n- **책**:\n- **저자**:\n\n## 핵심 아이디어\n\n1. \n\n## 발췌\n\n> \n\n## 나의 생각\n\n",
+  "tpl.readingBody":
+    "# 독서 노트\n\n- **책**:\n- **저자**:\n\n## 핵심 아이디어\n\n1. \n\n## 발췌\n\n> \n\n## 나의 생각\n\n",
   "tpl.blog": "블로그 글",
-  "tpl.blogBody": "# 제목\n\n> 한 문장 요약.\n\n## 도입\n\n\n## 본문\n\n### 소제목\n\n\n## 맺음말\n\n",
+  "tpl.blogBody":
+    "# 제목\n\n> 한 문장 요약.\n\n## 도입\n\n\n## 본문\n\n### 소제목\n\n\n## 맺음말\n\n",
   "tpl.journal": "일기",
-  "tpl.journalBody": "# 일기\n\n- **날짜**:\n- **기분**:\n\n## 오늘 한 일\n\n\n## 배운 것\n\n\n## 내일 할 일\n\n- [ ] ",
+  "tpl.journalBody":
+    "# 일기\n\n- **날짜**:\n- **기분**:\n\n## 오늘 한 일\n\n\n## 배운 것\n\n\n## 내일 할 일\n\n- [ ] ",
   "tpl.dialogTitle": "템플릿으로 새 문서",
   "tpl.use": "템플릿 사용",
   "tpl.saveCurrent": "현재 문서를 템플릿으로 저장",
@@ -410,7 +421,8 @@ export const ko: Record<string, string> = {
   "export.scope.none": "먼저 텍스트를 선택하세요",
   "export.note.save": "시스템 저장 대화상자에서 저장 위치를 선택합니다.",
   "export.fileSuffix.selection": " (발췌)",
-  "export.note.pdf": "PDF는 시스템 인쇄 대화상자를 거칩니다. 거기서 「PDF로 저장」(macOS) 또는 「Microsoft Print to PDF」(Windows)를 선택하세요.",
+  "export.note.pdf":
+    "PDF는 시스템 인쇄 대화상자를 거칩니다. 거기서 「PDF로 저장」(macOS) 또는 「Microsoft Print to PDF」(Windows)를 선택하세요.",
   "export.cancel": "취소",
   "export.confirm": "내보내기",
   "export.busy": "내보내는 중…",
@@ -419,7 +431,8 @@ export const ko: Record<string, string> = {
   "export.noDoc": "열려 있는 문서가 없습니다",
   "drawer.importDocs": "Markdown 파일 가져오기(⌘⇧O)",
   "cmd.importDocs": "Markdown 파일 가져오기",
-  "toast.imported": "{count}개 문서를 가져왔습니다{skipped:, Markdown이 아닌 파일 {skipped}개는 건너뜀}",
+  "toast.imported":
+    "{count}개 문서를 가져왔습니다{skipped:, Markdown이 아닌 파일 {skipped}개는 건너뜀}",
   "toast.importFailed": "가져오기 실패: {message}",
   "toast.importBadFile": "선택한 파일이 유효한 Markdown이 아닙니다",
   "toast.pasteConverted": "붙여넣은 내용을 Markdown으로 변환했습니다",
@@ -445,7 +458,8 @@ export const ko: Record<string, string> = {
   "settings.theme.system": "시스템 설정 따르기",
   "settings.themeHint": "시스템 설정을 따를 때 OS 테마를 전환하면 앱도 즉시 바뀝니다.",
   "settings.themePack": "테마 팩",
-  "settings.themePackHint": "테마 팩은 앱 전체 색상을 바꿉니다. 아래 사용자 스타일이 여전히 우선합니다.",
+  "settings.themePackHint":
+    "테마 팩은 앱 전체 색상을 바꿉니다. 아래 사용자 스타일이 여전히 우선합니다.",
   "theme.default": "기본",
   "theme.defaultHint": "내장 스타일시트",
   "theme.builtinTag": "내장",
@@ -457,7 +471,8 @@ export const ko: Record<string, string> = {
   "theme.removed": "테마 팩을 삭제했습니다",
   "theme.modeMismatch": "이 팩은 현재 밝기 모드를 지원하지 않아 내장 색상을 사용합니다.",
   "settings.autosave": "자동 저장",
-  "settings.autosaveHint": "입력을 멈춘 뒤 이 시간이 지나면 디스크에 기록합니다. 창을 닫거나 ⌘S를 누르면 즉시 저장됩니다.",
+  "settings.autosaveHint":
+    "입력을 멈춘 뒤 이 시간이 지나면 디스크에 기록합니다. 창을 닫거나 ⌘S를 누르면 즉시 저장됩니다.",
   "settings.typewriter": "타이프라이터 모드(현재 줄 가운데 정렬)",
   "settings.typewriterHint": "입력 중인 줄을 화면 세로 중앙에 유지합니다",
   "settings.focusLines": "문단 집중(나머지 흐리게)",
@@ -466,16 +481,20 @@ export const ko: Record<string, string> = {
   "settings.headingNumbersHint": "1 / 1.1 번호는 UI에만 표시되며 Markdown 소스는 변경되지 않습니다",
   "settings.maxImageEdge": "이미지 최대 변",
   "settings.maxImageEdgeOff": "크기 조절 안 함",
-  "settings.maxImageEdgeHint": "붙여넣은 큰 이미지를 비율대로 축소합니다. 맨 왼쪽에서는 원본을 유지합니다",
+  "settings.maxImageEdgeHint":
+    "붙여넣은 큰 이미지를 비율대로 축소합니다. 맨 왼쪽에서는 원본을 유지합니다",
   "settings.imageBase": "이미지 내보내기 기준 경로",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "HTML 내보내기 시 상대 이미지 경로에 이 접두사를 붙입니다. 비워 두면 변경하지 않습니다",
+  "settings.imageBaseHint":
+    "HTML 내보내기 시 상대 이미지 경로에 이 접두사를 붙입니다. 비워 두면 변경하지 않습니다",
   "settings.plantUmlServer": "PlantUML 서버",
   "settings.plantUmlServerPlaceholder": "비워 두면 공개 서버 사용",
-  "settings.plantUmlServerHint": "PlantUML 코드 블록 렌더링에 사용합니다. 비워 두면 공개 서버를 사용하며 자체 서버 URL도 지정할 수 있습니다. 오프라인에서는 소스를 표시합니다.",
+  "settings.plantUmlServerHint":
+    "PlantUML 코드 블록 렌더링에 사용합니다. 비워 두면 공개 서버를 사용하며 자체 서버 URL도 지정할 수 있습니다. 오프라인에서는 소스를 표시합니다.",
   "settings.customCss": "사용자 지정 스타일(CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "편집기 UI에만 적용됩니다. 외부 @import 및 원격 이미지 URL은 제거됩니다",
+  "settings.customCssHint":
+    "편집기 UI에만 적용됩니다. 외부 @import 및 원격 이미지 URL은 제거됩니다",
   "settings.px": "{value} px",
   "settings.seconds": "{value}초",
   "settings.reset": "초기화",
@@ -492,7 +511,8 @@ export const ko: Record<string, string> = {
   "settings.imageHost.urlTemplateHint": "{host}, {bucket}, {name} 사용 가능. 비우면 자동 생성",
   "settings.imageHost.headers": "추가 요청 헤더 (JSON)",
   "settings.imageHost.headersHint": "선택 사항. JSON이 잘못되면 무시",
-  "settings.imageHost.note": "여기서 호스트를 설정한 뒤 이미지 붙여넣기 메뉴에서 선택하세요. 서비스는 포함되지 않습니다.",
+  "settings.imageHost.note":
+    "여기서 호스트를 설정한 뒤 이미지 붙여넣기 메뉴에서 선택하세요. 서비스는 포함되지 않습니다.",
   "settings.language": "인터페이스 언어",
   "settings.languageHint": "인터페이스 언어를 선택하세요. 변경 사항은 즉시 적용됩니다.",
   "cmd.settings": "설정 열기",

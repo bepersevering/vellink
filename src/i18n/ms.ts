@@ -31,7 +31,7 @@ export const ms: Record<string, string> = {
   "props.yes": "Ya",
   "props.no": "Tidak",
   "props.errorEmptyKey": "Setiap sifat perlu nama",
-  "props.errorBadKey": "Nama tidak boleh mengandungi \":\" atau \"#\": {key}",
+  "props.errorBadKey": 'Nama tidak boleh mengandungi ":" atau "#": {key}',
   "props.errorDuplicate": "Nama sifat berganda: {key}",
   "tags.files": "Fail",
   "tags.tab": "Tag",
@@ -62,9 +62,11 @@ export const ms: Record<string, string> = {
   "search.cancel": "Batal",
   "search.close": "Tutup",
   "settings.smartPunctuation": "Tanda baca pintar",
-  "settings.smartPunctuationHint": "Semasa menaip: -- menjadi —, ... menjadi …, tanda petik lurus menjadi melengkung. Dimatikan secara lalai supaya ASCII kekal.",
+  "settings.smartPunctuationHint":
+    "Semasa menaip: -- menjadi —, ... menjadi …, tanda petik lurus menjadi melengkung. Dimatikan secara lalai supaya ASCII kekal.",
   "settings.spellcheck": "Semak ejaan",
-  "settings.spellcheckHint": "Menggariskan perkataan yang salah ejaan dalam paparan teks kaya. Paparan sumber sengaja dibiarkan bersih.",
+  "settings.spellcheckHint":
+    "Menggariskan perkataan yang salah ejaan dalam paparan teks kaya. Paparan sumber sengaja dibiarkan bersih.",
   "table.toolbar": "Jadual",
   "table.rowBefore": "Sisip baris di atas",
   "table.rowAfter": "Sisip baris di bawah",
@@ -187,7 +189,8 @@ export const ms: Record<string, string> = {
   "settings.dailyGoal": "Sasaran menulis harian",
   "settings.dailyGoalValue": "{goal} aksara / hari",
   "settings.dailyGoalOff": "Mati",
-  "settings.dailyGoalHint": "Menunjukkan jumlah tulisan harian dalam bar status. 0 untuk mematikan.",
+  "settings.dailyGoalHint":
+    "Menunjukkan jumlah tulisan harian dalam bar status. 0 untuk mematikan.",
   "status.saved": "Disimpan",
   "status.savedAt": "Disimpan · {time}",
   "status.saving": "Menyimpan…",
@@ -254,8 +257,10 @@ export const ms: Record<string, string> = {
   "toast.imageUploaded": "Imej dimuat naik dan disisipkan",
   "toast.imageInserted": "Gambar disisipkan",
   "toast.imageTooLarge": "Satu gambar mestilah bawah 20MB",
-  "toast.storageFull": "Storan penyemak imbas penuh: buang nota dengan gambar besar, atau guna aplikasi desktop",
-  "toast.browserImageTooLarge": "Dalam penyemak imbas, kekalkan gambar yang ditampal bawah 1.5MB; guna aplikasi desktop untuk yang lebih besar",
+  "toast.storageFull":
+    "Storan penyemak imbas penuh: buang nota dengan gambar besar, atau guna aplikasi desktop",
+  "toast.browserImageTooLarge":
+    "Dalam penyemak imbas, kekalkan gambar yang ditampal bawah 1.5MB; guna aplikasi desktop untuk yang lebih besar",
   "toast.imageFailed": "Tidak dapat menyisipkan gambar: {message}",
   "toast.externalUpdated": "Dimuat semula dari cakera",
   "toast.desktopOnly": "Membuka folder hanya tersedia dalam aplikasi desktop",
@@ -304,9 +309,11 @@ export const ms: Record<string, string> = {
   "service.dav.save": "Simpan sambungan",
   "service.dav.saved": "Konfigurasi WebDAV disimpan",
   "service.dav.syncNow": "Segerak sekarang",
-  "service.dav.syncReport": "Penyegerakan selesai · {uploads} dimuat naik / {downloads} dimuat turun / {conflicts} konflik",
+  "service.dav.syncReport":
+    "Penyegerakan selesai · {uploads} dimuat naik / {downloads} dimuat turun / {conflicts} konflik",
   "service.dav.syncFailed": "Penyegerakan gagal: {message}",
-  "service.dav.note": "Suntingan luar talian disimpan secara tempatan dan digabungkan mengikut ETag apabila kembali dalam talian; konflik menyimpan salinan .conflict.",
+  "service.dav.note":
+    "Suntingan luar talian disimpan secara tempatan dan digabungkan mengikut ETag apabila kembali dalam talian; konflik menyimpan salinan .conflict.",
 
   // Updates
   "update.checking": "Memeriksa kemas kini…",
@@ -348,15 +355,20 @@ export const ms: Record<string, string> = {
   // Export
   "cmd.export": "Eksport dokumen semasa",
   "tpl.meeting": "Minuti mesyuarat",
-  "tpl.meetingBody": "# Minuti mesyuarat\n\n- **Tarikh**:\n- **Hadirin**:\n\n## Agenda\n\n1. \n\n## Perbincangan\n\n\n## Tindakan\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Minuti mesyuarat\n\n- **Tarikh**:\n- **Hadirin**:\n\n## Agenda\n\n1. \n\n## Perbincangan\n\n\n## Tindakan\n\n- [ ] ",
   "tpl.weekly": "Laporan mingguan",
-  "tpl.weeklyBody": "# Laporan mingguan\n\n## Selesai minggu ini\n\n- \n\n## Sedang dijalankan\n\n- \n\n## Rancangan minggu depan\n\n- \n\n## Risiko dan permintaan\n\n- ",
+  "tpl.weeklyBody":
+    "# Laporan mingguan\n\n## Selesai minggu ini\n\n- \n\n## Sedang dijalankan\n\n- \n\n## Rancangan minggu depan\n\n- \n\n## Risiko dan permintaan\n\n- ",
   "tpl.reading": "Nota bacaan",
-  "tpl.readingBody": "# Nota bacaan\n\n- **Buku**:\n- **Penulis**:\n\n## Idea utama\n\n1. \n\n## Petikan\n\n> \n\n## Fikiran saya\n\n",
+  "tpl.readingBody":
+    "# Nota bacaan\n\n- **Buku**:\n- **Penulis**:\n\n## Idea utama\n\n1. \n\n## Petikan\n\n> \n\n## Fikiran saya\n\n",
   "tpl.blog": "Kiriman blog",
-  "tpl.blogBody": "# Tajuk\n\n> Ringkasan satu ayat.\n\n## Pengantar\n\n\n## Isi\n\n### Bahagian\n\n\n## Penutup\n\n",
+  "tpl.blogBody":
+    "# Tajuk\n\n> Ringkasan satu ayat.\n\n## Pengantar\n\n\n## Isi\n\n### Bahagian\n\n\n## Penutup\n\n",
   "tpl.journal": "Jurnal",
-  "tpl.journalBody": "# Jurnal\n\n- **Tarikh**:\n- **Suasana hati**:\n\n## Apa yang saya buat hari ini\n\n\n## Apa yang saya pelajari\n\n\n## Esok\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Jurnal\n\n- **Tarikh**:\n- **Suasana hati**:\n\n## Apa yang saya buat hari ini\n\n\n## Apa yang saya pelajari\n\n\n## Esok\n\n- [ ] ",
   "tpl.dialogTitle": "Baru daripada templat",
   "tpl.use": "Guna templat",
   "tpl.saveCurrent": "Simpan dokumen semasa sebagai templat",
@@ -410,7 +422,8 @@ export const ms: Record<string, string> = {
   "export.scope.none": "Pilih beberapa teks dahulu",
   "export.note.save": "Anda memilih tempat penyimpanannya dalam dialog simpan sistem.",
   "export.fileSuffix.selection": " (petikan)",
-  "export.note.pdf": "PDF melalui dialog cetak sistem — pilih “Simpan sebagai PDF” (macOS) atau “Microsoft Print to PDF” (Windows) di sana.",
+  "export.note.pdf":
+    "PDF melalui dialog cetak sistem — pilih “Simpan sebagai PDF” (macOS) atau “Microsoft Print to PDF” (Windows) di sana.",
   "export.cancel": "Batal",
   "export.confirm": "Eksport",
   "export.busy": "Mengeksport…",
@@ -445,7 +458,8 @@ export const ms: Record<string, string> = {
   "settings.theme.system": "Sistem",
   "settings.themeHint": "Pada Sistem, menukar penampilan OS terus mengubah aplikasi.",
   "settings.themePack": "Pek tema",
-  "settings.themePackHint": "Pek tema menukar warna seluruh aplikasi; gaya tersuai anda di bawah masih diutamakan.",
+  "settings.themePackHint":
+    "Pek tema menukar warna seluruh aplikasi; gaya tersuai anda di bawah masih diutamakan.",
   "theme.default": "Lalai",
   "theme.defaultHint": "Helaian gaya terbina",
   "theme.builtinTag": "Terbina",
@@ -455,24 +469,30 @@ export const ms: Record<string, string> = {
   "theme.imported": "“{name}” diimport",
   "theme.importFailed": "Fail itu bukan pek tema yang sah",
   "theme.removed": "Pek tema dipadam",
-  "theme.modeMismatch": "Pek ini tidak merangkumi mod cerah/gelap semasa, jadi warna terbina digunakan.",
+  "theme.modeMismatch":
+    "Pek ini tidak merangkumi mod cerah/gelap semasa, jadi warna terbina digunakan.",
   "settings.autosave": "Simpan automatik",
-  "settings.autosaveHint": "Menulis ke cakera selepas anda berhenti selama ini. Menutup tetingkap atau ⌘S menyimpan serta-merta.",
+  "settings.autosaveHint":
+    "Menulis ke cakera selepas anda berhenti selama ini. Menutup tetingkap atau ⌘S menyimpan serta-merta.",
   "settings.typewriter": "Mod mesin taip (pusatkan baris semasa)",
   "settings.typewriterHint": "Mengekalkan baris yang anda taip di tengah secara menegak",
   "settings.focusLines": "Fokus perenggan (redupkan yang lain)",
   "settings.focusLinesHint": "Mengekalkan perenggan semasa jelas dan meredupkan yang lain",
   "settings.headingNumbers": "Nomborkan tajuk",
-  "settings.headingNumbersHint": "Menunjukkan penomboran 1 / 1.1 dalam UI sahaja; sumber Markdown kekal bersih",
+  "settings.headingNumbersHint":
+    "Menunjukkan penomboran 1 / 1.1 dalam UI sahaja; sumber Markdown kekal bersih",
   "settings.maxImageEdge": "Tepi gambar maksimum",
   "settings.maxImageEdgeOff": "Tiada pengecilan",
-  "settings.maxImageEdgeHint": "Mengecilkan gambar tampalan besar secara berkadar; paling kiri mengekalkan saiz asal",
+  "settings.maxImageEdgeHint":
+    "Mengecilkan gambar tampalan besar secara berkadar; paling kiri mengekalkan saiz asal",
   "settings.imageBase": "Laluan asas gambar eksport",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Menambah awalan pada laluan gambar relatif dalam eksport HTML; biarkan kosong untuk mengekalkannya",
+  "settings.imageBaseHint":
+    "Menambah awalan pada laluan gambar relatif dalam eksport HTML; biarkan kosong untuk mengekalkannya",
   "settings.plantUmlServer": "Pelayan PlantUML",
   "settings.plantUmlServerPlaceholder": "Kosongkan untuk pelayan awam",
-  "settings.plantUmlServerHint": "Digunakan untuk memaparkan blok kod PlantUML. Kosong = pelayan awam; URL pelayan sendiri juga disokong. Semasa luar talian, kod sumber dipaparkan.",
+  "settings.plantUmlServerHint":
+    "Digunakan untuk memaparkan blok kod PlantUML. Kosong = pelayan awam; URL pelayan sendiri juga disokong. Semasa luar talian, kod sumber dipaparkan.",
   "settings.customCss": "Gaya tersuai (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Diterapkan pada UI editor; @import jauh dan URL gambar dibuang",
@@ -492,7 +512,8 @@ export const ms: Record<string, string> = {
   "settings.imageHost.urlTemplateHint": "Guna {host}, {bucket}, {name}; kosong = dijana automatik",
   "settings.imageHost.headers": "Header permintaan tambahan (JSON)",
   "settings.imageHost.headersHint": "Pilihan; diabaikan jika JSON tidak sah",
-  "settings.imageHost.note": "Konfigurasikan hos di sini, kemudian pilih dari menu tampal imej. Tiada perkhidmatan disertakan.",
+  "settings.imageHost.note":
+    "Konfigurasikan hos di sini, kemudian pilih dari menu tampal imej. Tiada perkhidmatan disertakan.",
   "settings.language": "Bahasa",
   "settings.languageHint": "Pilih bahasa antara muka. Perubahan akan terpakai serta-merta.",
   "cmd.settings": "Buka tetapan",

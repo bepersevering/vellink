@@ -27,9 +27,13 @@ describe("IR semantic chunking", () => {
     const chunks = chunkDocument(ir);
     expect(chunks.length).toBeGreaterThanOrEqual(4);
     expect(chunks.some((c) => c.headings.join("/") === "Architecture Overview/IR Core")).toBe(true);
-    expect(chunks.some((c) => c.text.includes("DocumentIR is the single source of truth"))).toBe(true);
+    expect(chunks.some((c) => c.text.includes("DocumentIR is the single source of truth"))).toBe(
+      true,
+    );
     for (const chunk of chunks) {
-      expect(ir.source.slice(chunk.start, chunk.end)).toContain(chunk.text.split("\n")[0].slice(0, 4));
+      expect(ir.source.slice(chunk.start, chunk.end)).toContain(
+        chunk.text.split("\n")[0].slice(0, 4),
+      );
     }
   });
 
@@ -63,11 +67,12 @@ describe("vector search", () => {
 
 describe("AIProvider", () => {
   it("sends the Bearer key and parses the reply on an OpenAI-compatible endpoint", async () => {
-    const fetchMock = vi.fn(async () =>
-      new Response(
-        JSON.stringify({ choices: [{ message: { content: "answer content" } }] }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "answer content" } }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
     ) as unknown as typeof fetch;
     const provider = new OpenAICompatProvider({
       baseUrl: "https://api.deepseek.com/v1",
@@ -83,8 +88,9 @@ describe("AIProvider", () => {
   });
 
   it("throws readable errors for failed responses and rejects an empty key", async () => {
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ error: { message: "insufficient quota" } }), { status: 402 }),
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ error: { message: "insufficient quota" } }), { status: 402 }),
     ) as unknown as typeof fetch;
     const provider = new OpenAICompatProvider({
       baseUrl: "https://api.deepseek.com",
@@ -92,10 +98,11 @@ describe("AIProvider", () => {
       model: "deepseek-flash",
       fetch: fetchMock,
     });
-    await expect(provider.chat([{ role: "user", content: "x" }])).rejects.toThrow("insufficient quota");
+    await expect(provider.chat([{ role: "user", content: "x" }])).rejects.toThrow(
+      "insufficient quota",
+    );
     expect(
-      () =>
-        new OpenAICompatProvider({ baseUrl: "https://x", apiKey: "", model: "m" }),
+      () => new OpenAICompatProvider({ baseUrl: "https://x", apiKey: "", model: "m" }),
     ).toThrow("Key");
   });
 });
@@ -110,14 +117,17 @@ describe("chatStream", () => {
         controller.close();
       },
     });
-    return vi.fn(async () => new Response(stream, { status: 200, headers: { "Content-Type": "text/event-stream" } })) as unknown as typeof fetch;
+    return vi.fn(
+      async () =>
+        new Response(stream, { status: 200, headers: { "Content-Type": "text/event-stream" } }),
+    ) as unknown as typeof fetch;
   }
 
   it("parses SSE frames, aggregates deltas and reports each chunk", async () => {
     const fetchMock = sseFetch([
       'data: {"choices":[{"delta":{"content":"He"}}]}\n\n',
       'data: {"choices":[{"delta":{"content":"llo"}}]}\n\n',
-      ': keep-alive comment\n\n',
+      ": keep-alive comment\n\n",
       'data: {"choices":[{"delta":{"content":" world"}}]}\n\ndata: [DONE]\n\n',
     ]);
     const provider = new OpenAICompatProvider({
@@ -138,11 +148,12 @@ describe("chatStream", () => {
   });
 
   it("falls back to the plain reply when the server ignores stream:true", async () => {
-    const fetchMock = vi.fn(async () =>
-      new Response(JSON.stringify({ choices: [{ message: { content: "one shot" } }] }), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+    const fetchMock = vi.fn(
+      async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "one shot" } }] }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
     ) as unknown as typeof fetch;
     const provider = new OpenAICompatProvider({
       baseUrl: "https://api.deepseek.com",
@@ -151,7 +162,9 @@ describe("chatStream", () => {
       fetch: fetchMock,
     });
     const deltas: string[] = [];
-    const full = await provider.chatStream([{ role: "user", content: "hi" }], { onDelta: (d) => deltas.push(d) });
+    const full = await provider.chatStream([{ role: "user", content: "hi" }], {
+      onDelta: (d) => deltas.push(d),
+    });
     expect(full).toBe("one shot");
     expect(deltas).toEqual(["one shot"]);
   });
@@ -163,7 +176,9 @@ describe("chatStream", () => {
       model: "deepseek-flash",
       fetch: sseFetch(['data: {"error":{"message":"quota exceeded"}}\n\n']),
     });
-    await expect(errProvider.chatStream([{ role: "user", content: "x" }], {})).rejects.toThrow("quota exceeded");
+    await expect(errProvider.chatStream([{ role: "user", content: "x" }], {})).rejects.toThrow(
+      "quota exceeded",
+    );
 
     const emptyProvider = new OpenAICompatProvider({
       baseUrl: "https://api.deepseek.com",
@@ -171,13 +186,15 @@ describe("chatStream", () => {
       model: "deepseek-flash",
       fetch: sseFetch(["data: [DONE]\n\n"]),
     });
-    await expect(emptyProvider.chatStream([{ role: "user", content: "x" }], {})).rejects.toThrow("空内容");
+    await expect(emptyProvider.chatStream([{ role: "user", content: "x" }], {})).rejects.toThrow(
+      "空内容",
+    );
   });
 
   it("parseStreamChunk tolerates garbage and extracts delta or non-stream content", () => {
-    expect(parseStreamChunk('[DONE]')).toBeNull();
-    expect(parseStreamChunk('')).toBeNull();
-    expect(parseStreamChunk('{broken json')).toBeNull();
+    expect(parseStreamChunk("[DONE]")).toBeNull();
+    expect(parseStreamChunk("")).toBeNull();
+    expect(parseStreamChunk("{broken json")).toBeNull();
     expect(parseStreamChunk('{"choices":[{"delta":{"content":"a"}}]}')).toBe("a");
     expect(parseStreamChunk('{"choices":[{"message":{"content":"b"}}]}')).toBe("b");
     expect(parseStreamChunk('{"choices":[{"delta":{}}]}')).toBeNull();

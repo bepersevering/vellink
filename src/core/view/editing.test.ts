@@ -87,7 +87,10 @@ This is **bold** and \`code\` at the end.`;
     const marksAtCursor = state.doc.resolve(pmPos).marks();
     tr.insert(pmPos, state.schema.text("X", marksAtCursor));
     const mapped = tr.mapping.map(pmPos);
-    const nodeAfter = tr.doc.resolve(mapped).marks().map((m) => m.type.name);
+    const nodeAfter = tr.doc
+      .resolve(mapped)
+      .marks()
+      .map((m) => m.type.name);
     expect(nodeAfter).toContain("strong");
   });
 

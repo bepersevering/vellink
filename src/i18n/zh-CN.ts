@@ -62,9 +62,11 @@ export const zhCN: Record<string, string> = {
   "search.cancel": "取消",
   "search.close": "关闭",
   "settings.smartPunctuation": "智能标点",
-  "settings.smartPunctuationHint": "打字时把 -- 变成 —、... 变成 …、直引号变成弯引号。默认关闭，保证输入的 ASCII 保持原样。",
+  "settings.smartPunctuationHint":
+    "打字时把 -- 变成 —、... 变成 …、直引号变成弯引号。默认关闭，保证输入的 ASCII 保持原样。",
   "settings.spellcheck": "拼写检查",
-  "settings.spellcheckHint": "在富文本视图给拼错的词加波浪线。源码视图故意不开，避免标记文本被乱标。",
+  "settings.spellcheckHint":
+    "在富文本视图给拼错的词加波浪线。源码视图故意不开，避免标记文本被乱标。",
   "table.toolbar": "表格",
   "table.rowBefore": "在上方插入行",
   "table.rowAfter": "在下方插入行",
@@ -348,15 +350,19 @@ export const zhCN: Record<string, string> = {
   // 导出
   "cmd.export": "导出当前文档",
   "tpl.meeting": "会议记录",
-  "tpl.meetingBody": "# 会议记录\n\n- **日期**：\n- **与会人**：\n\n## 议程\n\n1. \n\n## 讨论要点\n\n\n## 行动项\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# 会议记录\n\n- **日期**：\n- **与会人**：\n\n## 议程\n\n1. \n\n## 讨论要点\n\n\n## 行动项\n\n- [ ] ",
   "tpl.weekly": "周报",
-  "tpl.weeklyBody": "# 周报\n\n## 本周完成\n\n- \n\n## 进行中\n\n- \n\n## 下周计划\n\n- \n\n## 风险与需要的支持\n\n- ",
+  "tpl.weeklyBody":
+    "# 周报\n\n## 本周完成\n\n- \n\n## 进行中\n\n- \n\n## 下周计划\n\n- \n\n## 风险与需要的支持\n\n- ",
   "tpl.reading": "读书笔记",
-  "tpl.readingBody": "# 读书笔记\n\n- **书名**：\n- **作者**：\n\n## 核心观点\n\n1. \n\n## 摘录\n\n> \n\n## 我的思考\n\n",
+  "tpl.readingBody":
+    "# 读书笔记\n\n- **书名**：\n- **作者**：\n\n## 核心观点\n\n1. \n\n## 摘录\n\n> \n\n## 我的思考\n\n",
   "tpl.blog": "博客文章",
   "tpl.blogBody": "# 标题\n\n> 一句话摘要。\n\n## 引子\n\n\n## 正文\n\n### 小节\n\n\n## 结语\n\n",
   "tpl.journal": "日记",
-  "tpl.journalBody": "# 日记\n\n- **日期**：\n- **心情**：\n\n## 今天做了什么\n\n\n## 学到了什么\n\n\n## 明天要做\n\n- [ ] ",
+  "tpl.journalBody":
+    "# 日记\n\n- **日期**：\n- **心情**：\n\n## 今天做了什么\n\n\n## 学到了什么\n\n\n## 明天要做\n\n- [ ] ",
   "tpl.dialogTitle": "从模板新建",
   "tpl.use": "使用模板",
   "tpl.saveCurrent": "把当前文档存为模板",
@@ -410,7 +416,8 @@ export const zhCN: Record<string, string> = {
   "export.scope.none": "先选中一段文字",
   "export.note.save": "在系统保存对话框里自己选位置。",
   "export.fileSuffix.selection": " · 摘录",
-  "export.note.pdf": "PDF 走系统打印对话框：在里面选「存储为 PDF」（macOS）或「Microsoft Print to PDF」（Windows）。",
+  "export.note.pdf":
+    "PDF 走系统打印对话框：在里面选「存储为 PDF」（macOS）或「Microsoft Print to PDF」（Windows）。",
   "export.cancel": "取消",
   "export.confirm": "导出",
   "export.busy": "正在导出…",
@@ -472,7 +479,8 @@ export const zhCN: Record<string, string> = {
   "settings.imageBaseHint": "导出 HTML 时给相对图片路径加这个前缀；留空不改写",
   "settings.plantUmlServer": "PlantUML 服务器",
   "settings.plantUmlServerPlaceholder": "留空使用公共服务器",
-  "settings.plantUmlServerHint": "用于渲染 PlantUML 代码块；留空走公共服务器，也可填自建服务器地址。断网或渲染失败时显示源码。",
+  "settings.plantUmlServerHint":
+    "用于渲染 PlantUML 代码块；留空走公共服务器，也可填自建服务器地址。断网或渲染失败时显示源码。",
   "settings.customCss": "自定义样式（CSS）",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "只作用于编辑器界面；外链 @import 与远程图片会被自动去掉",
@@ -492,7 +500,8 @@ export const zhCN: Record<string, string> = {
   "settings.imageHost.urlTemplateHint": "可用 {host}、{bucket}、{name}；留空则自动拼接",
   "settings.imageHost.headers": "额外请求头（JSON）",
   "settings.imageHost.headersHint": "可选；JSON 无效时忽略",
-  "settings.imageHost.note": "在此配置图床后，从图片粘贴菜单中选择。应用不内置任何服务——你需要自己的地址和凭据。",
+  "settings.imageHost.note":
+    "在此配置图床后，从图片粘贴菜单中选择。应用不内置任何服务——你需要自己的地址和凭据。",
   "settings.language": "界面语言",
   "settings.languageHint": "选择界面语言，切换后立即生效。",
   "cmd.settings": "打开设置",

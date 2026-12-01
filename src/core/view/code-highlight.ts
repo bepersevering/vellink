@@ -63,17 +63,20 @@ const POWERSHELL = (
   "filter where process begin end break continue"
 ).split(/\s+/);
 
-const BATCH = (
-  "if else exist defined errorlevel echo set setlocal endlocal call goto for in do rem pause exit cd"
-).split(/\s+/);
+const BATCH =
+  "if else exist defined errorlevel echo set setlocal endlocal call goto for in do rem pause exit cd".split(
+    /\s+/,
+  );
 
-const LUA = "function end if then else elseif for while do return local nil true false repeat until break".split(
-  /\s+/,
-);
+const LUA =
+  "function end if then else elseif for while do return local nil true false repeat until break".split(
+    /\s+/,
+  );
 
-const HASKELL = "module where import data type class instance let in case of if then else do return deriving".split(
-  /\s+/,
-);
+const HASKELL =
+  "module where import data type class instance let in case of if then else do return deriving".split(
+    /\s+/,
+  );
 
 const MATLAB = (
   "function end if else elseif for while switch case otherwise return break continue " +
@@ -85,15 +88,20 @@ const JULIA = (
   "struct mutable struct"
 ).split(/\s+/);
 
-const ELIXIR = (
-  "def defp defmodule do end if else unless case cond fn when and or not true false nil raise try rescue after"
-).split(/\s+/);
+const ELIXIR =
+  "def defp defmodule do end if else unless case cond fn when and or not true false nil raise try rescue after".split(
+    /\s+/,
+  );
 
 const ERLANG = "module export define if case of end fun when and or not true false".split(/\s+/);
 
-const CLOJURE = "def defn let fn if do loop recur when cond case and or not nil true false ns require".split(/\s+/);
+const CLOJURE =
+  "def defn let fn if do loop recur when cond case and or not nil true false ns require".split(
+    /\s+/,
+  );
 
-const R_KEYWORDS = "function if else for while repeat break next in return TRUE FALSE NULL library".split(/\s+/);
+const R_KEYWORDS =
+  "function if else for while repeat break next in return TRUE FALSE NULL library".split(/\s+/);
 
 const FAMILY_KEYWORDS: Record<string, readonly string[]> = {
   javascript: C_LIKE,
@@ -148,31 +156,123 @@ function keywordsFor(lang: string): Set<string> {
 }
 
 const LINE_COMMENT: Record<string, string> = {
-  js: "//", javascript: "//", ts: "//", typescript: "//", jsx: "//", tsx: "//",
-  java: "//", c: "//", cpp: "//", "c++": "//", cs: "//", csharp: "//", go: "//",
-  rust: "//", rs: "//", swift: "//", kotlin: "//", kt: "//", php: "//", scala: "//",
-  dart: "//", groovy: "//", gradle: "//", vue: "//", svelte: "//", less: "//",
-  scss: "//", sass: "//", graphql: "//", gql: "//", proto: "//", protobuf: "//",
-  python: "#", py: "#", ruby: "#", rb: "#", bash: "#", sh: "#", shell: "#", zsh: "#",
-  yaml: "#", yml: "#", toml: "#", makefile: "#", cmake: "#", dockerfile: "#",
-  docker: "#", nginx: "#", julia: "#", jl: "#", r: "#", elixir: "#", ex: "#", exs: "#",
-  powershell: "#", ps1: "#", pwsh: "#", properties: "#", env: "#", dotenv: "#",
-  sql: "--", lua: "--", haskell: "--", hs: "--", elm: "--",
-  matlab: "%", octave: "%", erlang: "%", erl: "%", latex: "%", tex: "%",
-  clojure: ";", clj: ";", cljs: ";", ini: ";", lisp: ";",
-  batch: "::", bat: "::", cmd: "::",
+  js: "//",
+  javascript: "//",
+  ts: "//",
+  typescript: "//",
+  jsx: "//",
+  tsx: "//",
+  java: "//",
+  c: "//",
+  cpp: "//",
+  "c++": "//",
+  cs: "//",
+  csharp: "//",
+  go: "//",
+  rust: "//",
+  rs: "//",
+  swift: "//",
+  kotlin: "//",
+  kt: "//",
+  php: "//",
+  scala: "//",
+  dart: "//",
+  groovy: "//",
+  gradle: "//",
+  vue: "//",
+  svelte: "//",
+  less: "//",
+  scss: "//",
+  sass: "//",
+  graphql: "//",
+  gql: "//",
+  proto: "//",
+  protobuf: "//",
+  python: "#",
+  py: "#",
+  ruby: "#",
+  rb: "#",
+  bash: "#",
+  sh: "#",
+  shell: "#",
+  zsh: "#",
+  yaml: "#",
+  yml: "#",
+  toml: "#",
+  makefile: "#",
+  cmake: "#",
+  dockerfile: "#",
+  docker: "#",
+  nginx: "#",
+  julia: "#",
+  jl: "#",
+  r: "#",
+  elixir: "#",
+  ex: "#",
+  exs: "#",
+  powershell: "#",
+  ps1: "#",
+  pwsh: "#",
+  properties: "#",
+  env: "#",
+  dotenv: "#",
+  sql: "--",
+  lua: "--",
+  haskell: "--",
+  hs: "--",
+  elm: "--",
+  matlab: "%",
+  octave: "%",
+  erlang: "%",
+  erl: "%",
+  latex: "%",
+  tex: "%",
+  clojure: ";",
+  clj: ";",
+  cljs: ";",
+  ini: ";",
+  lisp: ";",
+  batch: "::",
+  bat: "::",
+  cmd: "::",
 };
 
 const BLOCK_COMMENT: Record<string, [string, string]> = {
-  js: ["/*", "*/"], javascript: ["/*", "*/"], ts: ["/*", "*/"], typescript: ["/*", "*/"],
-  jsx: ["/*", "*/"], tsx: ["/*", "*/"], java: ["/*", "*/"], c: ["/*", "*/"],
-  cpp: ["/*", "*/"], "c++": ["/*", "*/"], cs: ["/*", "*/"], csharp: ["/*", "*/"],
-  go: ["/*", "*/"], rust: ["/*", "*/"], rs: ["/*", "*/"], swift: ["/*", "*/"],
-  kotlin: ["/*", "*/"], kt: ["/*", "*/"], php: ["/*", "*/"], scala: ["/*", "*/"],
-  css: ["/*", "*/"], scss: ["/*", "*/"], sass: ["/*", "*/"], less: ["/*", "*/"],
-  sql: ["/*", "*/"], dart: ["/*", "*/"], groovy: ["/*", "*/"], gradle: ["/*", "*/"],
-  vue: ["/*", "*/"], svelte: ["/*", "*/"], graphql: ["/*", "*/"], gql: ["/*", "*/"],
-  nginx: ["/*", "*/"], proto: ["/*", "*/"], protobuf: ["/*", "*/"],
+  js: ["/*", "*/"],
+  javascript: ["/*", "*/"],
+  ts: ["/*", "*/"],
+  typescript: ["/*", "*/"],
+  jsx: ["/*", "*/"],
+  tsx: ["/*", "*/"],
+  java: ["/*", "*/"],
+  c: ["/*", "*/"],
+  cpp: ["/*", "*/"],
+  "c++": ["/*", "*/"],
+  cs: ["/*", "*/"],
+  csharp: ["/*", "*/"],
+  go: ["/*", "*/"],
+  rust: ["/*", "*/"],
+  rs: ["/*", "*/"],
+  swift: ["/*", "*/"],
+  kotlin: ["/*", "*/"],
+  kt: ["/*", "*/"],
+  php: ["/*", "*/"],
+  scala: ["/*", "*/"],
+  css: ["/*", "*/"],
+  scss: ["/*", "*/"],
+  sass: ["/*", "*/"],
+  less: ["/*", "*/"],
+  sql: ["/*", "*/"],
+  dart: ["/*", "*/"],
+  groovy: ["/*", "*/"],
+  gradle: ["/*", "*/"],
+  vue: ["/*", "*/"],
+  svelte: ["/*", "*/"],
+  graphql: ["/*", "*/"],
+  gql: ["/*", "*/"],
+  nginx: ["/*", "*/"],
+  proto: ["/*", "*/"],
+  protobuf: ["/*", "*/"],
 };
 
 function isWord(ch: string): boolean {
@@ -278,10 +378,7 @@ export function highlightHtml(code: string, lang: string): string {
   };
   return tokenize(code, lang)
     .map((t) => {
-      const text = t.text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
+      const text = t.text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       return cls[t.kind] ? `<span class="${cls[t.kind]}">${text}</span>` : text;
     })
     .join("");

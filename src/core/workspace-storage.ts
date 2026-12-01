@@ -44,10 +44,11 @@ function parseIndex(raw: string | null): IndexEntry[] | null {
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return null;
-    return parsed.filter((entry): entry is IndexEntry =>
-      Boolean(entry) &&
-      typeof (entry as IndexEntry).id === "string" &&
-      typeof (entry as IndexEntry).createdAt === "number",
+    return parsed.filter(
+      (entry): entry is IndexEntry =>
+        Boolean(entry) &&
+        typeof (entry as IndexEntry).id === "string" &&
+        typeof (entry as IndexEntry).createdAt === "number",
     );
   } catch {
     return null;
@@ -137,9 +138,7 @@ export function createLocalWorkspaceBackend(storageArg?: Storage | null): Worksp
 export function createMemoryWorkspaceBackend(
   initial: WorkspaceDoc[] | null = null,
 ): WorkspaceBackend & { docs: Map<string, WorkspaceDoc> } {
-  const docs = new Map<string, WorkspaceDoc>(
-    (initial ?? []).map((doc) => [doc.id, { ...doc }]),
-  );
+  const docs = new Map<string, WorkspaceDoc>((initial ?? []).map((doc) => [doc.id, { ...doc }]));
   let seeded = initial !== null;
   return {
     docs,
@@ -217,9 +216,7 @@ export class Autosave {
 
   /** 立即落盘；不传 id 则清空全部待写，并等所有在写的都结束。 */
   async flush(id?: string): Promise<void> {
-    const ids = id
-      ? [id]
-      : [...new Set([...this.pending.keys(), ...this.running.keys()])];
+    const ids = id ? [id] : [...new Set([...this.pending.keys(), ...this.running.keys()])];
     await Promise.all(ids.map((target) => this.write(target)));
     await Promise.all(ids.map((target) => this.settled(target)));
   }

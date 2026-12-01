@@ -101,7 +101,9 @@ describe("本地文件后端（真磁盘）", () => {
 
     const store = workspace.store(join(dir, "旧标题.md"))!;
     const { ir } = parseMarkdown({ source: "# 新标题\n\n改过的正文\n" });
-    store.apply([{ type: "replaceDocument", children: ir.children, source: "# 新标题\n\n改过的正文\n" }]);
+    store.apply([
+      { type: "replaceDocument", children: ir.children, source: "# 新标题\n\n改过的正文\n" },
+    ]);
     observe();
 
     // flush 走的就是「先落盘再改名」那条路径
@@ -139,13 +141,13 @@ describe("本地文件后端（真磁盘）", () => {
 
     const store = workspace.store(path)!;
     const { ir } = parseMarkdown({ source: "# 真正的名字\n\n第一段\n" });
-    store.apply([{ type: "replaceDocument", children: ir.children, source: "# 真正的名字\n\n第一段\n" }]);
+    store.apply([
+      { type: "replaceDocument", children: ir.children, source: "# 真正的名字\n\n第一段\n" },
+    ]);
     observe();
     await renamer.flush();
 
-    expect((await readdir(dir)).filter((name) => name.endsWith(".md"))).toEqual([
-      "真正的名字.md",
-    ]);
+    expect((await readdir(dir)).filter((name) => name.endsWith(".md"))).toEqual(["真正的名字.md"]);
     expect(await readFile(join(dir, "真正的名字.md"), "utf8")).toBe("# 真正的名字\n\n第一段\n");
     // 旧路径不该留下空文件
     expect(await readdir(dir)).not.toContain("未命名文档.md");

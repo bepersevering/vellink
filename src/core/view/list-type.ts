@@ -29,9 +29,7 @@ export function listKind(node: PMNode): ListKind | null {
   if (node.type !== S.nodes.bulletList) return null;
   const items: PMNode[] = [];
   node.forEach((item) => items.push(item));
-  return items.length > 0 && items.every((item) => item.attrs.checked !== null)
-    ? "task"
-    : "bullet";
+  return items.length > 0 && items.every((item) => item.attrs.checked !== null) ? "task" : "bullet";
 }
 
 /** 按目标类型重建列表；checked 状态只在 task 列表里保留。 */
@@ -72,7 +70,6 @@ export const LIST_TYPES: Record<ListKind, NodeType> = {
   task: S.nodes.bulletList,
 };
 
-
 /**
  * 空列表项按回车结束列表。
  *
@@ -88,9 +85,7 @@ export function exitEmptyListItem(): Command {
       const item = $from.node(depth);
       const first = item.firstChild;
       const isEmpty =
-        item.childCount === 1 &&
-        first?.type === S.nodes.paragraph &&
-        first.content.size === 0;
+        item.childCount === 1 && first?.type === S.nodes.paragraph && first.content.size === 0;
       if (!isEmpty) return false;
       return liftListItem(S.nodes.listItem)(state, dispatch);
     }

@@ -31,11 +31,7 @@ export function normalizePlantUmlServer(raw: string | null | undefined): string 
   if (!value || value.length > 500) return fallback;
   try {
     const url = new URL(value);
-    if (
-      (url.protocol !== "https:" && url.protocol !== "http:") ||
-      url.username ||
-      url.password
-    ) {
+    if ((url.protocol !== "https:" && url.protocol !== "http:") || url.username || url.password) {
       return fallback;
     }
     url.search = "";

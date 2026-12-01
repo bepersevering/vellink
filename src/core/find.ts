@@ -65,11 +65,7 @@ function boundaryOk(text: string, from: number, to: number): boolean {
  * 字面量搜索也走正则（先转义）：这样大小写折叠由引擎负责，
  * 不会出现 `toLowerCase()` 改变长度（如 `İ`）导致偏移错位的问题。
  */
-export function findMatches(
-  text: string,
-  query: string,
-  options: FindOptions = {},
-): FindResult {
+export function findMatches(text: string, query: string, options: FindOptions = {}): FindResult {
   const empty: FindResult = { matches: [], truncated: false, error: null };
   if (!query) return empty;
 
@@ -149,10 +145,7 @@ export function replaceMatches(
   let next = text;
   for (let i = matches.length - 1; i >= 0; i -= 1) {
     const match = matches[i];
-    next =
-      next.slice(0, match.from) +
-      expandReplacement(replacement, match) +
-      next.slice(match.to);
+    next = next.slice(0, match.from) + expandReplacement(replacement, match) + next.slice(match.to);
   }
   return next;
 }

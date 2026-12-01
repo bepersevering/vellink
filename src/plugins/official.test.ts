@@ -21,7 +21,8 @@ function setup() {
   const credentials = createMemoryCredentialStore();
   const store = new DocumentStore(
     parseMarkdown({
-      source: "# Architecture\n\nVellink uses IR as the single source of truth.\n\n## Sync\n\nWebDAV ETags are used for conditional writes.",
+      source:
+        "# Architecture\n\nVellink uses IR as the single source of truth.\n\n## Sync\n\nWebDAV ETags are used for conditional writes.",
     }).ir,
     registry,
     bus,

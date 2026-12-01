@@ -31,7 +31,7 @@ export const vi: Record<string, string> = {
   "props.yes": "Có",
   "props.no": "Không",
   "props.errorEmptyKey": "Mỗi thuộc tính cần có tên",
-  "props.errorBadKey": "Tên không được chứa \":\" hoặc \"#\": {key}",
+  "props.errorBadKey": 'Tên không được chứa ":" hoặc "#": {key}',
   "props.errorDuplicate": "Tên thuộc tính bị trùng: {key}",
   "tags.files": "Tệp",
   "tags.tab": "Thẻ",
@@ -62,9 +62,11 @@ export const vi: Record<string, string> = {
   "search.cancel": "Huỷ",
   "search.close": "Đóng",
   "settings.smartPunctuation": "Dấu câu thông minh",
-  "settings.smartPunctuationHint": "Khi gõ: -- thành —, ... thành …, dấu nháy thẳng thành dấu nháy cong. Mặc định tắt để giữ nguyên ASCII.",
+  "settings.smartPunctuationHint":
+    "Khi gõ: -- thành —, ... thành …, dấu nháy thẳng thành dấu nháy cong. Mặc định tắt để giữ nguyên ASCII.",
   "settings.spellcheck": "Kiểm tra chính tả",
-  "settings.spellcheckHint": "Gạch chân từ sai chính tả trong chế độ soạn thảo. Chế độ mã nguồn cố ý không bật.",
+  "settings.spellcheckHint":
+    "Gạch chân từ sai chính tả trong chế độ soạn thảo. Chế độ mã nguồn cố ý không bật.",
   "table.toolbar": "Bảng",
   "table.rowBefore": "Chèn hàng phía trên",
   "table.rowAfter": "Chèn hàng phía dưới",
@@ -254,8 +256,10 @@ export const vi: Record<string, string> = {
   "toast.imageUploaded": "Đã tải lên và chèn ảnh",
   "toast.imageInserted": "Đã chèn hình ảnh",
   "toast.imageTooLarge": "Mỗi hình ảnh phải nhỏ hơn 20MB",
-  "toast.storageFull": "Bộ nhớ trình duyệt đã đầy: hãy xóa ghi chú có ảnh lớn hoặc dùng ứng dụng máy tính để bàn",
-  "toast.browserImageTooLarge": "Trong trình duyệt, hãy giữ ảnh dán dưới 1.5MB; ảnh lớn hơn hãy dùng ứng dụng máy tính để bàn",
+  "toast.storageFull":
+    "Bộ nhớ trình duyệt đã đầy: hãy xóa ghi chú có ảnh lớn hoặc dùng ứng dụng máy tính để bàn",
+  "toast.browserImageTooLarge":
+    "Trong trình duyệt, hãy giữ ảnh dán dưới 1.5MB; ảnh lớn hơn hãy dùng ứng dụng máy tính để bàn",
   "toast.imageFailed": "Không thể chèn hình ảnh: {message}",
   "toast.externalUpdated": "Đã tải lại từ đĩa",
   "toast.desktopOnly": "Mở thư mục chỉ có trong ứng dụng máy tính để bàn",
@@ -304,9 +308,11 @@ export const vi: Record<string, string> = {
   "service.dav.save": "Lưu kết nối",
   "service.dav.saved": "Đã lưu cấu hình WebDAV",
   "service.dav.syncNow": "Đồng bộ ngay",
-  "service.dav.syncReport": "Đồng bộ hoàn tất · {uploads} tải lên / {downloads} tải xuống / {conflicts} xung đột",
+  "service.dav.syncReport":
+    "Đồng bộ hoàn tất · {uploads} tải lên / {downloads} tải xuống / {conflicts} xung đột",
   "service.dav.syncFailed": "Đồng bộ thất bại: {message}",
-  "service.dav.note": "Các chỉnh sửa ngoại tuyến được lưu cục bộ và hợp nhất bằng ETag khi có lại mạng; xung đột sẽ giữ bản sao .conflict.",
+  "service.dav.note":
+    "Các chỉnh sửa ngoại tuyến được lưu cục bộ và hợp nhất bằng ETag khi có lại mạng; xung đột sẽ giữ bản sao .conflict.",
 
   // Updates
   "update.checking": "Đang kiểm tra cập nhật…",
@@ -348,15 +354,20 @@ export const vi: Record<string, string> = {
   // Export
   "cmd.export": "Xuất tài liệu hiện tại",
   "tpl.meeting": "Biên bản họp",
-  "tpl.meetingBody": "# Biên bản họp\n\n- **Ngày**:\n- **Thành viên**:\n\n## Chương trình\n\n1. \n\n## Nội dung thảo luận\n\n\n## Việc cần làm\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Biên bản họp\n\n- **Ngày**:\n- **Thành viên**:\n\n## Chương trình\n\n1. \n\n## Nội dung thảo luận\n\n\n## Việc cần làm\n\n- [ ] ",
   "tpl.weekly": "Báo cáo tuần",
-  "tpl.weeklyBody": "# Báo cáo tuần\n\n## Hoàn thành tuần này\n\n- \n\n## Đang thực hiện\n\n- \n\n## Kế hoạch tuần sau\n\n- \n\n## Rủi ro và nhu cầu hỗ trợ\n\n- ",
+  "tpl.weeklyBody":
+    "# Báo cáo tuần\n\n## Hoàn thành tuần này\n\n- \n\n## Đang thực hiện\n\n- \n\n## Kế hoạch tuần sau\n\n- \n\n## Rủi ro và nhu cầu hỗ trợ\n\n- ",
   "tpl.reading": "Ghi chú đọc sách",
-  "tpl.readingBody": "# Ghi chú đọc sách\n\n- **Sách**:\n- **Tác giả**:\n\n## Ý chính\n\n1. \n\n## Trích dẫn\n\n> \n\n## Suy nghĩ của tôi\n\n",
+  "tpl.readingBody":
+    "# Ghi chú đọc sách\n\n- **Sách**:\n- **Tác giả**:\n\n## Ý chính\n\n1. \n\n## Trích dẫn\n\n> \n\n## Suy nghĩ của tôi\n\n",
   "tpl.blog": "Bài blog",
-  "tpl.blogBody": "# Tiêu đề\n\n> Tóm tắt một câu.\n\n## Mở đầu\n\n\n## Nội dung\n\n### Mục\n\n\n## Kết\n\n",
+  "tpl.blogBody":
+    "# Tiêu đề\n\n> Tóm tắt một câu.\n\n## Mở đầu\n\n\n## Nội dung\n\n### Mục\n\n\n## Kết\n\n",
   "tpl.journal": "Nhật ký",
-  "tpl.journalBody": "# Nhật ký\n\n- **Ngày**:\n- **Tâm trạng**:\n\n## Hôm nay đã làm gì\n\n\n## Đã học được gì\n\n\n## Ngày mai\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Nhật ký\n\n- **Ngày**:\n- **Tâm trạng**:\n\n## Hôm nay đã làm gì\n\n\n## Đã học được gì\n\n\n## Ngày mai\n\n- [ ] ",
   "tpl.dialogTitle": "Tạo mới từ mẫu",
   "tpl.use": "Dùng mẫu",
   "tpl.saveCurrent": "Lưu tài liệu hiện tại làm mẫu",
@@ -410,7 +421,8 @@ export const vi: Record<string, string> = {
   "export.scope.none": "Hãy chọn một đoạn văn bản trước",
   "export.note.save": "Bạn tự chọn nơi lưu trong hộp thoại lưu của hệ thống.",
   "export.fileSuffix.selection": " (trích đoạn)",
-  "export.note.pdf": "PDF đi qua hộp thoại in của hệ thống — hãy chọn \u201cLưu dưới dạng PDF\u201d (macOS) hoặc \u201cMicrosoft Print to PDF\u201d (Windows) tại đó.",
+  "export.note.pdf":
+    "PDF đi qua hộp thoại in của hệ thống — hãy chọn \u201cLưu dưới dạng PDF\u201d (macOS) hoặc \u201cMicrosoft Print to PDF\u201d (Windows) tại đó.",
   "export.cancel": "Hủy",
   "export.confirm": "Xuất",
   "export.busy": "Đang xuất…",
@@ -443,9 +455,11 @@ export const vi: Record<string, string> = {
   "settings.theme.light": "Sáng",
   "settings.theme.dark": "Tối",
   "settings.theme.system": "Theo hệ thống",
-  "settings.themeHint": "Khi chọn Theo hệ thống, đổi giao diện hệ điều hành sẽ đổi ứng dụng ngay lập tức.",
+  "settings.themeHint":
+    "Khi chọn Theo hệ thống, đổi giao diện hệ điều hành sẽ đổi ứng dụng ngay lập tức.",
   "settings.themePack": "Gói giao diện",
-  "settings.themePackHint": "Gói giao diện đổi màu toàn ứng dụng; kiểu tùy chỉnh bên dưới vẫn được ưu tiên.",
+  "settings.themePackHint":
+    "Gói giao diện đổi màu toàn ứng dụng; kiểu tùy chỉnh bên dưới vẫn được ưu tiên.",
   "theme.default": "Mặc định",
   "theme.defaultHint": "Bảng kiểu tích hợp",
   "theme.builtinTag": "Tích hợp",
@@ -457,7 +471,8 @@ export const vi: Record<string, string> = {
   "theme.removed": "Đã xóa gói giao diện",
   "theme.modeMismatch": "Gói này không hỗ trợ chế độ sáng/tối hiện tại nên dùng màu tích hợp.",
   "settings.autosave": "Tự động lưu",
-  "settings.autosaveHint": "Ghi vào đĩa sau khi bạn ngừng gõ trong khoảng thời gian này. Đóng cửa sổ hoặc nhấn ⌘S sẽ lưu ngay.",
+  "settings.autosaveHint":
+    "Ghi vào đĩa sau khi bạn ngừng gõ trong khoảng thời gian này. Đóng cửa sổ hoặc nhấn ⌘S sẽ lưu ngay.",
   "settings.typewriter": "Chế độ máy đánh chữ (căn giữa dòng hiện tại)",
   "settings.typewriterHint": "Giữ dòng đang gõ luôn căn giữa theo chiều dọc",
   "settings.focusLines": "Tập trung đoạn văn (làm mờ phần còn lại)",
@@ -466,16 +481,20 @@ export const vi: Record<string, string> = {
   "settings.headingNumbersHint": "Chỉ hiển thị số 1 / 1.1 trong giao diện; nguồn Markdown vẫn sạch",
   "settings.maxImageEdge": "Cạnh lớn nhất của ảnh",
   "settings.maxImageEdgeOff": "Không đổi kích thước",
-  "settings.maxImageEdgeHint": "Thu nhỏ ảnh lớn dán vào theo tỷ lệ; kéo hết sang trái để giữ nguyên bản gốc",
+  "settings.maxImageEdgeHint":
+    "Thu nhỏ ảnh lớn dán vào theo tỷ lệ; kéo hết sang trái để giữ nguyên bản gốc",
   "settings.imageBase": "Đường dẫn gốc của ảnh khi xuất",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Thêm tiền tố vào đường dẫn ảnh tương đối khi xuất HTML; để trống để giữ nguyên",
+  "settings.imageBaseHint":
+    "Thêm tiền tố vào đường dẫn ảnh tương đối khi xuất HTML; để trống để giữ nguyên",
   "settings.plantUmlServer": "Máy chủ PlantUML",
   "settings.plantUmlServerPlaceholder": "Để trống dùng máy chủ công khai",
-  "settings.plantUmlServerHint": "Dùng để hiển thị khối mã PlantUML. Để trống sẽ dùng máy chủ công khai; cũng có thể nhập URL máy chủ tự hosted. Khi ngoại tuyến sẽ hiển thị mã nguồn.",
+  "settings.plantUmlServerHint":
+    "Dùng để hiển thị khối mã PlantUML. Để trống sẽ dùng máy chủ công khai; cũng có thể nhập URL máy chủ tự hosted. Khi ngoại tuyến sẽ hiển thị mã nguồn.",
   "settings.customCss": "Kiểu tùy chỉnh (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "Áp dụng cho giao diện trình soạn thảo; @import từ xa và URL hình ảnh sẽ bị loại bỏ",
+  "settings.customCssHint":
+    "Áp dụng cho giao diện trình soạn thảo; @import từ xa và URL hình ảnh sẽ bị loại bỏ",
   "settings.px": "{value} px",
   "settings.seconds": "{value}s",
   "settings.reset": "Đặt lại",
@@ -492,7 +511,8 @@ export const vi: Record<string, string> = {
   "settings.imageHost.urlTemplateHint": "Dùng {host}, {bucket}, {name}; để trống = tự tạo",
   "settings.imageHost.headers": "Tiêu đề yêu cầu bổ sung (JSON)",
   "settings.imageHost.headersHint": "Tùy chọn; bỏ qua nếu JSON không hợp lệ",
-  "settings.imageHost.note": "Cấu hình máy chủ tại đây rồi chọn từ menu dán ảnh. Không kèm dịch vụ nào.",
+  "settings.imageHost.note":
+    "Cấu hình máy chủ tại đây rồi chọn từ menu dán ảnh. Không kèm dịch vụ nào.",
   "settings.language": "Ngôn ngữ",
   "settings.languageHint": "Chọn ngôn ngữ giao diện. Thay đổi có hiệu lực ngay lập tức.",
   "cmd.settings": "Mở cài đặt",

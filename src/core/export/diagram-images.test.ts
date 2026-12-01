@@ -38,9 +38,9 @@ describe("export diagram inlining", () => {
 
   it("supports tilde fences and leaves unclosed fences untouched", async () => {
     const closed = "~~~plantuml\nA -> B\n~~~";
-    expect(
-      await inlineDiagramBlocks(closed, async () => "data:image/png;base64,BBBB"),
-    ).toBe("![Diagram](data:image/png;base64,BBBB)");
+    expect(await inlineDiagramBlocks(closed, async () => "data:image/png;base64,BBBB")).toBe(
+      "![Diagram](data:image/png;base64,BBBB)",
+    );
     const unclosed = "```plantuml\nA -> B";
     expect(await inlineDiagramBlocks(unclosed, async () => "data:image/png;base64,CCCC")).toBe(
       unclosed,
@@ -58,8 +58,7 @@ describe("export diagram inlining", () => {
     const dispose = globalContributions.register("test-diagram", "blockRenderers", "test.lang", {
       lang: "test-lang",
       render: () => undefined,
-      exportDataUri: async (code: string) =>
-        code === "bad" ? null : "data:image/png;base64,DDDD",
+      exportDataUri: async (code: string) => (code === "bad" ? null : "data:image/png;base64,DDDD"),
     });
     try {
       expect(await resolveDiagramDataUri("test-lang", "good")).toBe("data:image/png;base64,DDDD");

@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   "props.yes": "Yes",
   "props.no": "No",
   "props.errorEmptyKey": "Every property needs a name",
-  "props.errorBadKey": "Name cannot contain \":\" or \"#\": {key}",
+  "props.errorBadKey": 'Name cannot contain ":" or "#": {key}',
   "props.errorDuplicate": "Duplicate property name: {key}",
   "tags.files": "Files",
   "tags.tab": "Tags",
@@ -62,9 +62,11 @@ export const en: Record<string, string> = {
   "search.cancel": "Cancel",
   "search.close": "Close",
   "settings.smartPunctuation": "Smart punctuation",
-  "settings.smartPunctuationHint": "While typing: -- becomes —, ... becomes …, and straight quotes become curly ones. Off by default so ASCII stays exactly as typed.",
+  "settings.smartPunctuationHint":
+    "While typing: -- becomes —, ... becomes …, and straight quotes become curly ones. Off by default so ASCII stays exactly as typed.",
   "settings.spellcheck": "Spell check",
-  "settings.spellcheckHint": "Underlines misspelled words in the rich text view. The source view stays clean on purpose.",
+  "settings.spellcheckHint":
+    "Underlines misspelled words in the rich text view. The source view stays clean on purpose.",
   "table.toolbar": "Table",
   "table.rowBefore": "Insert row above",
   "table.rowAfter": "Insert row below",
@@ -254,8 +256,10 @@ export const en: Record<string, string> = {
   "toast.imageUploaded": "Image uploaded and inserted",
   "toast.imageInserted": "Image inserted",
   "toast.imageTooLarge": "A single image must be under 20MB",
-  "toast.storageFull": "Browser storage is full: remove notes with large images, or use the desktop app",
-  "toast.browserImageTooLarge": "In the browser, keep pasted images under 1.5MB; use the desktop app for larger ones",
+  "toast.storageFull":
+    "Browser storage is full: remove notes with large images, or use the desktop app",
+  "toast.browserImageTooLarge":
+    "In the browser, keep pasted images under 1.5MB; use the desktop app for larger ones",
   "toast.imageFailed": "Could not insert image: {message}",
   "toast.externalUpdated": "Reloaded from disk",
   "toast.desktopOnly": "Opening folders is available in the desktop app",
@@ -304,9 +308,11 @@ export const en: Record<string, string> = {
   "service.dav.save": "Save connection",
   "service.dav.saved": "WebDAV configuration saved",
   "service.dav.syncNow": "Sync now",
-  "service.dav.syncReport": "Sync finished · {uploads} uploaded / {downloads} downloaded / {conflicts} conflicts",
+  "service.dav.syncReport":
+    "Sync finished · {uploads} uploaded / {downloads} downloaded / {conflicts} conflicts",
   "service.dav.syncFailed": "Sync failed: {message}",
-  "service.dav.note": "Offline edits are stored locally and merged by ETag when back online; conflicts keep .conflict copies.",
+  "service.dav.note":
+    "Offline edits are stored locally and merged by ETag when back online; conflicts keep .conflict copies.",
 
   // Updates
   "update.checking": "Checking for updates…",
@@ -348,15 +354,20 @@ export const en: Record<string, string> = {
   // Export
   "cmd.export": "Export current document",
   "tpl.meeting": "Meeting notes",
-  "tpl.meetingBody": "# Meeting notes\n\n- **Date**:\n- **Attendees**:\n\n## Agenda\n\n1. \n\n## Discussion\n\n\n## Action items\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Meeting notes\n\n- **Date**:\n- **Attendees**:\n\n## Agenda\n\n1. \n\n## Discussion\n\n\n## Action items\n\n- [ ] ",
   "tpl.weekly": "Weekly report",
-  "tpl.weeklyBody": "# Weekly report\n\n## Done this week\n\n- \n\n## In progress\n\n- \n\n## Next week\n\n- \n\n## Risks and asks\n\n- ",
+  "tpl.weeklyBody":
+    "# Weekly report\n\n## Done this week\n\n- \n\n## In progress\n\n- \n\n## Next week\n\n- \n\n## Risks and asks\n\n- ",
   "tpl.reading": "Reading notes",
-  "tpl.readingBody": "# Reading notes\n\n- **Book**:\n- **Author**:\n\n## Key ideas\n\n1. \n\n## Quotes\n\n> \n\n## My thoughts\n\n",
+  "tpl.readingBody":
+    "# Reading notes\n\n- **Book**:\n- **Author**:\n\n## Key ideas\n\n1. \n\n## Quotes\n\n> \n\n## My thoughts\n\n",
   "tpl.blog": "Blog post",
-  "tpl.blogBody": "# Title\n\n> One-sentence summary.\n\n## Hook\n\n\n## Body\n\n### Section\n\n\n## Closing\n\n",
+  "tpl.blogBody":
+    "# Title\n\n> One-sentence summary.\n\n## Hook\n\n\n## Body\n\n### Section\n\n\n## Closing\n\n",
   "tpl.journal": "Journal",
-  "tpl.journalBody": "# Journal\n\n- **Date**:\n- **Mood**:\n\n## What I did today\n\n\n## What I learned\n\n\n## Tomorrow\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Journal\n\n- **Date**:\n- **Mood**:\n\n## What I did today\n\n\n## What I learned\n\n\n## Tomorrow\n\n- [ ] ",
   "tpl.dialogTitle": "New from template",
   "tpl.use": "Use template",
   "tpl.saveCurrent": "Save current document as template",
@@ -410,7 +421,8 @@ export const en: Record<string, string> = {
   "export.scope.none": "Select some text first",
   "export.note.save": "You choose where it lands in the system save dialog.",
   "export.fileSuffix.selection": " (excerpt)",
-  "export.note.pdf": "PDF goes through the system print dialog — pick \u201cSave as PDF\u201d (macOS) or \u201cMicrosoft Print to PDF\u201d (Windows) there.",
+  "export.note.pdf":
+    "PDF goes through the system print dialog — pick \u201cSave as PDF\u201d (macOS) or \u201cMicrosoft Print to PDF\u201d (Windows) there.",
   "export.cancel": "Cancel",
   "export.confirm": "Export",
   "export.busy": "Exporting…",
@@ -419,7 +431,8 @@ export const en: Record<string, string> = {
   "export.noDoc": "no document is open",
   "drawer.importDocs": "Import Markdown files (⌘⇧O)",
   "cmd.importDocs": "Import Markdown files",
-  "toast.imported": "Imported {count} document(s){skipped:, skipped {skipped} non-Markdown file(s)}",
+  "toast.imported":
+    "Imported {count} document(s){skipped:, skipped {skipped} non-Markdown file(s)}",
   "toast.importFailed": "Import failed: {message}",
   "toast.importBadFile": "the selected files are not valid Markdown",
   "toast.pasteConverted": "Pasted content converted to Markdown",
@@ -455,24 +468,30 @@ export const en: Record<string, string> = {
   "theme.imported": "Imported “{name}”",
   "theme.importFailed": "That file is not a valid theme pack",
   "theme.removed": "Theme pack deleted",
-  "theme.modeMismatch": "This pack does not cover the current light/dark mode, so the built-in colours are used.",
+  "theme.modeMismatch":
+    "This pack does not cover the current light/dark mode, so the built-in colours are used.",
   "settings.autosave": "Autosave",
-  "settings.autosaveHint": "Writes to disk after you pause this long. Closing the window or ⌘S saves immediately.",
+  "settings.autosaveHint":
+    "Writes to disk after you pause this long. Closing the window or ⌘S saves immediately.",
   "settings.typewriter": "Typewriter mode (centre current line)",
   "settings.typewriterHint": "Keeps the line you are typing on vertically centred",
   "settings.focusLines": "Focus paragraph (dim the rest)",
   "settings.focusLinesHint": "Keeps the current paragraph clear and dims the others",
   "settings.headingNumbers": "Number headings",
-  "settings.headingNumbersHint": "Shows 1 / 1.1 numbering in the UI only; Markdown source stays clean",
+  "settings.headingNumbersHint":
+    "Shows 1 / 1.1 numbering in the UI only; Markdown source stays clean",
   "settings.maxImageEdge": "Max image edge",
   "settings.maxImageEdgeOff": "No resize",
-  "settings.maxImageEdgeHint": "Shrinks large pasted images proportionally; far left keeps originals",
+  "settings.maxImageEdgeHint":
+    "Shrinks large pasted images proportionally; far left keeps originals",
   "settings.imageBase": "Export image base path",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Prefixes relative image paths in HTML export; leave empty to keep them",
+  "settings.imageBaseHint":
+    "Prefixes relative image paths in HTML export; leave empty to keep them",
   "settings.plantUmlServer": "PlantUML server",
   "settings.plantUmlServerPlaceholder": "Leave empty for the public server",
-  "settings.plantUmlServerHint": "Used to render PlantUML code blocks. Empty uses the public server; a self-hosted URL works too. Offline shows the source.",
+  "settings.plantUmlServerHint":
+    "Used to render PlantUML code blocks. Empty uses the public server; a self-hosted URL works too. Offline shows the source.",
   "settings.customCss": "Custom styles (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Applies to the editor UI; remote @import and image URLs are stripped",
@@ -489,10 +508,12 @@ export const en: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / path prefix",
   "settings.imageHost.bucketPlaceholder": "e.g. pics (optional)",
   "settings.imageHost.urlTemplate": "Public URL template",
-  "settings.imageHost.urlTemplateHint": "Use {host}, {bucket} and {name}; leave empty to derive automatically",
+  "settings.imageHost.urlTemplateHint":
+    "Use {host}, {bucket} and {name}; leave empty to derive automatically",
   "settings.imageHost.headers": "Extra request headers (JSON)",
   "settings.imageHost.headersHint": "Optional; ignored if invalid JSON",
-  "settings.imageHost.note": "Configure a host here, then pick it from the image paste menu. No service is bundled — you must have your own endpoint and credentials.",
+  "settings.imageHost.note":
+    "Configure a host here, then pick it from the image paste menu. No service is bundled — you must have your own endpoint and credentials.",
   "settings.language": "Language",
   "settings.languageHint": "Choose the interface language. Changes apply immediately.",
   "cmd.settings": "Open settings",

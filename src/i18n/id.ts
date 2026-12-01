@@ -31,7 +31,7 @@ export const id: Record<string, string> = {
   "props.yes": "Ya",
   "props.no": "Tidak",
   "props.errorEmptyKey": "Setiap properti harus punya nama",
-  "props.errorBadKey": "Nama tidak boleh berisi \":\" atau \"#\": {key}",
+  "props.errorBadKey": 'Nama tidak boleh berisi ":" atau "#": {key}',
   "props.errorDuplicate": "Nama properti ganda: {key}",
   "tags.files": "Berkas",
   "tags.tab": "Tag",
@@ -62,9 +62,11 @@ export const id: Record<string, string> = {
   "search.cancel": "Batal",
   "search.close": "Tutup",
   "settings.smartPunctuation": "Tanda baca pintar",
-  "settings.smartPunctuationHint": "Saat mengetik: -- menjadi —, ... menjadi …, tanda kutip lurus menjadi melengkung. Nonaktif secara bawaan agar ASCII tetap apa adanya.",
+  "settings.smartPunctuationHint":
+    "Saat mengetik: -- menjadi —, ... menjadi …, tanda kutip lurus menjadi melengkung. Nonaktif secara bawaan agar ASCII tetap apa adanya.",
   "settings.spellcheck": "Periksa ejaan",
-  "settings.spellcheckHint": "Menggarisbawahi kata yang salah ejaan di tampilan teks kaya. Tampilan sumber sengaja dibiarkan bersih.",
+  "settings.spellcheckHint":
+    "Menggarisbawahi kata yang salah ejaan di tampilan teks kaya. Tampilan sumber sengaja dibiarkan bersih.",
   "table.toolbar": "Tabel",
   "table.rowBefore": "Sisip baris di atas",
   "table.rowAfter": "Sisip baris di bawah",
@@ -254,8 +256,10 @@ export const id: Record<string, string> = {
   "toast.imageUploaded": "Gambar diunggah dan disisipkan",
   "toast.imageInserted": "Gambar disisipkan",
   "toast.imageTooLarge": "Ukuran satu gambar harus di bawah 20MB",
-  "toast.storageFull": "Penyimpanan browser penuh: hapus catatan dengan gambar besar, atau gunakan aplikasi desktop",
-  "toast.browserImageTooLarge": "Di browser, jaga gambar yang ditempel di bawah 1,5MB; gunakan aplikasi desktop untuk yang lebih besar",
+  "toast.storageFull":
+    "Penyimpanan browser penuh: hapus catatan dengan gambar besar, atau gunakan aplikasi desktop",
+  "toast.browserImageTooLarge":
+    "Di browser, jaga gambar yang ditempel di bawah 1,5MB; gunakan aplikasi desktop untuk yang lebih besar",
   "toast.imageFailed": "Tidak dapat menyisipkan gambar: {message}",
   "toast.externalUpdated": "Dimuat ulang dari disk",
   "toast.desktopOnly": "Membuka folder hanya tersedia di aplikasi desktop",
@@ -304,9 +308,11 @@ export const id: Record<string, string> = {
   "service.dav.save": "Simpan koneksi",
   "service.dav.saved": "Konfigurasi WebDAV tersimpan",
   "service.dav.syncNow": "Sinkronkan sekarang",
-  "service.dav.syncReport": "Sinkronisasi selesai · {uploads} diunggah / {downloads} diunduh / {conflicts} konflik",
+  "service.dav.syncReport":
+    "Sinkronisasi selesai · {uploads} diunggah / {downloads} diunduh / {conflicts} konflik",
   "service.dav.syncFailed": "Sinkronisasi gagal: {message}",
-  "service.dav.note": "Perubahan offline disimpan lokal dan digabungkan berdasarkan ETag saat kembali online; konflik menyimpan salinan .conflict.",
+  "service.dav.note":
+    "Perubahan offline disimpan lokal dan digabungkan berdasarkan ETag saat kembali online; konflik menyimpan salinan .conflict.",
 
   // Updates
   "update.checking": "Memeriksa pembaruan…",
@@ -348,15 +354,20 @@ export const id: Record<string, string> = {
   // Export
   "cmd.export": "Ekspor dokumen saat ini",
   "tpl.meeting": "Notulensi rapat",
-  "tpl.meetingBody": "# Notulensi rapat\n\n- **Tanggal**:\n- **Peserta**:\n\n## Agenda\n\n1. \n\n## Pokok bahasan\n\n\n## Tindakan\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Notulensi rapat\n\n- **Tanggal**:\n- **Peserta**:\n\n## Agenda\n\n1. \n\n## Pokok bahasan\n\n\n## Tindakan\n\n- [ ] ",
   "tpl.weekly": "Laporan mingguan",
-  "tpl.weeklyBody": "# Laporan mingguan\n\n## Selesai minggu ini\n\n- \n\n## Sedang berjalan\n\n- \n\n## Rencana minggu depan\n\n- \n\n## Risiko dan permintaan\n\n- ",
+  "tpl.weeklyBody":
+    "# Laporan mingguan\n\n## Selesai minggu ini\n\n- \n\n## Sedang berjalan\n\n- \n\n## Rencana minggu depan\n\n- \n\n## Risiko dan permintaan\n\n- ",
   "tpl.reading": "Catatan bacaan",
-  "tpl.readingBody": "# Catatan bacaan\n\n- **Buku**:\n- **Penulis**:\n\n## Ide utama\n\n1. \n\n## Kutipan\n\n> \n\n## Pikiran saya\n\n",
+  "tpl.readingBody":
+    "# Catatan bacaan\n\n- **Buku**:\n- **Penulis**:\n\n## Ide utama\n\n1. \n\n## Kutipan\n\n> \n\n## Pikiran saya\n\n",
   "tpl.blog": "Tulisan blog",
-  "tpl.blogBody": "# Judul\n\n> Ringkasan satu kalimat.\n\n## Pembuka\n\n\n## Isi\n\n### Bagian\n\n\n## Penutup\n\n",
+  "tpl.blogBody":
+    "# Judul\n\n> Ringkasan satu kalimat.\n\n## Pembuka\n\n\n## Isi\n\n### Bagian\n\n\n## Penutup\n\n",
   "tpl.journal": "Jurnal",
-  "tpl.journalBody": "# Jurnal\n\n- **Tanggal**:\n- **Suasana hati**:\n\n## Yang saya lakukan hari ini\n\n\n## Yang saya pelajari\n\n\n## Besok\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Jurnal\n\n- **Tanggal**:\n- **Suasana hati**:\n\n## Yang saya lakukan hari ini\n\n\n## Yang saya pelajari\n\n\n## Besok\n\n- [ ] ",
   "tpl.dialogTitle": "Baru dari templat",
   "tpl.use": "Pakai templat",
   "tpl.saveCurrent": "Simpan dokumen ini sebagai templat",
@@ -410,7 +421,8 @@ export const id: Record<string, string> = {
   "export.scope.none": "Pilih beberapa teks terlebih dahulu",
   "export.note.save": "Anda memilih lokasi penyimpanan di dialog sistem.",
   "export.fileSuffix.selection": " (kutipan)",
-  "export.note.pdf": "PDF melalui dialog cetak sistem — pilih “Simpan sebagai PDF” (macOS) atau “Microsoft Print to PDF” (Windows) di sana.",
+  "export.note.pdf":
+    "PDF melalui dialog cetak sistem — pilih “Simpan sebagai PDF” (macOS) atau “Microsoft Print to PDF” (Windows) di sana.",
   "export.cancel": "Batal",
   "export.confirm": "Ekspor",
   "export.busy": "Mengekspor…",
@@ -438,14 +450,16 @@ export const id: Record<string, string> = {
   "settings.fontSize": "Ukuran teks isi",
   "settings.fontSizeHint": "Judul dan blok kode mengikuti ukurannya.",
   "settings.lineWidth": "Lebar kolom teks",
-  "settings.lineWidthHint": "Lebar sempit lebih mudah dipindai; lebar memuat lebih banyak per layar.",
+  "settings.lineWidthHint":
+    "Lebar sempit lebih mudah dipindai; lebar memuat lebih banyak per layar.",
   "settings.theme": "Tema",
   "settings.theme.light": "Terang",
   "settings.theme.dark": "Gelap",
   "settings.theme.system": "Sistem",
   "settings.themeHint": "Pada Sistem, mengganti tampilan OS langsung mengubah aplikasi.",
   "settings.themePack": "Paket tema",
-  "settings.themePackHint": "Paket tema mengubah warna seluruh aplikasi; gaya khusus Anda di bawah tetap diutamakan.",
+  "settings.themePackHint":
+    "Paket tema mengubah warna seluruh aplikasi; gaya khusus Anda di bawah tetap diutamakan.",
   "theme.default": "Bawaan",
   "theme.defaultHint": "Lembar gaya bawaan",
   "theme.builtinTag": "Bawaan",
@@ -455,24 +469,30 @@ export const id: Record<string, string> = {
   "theme.imported": "“{name}” diimpor",
   "theme.importFailed": "Berkas itu bukan paket tema yang valid",
   "theme.removed": "Paket tema dihapus",
-  "theme.modeMismatch": "Paket ini tidak mencakup mode terang/gelap saat ini, jadi warna bawaan dipakai.",
+  "theme.modeMismatch":
+    "Paket ini tidak mencakup mode terang/gelap saat ini, jadi warna bawaan dipakai.",
   "settings.autosave": "Simpan otomatis",
-  "settings.autosaveHint": "Menulis ke disk setelah Anda berhenti sepanjang ini. Menutup jendela atau ⌘S menyimpan langsung.",
+  "settings.autosaveHint":
+    "Menulis ke disk setelah Anda berhenti sepanjang ini. Menutup jendela atau ⌘S menyimpan langsung.",
   "settings.typewriter": "Mode mesin tik (pusatkan baris saat ini)",
   "settings.typewriterHint": "Menjaga baris yang Anda ketik tetap berada di tengah secara vertikal",
   "settings.focusLines": "Fokus paragraf (redupkan sisanya)",
   "settings.focusLinesHint": "Menjaga paragraf saat ini tetap jelas dan meredupkan yang lain",
   "settings.headingNumbers": "Nomori judul",
-  "settings.headingNumbersHint": "Menampilkan penomoran 1 / 1.1 hanya di UI; sumber Markdown tetap bersih",
+  "settings.headingNumbersHint":
+    "Menampilkan penomoran 1 / 1.1 hanya di UI; sumber Markdown tetap bersih",
   "settings.maxImageEdge": "Ukuran tepi gambar maksimal",
   "settings.maxImageEdgeOff": "Tanpa pengecilan",
-  "settings.maxImageEdgeHint": "Mengecilkan gambar besar yang ditempel secara proporsional; paling kiri mempertahankan ukuran asli",
+  "settings.maxImageEdgeHint":
+    "Mengecilkan gambar besar yang ditempel secara proporsional; paling kiri mempertahankan ukuran asli",
   "settings.imageBase": "Path dasar gambar ekspor",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Menambahkan awalan pada path gambar relatif di ekspor HTML; biarkan kosong untuk mempertahankannya",
+  "settings.imageBaseHint":
+    "Menambahkan awalan pada path gambar relatif di ekspor HTML; biarkan kosong untuk mempertahankannya",
   "settings.plantUmlServer": "Server PlantUML",
   "settings.plantUmlServerPlaceholder": "Kosongkan untuk server publik",
-  "settings.plantUmlServerHint": "Digunakan untuk merender blok kode PlantUML. Kosong = server publik; URL server sendiri juga didukung. Saat offline, kode sumber ditampilkan.",
+  "settings.plantUmlServerHint":
+    "Digunakan untuk merender blok kode PlantUML. Kosong = server publik; URL server sendiri juga didukung. Saat offline, kode sumber ditampilkan.",
   "settings.customCss": "Gaya kustom (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Diterapkan pada UI editor; @import jarak jauh dan URL gambar dihapus",
@@ -489,10 +509,12 @@ export const id: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / awalan jalur",
   "settings.imageHost.bucketPlaceholder": "mis. pics (opsional)",
   "settings.imageHost.urlTemplate": "Templat URL publik",
-  "settings.imageHost.urlTemplateHint": "Gunakan {host}, {bucket}, {name}; kosong = dibuat otomatis",
+  "settings.imageHost.urlTemplateHint":
+    "Gunakan {host}, {bucket}, {name}; kosong = dibuat otomatis",
   "settings.imageHost.headers": "Header permintaan tambahan (JSON)",
   "settings.imageHost.headersHint": "Opsional; diabaikan jika JSON tidak valid",
-  "settings.imageHost.note": "Konfigurasi host di sini, lalu pilih dari menu tempel gambar. Tidak ada layanan yang disertakan.",
+  "settings.imageHost.note":
+    "Konfigurasi host di sini, lalu pilih dari menu tempel gambar. Tidak ada layanan yang disertakan.",
   "settings.language": "Bahasa",
   "settings.languageHint": "Pilih bahasa antarmuka. Perubahan langsung diterapkan.",
   "cmd.settings": "Buka pengaturan",

@@ -53,7 +53,11 @@ describe("Table row and column moves", () => {
     const { doc, node } = table();
     const state = EditorState.create({ doc, selection: TextSelection.create(doc, 8) });
     let next: unknown = null;
-    expect(moveTableCell("row", 1)(state, (tr) => { next = tr; })).toBe(true);
+    expect(
+      moveTableCell("row", 1)(state, (tr) => {
+        next = tr;
+      }),
+    ).toBe(true);
     const edited = state.apply(next as never);
     const { markdown } = serializePM(edited.doc);
     expect(markdown).toContain("| 3 | 4 |");

@@ -34,9 +34,7 @@ export function renderMath(host: HTMLElement): void {
     }
   }
 
-  const blocks = host.querySelectorAll<HTMLElement>(
-    "div[data-math-block]:not([" + RENDERED + "])",
-  );
+  const blocks = host.querySelectorAll<HTMLElement>("div[data-math-block]:not([" + RENDERED + "])");
   for (const el of Array.from(blocks)) {
     const value = el.getAttribute("data-math-block") ?? "";
     el.setAttribute(RENDERED, "1");

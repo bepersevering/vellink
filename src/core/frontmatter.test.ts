@@ -78,7 +78,9 @@ describe("parseFrontmatter", () => {
   });
 
   it("keeps nested maps and block scalars read-only", () => {
-    const { entries } = readProperties("---\nauthor:\n  name: 张三\n  role: 编辑\nbody: |\n  多行\n  文本\n---\n");
+    const { entries } = readProperties(
+      "---\nauthor:\n  name: 张三\n  role: 编辑\nbody: |\n  多行\n  文本\n---\n",
+    );
     expect(entries[0].key).toBe("author");
     expect(entries[0].type).toBe("raw");
     expect(entries[1].type).toBe("raw");
@@ -165,7 +167,10 @@ describe("writeFrontmatter", () => {
   });
 
   it("keeps a BOM when creating a block", () => {
-    const parsed = { entries: [{ key: "a", type: "number" as const, value: 1, raw: [], dirty: true }], others: [] };
+    const parsed = {
+      entries: [{ key: "a", type: "number" as const, value: 1, raw: [], dirty: true }],
+      others: [],
+    };
     const out = writeFrontmatter("\ufeff正文\n", parsed);
     expect(out).toBe("\ufeff---\na: 1\n---\n\n正文\n");
   });

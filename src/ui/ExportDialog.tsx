@@ -19,20 +19,40 @@ const FORMATS: ReadonlyArray<{
   hint: string;
   group: "exchange" | "publish" | "archive";
 }> = [
-  { id: "markdown", label: "export.format.markdown", hint: "export.format.markdownHint", group: "exchange" },
+  {
+    id: "markdown",
+    label: "export.format.markdown",
+    hint: "export.format.markdownHint",
+    group: "exchange",
+  },
   { id: "html", label: "export.format.html", hint: "export.format.htmlHint", group: "publish" },
   { id: "pdf", label: "export.format.pdf", hint: "export.format.pdfHint", group: "publish" },
   { id: "docx", label: "export.format.docx", hint: "export.format.docxHint", group: "exchange" },
   { id: "epub", label: "export.format.epub", hint: "export.format.epubHint", group: "publish" },
   { id: "odt", label: "export.format.odt", hint: "export.format.odtHint", group: "exchange" },
   { id: "latex", label: "export.format.latex", hint: "export.format.latexHint", group: "archive" },
-  { id: "mediawiki", label: "export.format.mediawiki", hint: "export.format.mediawikiHint", group: "archive" },
+  {
+    id: "mediawiki",
+    label: "export.format.mediawiki",
+    hint: "export.format.mediawikiHint",
+    group: "archive",
+  },
 ];
 
 function initialFormat(): ExportFormat {
   try {
     const saved = localStorage.getItem(FORMAT_STORAGE_KEY);
-    if (saved === "markdown" || saved === "html" || saved === "pdf" || saved === "docx" || saved === "epub" || saved === "odt" || saved === "latex" || saved === "mediawiki") return saved;
+    if (
+      saved === "markdown" ||
+      saved === "html" ||
+      saved === "pdf" ||
+      saved === "docx" ||
+      saved === "epub" ||
+      saved === "odt" ||
+      saved === "latex" ||
+      saved === "mediawiki"
+    )
+      return saved;
   } catch {
     /* localStorage may be unavailable in private mode */
   }
@@ -51,14 +71,7 @@ interface Props {
   onExport: (format: ExportFormat, scope: ExportScope) => void;
 }
 
-export function ExportDialog({
-  open,
-  title,
-  selection,
-  busy,
-  onClose,
-  onExport,
-}: Props) {
+export function ExportDialog({ open, title, selection, busy, onClose, onExport }: Props) {
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scope, setScope] = useState<ExportScope>("all");
   const dialogRef = useRef<HTMLDivElement>(null);

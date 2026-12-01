@@ -43,8 +43,8 @@ describe("LaTeX → OMML", () => {
   it("wraps the result in m:oMath with runs", () => {
     const omml = latexToOmml("x + 1");
     expect(omml.startsWith("<m:oMath>")).toBe(true);
-    expect(omml).toContain("<m:t xml:space=\"preserve\">x</m:t>");
-    expect(omml).toContain("<m:t xml:space=\"preserve\">1</m:t>");
+    expect(omml).toContain('<m:t xml:space="preserve">x</m:t>');
+    expect(omml).toContain('<m:t xml:space="preserve">1</m:t>');
   });
 
   it("maps fractions to m:f", () => {
@@ -63,7 +63,7 @@ describe("LaTeX → OMML", () => {
   it("maps roots, with and without an index", () => {
     const sqrt = latexToOmml("\\sqrt{x}");
     expect(sqrt).toContain("<m:rad>");
-    expect(sqrt).toContain("<m:degHide m:val=\"1\"/>");
+    expect(sqrt).toContain('<m:degHide m:val="1"/>');
     expect(latexToOmml("\\sqrt[3]{x}")).not.toContain("<m:degHide");
   });
 
@@ -78,13 +78,15 @@ describe("LaTeX → OMML", () => {
   it("keeps multi-letter names upright and single letters italic", () => {
     const omml = latexToOmml("\\sin x");
     // "sin" gets an explicit upright run property, "x" does not
-    expect(omml).toMatch(/<m:r><m:rPr><m:sty m:val="p"\/><\/m:rPr><m:t xml:space="preserve">sin<\/m:t>/);
+    expect(omml).toMatch(
+      /<m:r><m:rPr><m:sty m:val="p"\/><\/m:rPr><m:t xml:space="preserve">sin<\/m:t>/,
+    );
     expect(omml).toContain('<m:r><m:t xml:space="preserve">x</m:t></m:r>');
   });
 
   it("escapes XML metacharacters coming from the formula", () => {
     const omml = latexToOmml("a < b \\& c");
-    expect(omml).not.toContain("<m:t xml:space=\"preserve\">a < b");
+    expect(omml).not.toContain('<m:t xml:space="preserve">a < b');
     expect(omml).toContain("&lt;");
   });
 

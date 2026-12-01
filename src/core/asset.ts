@@ -38,7 +38,10 @@ export function mimeFromAssetPath(path: string): string | null {
 export function slugify(name: string): string {
   const base = name.replace(/\.[^.]+$/, "").toLowerCase();
   return (
-    base.replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 36) || "image"
+    base
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 36) || "image"
   );
 }
 
@@ -99,6 +102,11 @@ export function parseImageSize(target: string): {
 }
 
 /** 字节 → data URI。分块 btoa，避免大图一次展开参数栈溢出。 */
+/** SVG 字符串 → 安全的 base64 data URI（不把裸标记塞进 HTML 属性）。 */
+export function svgDataUri(svg: string): string {
+  return dataUriOf(new TextEncoder().encode(svg), "image/svg+xml");
+}
+
 export function dataUriOf(bytes: Uint8Array, mime: string): string {
   let binary = "";
   const CHUNK = 0x8000;

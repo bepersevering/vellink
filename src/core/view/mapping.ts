@@ -34,10 +34,7 @@ export interface PMView {
 }
 
 /** IR inline nodes → an array of PM inline nodes, recording source spans in a WeakMap along the way. */
-function inlineToPM(
-  nodes: InlineNode[],
-  spans: WeakMap<PMNode, SourceSpan>,
-): PMNode[] {
+function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PMNode[] {
   const out: PMNode[] = [];
   for (const n of nodes) {
     let node: PMNode;
@@ -122,7 +119,10 @@ function blockToPM(
     case "code": {
       // Any language with a registered renderer (built-in or plugin) becomes a generic atom
       if (findBlockRenderer(node.lang)) {
-        const p = vellinkSchema.nodes.extensionBlock.create({ lang: node.lang ?? "", code: node.value });
+        const p = vellinkSchema.nodes.extensionBlock.create({
+          lang: node.lang ?? "",
+          code: node.value,
+        });
         spans.set(p, node.span);
         return p;
       }
@@ -147,7 +147,10 @@ function blockToPM(
         // PM listItem requires its first child to be a paragraph
         if (blocks.length && blocks[0].type !== T.paragraph)
           blocks.unshift(T.paragraph.create(null, []));
-        return T.listItem.create({ checked: item.checked ?? null }, blocks.length ? blocks : [T.paragraph.create(null, [])]);
+        return T.listItem.create(
+          { checked: item.checked ?? null },
+          blocks.length ? blocks : [T.paragraph.create(null, [])],
+        );
       });
       return node.ordered
         ? T.orderedList.create({ start: node.start ?? 1 }, items)
@@ -159,9 +162,7 @@ function blockToPM(
         node.children.map((row) =>
           T.tableRow.create(
             null,
-            row.children.map((cell) =>
-              T.tableCell.create(null, inlineToPM(cell.children, spans)),
-            ),
+            row.children.map((cell) => T.tableCell.create(null, inlineToPM(cell.children, spans))),
           ),
         ),
       );
@@ -189,7 +190,9 @@ export function buildPMView(ir: DocumentIR): PMView {
   const blocks = ir.children
     .map((b) => blockToPM(b, spans, ir.source))
     .filter((n): n is PMNode => n !== null);
-  const doc = blocks.length ? T.doc.create(null, blocks) : T.doc.create(null, [T.paragraph.create()]);
+  const doc = blocks.length
+    ? T.doc.create(null, blocks)
+    : T.doc.create(null, [T.paragraph.create()]);
 
   const anchors: TextAnchor[] = [];
   doc.descendants((node, pos) => {
@@ -244,8 +247,7 @@ export function pmToSource(view: PMView, pos: number): number {
 
   // First pass: prefer anchor starts [pmFrom, pmFrom + length); boundaries belong to the next anchor
   for (const a of anchors) {
-    if (pos >= a.pmFrom && pos < a.pmFrom + a.length)
-      return a.sourceFrom + (pos - a.pmFrom);
+    if (pos >= a.pmFrom && pos < a.pmFrom + a.length) return a.sourceFrom + (pos - a.pmFrom);
   }
   // Second pass: the very end of the document can only match the last anchor's right boundary
   for (const a of anchors) {

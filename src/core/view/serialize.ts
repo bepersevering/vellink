@@ -141,13 +141,16 @@ class Writer {
  * turning every save into `snake\_case`.
  */
 function escapeInline(text: string): string {
-  return text.replace(/([\\`*])|_/g, (_marker, always: string | undefined, offset: number, whole: string) => {
-    if (always) return `\\${always}`;
-    const before = whole[offset - 1] ?? "";
-    const after = whole[offset + 1] ?? "";
-    const intraword = /[\p{L}\p{N}]/u.test(before) && /[\p{L}\p{N}]/u.test(after);
-    return intraword ? "_" : "\\_";
-  });
+  return text.replace(
+    /([\\`*])|_/g,
+    (_marker, always: string | undefined, offset: number, whole: string) => {
+      if (always) return `\\${always}`;
+      const before = whole[offset - 1] ?? "";
+      const after = whole[offset + 1] ?? "";
+      const intraword = /[\p{L}\p{N}]/u.test(before) && /[\p{L}\p{N}]/u.test(after);
+      return intraword ? "_" : "\\_";
+    },
+  );
 }
 
 /** Code fence: if the content contains a longer backtick run, lengthen the fence to avoid premature closing. */
@@ -158,8 +161,7 @@ function fenceFor(value: string): string {
 }
 
 /** Whether a set of marks contains a given type. */
-const hasMark = (marks: readonly Mark[], type: Mark["type"]) =>
-  marks.some((m) => m.type === type);
+const hasMark = (marks: readonly Mark[], type: Mark["type"]) => marks.some((m) => m.type === type);
 
 /** Inline content → markdown. Group consecutive identical marks to avoid wrapping every text fragment separately. */
 function inlineToMarkdown(parent: PMNode, w: Writer): void {
@@ -205,15 +207,13 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
         // An atom has no textContent, so reconstruct from attrs or any edit will swallow the image
         const src = String(node.attrs.src ?? "");
         const alt = String(node.attrs.alt ?? "").replace(/[\[\]\\]/g, "\\$&");
-        const title = node.attrs.title
-          ? ` "${String(node.attrs.title).replace(/"/g, '\\"')}"`
-          : "";
+        const title = node.attrs.title ? ` "${String(node.attrs.title).replace(/"/g, '\\"')}"` : "";
         const size = node.attrs.width
           ? ` =${String(node.attrs.width)}x${String(node.attrs.height ?? "")}`
           : "";
         w.emit(`![${alt}](${src}${size}${title})`);
       } else if (node.isText) {
-        w.emitText(node, code ? node.text ?? "" : escapeInline(node.text ?? ""));
+        w.emitText(node, code ? (node.text ?? "") : escapeInline(node.text ?? ""));
       } else {
         // Inline containers shouldn't exist in theory (strong/em are marks); fall back so no text is lost
         w.emit(escapeInline(node.textContent));
@@ -226,20 +226,14 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
     if (wiki) w.emit("]]");
     else if (link) {
       const href = String(link.attrs.href ?? "");
-      const title = link.attrs.title
-        ? ` "${String(link.attrs.title).replace(/"/g, '\\"')}"`
-        : "";
+      const title = link.attrs.title ? ` "${String(link.attrs.title).replace(/"/g, '\\"')}"` : "";
       w.emit(`](${href}${title})`);
     }
   }
 }
 
 /** A sequence of blocks → markdown, with a blank line between blocks. */
-function blocksToMarkdown(
-  blocks: readonly PMNode[],
-  w: Writer,
-  prefix: string,
-): void {
+function blocksToMarkdown(blocks: readonly PMNode[], w: Writer, prefix: string): void {
   blocks.forEach((block, i) => {
     if (i > 0) w.emit(prefix.trimEnd() + "\n");
     blockToMarkdown(block, w, prefix);
@@ -333,8 +327,7 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
       node.forEach((item) => {
         const marker = ordered ? `${start + idx}. ` : "- ";
         const checked = item.attrs.checked;
-        const task =
-          checked === null || checked === undefined ? "" : checked ? "[x] " : "[ ] ";
+        const task = checked === null || checked === undefined ? "" : checked ? "[x] " : "[ ] ";
         const firstPrefix = prefix + marker + task;
         const restPrefix = prefix + " ".repeat(marker.length + task.length);
 
@@ -357,9 +350,7 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
     }
 
     case "table": {
-      const align = (node.attrs.align ?? []) as Array<
-        "left" | "center" | "right" | null
-      >;
+      const align = (node.attrs.align ?? []) as Array<"left" | "center" | "right" | null>;
       const rows: PMNode[] = [];
       node.forEach((row) => rows.push(row));
       if (!rows.length) break;
@@ -378,8 +369,7 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
           const tmp = w.child();
           inlineToMarkdown(cell, tmp);
           const base = w.offset;
-          for (const a of tmp.anchors)
-            w.anchors.push({ ...a, sourceFrom: base + a.sourceFrom });
+          for (const a of tmp.anchors) w.anchors.push({ ...a, sourceFrom: base + a.sourceFrom });
           const text = tmp.toString();
           texts.push(text);
           w.emit(text);

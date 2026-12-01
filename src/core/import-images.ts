@@ -57,7 +57,9 @@ export function rewriteImagePaths(
     out += source.slice(cursor, ref.from);
     const target = targetFor(ref);
     // Unreadable image: keep the original reference, never silently drop content
-    out += target ? `![${altOf(source, ref)}](${target}${ref.title}` : source.slice(ref.from, ref.to);
+    out += target
+      ? `![${altOf(source, ref)}](${target}${ref.title}`
+      : source.slice(ref.from, ref.to);
     cursor = ref.to;
   }
   return out + source.slice(cursor);

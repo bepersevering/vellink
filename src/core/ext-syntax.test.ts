@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  findFrontmatter,
-  findTocPlaceholders,
-  headingAnchor,
-  tocEntries,
-} from "./ext-syntax";
+import { findFrontmatter, findTocPlaceholders, headingAnchor, tocEntries } from "./ext-syntax";
 import { parseMarkdown } from "./parser/markdown";
 import { renderBody, renderHtmlDocument } from "./export/html";
 
@@ -85,9 +80,7 @@ describe("扩展语法导出", () => {
   });
 
   it("标题里的链接文字被吸进锚点，不会带 Markdown 标记", () => {
-    const html = renderBody(
-      parseMarkdown({ source: "# **粗体** 标题\n\n[TOC]\n" }).ir,
-    );
+    const html = renderBody(parseMarkdown({ source: "# **粗体** 标题\n\n[TOC]\n" }).ir);
     expect(html).toContain('id="粗体-标题"');
   });
 });

@@ -135,9 +135,8 @@ export function parseTabs(raw: string | null): PersistedTabs {
     const pinned = Array.isArray(data.pinned)
       ? data.pinned.filter((id): id is string => typeof id === "string" && ids.includes(id))
       : [];
-    const activeId = typeof data.activeId === "string" && ids.includes(data.activeId)
-      ? data.activeId
-      : null;
+    const activeId =
+      typeof data.activeId === "string" && ids.includes(data.activeId) ? data.activeId : null;
     return { ids, pinned, activeId };
   } catch {
     return empty;

@@ -26,12 +26,7 @@ import type { Node as PMNode } from "prosemirror-model";
 import type { EditorState } from "prosemirror-state";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
-import {
-  buildPMView,
-  pmToSource,
-  sourceToPM,
-  type PMView,
-} from "./mapping";
+import { buildPMView, pmToSource, sourceToPM, type PMView } from "./mapping";
 import { serializePM } from "./serialize";
 import { diffSource } from "./text-diff";
 

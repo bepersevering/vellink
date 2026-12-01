@@ -12,12 +12,7 @@
 
 import { parser as lezerParser, GFM } from "@lezer/markdown";
 import { TreeFragment, type SyntaxNode } from "@lezer/common";
-import type {
-  BlockNode,
-  DocumentIR,
-  InlineNode,
-  SourceSpan,
-} from "../ir/types";
+import type { BlockNode, DocumentIR, InlineNode, SourceSpan } from "../ir/types";
 import { splitMath, standaloneMathBlock } from "../math";
 import { parseImageSize } from "../asset";
 import { findFrontmatter } from "../ext-syntax";
@@ -69,11 +64,7 @@ function hash(str: string): string {
  * 节点结构指纹：类型 + 自身内容 + 子节点指纹摘要。
  * 不包含绝对 span，因此插入文本导致后续节点偏移平移时，未变节点指纹保持不变。
  */
-function fingerprint(
-  type: string,
-  own: string,
-  children: readonly string[] = [],
-): string {
+function fingerprint(type: string, own: string, children: readonly string[] = []): string {
   return `${type}:${hash(own + "|" + children.join(","))}`;
 }
 
@@ -98,7 +89,10 @@ function collectOldIds(ir: DocumentIR | undefined): Map<string, string[]> {
       case "wikiLink":
         return fingerprint(n.type, n.target);
       case "image":
-        return fingerprint(n.type, n.url + n.alt + (n.title ?? "") + (n.width ?? "") + (n.height ?? ""));
+        return fingerprint(
+          n.type,
+          n.url + n.alt + (n.title ?? "") + (n.width ?? "") + (n.height ?? ""),
+        );
       case "link":
         return fingerprint(n.type, n.url + (n.title ?? ""), kids);
       default:
@@ -112,13 +106,10 @@ function collectOldIds(ir: DocumentIR | undefined): Map<string, string[]> {
         for (const row of n.children)
           for (const cell of row.children) kids.push(...cell.children.map(inlineFp));
       } else if (n.type === "list") {
-        for (const item of n.children)
-          for (const child of item.children) kids.push(blockFp(child));
+        for (const item of n.children) for (const child of item.children) kids.push(blockFp(child));
       } else {
         for (const child of n.children) {
-          kids.push(
-            isBlock(child) ? blockFp(child) : inlineFp(child as InlineNode),
-          );
+          kids.push(isBlock(child) ? blockFp(child) : inlineFp(child as InlineNode));
         }
       }
     }
@@ -126,7 +117,7 @@ function collectOldIds(ir: DocumentIR | undefined): Map<string, string[]> {
       case "code":
       case "mathBlock":
       case "frontmatter":
-        return fingerprint(n.type, (n.type === "code" ? n.lang ?? "" : "") + n.value);
+        return fingerprint(n.type, (n.type === "code" ? (n.lang ?? "") : "") + n.value);
       case "toc":
         return fingerprint(n.type, "");
       case "footnoteDef":
@@ -229,7 +220,12 @@ function parseInline(
     // 块级 `$$...$$` 在 mapBlock 里优先处理；行内场景下也当 atom。
     for (const chunk of splitMath(source, from, to)) {
       if (chunk.kind === "text") {
-        for (const piece of splitFootnoteRefs(source, chunk.start, chunk.end, currentFootnoteRefs)) {
+        for (const piece of splitFootnoteRefs(
+          source,
+          chunk.start,
+          chunk.end,
+          currentFootnoteRefs,
+        )) {
           if (piece.kind === "text") {
             out.push({
               type: "text",
@@ -292,7 +288,13 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
     const kids = parseInline(node, source, ids);
     return {
       type,
-      id: ids.next(fingerprint(type, "", kids.map((k) => k.id))),
+      id: ids.next(
+        fingerprint(
+          type,
+          "",
+          kids.map((k) => k.id),
+        ),
+      ),
       span,
       children: kids,
     } as InlineNode;
@@ -325,12 +327,7 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
 
     // [[双链]]：Lezer 只把内层 [双链] 当 Link（外层括号是纯文本），
     // 因此检查节点前后各一个字符是否构成额外的 [[ ]]。
-    if (
-      name === "Link" &&
-      !urlNode &&
-      source[node.from - 1] === "[" &&
-      source[node.to] === "]"
-    ) {
+    if (name === "Link" && !urlNode && source[node.from - 1] === "[" && source[node.to] === "]") {
       const target = raw.slice(1, -1);
       const wikiSpan: SourceSpan = { start: node.from - 1, end: node.to + 1 };
       return {
@@ -349,7 +346,10 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
       return {
         type: "image",
         id: ids.next(
-          fingerprint("image", sized.url + alt + (title ?? "") + (sized.width ?? "") + (sized.height ?? "")),
+          fingerprint(
+            "image",
+            sized.url + alt + (title ?? "") + (sized.width ?? "") + (sized.height ?? ""),
+          ),
         ),
         span,
         url: sized.url,
@@ -369,7 +369,13 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
     const title = raw.match(/"([^"]*)"\s*\)$/)?.[1];
     return {
       type: "link",
-      id: ids.next(fingerprint("link", url + (title ?? ""), children.map((c) => c.id))),
+      id: ids.next(
+        fingerprint(
+          "link",
+          url + (title ?? ""),
+          children.map((c) => c.id),
+        ),
+      ),
       span,
       url,
       ...(title ? { title } : {}),
@@ -379,7 +385,13 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
 
   if (name === "Autolink") {
     const value = textOf(node, source).replace(/^<|>$/g, "");
-    return { type: "link", id: ids.next(fingerprint("link", value)), span, url: value, children: [] };
+    return {
+      type: "link",
+      id: ids.next(fingerprint("link", value)),
+      span,
+      url: value,
+      children: [],
+    };
   }
 
   // 未知行内结构：降级为纯文本，保证不丢内容。
@@ -390,7 +402,7 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
 /** 从标题语法节点名提取层级。 */
 function headingDepth(name: string): 1 | 2 | 3 | 4 | 5 | 6 {
   const digit = name.match(/[1-6]$/)?.[0];
-  return ((digit ? Number(digit) : 1) as 1 | 2 | 3 | 4 | 5 | 6);
+  return (digit ? Number(digit) : 1) as 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode | null {
@@ -402,7 +414,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
     const kids = parseInline(node, source, ids, { skipLeadingSpaces: true });
     return {
       type: "heading",
-      id: ids.next(fingerprint("heading", String(depth), kids.map((k) => k.id))),
+      id: ids.next(
+        fingerprint(
+          "heading",
+          String(depth),
+          kids.map((k) => k.id),
+        ),
+      ),
       span,
       depth,
       children: kids,
@@ -465,7 +483,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
     const kids = parseInline(node, source, ids);
     return {
       type: "paragraph",
-      id: ids.next(fingerprint("paragraph", "", kids.map((k) => k.id))),
+      id: ids.next(
+        fingerprint(
+          "paragraph",
+          "",
+          kids.map((k) => k.id),
+        ),
+      ),
       span,
       children: kids,
     };
@@ -498,7 +522,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
       .filter((b): b is BlockNode => b !== null);
     return {
       type: "blockquote",
-      id: ids.next(fingerprint("blockquote", "", kids.map((k) => k.id))),
+      id: ids.next(
+        fingerprint(
+          "blockquote",
+          "",
+          kids.map((k) => k.id),
+        ),
+      ),
       span,
       children: kids,
     };
@@ -525,7 +555,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
             const taskSpan: SourceSpan = { start: task.from, end: task.to };
             blocks.unshift({
               type: "paragraph",
-              id: ids.next(fingerprint("paragraph", "task", taskKids.map((k) => k.id))),
+              id: ids.next(
+                fingerprint(
+                  "paragraph",
+                  "task",
+                  taskKids.map((k) => k.id),
+                ),
+              ),
               span: taskSpan,
               children: taskKids,
             });
@@ -534,7 +570,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
         const itemSpan: SourceSpan = { start: item.from, end: item.to };
         return {
           type: "listItem" as const,
-          id: ids.next(fingerprint("listItem", checked === undefined ? "" : String(checked), blocks.map((b) => b.id))),
+          id: ids.next(
+            fingerprint(
+              "listItem",
+              checked === undefined ? "" : String(checked),
+              blocks.map((b) => b.id),
+            ),
+          ),
           span: itemSpan,
           ...(checked === undefined ? {} : { checked }),
           children: blocks,
@@ -544,7 +586,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
     const start = ordered ? Number(textOf(node, source).match(/^\s*(\d+)/)?.[1] ?? 1) : undefined;
     return {
       type: "list",
-      id: ids.next(fingerprint("list", String(ordered) + (start ?? ""), items.map((i) => i.id))),
+      id: ids.next(
+        fingerprint(
+          "list",
+          String(ordered) + (start ?? ""),
+          items.map((i) => i.id),
+        ),
+      ),
       span,
       ordered,
       ...(start && start !== 1 ? { start } : {}),
@@ -562,14 +610,26 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
             const kids = parseInline(cell, source, ids);
             return {
               type: "tableCell" as const,
-              id: ids.next(fingerprint("tableCell", "", kids.map((k) => k.id))),
+              id: ids.next(
+                fingerprint(
+                  "tableCell",
+                  "",
+                  kids.map((k) => k.id),
+                ),
+              ),
               span: { start: cell.from, end: cell.to } as SourceSpan,
               children: kids,
             };
           });
         return {
           type: "tableRow" as const,
-          id: ids.next(fingerprint("tableRow", "", cells.map((c) => c.id))),
+          id: ids.next(
+            fingerprint(
+              "tableRow",
+              "",
+              cells.map((c) => c.id),
+            ),
+          ),
           span: { start: row.from, end: row.to } as SourceSpan,
           children: cells,
         };
@@ -593,7 +653,13 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
       : [];
     return {
       type: "table",
-      id: ids.next(fingerprint("table", align.join(","), rows.map((r) => r.id))),
+      id: ids.next(
+        fingerprint(
+          "table",
+          align.join(","),
+          rows.map((r) => r.id),
+        ),
+      ),
       span,
       align,
       children: rows,
@@ -613,10 +679,7 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
  * 把"新文本"的 offset 反向映射回"旧文本"坐标。
  * 落在插入区内部（无法确定对应旧位置）时返回 null。
  */
-export function unshiftOffset(
-  offset: number,
-  changes: readonly Change[],
-): number | null {
+export function unshiftOffset(offset: number, changes: readonly Change[]): number | null {
   const sorted = [...changes].sort((a, b) => a.fromB - b.fromB);
   let result = offset;
   for (const c of sorted) {
@@ -679,8 +742,7 @@ function reuseUnchangedBlocks(
 
   // 编辑区间是否与块 span 相交。等长替换时 span 完全不变，
   // 仅靠 unshiftOffset 边界比对会误判为"未变"而复用旧内容——必须显式排除。
-  const dirty = (from: number, to: number) =>
-    changes.some((c) => c.fromB < to && c.toB > from);
+  const dirty = (from: number, to: number) => changes.some((c) => c.fromB < to && c.toB > from);
 
   const out: BlockNode[] = [];
   for (let i = 0; i < syntaxBlocks.length; i++) {
@@ -699,8 +761,7 @@ function reuseUnchangedBlocks(
       // 坐标相等不等于内容相同：删除正好落在块的边界上时，新块的结束位置会映射回旧块的
       // 结束位置（"## 小" 的 30..34 反向映射成 "## 小节" 的 30..35），复用它就复活了刚
       // 删掉的字符。直接比文本，代价是逐字符 memcmp，远低于重新解析。
-      previous.source.slice(old.span.start, old.span.end) ===
-        source.slice(node.from, node.to)
+      previous.source.slice(old.span.start, old.span.end) === source.slice(node.from, node.to)
     ) {
       // 整棵子树未变：复用节点与 id，把整棵树的 span 平移到新坐标
       // （只改顶层会让块外位移后的子节点坐标停留在旧文档里）
@@ -743,13 +804,7 @@ export function parseMarkdown(input: ParseInput): ParseResult {
   }
 
   const ids = new IdAllocator(collectOldIds(previous));
-  const children = reuseUnchangedBlocks(
-    childrenOf(tree.topNode),
-    previous,
-    changes,
-    source,
-    ids,
-  );
+  const children = reuseUnchangedBlocks(childrenOf(tree.topNode), previous, changes, source, ids);
 
   // frontmatter 在 Lezer 里被拆成 thematicBreak + 若干段落，用纯函数
   // 精确切出后合成一个块；其余块的 span 不变，不影响增量映射。
@@ -764,9 +819,7 @@ export function parseMarkdown(input: ParseInput): ParseResult {
     };
     finalChildren = [
       fmNode,
-      ...children.filter(
-        (b) => b.span.start >= fm.end || b.span.end <= fm.start,
-      ),
+      ...children.filter((b) => b.span.start >= fm.end || b.span.end <= fm.start),
     ];
   }
 

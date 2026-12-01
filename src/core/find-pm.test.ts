@@ -5,8 +5,7 @@ import { buildPMView } from "./view/mapping";
 import { buildPMTextMap, locateInPM } from "./find-pm";
 import { findMatches } from "./find";
 
-const docOf = (source: string) =>
-  buildPMView(parseMarkdown({ source }).ir).doc;
+const docOf = (source: string) => buildPMView(parseMarkdown({ source }).ir).doc;
 
 /** Search `query` in the source and return the PM text of the first hit (null if not found). */
 function pmTextOfHit(source: string, query: string): string | null {
@@ -42,7 +41,9 @@ describe("locateInPM", () => {
   });
 
   it("maps multi-word phrase hits inside headings", () => {
-    expect(pmTextOfHit("# Crop Insurance\n\nRemote Sensing Assessment\n", "Remote Sensing")).toBe("Remote Sensing");
+    expect(pmTextOfHit("# Crop Insurance\n\nRemote Sensing Assessment\n", "Remote Sensing")).toBe(
+      "Remote Sensing",
+    );
   });
 
   it("finds text inside code blocks", () => {

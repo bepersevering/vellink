@@ -10,13 +10,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "../parser/markdown";
-import {
-  buildPMView,
-  pmToSource,
-  sourceToPM,
-  validateAnchors,
-  type PMView,
-} from "./mapping";
+import { buildPMView, pmToSource, sourceToPM, validateAnchors, type PMView } from "./mapping";
 
 const DOC = `# Title One
 
@@ -63,13 +57,13 @@ describe("Cursor round-trip consistency", () => {
       const pm = sourceToPM(view, offset);
       const back = pmToSource(view, pm);
       if (back !== offset) {
-        errors.push(
-          `offset ${offset} (${JSON.stringify(DOC[offset])}) → pm ${pm} → ${back}`,
-        );
+        errors.push(`offset ${offset} (${JSON.stringify(DOC[offset])}) → pm ${pm} → ${back}`);
       }
     }
     if (errors.length)
-      console.log(`Round-trip failed ${errors.length}/${visible.size}:\n` + errors.slice(0, 20).join("\n"));
+      console.log(
+        `Round-trip failed ${errors.length}/${visible.size}:\n` + errors.slice(0, 20).join("\n"),
+      );
     expect(errors).toEqual([]);
     console.log(`All ${visible.size} visible text characters round-trip exactly ✓`);
   });
@@ -85,7 +79,9 @@ describe("Cursor round-trip consistency", () => {
       if (pm1 !== pm2) unstable.push(`offset ${offset}: pm ${pm1} → src ${back} → pm ${pm2}`);
     }
     if (unstable.length)
-      console.log(`Unstable snapping at ${unstable.length} positions:\n` + unstable.slice(0, 20).join("\n"));
+      console.log(
+        `Unstable snapping at ${unstable.length} positions:\n` + unstable.slice(0, 20).join("\n"),
+      );
     expect(unstable).toEqual([]);
   });
 
@@ -121,7 +117,11 @@ describe("Cursor round-trip consistency", () => {
     }
 
     // Marker characters (e.g. ##, -, >) have no PM cursor position; just require snapping into a legal range
-    for (const marker of [DOC.indexOf("## Title Two"), DOC.indexOf("- List"), DOC.indexOf("> Quote")]) {
+    for (const marker of [
+      DOC.indexOf("## Title Two"),
+      DOC.indexOf("- List"),
+      DOC.indexOf("> Quote"),
+    ]) {
       const pm = sourceToPM(view, marker);
       expect(pm).toBeGreaterThanOrEqual(1);
       expect(pm).toBeLessThanOrEqual(view.doc.content.size);

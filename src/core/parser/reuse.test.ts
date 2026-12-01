@@ -54,9 +54,7 @@ describe("block reuse correctness", () => {
 
     // One paragraph was added, but the original blocks should be fully reused
     expect(second.ir.children).toHaveLength(first.ir.children.length + 1);
-    expect(ids(second.ir).slice(0, first.ir.children.length)).toEqual(
-      ids(first.ir),
-    );
+    expect(ids(second.ir).slice(0, first.ir.children.length)).toEqual(ids(first.ir));
     expect(validateSpans(second.ir)).toEqual([]);
   });
 
@@ -75,7 +73,9 @@ describe("block reuse correctness", () => {
     expect(validateSpans(second.ir)).toEqual([]);
     const secondOld = first.ir.children.find((b) => b.type === "paragraph" && b.span.start === at)!;
     const secondNew = second.ir.children.find(
-      (b) => b.type === "paragraph" && source.slice(b.span.start, b.span.end).includes("Second paragraph content"),
+      (b) =>
+        b.type === "paragraph" &&
+        source.slice(b.span.start, b.span.end).includes("Second paragraph content"),
     )!;
     expect(secondNew.id).toBe(secondOld.id);
     expect(secondNew.span.start).toBe(secondOld.span.start + change.toB - change.fromB);
@@ -122,16 +122,12 @@ describe("block reuse correctness", () => {
     }
 
     const full = parseMarkdown({ source });
-    expect(state.ir.children.map((b) => b.type)).toEqual(
-      full.ir.children.map((b) => b.type),
-    );
+    expect(state.ir.children.map((b) => b.type)).toEqual(full.ir.children.map((b) => b.type));
     // Sliced source text of every block must match (no semantic content lost)
     for (let i = 0; i < state.ir.children.length; i++) {
       const a = state.ir.children[i];
       const b = full.ir.children[i];
-      expect(source.slice(a.span.start, a.span.end)).toBe(
-        source.slice(b.span.start, b.span.end),
-      );
+      expect(source.slice(a.span.start, a.span.end)).toBe(source.slice(b.span.start, b.span.end));
     }
     expect(validateSpans(state.ir)).toEqual([]);
   });

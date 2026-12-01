@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  backlinksFor,
-  buildLinkIndex,
-  findWikiLinks,
-  outgoingFor,
-  type LinkDoc,
-} from "./links";
+import { backlinksFor, buildLinkIndex, findWikiLinks, outgoingFor, type LinkDoc } from "./links";
 
 describe("findWikiLinks", () => {
   it("extracts targets with offsets after the opening brackets", () => {

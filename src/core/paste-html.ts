@@ -9,13 +9,48 @@
  */
 
 const BLOCK_TAGS = new Set([
-  "p", "div", "section", "article", "header", "footer", "main", "aside",
-  "h1", "h2", "h3", "h4", "h5", "h6",
-  "blockquote", "pre", "ul", "ol", "li", "table", "tr", "tbody", "thead",
-  "hr", "br", "figure", "figcaption", "dl", "dt", "dd",
+  "p",
+  "div",
+  "section",
+  "article",
+  "header",
+  "footer",
+  "main",
+  "aside",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "blockquote",
+  "pre",
+  "ul",
+  "ol",
+  "li",
+  "table",
+  "tr",
+  "tbody",
+  "thead",
+  "hr",
+  "br",
+  "figure",
+  "figcaption",
+  "dl",
+  "dt",
+  "dd",
 ]);
 
-const SKIP_TAGS = new Set(["script", "style", "noscript", "iframe", "svg", "canvas", "form", "button"]);
+const SKIP_TAGS = new Set([
+  "script",
+  "style",
+  "noscript",
+  "iframe",
+  "svg",
+  "canvas",
+  "form",
+  "button",
+]);
 
 interface Ctx {
   doc: Document;
@@ -47,7 +82,10 @@ function inline(node: Node, ctx: Ctx): string {
   const tag = el.tagName.toLowerCase();
   if (SKIP_TAGS.has(tag)) return "";
 
-  const inner = () => Array.from(el.childNodes).map((c) => inline(c, ctx)).join("");
+  const inner = () =>
+    Array.from(el.childNodes)
+      .map((c) => inline(c, ctx))
+      .join("");
   switch (tag) {
     case "br":
       return "  \n";
@@ -105,10 +143,19 @@ function block(node: Node, ctx: Ctx): string[] {
   if (SKIP_TAGS.has(tag)) return [];
 
   const children = Array.from(el.childNodes);
-  const inlineOnly = () => children.map((c) => inline(c, ctx)).join("").trim();
+  const inlineOnly = () =>
+    children
+      .map((c) => inline(c, ctx))
+      .join("")
+      .trim();
 
   switch (tag) {
-    case "h1": case "h2": case "h3": case "h4": case "h5": case "h6": {
+    case "h1":
+    case "h2":
+    case "h3":
+    case "h4":
+    case "h5":
+    case "h6": {
       const s = inlineOnly();
       return s ? [`${"#".repeat(Number(tag[1]))} ${s}`, ""] : [];
     }
@@ -130,16 +177,19 @@ function block(node: Node, ctx: Ctx): string[] {
       const lang = /(?:^|\s)language-([\w-]+)/.exec(String(cls))?.[1] ?? "";
       return [`\`\`\`${lang}`, raw, "\`\`\`", ""];
     }
-    case "ul": case "ol": {
+    case "ul":
+    case "ol": {
       const out: string[] = [];
       let index = 1;
       for (const li of Array.from(el.children).filter((c) => c.tagName.toLowerCase() === "li")) {
         // 列表项里的嵌套块（子列表）单独递归，第一行用标记
-        const parts = Array.from(li.childNodes).flatMap((c) =>
-          isBlock(c) && c.nodeName.toLowerCase() !== "ul" && c.nodeName.toLowerCase() !== "ol"
-            ? block(c, ctx)
-            : [inline(c, ctx)],
-        ).filter((s) => s.trim());
+        const parts = Array.from(li.childNodes)
+          .flatMap((c) =>
+            isBlock(c) && c.nodeName.toLowerCase() !== "ul" && c.nodeName.toLowerCase() !== "ol"
+              ? block(c, ctx)
+              : [inline(c, ctx)],
+          )
+          .filter((s) => s.trim());
         if (!parts.length) continue;
         const marker = tag === "ol" ? `${index++}. ` : "- ";
         out.push(marker + parts[0]);
@@ -163,7 +213,10 @@ function block(node: Node, ctx: Ctx): string[] {
       }
       return [...lines, ""];
     }
-    case "div": case "section": case "article": case "main": {
+    case "div":
+    case "section":
+    case "article":
+    case "main": {
       // 容器：有块级子元素就递归；否则当一段文字
       if (children.some(isBlock)) return children.flatMap((c) => block(c, ctx));
       const s = inlineOnly();
@@ -178,7 +231,10 @@ function block(node: Node, ctx: Ctx): string[] {
 }
 
 /** HTML 字符串 → Markdown。 */
-export function htmlToMarkdown(html: string, doc: Document): { markdown: string; images: string[] } {
+export function htmlToMarkdown(
+  html: string,
+  doc: Document,
+): { markdown: string; images: string[] } {
   const holder = doc.createElement("div");
   holder.innerHTML = html;
   const ctx: Ctx = { doc, images: [] };

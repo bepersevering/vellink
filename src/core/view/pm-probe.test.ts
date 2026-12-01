@@ -52,7 +52,12 @@ describe("ProseMirror 位置模型探针", () => {
       ]),
     ]);
     console.log("带 mark 的 doc.nodeSize =", pmDoc.nodeSize);
-    console.log("textContent =", JSON.stringify(pmDoc.textContent), "长度", pmDoc.textContent.length);
+    console.log(
+      "textContent =",
+      JSON.stringify(pmDoc.textContent),
+      "长度",
+      pmDoc.textContent.length,
+    );
     for (let p = 1; p <= 8; p++) {
       const r = pmDoc.resolve(p);
       console.log(

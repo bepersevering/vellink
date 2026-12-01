@@ -156,7 +156,10 @@ export function parseFrontmatter(yaml: string): ParsedFrontmatter {
 
     // Gather continuation lines (indented content belongs to this key).
     const block: string[] = [line];
-    while (i + 1 < lines.length && (BLOCK_ITEM.test(lines[i + 1]) || CONTINUATION.test(lines[i + 1]))) {
+    while (
+      i + 1 < lines.length &&
+      (BLOCK_ITEM.test(lines[i + 1]) || CONTINUATION.test(lines[i + 1]))
+    ) {
       // A comment line indented under a key stays with the key only when we already have
       // block children; otherwise it is a trailing comment for the section.
       block.push(lines[++i]);
@@ -210,7 +213,12 @@ function emitScalar(type: PropertyType, value: PropertyValue): string {
       return String(value);
     case "list":
     case "tags": {
-      const items = Array.isArray(value) ? value : String(value).split(",").map((s) => s.trim()).filter(Boolean);
+      const items = Array.isArray(value)
+        ? value
+        : String(value)
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean);
       return `[${items.map((item) => quoteIfNeeded(item)).join(", ")}]`;
     }
     case "raw":

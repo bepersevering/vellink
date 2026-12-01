@@ -34,13 +34,14 @@ export function buildDecorations(doc: PMNode): DecorationSet {
     // codeBlock 内只有一个文本节点（schema marks:""），从 pos+1 开始
     let offset = 1;
     node.forEach((child) => {
-      const source = child.isText ? child.text ?? "" : "";
+      const source = child.isText ? (child.text ?? "") : "";
       for (const token of tokenize(source, lang)) {
         const cls = CLASS[token.kind];
         if (cls) {
           const from = pos + offset;
           const to = from + token.text.length;
-          if (to > from) decorations.push(Decoration.inline(from, to, { class: cls }, { tokenClass: cls }));
+          if (to > from)
+            decorations.push(Decoration.inline(from, to, { class: cls }, { tokenClass: cls }));
         }
         offset += token.text.length;
       }

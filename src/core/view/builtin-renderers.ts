@@ -8,7 +8,7 @@
  * adding one renderer here, not touching four core modules.
  */
 
-import { svgDataUri } from "../export/diagram-images";
+import { svgDataUri } from "../asset";
 import { globalContributions } from "../plugin/contributions";
 import type { BlockRenderer } from "./block-renderers";
 import { renderMermaidInto, renderMermaidSvg } from "./mermaid-view";

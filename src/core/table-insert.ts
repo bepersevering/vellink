@@ -15,8 +15,9 @@ export function buildTable(rows: number, cols: number): string {
   const c = Math.max(1, Math.min(MAX_TABLE_COLS, Math.floor(cols) || 3));
   const header = `| ${Array.from({ length: c }, () => "Column").join(" | ")} |`;
   const divider = `| ${Array.from({ length: c }, () => "---").join(" | ")} |`;
-  const body = Array.from({ length: r - 2 }, () =>
-    `| ${Array.from({ length: c }, () => "  ").join(" | ")} |`,
+  const body = Array.from(
+    { length: r - 2 },
+    () => `| ${Array.from({ length: c }, () => "  ").join(" | ")} |`,
   );
   return [header, divider, ...body].join("\n");
 }

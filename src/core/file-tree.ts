@@ -83,8 +83,12 @@ export function buildFileTree(items: TreeDoc[], rootDir: string | null): TreeNod
   }
 
   const sort = (node: TreeFolder) => {
-    const folders = node.children.filter((c): c is TreeFolder => c.type === "folder").sort((a, b) => byName(a.name, b.name));
-    const docs = node.children.filter((c): c is TreeDocNode => c.type === "doc").sort((a, b) => byName(a.name, b.name));
+    const folders = node.children
+      .filter((c): c is TreeFolder => c.type === "folder")
+      .sort((a, b) => byName(a.name, b.name));
+    const docs = node.children
+      .filter((c): c is TreeDocNode => c.type === "doc")
+      .sort((a, b) => byName(a.name, b.name));
     node.children = [...folders, ...docs];
     for (const folder of folders) sort(folder);
   };

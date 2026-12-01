@@ -1,10 +1,6 @@
 /** Pure find/replace logic: matching, word boundaries, regex, zero-width, and replacement expansion. */
 import { describe, expect, it } from "vitest";
-import {
-  expandReplacement,
-  findMatches,
-  replaceMatches,
-} from "./find";
+import { expandReplacement, findMatches, replaceMatches } from "./find";
 
 const at = (text: string, query: string, options = {}) =>
   findMatches(text, query, options).matches.map((m) => [m.from, m.to]);

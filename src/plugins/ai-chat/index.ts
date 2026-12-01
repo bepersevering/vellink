@@ -99,7 +99,8 @@ function createService(ctx: PluginContext): AIService {
     },
     async configure(config, apiKey) {
       if (!/^https?:\/\//.test(config.baseUrl)) throw new Error("接口地址必须是 http(s) URL");
-      if (!config.model || !config.account || !apiKey) throw new Error("模型、账号与 API Key 不能为空");
+      if (!config.model || !config.account || !apiKey)
+        throw new Error("模型、账号与 API Key 不能为空");
       ctx.storage.set(CONFIG_KEY, config);
       await ctx.credentials.set(SERVICE, config.account, {
         username: config.account,
@@ -114,7 +115,9 @@ function createService(ctx: PluginContext): AIService {
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
 
-      const matches = (await store.query(hashEmbed(question), 4)).filter((match) => match.score > 0.02);
+      const matches = (await store.query(hashEmbed(question), 4)).filter(
+        (match) => match.score > 0.02,
+      );
       const sources = matches.map((match) => ({
         text: match.text,
         headings: (match.metadata?.headings as string[] | undefined) ?? [],
@@ -140,7 +143,9 @@ function createService(ctx: PluginContext): AIService {
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
 
-      const matches = (await store.query(hashEmbed(question), 4)).filter((match) => match.score > 0.02);
+      const matches = (await store.query(hashEmbed(question), 4)).filter(
+        (match) => match.score > 0.02,
+      );
       const sources = matches.map((match) => ({
         text: match.text,
         headings: (match.metadata?.headings as string[] | undefined) ?? [],
@@ -197,7 +202,10 @@ function createService(ctx: PluginContext): AIService {
       const doc = ctx.documents.getDocument();
       const stamp = new Date().toLocaleString("zh-CN", { hour12: false });
       const citations = result.sources
-        .map((source) => `- ${source.headings.join(" > ") || "正文"}（相似度 ${source.score.toFixed(2)}）`)
+        .map(
+          (source) =>
+            `- ${source.headings.join(" > ") || "正文"}（相似度 ${source.score.toFixed(2)}）`,
+        )
         .join("\n");
       const section = `\n\n## AI 问答 · ${stamp}\n\n**问题**\n\n${result.answer}\n\n**引用**\n\n${citations || "无"}\n`;
       const newSource = `${doc.source.trimEnd()}${section}`;

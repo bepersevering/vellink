@@ -85,9 +85,7 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
 
   it("replaceDocument 原子替换 IR 与 source，undo 完整恢复", () => {
     const store = new DocumentStore(makeIR("原文"));
-    store.apply([
-      { type: "replaceDocument", children: makeIR("改后").children, source: "改后" },
-    ]);
+    store.apply([{ type: "replaceDocument", children: makeIR("改后").children, source: "改后" }]);
 
     expect(store.getDocument().source).toBe("改后");
     expect(store.canUndo()).toBe(true);
@@ -99,9 +97,7 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
 
   it("redo 重放最近撤销的事务，且可再次 undo", () => {
     const store = new DocumentStore(makeIR("原文"));
-    store.apply([
-      { type: "replaceDocument", children: makeIR("改后").children, source: "改后" },
-    ]);
+    store.apply([{ type: "replaceDocument", children: makeIR("改后").children, source: "改后" }]);
 
     expect(store.undo()).toBe(true);
     expect(store.canRedo()).toBe(true);
@@ -114,15 +110,11 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
 
   it("撤销后产生新编辑，redo 分支失效", () => {
     const store = new DocumentStore(makeIR("原文"));
-    store.apply([
-      { type: "replaceDocument", children: makeIR("A").children, source: "A" },
-    ]);
+    store.apply([{ type: "replaceDocument", children: makeIR("A").children, source: "A" }]);
     store.undo();
     expect(store.canRedo()).toBe(true);
 
-    store.apply([
-      { type: "replaceDocument", children: makeIR("B").children, source: "B" },
-    ]);
+    store.apply([{ type: "replaceDocument", children: makeIR("B").children, source: "B" }]);
     expect(store.canRedo()).toBe(false);
     expect(store.redo()).toBe(false);
   });
@@ -130,10 +122,9 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
   it("同 mergeKey 的连续输入合并为一个撤销点", () => {
     const store = new DocumentStore(makeIR(""));
     for (const text of ["你", "你好", "你好世", "你好世界"]) {
-      store.apply(
-        [{ type: "replaceDocument", children: makeIR(text).children, source: text }],
-        { mergeKey: "wysiwyg" },
-      );
+      store.apply([{ type: "replaceDocument", children: makeIR(text).children, source: text }], {
+        mergeKey: "wysiwyg",
+      });
     }
 
     expect(store.getDocument().source).toBe("你好世界");
@@ -148,10 +139,9 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
       [{ type: "replaceDocument", children: makeIR("WYSIWYG").children, source: "WYSIWYG" }],
       { mergeKey: "wysiwyg" },
     );
-    store.apply(
-      [{ type: "replaceDocument", children: makeIR("源码").children, source: "源码" }],
-      { mergeKey: "source" },
-    );
+    store.apply([{ type: "replaceDocument", children: makeIR("源码").children, source: "源码" }], {
+      mergeKey: "source",
+    });
 
     store.undo();
     expect(store.getDocument().source).toBe("WYSIWYG");
@@ -168,9 +158,7 @@ describe("撤销栈统一：双视图提交 + redo + 连续输入合并", () => 
 
   it("doc.redo 命令可用", async () => {
     const store = new DocumentStore(makeIR("原文"));
-    store.apply([
-      { type: "replaceDocument", children: makeIR("改后").children, source: "改后" },
-    ]);
+    store.apply([{ type: "replaceDocument", children: makeIR("改后").children, source: "改后" }]);
     store.undo();
 
     expect(await commands.run("doc.redo")).toBe(true);

@@ -6,10 +6,7 @@ import { renderBody } from "../export/html";
 describe("Code tokenization", () => {
   it("recognizes keywords, strings, numbers and line comments", () => {
     const tokens = tokenize('const x = 42; // comment\nlet s = "hi";', "js");
-    expect(tokens.filter((t) => t.kind === "keyword").map((t) => t.text)).toEqual([
-      "const",
-      "let",
-    ]);
+    expect(tokens.filter((t) => t.kind === "keyword").map((t) => t.text)).toEqual(["const", "let"]);
     expect(tokens.find((t) => t.kind === "number")?.text).toBe("42");
     expect(tokens.find((t) => t.kind === "string")?.text).toBe('"hi"');
     expect(tokens.find((t) => t.kind === "comment")?.text).toBe("// comment");
@@ -50,7 +47,9 @@ describe("Code tokenization", () => {
     expect(words).toEqual(["def"]);
 
     // Aliases must resolve to the same family (`ts` → TypeScript, `rs` → Rust)
-    expect(tokenize("fn main", "rs").some((t) => t.kind === "keyword" && t.text === "fn")).toBe(true);
+    expect(tokenize("fn main", "rs").some((t) => t.kind === "keyword" && t.text === "fn")).toBe(
+      true,
+    );
   });
 
   it("doesn't end a string early on an escaped quote", () => {
@@ -60,7 +59,9 @@ describe("Code tokenization", () => {
 
   it("assigns every character to a token without losing content", () => {
     for (const code of ["", "abc", "a/*x*/b", "const s='text'; # note", "`tpl ${x}`"]) {
-      const joined = tokenize(code, "js").map((t) => t.text).join("");
+      const joined = tokenize(code, "js")
+        .map((t) => t.text)
+        .join("");
       expect(joined).toBe(code);
     }
   });

@@ -199,10 +199,7 @@ export interface DocumentIR {
 /* ------------------------------ 工具函数 ------------------------------ */
 
 /** 深度优先遍历所有块节点。 */
-export function walkBlocks(
-  nodes: BlockNode[],
-  visit: (node: BlockNode) => void,
-): void {
+export function walkBlocks(nodes: BlockNode[], visit: (node: BlockNode) => void): void {
   for (const node of nodes) {
     visit(node);
     if (node.type === "blockquote") walkBlocks(node.children, visit);
@@ -214,19 +211,11 @@ export function walkBlocks(
 }
 
 /** 深度优先遍历块节点下的所有行内节点。 */
-export function walkInline(
-  node: BlockNode,
-  visit: (node: InlineNode) => void,
-): void {
+export function walkInline(node: BlockNode, visit: (node: InlineNode) => void): void {
   const walk = (nodes: InlineNode[]) => {
     for (const n of nodes) {
       visit(n);
-      if (
-        n.type === "emphasis" ||
-        n.type === "strong" ||
-        n.type === "link"
-      )
-        walk(n.children);
+      if (n.type === "emphasis" || n.type === "strong" || n.type === "link") walk(n.children);
     }
   };
   switch (node.type) {
@@ -235,15 +224,13 @@ export function walkInline(
       walk(node.children);
       break;
     case "table":
-      for (const row of node.children)
-        for (const cell of row.children) walk(cell.children);
+      for (const row of node.children) for (const cell of row.children) walk(cell.children);
       break;
     case "blockquote":
       for (const child of node.children) walkInline(child, visit);
       break;
     case "list":
-      for (const item of node.children)
-        for (const child of item.children) walkInline(child, visit);
+      for (const item of node.children) for (const child of item.children) walkInline(child, visit);
       break;
     default:
       break;
@@ -251,10 +238,7 @@ export function walkInline(
 }
 
 /** 按 ID 查找块节点（深度优先）。 */
-export function findBlockById(
-  nodes: BlockNode[],
-  id: string,
-): BlockNode | undefined {
+export function findBlockById(nodes: BlockNode[], id: string): BlockNode | undefined {
   for (const node of nodes) {
     if (node.id === id) return node;
     if (node.type === "blockquote") {

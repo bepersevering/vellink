@@ -98,8 +98,7 @@ function clampNumber(value: unknown, min: number, max: number, fallback: number)
 
 /** Any input → valid settings. All entry points (load, import, tests) go through here. */
 export function normalizeSettings(raw: unknown): Settings {
-  const input =
-    raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const input = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
   const theme = input.theme;
   return {
     fontSize: clampNumber(
@@ -115,9 +114,7 @@ export function normalizeSettings(raw: unknown): Settings {
       DEFAULT_SETTINGS.lineWidth,
     ),
     theme:
-      theme === "light" || theme === "dark" || theme === "system"
-        ? theme
-        : DEFAULT_SETTINGS.theme,
+      theme === "light" || theme === "dark" || theme === "system" ? theme : DEFAULT_SETTINGS.theme,
     autosaveMs: clampNumber(
       input.autosaveMs,
       LIMITS.autosaveMs.min,
@@ -132,10 +129,17 @@ export function normalizeSettings(raw: unknown): Settings {
     headingNumbers: input.headingNumbers === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
     imageHost: normalizeImageHost(input.imageHost),
-    dailyGoal: clampNumber(input.dailyGoal, LIMITS.dailyGoal.min, LIMITS.dailyGoal.max, DEFAULT_SETTINGS.dailyGoal),
-    plantUmlServer: typeof input.plantUmlServer === "string" ? input.plantUmlServer.slice(0, 500) : "",
+    dailyGoal: clampNumber(
+      input.dailyGoal,
+      LIMITS.dailyGoal.min,
+      LIMITS.dailyGoal.max,
+      DEFAULT_SETTINGS.dailyGoal,
+    ),
+    plantUmlServer:
+      typeof input.plantUmlServer === "string" ? input.plantUmlServer.slice(0, 500) : "",
     smartPunctuation: Boolean(input.smartPunctuation),
-    spellcheck: input.spellcheck === undefined ? DEFAULT_SETTINGS.spellcheck : Boolean(input.spellcheck),
+    spellcheck:
+      input.spellcheck === undefined ? DEFAULT_SETTINGS.spellcheck : Boolean(input.spellcheck),
   };
 }
 
@@ -180,9 +184,7 @@ export function saveSettings(settings: Settings, storage?: Storage | null): void
  */
 export function applySettings(
   settings: Settings,
-  root: HTMLElement | null = typeof document === "undefined"
-    ? null
-    : document.documentElement,
+  root: HTMLElement | null = typeof document === "undefined" ? null : document.documentElement,
 ): void {
   if (!root) return;
   root.style.setProperty("--doc-font", `${settings.fontSize}px`);

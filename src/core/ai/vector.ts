@@ -70,7 +70,9 @@ export class MemoryVectorStore implements VectorStore {
   async upsert(records: VectorRecord[]): Promise<void> {
     for (const record of records) {
       if (record.vector.length !== this.dimensions)
-        throw new Error(`Vector dimension mismatch: expected ${this.dimensions}, got ${record.vector.length}`);
+        throw new Error(
+          `Vector dimension mismatch: expected ${this.dimensions}, got ${record.vector.length}`,
+        );
       this.records.set(record.id, record);
     }
   }

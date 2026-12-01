@@ -86,7 +86,9 @@ export function FileDrawer({
   const [collapsedDirs, setCollapsedDirs] = useState<Set<string>>(() => {
     try {
       const raw = JSON.parse(window.localStorage.getItem("vellink-tree-collapsed:v1") ?? "[]");
-      return new Set(Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : []);
+      return new Set(
+        Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [],
+      );
     } catch {
       return new Set();
     }
@@ -242,25 +244,29 @@ export function FileDrawer({
       {view === "tags" ? (
         <div className="tree tag-tree">{renderTags()}</div>
       ) : (
-      <div
-        className={`tree ${overId === ":root:" ? "drop-root" : ""}`}
-        onDragOver={(e) => {
-          // Only the free space between rows is a root-drop target; rows handle their own.
-          if (!dragIdRef.current || !onMoveDoc) return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          setOverId(":root:");
-        }}
-        onDrop={(e) => {
-          if (overId !== ":root:") return;
-          e.preventDefault();
-          moveTo(workspaceDir ?? "");
-        }}
-        onDragEnd={() => { dragIdRef.current = null; setDragId(null); setOverId(null); }}
-      >
-        {workspaceDir ? renderTree() : renderFlat()}
-        {docs.length === 0 && <div className="tree-empty">{t("drawer.empty")}</div>}
-      </div>
+        <div
+          className={`tree ${overId === ":root:" ? "drop-root" : ""}`}
+          onDragOver={(e) => {
+            // Only the free space between rows is a root-drop target; rows handle their own.
+            if (!dragIdRef.current || !onMoveDoc) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "move";
+            setOverId(":root:");
+          }}
+          onDrop={(e) => {
+            if (overId !== ":root:") return;
+            e.preventDefault();
+            moveTo(workspaceDir ?? "");
+          }}
+          onDragEnd={() => {
+            dragIdRef.current = null;
+            setDragId(null);
+            setOverId(null);
+          }}
+        >
+          {workspaceDir ? renderTree() : renderFlat()}
+          {docs.length === 0 && <div className="tree-empty">{t("drawer.empty")}</div>}
+        </div>
       )}
     </aside>
   );
@@ -378,7 +384,9 @@ export function FileDrawer({
               <Icon name="chevron" />
             </span>
             <Icon name="folder" />
-            <span className="tree-label" title={node.rel}>{node.name}</span>
+            <span className="tree-label" title={node.rel}>
+              {node.name}
+            </span>
             {onNewInFolder && (
               <button
                 className="doc-del dir-new"
@@ -395,8 +403,16 @@ export function FileDrawer({
             {onDeleteFolder && (
               <button
                 className={`doc-del dir-del ${pending ? "confirm" : ""}`}
-                title={pending ? t("drawer.confirmDeleteFolder", { name: node.name }) : t("drawer.deleteFolder", { name: node.name })}
-                aria-label={pending ? t("drawer.confirmDeleteFolder", { name: node.name }) : t("drawer.deleteFolder", { name: node.name })}
+                title={
+                  pending
+                    ? t("drawer.confirmDeleteFolder", { name: node.name })
+                    : t("drawer.deleteFolder", { name: node.name })
+                }
+                aria-label={
+                  pending
+                    ? t("drawer.confirmDeleteFolder", { name: node.name })
+                    : t("drawer.deleteFolder", { name: node.name })
+                }
                 onClick={(e) => {
                   e.stopPropagation();
                   requestDirDelete(node.rel, absDir);
@@ -428,7 +444,11 @@ export function FileDrawer({
           setDragId(doc.id);
           e.dataTransfer.effectAllowed = "move";
         }}
-        onDragEnd={() => { dragIdRef.current = null; setDragId(null); setOverId(null); }}
+        onDragEnd={() => {
+          dragIdRef.current = null;
+          setDragId(null);
+          setOverId(null);
+        }}
         onDragOver={(e) => {
           if (!dragIdRef.current) return;
           if (onMoveDoc) {
@@ -476,7 +496,9 @@ export function FileDrawer({
         <button
           className={`doc-del ${pending ? "confirm" : ""}`}
           title={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
-          aria-label={pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })}
+          aria-label={
+            pending ? t("drawer.confirmDelete") : t("drawer.deleteDoc", { name: doc.title })
+          }
           onClick={(e) => {
             e.stopPropagation();
             requestDelete(doc.id);

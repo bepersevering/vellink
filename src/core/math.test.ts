@@ -13,9 +13,7 @@ describe("math recognition", () => {
 
   it("escaped $ and currency amounts aren't math", () => {
     expect(findMath("price \\$5 to \\$10")).toEqual([]);
-    expect(findMath("cost $5 and $x$")).toEqual([
-      { start: 12, end: 15, value: "x", block: false },
-    ]);
+    expect(findMath("cost $5 and $x$")).toEqual([{ start: 12, end: 15, value: "x", block: false }]);
   });
 
   it("ignores empty formulas and whitespace right after the opening delimiter", () => {
@@ -53,9 +51,7 @@ describe("math in IR", () => {
   it("turns a standalone $$ into a mathBlock", () => {
     const { ir } = parseMarkdown({ source: "$$\\frac{a}{b}$$" });
     expect(ir.children[0].type).toBe("mathBlock");
-    expect(ir.children[0].type === "mathBlock" && ir.children[0].value).toBe(
-      "\\frac{a}{b}",
-    );
+    expect(ir.children[0].type === "mathBlock" && ir.children[0].value).toBe("\\frac{a}{b}");
   });
 
   it("treats ordinary dollar signs as plain text", () => {

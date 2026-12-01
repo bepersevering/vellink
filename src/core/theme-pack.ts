@@ -173,8 +173,7 @@ export function packSlug(name: string): string {
 export type ThemeParseError = "size" | "json" | "shape" | "name" | "empty";
 
 export type ThemeParseResult =
-  | { ok: true; pack: ThemePack }
-  | { ok: false; error: ThemeParseError };
+  { ok: true; pack: ThemePack } | { ok: false; error: ThemeParseError };
 
 /**
  * Turn raw JSON (already a string) into a pack.
@@ -219,8 +218,7 @@ export function normalizeThemePack(raw: unknown): ThemePack | null {
 export function serializeThemePack(pack: ThemePack): string {
   const light = Object.keys(pack.vars.light).length ? pack.vars.light : null;
   const dark = Object.keys(pack.vars.dark).length ? pack.vars.dark : null;
-  const same =
-    light && dark && JSON.stringify(light) === JSON.stringify(dark) ? light : null;
+  const same = light && dark && JSON.stringify(light) === JSON.stringify(dark) ? light : null;
   return `${JSON.stringify(
     {
       vellinkTheme: 1,

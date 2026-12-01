@@ -39,7 +39,9 @@ describe("validateManifest", () => {
     expect(() =>
       validateManifest({ ...minimal(), activationEvents: ["onClick:anything"] }),
     ).toThrow(/unrecognized activation event/);
-    expect(() => validateManifest({ ...minimal(), permissions: ["root"] })).toThrow(/unknown permission/);
+    expect(() => validateManifest({ ...minimal(), permissions: ["root"] })).toThrow(
+      /unknown permission/,
+    );
   });
 
   it("requires commands, views, syntax and providers to use the plugin namespace", () => {
@@ -84,9 +86,9 @@ describe("validateManifest", () => {
   });
 
   it("validates engines range syntax", () => {
-    expect(() =>
-      validateManifest({ ...minimal(), engines: { vellink: "totally-wrong" } }),
-    ).toThrow(/unrecognized version range/);
+    expect(() => validateManifest({ ...minimal(), engines: { vellink: "totally-wrong" } })).toThrow(
+      /unrecognized version range/,
+    );
   });
 });
 

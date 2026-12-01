@@ -48,9 +48,7 @@ describe("transaction engine", () => {
     const b = para("b", "B");
     const doc = { ...emptyDocument(), children: [a, b] as BlockNode[] };
 
-    const { document: after, transaction } = commit(doc, [
-      { type: "delete", at: 0, count: 1 },
-    ]);
+    const { document: after, transaction } = commit(doc, [{ type: "delete", at: 0, count: 1 }]);
     expect(after.children.map((n) => n.id)).toEqual(["b"]);
 
     const restored = undo(after, transaction);

@@ -433,10 +433,7 @@ export class Workspace {
     const existing = this.stores.get(id);
     if (existing) return existing;
 
-    const store = new DocumentStore(
-      parseMarkdown({ source: doc.source }).ir,
-      createRegistry(),
-    );
+    const store = new DocumentStore(parseMarkdown({ source: doc.source }).ir, createRegistry());
     this.stores.set(id, store);
     // 捕获文档对象而不是 id：重命名后 id 会变，靠 id 再查就查不到了
     this.unsubscribes.set(

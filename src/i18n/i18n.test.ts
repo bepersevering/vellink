@@ -1,12 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  getLocale,
-  listLocales,
-  setLocale,
-  t,
-  toggleLocale,
-  type Locale,
-} from "./index";
+import { getLocale, listLocales, setLocale, t, toggleLocale, type Locale } from "./index";
 import { en } from "./en";
 import { zhCN } from "./zh-CN";
 import { ja } from "./ja";
@@ -55,9 +48,7 @@ describe("i18n", () => {
   it("every translation keeps the English placeholders", () => {
     for (const [locale, pack] of Object.entries(ALL_PACKS)) {
       for (const [key, source] of Object.entries(en)) {
-        expect(placeholders(pack[key]), `${locale}:${key}`).toEqual(
-          placeholders(source),
-        );
+        expect(placeholders(pack[key]), `${locale}:${key}`).toEqual(placeholders(source));
       }
     }
   });

@@ -38,10 +38,7 @@ function invert(op: Op, doc: DocumentIR): Op {
 }
 
 /** Apply a single op, returning the new children and source (pure; doesn't mutate the input). */
-function applyOp(
-  doc: DocumentIR,
-  op: Op,
-): { children: BlockNode[]; source: string } {
+function applyOp(doc: DocumentIR, op: Op): { children: BlockNode[]; source: string } {
   const children = doc.children.slice();
   switch (op.type) {
     case "insert":
@@ -64,11 +61,7 @@ function applyOp(
  * Commit a transaction: apply ops in order, record their inverses, and bump the version by 1.
  * Inverses are stored in reverse op order so undo can simply apply them forward.
  */
-export function commit(
-  doc: DocumentIR,
-  ops: Op[],
-  id: string = nextId("tx"),
-): TransactionResult {
+export function commit(doc: DocumentIR, ops: Op[], id: string = nextId("tx")): TransactionResult {
   let current: DocumentIR = doc;
   const inverse: Op[] = [];
 

@@ -14,7 +14,10 @@ function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let eocd = -1;
   for (let i = bytes.length - 22; i >= 0; i--) {
-    if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (view.getUint32(i, true) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
   }
   if (eocd === -1) throw new Error("no EOCD");
   const count = view.getUint16(eocd + 10, true);
@@ -38,10 +41,7 @@ function readZip(bytes: Uint8Array): Map<string, Uint8Array> {
 
 describe("最小 ZIP 写出器", () => {
   it("写出可被反解的条目，CRC 与大小正确", async () => {
-    const zip = await createZip([
-      textEntry("a.txt", "hello"),
-      textEntry("dir/b.txt", "世界"),
-    ]);
+    const zip = await createZip([textEntry("a.txt", "hello"), textEntry("dir/b.txt", "世界")]);
     expect(new DataView(zip.buffer).getUint32(0, true)).toBe(0x04034b50);
     const entries = readZip(zip);
     expect([...entries.keys()]).toEqual(["a.txt", "dir/b.txt"]);
@@ -73,8 +73,8 @@ describe("DOCX 生成", () => {
     const files = await docxOf("# 标题\n\n正文");
     const xml = decode(files.get("word/document.xml")!);
     expect(xml).toContain('w:pStyle w:val="Heading1"');
-    expect(xml).toContain("<w:t xml:space=\"preserve\">标题</w:t>");
-    expect(xml).toContain("<w:t xml:space=\"preserve\">正文</w:t>");
+    expect(xml).toContain('<w:t xml:space="preserve">标题</w:t>');
+    expect(xml).toContain('<w:t xml:space="preserve">正文</w:t>');
   });
 
   it("粗体 / 行内代码 / 链接 / 表格都产出节点", async () => {
@@ -89,7 +89,8 @@ describe("DOCX 生成", () => {
   });
 
   it("data URI 图片写进 media 并在 rels 里引用", async () => {
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+    const png =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
     const files = await docxOf(`![图](data:image/png;base64,${png})`);
     const media = [...files.keys()].filter((n) => n.startsWith("word/media/"));
     expect(media).toHaveLength(1);
@@ -128,8 +129,8 @@ describe("DOCX 生成", () => {
   it("脚注写成 Word 原生脚注：引用 + footnotes.xml", async () => {
     const files = await docxOf("正文[^1] 与[^note]。\n\n[^1]: 第一条\n[^note]: 第二条\n");
     const xml = decode(files.get("word/document.xml")!);
-    expect(xml).toContain("<w:footnoteReference w:id=\"1\"/>");
-    expect(xml).toContain("<w:footnoteReference w:id=\"2\"/>");
+    expect(xml).toContain('<w:footnoteReference w:id="1"/>');
+    expect(xml).toContain('<w:footnoteReference w:id="2"/>');
     expect(xml).not.toContain("[1]");
 
     const notes = files.get("word/footnotes.xml");
@@ -160,7 +161,8 @@ describe("DOCX 生成", () => {
 
   it("图片按真实像素尺寸换算，不再固定成 10.6×7cm", async () => {
     // 1×1 PNG → 1 px = 9525 EMU
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+    const png =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
     const files = await docxOf(`![图](data:image/png;base64,${png})`);
     const xml = decode(files.get("word/document.xml")!);
     expect(xml).toContain('<wp:extent cx="9525" cy="9525"/>');
@@ -177,7 +179,15 @@ describe("DOCX 生成", () => {
           id: "p1",
           span: { start: 0, end: 1 },
           children: [
-            { type: "image", id: "i1", span: { start: 0, end: 1 }, url: "a.png", alt: "图", width: 300, height: 150 },
+            {
+              type: "image",
+              id: "i1",
+              span: { start: 0, end: 1 },
+              url: "a.png",
+              alt: "图",
+              width: 300,
+              height: 150,
+            },
           ],
         },
       ],
@@ -188,7 +198,7 @@ describe("DOCX 生成", () => {
   });
 
   it("特殊字符被转义，不会破坏 XML", async () => {
-    const files = await docxOf("正文 <tag> & \"引号\"");
+    const files = await docxOf('正文 <tag> & "引号"');
     const xml = decode(files.get("word/document.xml")!);
     expect(xml).toContain("&lt;tag&gt;");
     expect(xml).toContain("&amp;");

@@ -102,10 +102,7 @@ export function appendRevision(
 }
 
 /** Filter revisions for a document, newest first. */
-export function revisionsFor(
-  all: readonly Revision[],
-  docId: string,
-): Revision[] {
+export function revisionsFor(all: readonly Revision[], docId: string): Revision[] {
   return all.filter((r) => r.docId === docId).sort((a, b) => b.createdAt - a.createdAt);
 }
 
@@ -138,14 +135,16 @@ export function diffLines(oldSource: string, newSource: string): DiffLine[] {
     prefix < oldLines.length &&
     prefix < newLines.length &&
     oldLines[prefix] === newLines[prefix]
-  ) prefix += 1;
+  )
+    prefix += 1;
 
   let suffix = 0;
   while (
     suffix < oldLines.length - prefix &&
     suffix < newLines.length - prefix &&
     oldLines[oldLines.length - 1 - suffix] === newLines[newLines.length - 1 - suffix]
-  ) suffix += 1;
+  )
+    suffix += 1;
 
   const out: DiffLine[] = [];
   for (let i = 0; i < prefix; i += 1) out.push({ kind: "same", text: oldLines[i] });

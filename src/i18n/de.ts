@@ -21,7 +21,8 @@ export const de: Record<string, string> = {
   "props.type.list": "Liste",
   "props.type.tags": "Tags",
   "props.typeRaw": "Ursprüngliches YAML",
-  "props.rawHint": "Verschachtelte Werte bleiben unverändert; bearbeiten Sie sie in der Quellansicht",
+  "props.rawHint":
+    "Verschachtelte Werte bleiben unverändert; bearbeiten Sie sie in der Quellansicht",
   "props.listPlaceholder": "durch Kommas getrennt",
   "props.rawNote": "Verschachtelte oder mehrzeilige Werte bleiben erhalten",
   "props.add": "Eigenschaft hinzufügen",
@@ -62,9 +63,11 @@ export const de: Record<string, string> = {
   "search.cancel": "Abbrechen",
   "search.close": "Schließen",
   "settings.smartPunctuation": "Intelligente Interpunktion",
-  "settings.smartPunctuationHint": "Beim Tippen wird -- zu —, ... zu … und gerade Anführungszeichen werden typografisch. Standardmäßig aus, damit ASCII unverändert bleibt.",
+  "settings.smartPunctuationHint":
+    "Beim Tippen wird -- zu —, ... zu … und gerade Anführungszeichen werden typografisch. Standardmäßig aus, damit ASCII unverändert bleibt.",
   "settings.spellcheck": "Rechtschreibprüfung",
-  "settings.spellcheckHint": "Unterstreicht falsch geschriebene Wörter in der Rich-Text-Ansicht. Die Quellansicht bleibt bewusst sauber.",
+  "settings.spellcheckHint":
+    "Unterstreicht falsch geschriebene Wörter in der Rich-Text-Ansicht. Die Quellansicht bleibt bewusst sauber.",
   "table.toolbar": "Tabelle",
   "table.rowBefore": "Zeile darüber einfügen",
   "table.rowAfter": "Zeile darunter einfügen",
@@ -187,7 +190,8 @@ export const de: Record<string, string> = {
   "settings.dailyGoal": "Tägliches Schreibziel",
   "settings.dailyGoalValue": "{goal} Zeichen / Tag",
   "settings.dailyGoalOff": "Aus",
-  "settings.dailyGoalHint": "Zeigt die tägliche Schreibmenge in der Statusleiste. 0 schaltet es aus.",
+  "settings.dailyGoalHint":
+    "Zeigt die tägliche Schreibmenge in der Statusleiste. 0 schaltet es aus.",
   "status.saved": "Gespeichert",
   "status.savedAt": "Gespeichert · {time}",
   "status.saving": "Wird gespeichert…",
@@ -254,8 +258,10 @@ export const de: Record<string, string> = {
   "toast.imageUploaded": "Bild hochgeladen und eingefügt",
   "toast.imageInserted": "Bild eingefügt",
   "toast.imageTooLarge": "Ein einzelnes Bild muss unter 20 MB bleiben",
-  "toast.storageFull": "Browser-Speicher ist voll: Notizen mit großen Bildern entfernen oder die Desktop-App verwenden",
-  "toast.browserImageTooLarge": "Im Browser sollten eingefügte Bilder unter 1,5 MB bleiben; für größere die Desktop-App verwenden",
+  "toast.storageFull":
+    "Browser-Speicher ist voll: Notizen mit großen Bildern entfernen oder die Desktop-App verwenden",
+  "toast.browserImageTooLarge":
+    "Im Browser sollten eingefügte Bilder unter 1,5 MB bleiben; für größere die Desktop-App verwenden",
   "toast.imageFailed": "Bild konnte nicht eingefügt werden: {message}",
   "toast.externalUpdated": "Von Datenträger neu geladen",
   "toast.desktopOnly": "Das Öffnen von Ordnern ist in der Desktop-App verfügbar",
@@ -289,7 +295,8 @@ export const de: Record<string, string> = {
   "service.ai.answer": "Antwort",
   "service.ai.sources": "Quellen: {sources}",
   "service.ai.writeBack": "Ins Dokument zurückschreiben",
-  "service.ai.writeBackDone": "Antwort ins aktuelle Dokument zurückgeschrieben (rückgängig machbar)",
+  "service.ai.writeBackDone":
+    "Antwort ins aktuelle Dokument zurückgeschrieben (rückgängig machbar)",
   "service.askFailed": "Fragen & Antworten fehlgeschlagen: {message}",
   "service.configFailed": "Konfiguration fehlgeschlagen: {message}",
   "service.dav.title": "WebDAV-Cloud-Synchronisierung",
@@ -304,9 +311,11 @@ export const de: Record<string, string> = {
   "service.dav.save": "Verbindung speichern",
   "service.dav.saved": "WebDAV-Konfiguration gespeichert",
   "service.dav.syncNow": "Jetzt synchronisieren",
-  "service.dav.syncReport": "Synchronisierung abgeschlossen · {uploads} hochgeladen / {downloads} heruntergeladen / {conflicts} Konflikte",
+  "service.dav.syncReport":
+    "Synchronisierung abgeschlossen · {uploads} hochgeladen / {downloads} heruntergeladen / {conflicts} Konflikte",
   "service.dav.syncFailed": "Synchronisierung fehlgeschlagen: {message}",
-  "service.dav.note": "Offline-Änderungen werden lokal gespeichert und bei Wiederverbindung per ETag zusammengeführt; Konflikte behalten .conflict-Kopien.",
+  "service.dav.note":
+    "Offline-Änderungen werden lokal gespeichert und bei Wiederverbindung per ETag zusammengeführt; Konflikte behalten .conflict-Kopien.",
 
   // Updates
   "update.checking": "Suche nach Updates…",
@@ -348,15 +357,20 @@ export const de: Record<string, string> = {
   // Export
   "cmd.export": "Aktuelles Dokument exportieren",
   "tpl.meeting": "Protokoll",
-  "tpl.meetingBody": "# Protokoll\n\n- **Datum**:\n- **Teilnehmer**:\n\n## Tagesordnung\n\n1. \n\n## Diskussion\n\n\n## Aufgaben\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Protokoll\n\n- **Datum**:\n- **Teilnehmer**:\n\n## Tagesordnung\n\n1. \n\n## Diskussion\n\n\n## Aufgaben\n\n- [ ] ",
   "tpl.weekly": "Wochenbericht",
-  "tpl.weeklyBody": "# Wochenbericht\n\n## Diese Woche erledigt\n\n- \n\n## In Arbeit\n\n- \n\n## Nächste Woche\n\n- \n\n## Risiken und Anfragen\n\n- ",
+  "tpl.weeklyBody":
+    "# Wochenbericht\n\n## Diese Woche erledigt\n\n- \n\n## In Arbeit\n\n- \n\n## Nächste Woche\n\n- \n\n## Risiken und Anfragen\n\n- ",
   "tpl.reading": "Lesenotizen",
-  "tpl.readingBody": "# Lesenotizen\n\n- **Buch**:\n- **Autor**:\n\n## Kernideen\n\n1. \n\n## Zitate\n\n> \n\n## Meine Gedanken\n\n",
+  "tpl.readingBody":
+    "# Lesenotizen\n\n- **Buch**:\n- **Autor**:\n\n## Kernideen\n\n1. \n\n## Zitate\n\n> \n\n## Meine Gedanken\n\n",
   "tpl.blog": "Blogbeitrag",
-  "tpl.blogBody": "# Titel\n\n> Zusammenfassung in einem Satz.\n\n## Einstieg\n\n\n## Hauptteil\n\n### Abschnitt\n\n\n## Fazit\n\n",
+  "tpl.blogBody":
+    "# Titel\n\n> Zusammenfassung in einem Satz.\n\n## Einstieg\n\n\n## Hauptteil\n\n### Abschnitt\n\n\n## Fazit\n\n",
   "tpl.journal": "Tagebuch",
-  "tpl.journalBody": "# Tagebuch\n\n- **Datum**:\n- **Stimmung**:\n\n## Was ich heute getan habe\n\n\n## Was ich gelernt habe\n\n\n## Morgen\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Tagebuch\n\n- **Datum**:\n- **Stimmung**:\n\n## Was ich heute getan habe\n\n\n## Was ich gelernt habe\n\n\n## Morgen\n\n- [ ] ",
   "tpl.dialogTitle": "Neu aus Vorlage",
   "tpl.use": "Vorlage verwenden",
   "tpl.saveCurrent": "Aktuelles Dokument als Vorlage speichern",
@@ -410,7 +424,8 @@ export const de: Record<string, string> = {
   "export.scope.none": "Zuerst Text auswählen",
   "export.note.save": "Du wählst den Speicherort im System-Dialog aus.",
   "export.fileSuffix.selection": " (Auszug)",
-  "export.note.pdf": "Die PDF-Erstellung läuft über den System-Druckdialog — dort \u201cAls PDF sichern\u201d (macOS) oder \u201cMicrosoft Print to PDF\u201d (Windows) wählen.",
+  "export.note.pdf":
+    "Die PDF-Erstellung läuft über den System-Druckdialog — dort \u201cAls PDF sichern\u201d (macOS) oder \u201cMicrosoft Print to PDF\u201d (Windows) wählen.",
   "export.cancel": "Abbrechen",
   "export.confirm": "Exportieren",
   "export.busy": "Exportieren…",
@@ -419,7 +434,8 @@ export const de: Record<string, string> = {
   "export.noDoc": "kein Dokument geöffnet",
   "drawer.importDocs": "Markdown-Dateien importieren (⌘⇧O)",
   "cmd.importDocs": "Markdown-Dateien importieren",
-  "toast.imported": "{count} Dokument(e) importiert{skipped:, {skipped} Nicht-Markdown-Datei(en) übersprungen}",
+  "toast.imported":
+    "{count} Dokument(e) importiert{skipped:, {skipped} Nicht-Markdown-Datei(en) übersprungen}",
   "toast.importFailed": "Import fehlgeschlagen: {message}",
   "toast.importBadFile": "die ausgewählten Dateien sind kein gültiges Markdown",
   "toast.pasteConverted": "Eingefügter Inhalt in Markdown konvertiert",
@@ -438,14 +454,16 @@ export const de: Record<string, string> = {
   "settings.fontSize": "Textgröße",
   "settings.fontSizeHint": "Überschriften und Codeblöcke skalieren damit.",
   "settings.lineWidth": "Breite der Textspalte",
-  "settings.lineWidthHint": "Schmaler ist leichter zu überblicken; breiter passt mehr pro Bildschirm.",
+  "settings.lineWidthHint":
+    "Schmaler ist leichter zu überblicken; breiter passt mehr pro Bildschirm.",
   "settings.theme": "Design",
   "settings.theme.light": "Hell",
   "settings.theme.dark": "Dunkel",
   "settings.theme.system": "System",
   "settings.themeHint": "Bei System ändert ein Wechsel des Betriebssystem-Designs die App sofort.",
   "settings.themePack": "Themes",
-  "settings.themePackHint": "Ein Theme färbt die gesamte App neu ein; deine eigenen Stile unten haben weiterhin Vorrang.",
+  "settings.themePackHint":
+    "Ein Theme färbt die gesamte App neu ein; deine eigenen Stile unten haben weiterhin Vorrang.",
   "theme.default": "Standard",
   "theme.defaultHint": "Eingebautes Stylesheet",
   "theme.builtinTag": "Integriert",
@@ -455,33 +473,41 @@ export const de: Record<string, string> = {
   "theme.imported": "„{name}“ importiert",
   "theme.importFailed": "Diese Datei ist kein gültiges Theme",
   "theme.removed": "Theme gelöscht",
-  "theme.modeMismatch": "Dieses Theme deckt den aktuellen Hell-/Dunkelmodus nicht ab; es gelten die eingebauten Farben.",
+  "theme.modeMismatch":
+    "Dieses Theme deckt den aktuellen Hell-/Dunkelmodus nicht ab; es gelten die eingebauten Farben.",
   "settings.autosave": "Automatisch speichern",
-  "settings.autosaveHint": "Schreibt nach dieser Pause auf den Datenträger. Fenster schließen oder ⌘S speichert sofort.",
+  "settings.autosaveHint":
+    "Schreibt nach dieser Pause auf den Datenträger. Fenster schließen oder ⌘S speichert sofort.",
   "settings.typewriter": "Schreibmaschinenmodus (aktuelle Zeile zentrieren)",
   "settings.typewriterHint": "Hält die Zeile, an der du tippst, vertikal zentriert",
   "settings.focusLines": "Fokusabsatz (Rest dimmen)",
   "settings.focusLinesHint": "Hält den aktuellen Absatz klar und dimmt die anderen",
   "settings.headingNumbers": "Überschriften nummerieren",
-  "settings.headingNumbersHint": "Zeigt die Nummerierung 1 / 1.1 nur in der Oberfläche; die Markdown-Quelle bleibt unverändert",
+  "settings.headingNumbersHint":
+    "Zeigt die Nummerierung 1 / 1.1 nur in der Oberfläche; die Markdown-Quelle bleibt unverändert",
   "settings.maxImageEdge": "Maximale Bildkante",
   "settings.maxImageEdgeOff": "Keine Skalierung",
-  "settings.maxImageEdgeHint": "Verkleinert große eingefügte Bilder proportional; ganz links bleiben Originale erhalten",
+  "settings.maxImageEdgeHint":
+    "Verkleinert große eingefügte Bilder proportional; ganz links bleiben Originale erhalten",
   "settings.imageBase": "Basispfad für Bilder beim Export",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Stellt relativen Bildpfaden im HTML-Export ein Präfix voran; leer lassen, um sie unverändert zu lassen",
+  "settings.imageBaseHint":
+    "Stellt relativen Bildpfaden im HTML-Export ein Präfix voran; leer lassen, um sie unverändert zu lassen",
   "settings.plantUmlServer": "PlantUML-Server",
   "settings.plantUmlServerPlaceholder": "Leer lassen für öffentlichen Server",
-  "settings.plantUmlServerHint": "Wird zum Rendern von PlantUML-Codeblöcken verwendet. Leer lassen für den öffentlichen Server, auch eigene Server-URLs möglich. Offline wird der Quelltext angezeigt.",
+  "settings.plantUmlServerHint":
+    "Wird zum Rendern von PlantUML-Codeblöcken verwendet. Leer lassen für den öffentlichen Server, auch eigene Server-URLs möglich. Offline wird der Quelltext angezeigt.",
   "settings.customCss": "Eigene Stile (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "Gilt für die Editor-Oberfläche; entfernte @import und Bild-URLs werden entfernt",
+  "settings.customCssHint":
+    "Gilt für die Editor-Oberfläche; entfernte @import und Bild-URLs werden entfernt",
   "settings.px": "{value} px",
   "settings.seconds": "{value} s",
   "settings.reset": "Zurücksetzen",
   "settings.done": "Fertig",
   "settings.imageHost.enable": "Bildhost aktivieren",
-  "settings.imageHost.hint": "Eingefügte Bilder werden auf einen Remote-Host statt in den lokalen Ordner hochgeladen",
+  "settings.imageHost.hint":
+    "Eingefügte Bilder werden auf einen Remote-Host statt in den lokalen Ordner hochgeladen",
   "settings.imageHost.provider": "Diensttyp",
   "settings.imageHost.kind.post": "Benutzerdefiniertes POST",
   "settings.imageHost.kind.s3": "S3-kompatibel",
@@ -489,10 +515,12 @@ export const de: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / Pfadpräfix",
   "settings.imageHost.bucketPlaceholder": "z. B. pics (optional)",
   "settings.imageHost.urlTemplate": "Öffentliche URL-Vorlage",
-  "settings.imageHost.urlTemplateHint": "{host}, {bucket} und {name} verfügbar; leer = automatisch erzeugt",
+  "settings.imageHost.urlTemplateHint":
+    "{host}, {bucket} und {name} verfügbar; leer = automatisch erzeugt",
   "settings.imageHost.headers": "Zusätzliche Request-Header (JSON)",
   "settings.imageHost.headersHint": "Optional; bei ungültigem JSON ignoriert",
-  "settings.imageHost.note": "Hier einen Host konfigurieren und dann im Bild-Einfügemenü auswählen. Es ist kein Dienst enthalten.",
+  "settings.imageHost.note":
+    "Hier einen Host konfigurieren und dann im Bild-Einfügemenü auswählen. Es ist kein Dienst enthalten.",
   "settings.language": "Sprache",
   "settings.languageHint": "Wählen Sie die Sprache der Oberfläche. Änderungen wirken sofort.",
   "cmd.settings": "Einstellungen öffnen",

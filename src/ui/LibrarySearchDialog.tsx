@@ -8,7 +8,13 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../i18n";
-import { parseQuery, replaceInLibrary, searchLibrary, type LibraryDoc, type ReplacePlan } from "../core/library-search";
+import {
+  parseQuery,
+  replaceInLibrary,
+  searchLibrary,
+  type LibraryDoc,
+  type ReplacePlan,
+} from "../core/library-search";
 import { Icon } from "./Icon";
 
 interface Props {
@@ -22,7 +28,14 @@ interface Props {
   onClose: () => void;
 }
 
-export function LibrarySearchDialog({ open, getDocs, tagIndex, onOpenHit, onReplace, onClose }: Props) {
+export function LibrarySearchDialog({
+  open,
+  getDocs,
+  tagIndex,
+  onOpenHit,
+  onReplace,
+  onClose,
+}: Props) {
   const [query, setQuery] = useState("");
   const [replaceText, setReplaceText] = useState("");
   const [regex, setRegex] = useState(false);
@@ -93,7 +106,12 @@ export function LibrarySearchDialog({ open, getDocs, tagIndex, onOpenHit, onRepl
             <strong>{t("search.title")}</strong>
             <span className="export-sub">{t("search.subtitle")}</span>
           </div>
-          <button className="export-close" onClick={onClose} aria-label={t("search.close")} title={t("search.close")}>
+          <button
+            className="export-close"
+            onClick={onClose}
+            aria-label={t("search.close")}
+            title={t("search.close")}
+          >
             <Icon name="close" />
           </button>
         </header>
@@ -156,7 +174,9 @@ export function LibrarySearchDialog({ open, getDocs, tagIndex, onOpenHit, onRepl
                       </button>
                     ))}
                     {doc.count > doc.hits.length && (
-                      <p className="ls-more">{t("search.moreHits", { count: doc.count - doc.hits.length })}</p>
+                      <p className="ls-more">
+                        {t("search.moreHits", { count: doc.count - doc.hits.length })}
+                      </p>
                     )}
                   </section>
                 ))}
@@ -178,7 +198,9 @@ export function LibrarySearchDialog({ open, getDocs, tagIndex, onOpenHit, onRepl
           />
           {confirming ? (
             <>
-              <span className="ls-confirm">{t("search.confirm", { count: result?.total ?? 0 })}</span>
+              <span className="ls-confirm">
+                {t("search.confirm", { count: result?.total ?? 0 })}
+              </span>
               <button className="service-btn" onClick={() => setConfirming(false)}>
                 {t("search.cancel")}
               </button>

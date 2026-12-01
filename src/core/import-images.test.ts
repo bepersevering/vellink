@@ -5,7 +5,7 @@ describe("Migrating images on import", () => {
   it("recognizes relative-path images, ignoring external links and data URIs", () => {
     const src = [
       "![local](./shot.png)",
-      "![titled](images/a.jpg \"title\")",
+      '![titled](images/a.jpg "title")',
       "![external](https://example.com/x.png)",
       "![inline](data:image/png;base64,AAA)",
       "![escaping](../secret.png)",
@@ -17,7 +17,7 @@ describe("Migrating images on import", () => {
   });
 
   it("rewrites paths while preserving alt and title", () => {
-    const src = "![image](./shot.png \"description\") tail";
+    const src = '![image](./shot.png "description") tail';
     const refs = findRelativeImages(src);
     const out = rewriteImagePaths(src, refs, () => ".vellink-assets/shot-a1b2.png");
     expect(out).toBe('![image](.vellink-assets/shot-a1b2.png "description") tail');

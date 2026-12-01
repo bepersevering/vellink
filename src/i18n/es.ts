@@ -36,7 +36,8 @@ export const es: Record<string, string> = {
   "tags.files": "Archivos",
   "tags.tab": "Etiquetas",
   "tags.all": "Todas las etiquetas",
-  "tags.empty": "Aún no hay etiquetas. Escribe #etiqueta en el texto o añade tags en las propiedades.",
+  "tags.empty":
+    "Aún no hay etiquetas. Escribe #etiqueta en el texto o añade tags en las propiedades.",
   "tags.clearFilter": "Quitar filtro de etiqueta",
   "cmd.searchLibrary": "Buscar en todos los documentos",
   "toast.replacedInLibrary": "Se reemplazaron {count} coincidencias en {docs} documentos",
@@ -62,9 +63,11 @@ export const es: Record<string, string> = {
   "search.cancel": "Cancelar",
   "search.close": "Cerrar",
   "settings.smartPunctuation": "Puntuación inteligente",
-  "settings.smartPunctuationHint": "Al escribir: -- pasa a —, ... a …, y las comillas rectas a tipográficas. Desactivado por defecto para conservar el ASCII.",
+  "settings.smartPunctuationHint":
+    "Al escribir: -- pasa a —, ... a …, y las comillas rectas a tipográficas. Desactivado por defecto para conservar el ASCII.",
   "settings.spellcheck": "Corrector ortográfico",
-  "settings.spellcheckHint": "Subraya palabras mal escritas en la vista enriquecida. La vista de código se mantiene limpia a propósito.",
+  "settings.spellcheckHint":
+    "Subraya palabras mal escritas en la vista enriquecida. La vista de código se mantiene limpia a propósito.",
   "table.toolbar": "Tabla",
   "table.rowBefore": "Insertar fila arriba",
   "table.rowAfter": "Insertar fila abajo",
@@ -187,7 +190,8 @@ export const es: Record<string, string> = {
   "settings.dailyGoal": "Objetivo diario de escritura",
   "settings.dailyGoalValue": "{goal} caracteres / día",
   "settings.dailyGoalOff": "Desactivado",
-  "settings.dailyGoalHint": "Muestra cuánto escribes cada día en la barra de estado. 0 para desactivar.",
+  "settings.dailyGoalHint":
+    "Muestra cuánto escribes cada día en la barra de estado. 0 para desactivar.",
   "status.saved": "Guardado",
   "status.savedAt": "Guardado · {time}",
   "status.saving": "Guardando…",
@@ -254,8 +258,10 @@ export const es: Record<string, string> = {
   "toast.imageUploaded": "Imagen subida e insertada",
   "toast.imageInserted": "Imagen insertada",
   "toast.imageTooLarge": "Una sola imagen no debe superar los 20 MB",
-  "toast.storageFull": "El almacenamiento del navegador está lleno: elimina notas con imágenes grandes o usa la aplicación de escritorio",
-  "toast.browserImageTooLarge": "En el navegador, mantén las imágenes pegadas por debajo de 1,5 MB; usa la aplicación de escritorio para las más grandes",
+  "toast.storageFull":
+    "El almacenamiento del navegador está lleno: elimina notas con imágenes grandes o usa la aplicación de escritorio",
+  "toast.browserImageTooLarge":
+    "En el navegador, mantén las imágenes pegadas por debajo de 1,5 MB; usa la aplicación de escritorio para las más grandes",
   "toast.imageFailed": "No se pudo insertar la imagen: {message}",
   "toast.externalUpdated": "Recargado desde el disco",
   "toast.desktopOnly": "Abrir carpetas está disponible en la aplicación de escritorio",
@@ -280,7 +286,8 @@ export const es: Record<string, string> = {
   "service.ai.key": "API Key",
   "service.ai.keySaved": "API Key (guardada — deja vacío para conservarla)",
   "service.ai.save": "Guardar configuración",
-  "service.ai.saved": "Configuración de AI guardada, clave almacenada en el almacén de credenciales",
+  "service.ai.saved":
+    "Configuración de AI guardada, clave almacenada en el almacén de credenciales",
   "service.ai.question": "Haz una pregunta sobre el documento actual…",
   "service.ai.questionLabel": "Preguntar",
   "service.ai.body": "cuerpo",
@@ -289,7 +296,8 @@ export const es: Record<string, string> = {
   "service.ai.answer": "Respuesta",
   "service.ai.sources": "Fuentes: {sources}",
   "service.ai.writeBack": "Escribir de vuelta en el documento",
-  "service.ai.writeBackDone": "Respuesta escrita de vuelta en el documento actual (se puede deshacer)",
+  "service.ai.writeBackDone":
+    "Respuesta escrita de vuelta en el documento actual (se puede deshacer)",
   "service.askFailed": "Error en preguntas y respuestas: {message}",
   "service.configFailed": "Error de configuración: {message}",
   "service.dav.title": "Sincronización en la nube WebDAV",
@@ -304,9 +312,11 @@ export const es: Record<string, string> = {
   "service.dav.save": "Guardar conexión",
   "service.dav.saved": "Configuración WebDAV guardada",
   "service.dav.syncNow": "Sincronizar ahora",
-  "service.dav.syncReport": "Sincronización completada · {uploads} subidos / {downloads} descargados / {conflicts} conflictos",
+  "service.dav.syncReport":
+    "Sincronización completada · {uploads} subidos / {downloads} descargados / {conflicts} conflictos",
   "service.dav.syncFailed": "Error de sincronización: {message}",
-  "service.dav.note": "Las ediciones sin conexión se guardan localmente y se fusionan por ETag al volver a estar en línea; los conflictos conservan copias .conflict.",
+  "service.dav.note":
+    "Las ediciones sin conexión se guardan localmente y se fusionan por ETag al volver a estar en línea; los conflictos conservan copias .conflict.",
 
   // Updates
   "update.checking": "Buscando actualizaciones…",
@@ -325,7 +335,8 @@ export const es: Record<string, string> = {
   "update.failedTitle": "Error de actualización",
   "update.retry": "Reintentar",
   "update.close": "Descartar",
-  "update.desktopOnly": "Las actualizaciones integradas están disponibles en la aplicación de escritorio",
+  "update.desktopOnly":
+    "Las actualizaciones integradas están disponibles en la aplicación de escritorio",
   "status.checkUpdate": "Buscar actualizaciones",
   "cmd.checkUpdate": "Buscar actualizaciones",
 
@@ -348,15 +359,20 @@ export const es: Record<string, string> = {
   // Export
   "cmd.export": "Exportar el documento actual",
   "tpl.meeting": "Acta de reunión",
-  "tpl.meetingBody": "# Acta de reunión\n\n- **Fecha**:\n- **Asistentes**:\n\n## Orden del día\n\n1. \n\n## Discusión\n\n\n## Acciones\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Acta de reunión\n\n- **Fecha**:\n- **Asistentes**:\n\n## Orden del día\n\n1. \n\n## Discusión\n\n\n## Acciones\n\n- [ ] ",
   "tpl.weekly": "Informe semanal",
-  "tpl.weeklyBody": "# Informe semanal\n\n## Completado esta semana\n\n- \n\n## En curso\n\n- \n\n## Próxima semana\n\n- \n\n## Riesgos y peticiones\n\n- ",
+  "tpl.weeklyBody":
+    "# Informe semanal\n\n## Completado esta semana\n\n- \n\n## En curso\n\n- \n\n## Próxima semana\n\n- \n\n## Riesgos y peticiones\n\n- ",
   "tpl.reading": "Notas de lectura",
-  "tpl.readingBody": "# Notas de lectura\n\n- **Libro**:\n- **Autor**:\n\n## Ideas clave\n\n1. \n\n## Citas\n\n> \n\n## Mis reflexiones\n\n",
+  "tpl.readingBody":
+    "# Notas de lectura\n\n- **Libro**:\n- **Autor**:\n\n## Ideas clave\n\n1. \n\n## Citas\n\n> \n\n## Mis reflexiones\n\n",
   "tpl.blog": "Entrada de blog",
-  "tpl.blogBody": "# Título\n\n> Resumen en una frase.\n\n## Introducción\n\n\n## Cuerpo\n\n### Sección\n\n\n## Cierre\n\n",
+  "tpl.blogBody":
+    "# Título\n\n> Resumen en una frase.\n\n## Introducción\n\n\n## Cuerpo\n\n### Sección\n\n\n## Cierre\n\n",
   "tpl.journal": "Diario",
-  "tpl.journalBody": "# Diario\n\n- **Fecha**:\n- **Ánimo**:\n\n## Lo que hice hoy\n\n\n## Lo que aprendí\n\n\n## Mañana\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Diario\n\n- **Fecha**:\n- **Ánimo**:\n\n## Lo que hice hoy\n\n\n## Lo que aprendí\n\n\n## Mañana\n\n- [ ] ",
   "tpl.dialogTitle": "Nuevo desde plantilla",
   "tpl.use": "Usar plantilla",
   "tpl.saveCurrent": "Guardar el documento actual como plantilla",
@@ -410,7 +426,8 @@ export const es: Record<string, string> = {
   "export.scope.none": "Selecciona primero algo de texto",
   "export.note.save": "Tú eliges dónde guardarlo en el diálogo del sistema.",
   "export.fileSuffix.selection": " (extracto)",
-  "export.note.pdf": "El PDF se genera mediante el diálogo de impresión del sistema — elige \u201cGuardar como PDF\u201d (macOS) o \u201cMicrosoft Print to PDF\u201d (Windows).",
+  "export.note.pdf":
+    "El PDF se genera mediante el diálogo de impresión del sistema — elige \u201cGuardar como PDF\u201d (macOS) o \u201cMicrosoft Print to PDF\u201d (Windows).",
   "export.cancel": "Cancelar",
   "export.confirm": "Exportar",
   "export.busy": "Exportando…",
@@ -419,7 +436,8 @@ export const es: Record<string, string> = {
   "export.noDoc": "no hay ningún documento abierto",
   "drawer.importDocs": "Importar archivos Markdown (⌘⇧O)",
   "cmd.importDocs": "Importar archivos Markdown",
-  "toast.imported": "{count} documento(s) importado(s){skipped:, {skipped} archivo(s) no Markdown omitido(s)}",
+  "toast.imported":
+    "{count} documento(s) importado(s){skipped:, {skipped} archivo(s) no Markdown omitido(s)}",
   "toast.importFailed": "Error de importación: {message}",
   "toast.importBadFile": "los archivos seleccionados no son Markdown válido",
   "toast.pasteConverted": "Contenido pegado convertido a Markdown",
@@ -438,14 +456,17 @@ export const es: Record<string, string> = {
   "settings.fontSize": "Tamaño del texto",
   "settings.fontSizeHint": "Los encabezados y bloques de código se escalan con ella.",
   "settings.lineWidth": "Ancho de la columna de texto",
-  "settings.lineWidthHint": "Más estrecha facilita la lectura; más ancha muestra más texto en pantalla.",
+  "settings.lineWidthHint":
+    "Más estrecha facilita la lectura; más ancha muestra más texto en pantalla.",
   "settings.theme": "Tema",
   "settings.theme.light": "Claro",
   "settings.theme.dark": "Oscuro",
   "settings.theme.system": "Sistema",
-  "settings.themeHint": "En el modo Sistema, cambiar la apariencia del sistema cambia la app al instante.",
+  "settings.themeHint":
+    "En el modo Sistema, cambiar la apariencia del sistema cambia la app al instante.",
   "settings.themePack": "Temas",
-  "settings.themePackHint": "Un tema recolorea toda la aplicación; tus estilos personalizados de abajo siguen teniendo prioridad.",
+  "settings.themePackHint":
+    "Un tema recolorea toda la aplicación; tus estilos personalizados de abajo siguen teniendo prioridad.",
   "theme.default": "Predeterminado",
   "theme.defaultHint": "Hoja de estilos integrada",
   "theme.builtinTag": "Integrado",
@@ -455,33 +476,41 @@ export const es: Record<string, string> = {
   "theme.imported": "Se importó «{name}»",
   "theme.importFailed": "Ese archivo no es un tema válido",
   "theme.removed": "Tema eliminado",
-  "theme.modeMismatch": "Este tema no cubre el modo claro/oscuro actual, así que se usan los colores integrados.",
+  "theme.modeMismatch":
+    "Este tema no cubre el modo claro/oscuro actual, así que se usan los colores integrados.",
   "settings.autosave": "Guardado automático",
-  "settings.autosaveHint": "Escribe en el disco tras este tiempo de inactividad. Cerrar la ventana o pulsar ⌘S guarda al instante.",
+  "settings.autosaveHint":
+    "Escribe en el disco tras este tiempo de inactividad. Cerrar la ventana o pulsar ⌘S guarda al instante.",
   "settings.typewriter": "Modo máquina de escribir (centrar la línea actual)",
   "settings.typewriterHint": "Mantiene la línea que estás escribiendo centrada verticalmente",
   "settings.focusLines": "Párrafo enfocado (atenuar el resto)",
   "settings.focusLinesHint": "Mantiene el párrafo actual nítido y atenúa los demás",
   "settings.headingNumbers": "Numerar encabezados",
-  "settings.headingNumbersHint": "Muestra la numeración 1 / 1.1 solo en la interfaz; el origen Markdown permanece limpio",
+  "settings.headingNumbersHint":
+    "Muestra la numeración 1 / 1.1 solo en la interfaz; el origen Markdown permanece limpio",
   "settings.maxImageEdge": "Tamaño máximo de imagen",
   "settings.maxImageEdgeOff": "Sin redimensionar",
-  "settings.maxImageEdgeHint": "Reduce proporcionalmente las imágenes grandes pegadas; el extremo izquierdo conserva el original",
+  "settings.maxImageEdgeHint":
+    "Reduce proporcionalmente las imágenes grandes pegadas; el extremo izquierdo conserva el original",
   "settings.imageBase": "Ruta base de imágenes al exportar",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Antepone un prefijo a las rutas relativas de imágenes en la exportación HTML; déjalo vacío para conservarlas",
+  "settings.imageBaseHint":
+    "Antepone un prefijo a las rutas relativas de imágenes en la exportación HTML; déjalo vacío para conservarlas",
   "settings.plantUmlServer": "Servidor PlantUML",
   "settings.plantUmlServerPlaceholder": "Dejar vacío para el servidor público",
-  "settings.plantUmlServerHint": "Se usa para renderizar bloques de código PlantUML. Vacío usa el servidor público; también admite un servidor propio. Sin conexión muestra el código.",
+  "settings.plantUmlServerHint":
+    "Se usa para renderizar bloques de código PlantUML. Vacío usa el servidor público; también admite un servidor propio. Sin conexión muestra el código.",
   "settings.customCss": "Estilos personalizados (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "Se aplica a la interfaz del editor; se eliminan los @import remotos y las URL de imágenes",
+  "settings.customCssHint":
+    "Se aplica a la interfaz del editor; se eliminan los @import remotos y las URL de imágenes",
   "settings.px": "{value} px",
   "settings.seconds": "{value} s",
   "settings.reset": "Restablecer",
   "settings.done": "Listo",
   "settings.imageHost.enable": "Habilitar alojamiento de imágenes",
-  "settings.imageHost.hint": "Las imágenes pegadas se suben a un host remoto en lugar de la carpeta local",
+  "settings.imageHost.hint":
+    "Las imágenes pegadas se suben a un host remoto en lugar de la carpeta local",
   "settings.imageHost.provider": "Tipo de servicio",
   "settings.imageHost.kind.post": "POST personalizado",
   "settings.imageHost.kind.s3": "Compatible con S3",
@@ -489,10 +518,12 @@ export const es: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / prefijo de ruta",
   "settings.imageHost.bucketPlaceholder": "p. ej. pics (opcional)",
   "settings.imageHost.urlTemplate": "Plantilla de URL pública",
-  "settings.imageHost.urlTemplateHint": "Usa {host}, {bucket} y {name}; vacío = se genera automáticamente",
+  "settings.imageHost.urlTemplateHint":
+    "Usa {host}, {bucket} y {name}; vacío = se genera automáticamente",
   "settings.imageHost.headers": "Cabeceras adicionales (JSON)",
   "settings.imageHost.headersHint": "Opcional; se ignora si el JSON no es válido",
-  "settings.imageHost.note": "Configura un host aquí y elígelo en el menú de pegado de imágenes. No se incluye ningún servicio.",
+  "settings.imageHost.note":
+    "Configura un host aquí y elígelo en el menú de pegado de imágenes. No se incluye ningún servicio.",
   "settings.language": "Idioma",
   "settings.languageHint": "Elige el idioma de la interfaz. Los cambios se aplican al instante.",
   "cmd.settings": "Abrir ajustes",

@@ -62,9 +62,11 @@ export const ja: Record<string, string> = {
   "search.cancel": "キャンセル",
   "search.close": "閉じる",
   "settings.smartPunctuation": "スマート句読点",
-  "settings.smartPunctuationHint": "入力時に -- を — に、... を … に、直線引用符を曲線引用符に変換します。ASCII をそのまま残すため既定はオフです。",
+  "settings.smartPunctuationHint":
+    "入力時に -- を — に、... を … に、直線引用符を曲線引用符に変換します。ASCII をそのまま残すため既定はオフです。",
   "settings.spellcheck": "スペルチェック",
-  "settings.spellcheckHint": "リッチテキスト表示で誤った単語に下線を引きます。ソース表示では意図的に無効です。",
+  "settings.spellcheckHint":
+    "リッチテキスト表示で誤った単語に下線を引きます。ソース表示では意図的に無効です。",
   "table.toolbar": "表",
   "table.rowBefore": "上に行を挿入",
   "table.rowAfter": "下に行を挿入",
@@ -254,8 +256,10 @@ export const ja: Record<string, string> = {
   "toast.imageUploaded": "画像をアップロードして挿入しました",
   "toast.imageInserted": "画像を挿入しました",
   "toast.imageTooLarge": "1 枚の画像は 20MB 未満にしてください",
-  "toast.storageFull": "ブラウザのストレージが満杯です：大きな画像を含むノートを削除するか、デスクトップアプリを使用してください",
-  "toast.browserImageTooLarge": "ブラウザでは貼り付ける画像を 1.5MB 未満にしてください。大きな画像はデスクトップアプリを使用してください",
+  "toast.storageFull":
+    "ブラウザのストレージが満杯です：大きな画像を含むノートを削除するか、デスクトップアプリを使用してください",
+  "toast.browserImageTooLarge":
+    "ブラウザでは貼り付ける画像を 1.5MB 未満にしてください。大きな画像はデスクトップアプリを使用してください",
   "toast.imageFailed": "画像を挿入できませんでした：{message}",
   "toast.externalUpdated": "ディスク上の変更を読み込みました",
   "toast.desktopOnly": "フォルダーを開くのはデスクトップアプリで利用できます",
@@ -304,9 +308,11 @@ export const ja: Record<string, string> = {
   "service.dav.save": "接続を保存",
   "service.dav.saved": "WebDAV 設定を保存しました",
   "service.dav.syncNow": "今すぐ同期",
-  "service.dav.syncReport": "同期完了 · アップロード {uploads} / ダウンロード {downloads} / 競合 {conflicts}",
+  "service.dav.syncReport":
+    "同期完了 · アップロード {uploads} / ダウンロード {downloads} / 競合 {conflicts}",
   "service.dav.syncFailed": "同期に失敗しました：{message}",
-  "service.dav.note": "オフラインでの編集はローカルに保存され、オンライン復帰時に ETag でマージされます。競合は .conflict コピーとして残ります。",
+  "service.dav.note":
+    "オフラインでの編集はローカルに保存され、オンライン復帰時に ETag でマージされます。競合は .conflict コピーとして残ります。",
 
   // 更新
   "update.checking": "更新を確認中…",
@@ -348,15 +354,20 @@ export const ja: Record<string, string> = {
   // エクスポート
   "cmd.export": "現在のドキュメントをエクスポート",
   "tpl.meeting": "議事録",
-  "tpl.meetingBody": "# 議事録\n\n- **日付**：\n- **参加者**：\n\n## 議題\n\n1. \n\n## 議論内容\n\n\n## アクション項目\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# 議事録\n\n- **日付**：\n- **参加者**：\n\n## 議題\n\n1. \n\n## 議論内容\n\n\n## アクション項目\n\n- [ ] ",
   "tpl.weekly": "週報",
-  "tpl.weeklyBody": "# 週報\n\n## 今週の完了\n\n- \n\n## 進行中\n\n- \n\n## 来週の計画\n\n- \n\n## リスクと支援の要請\n\n- ",
+  "tpl.weeklyBody":
+    "# 週報\n\n## 今週の完了\n\n- \n\n## 進行中\n\n- \n\n## 来週の計画\n\n- \n\n## リスクと支援の要請\n\n- ",
   "tpl.reading": "読書ノート",
-  "tpl.readingBody": "# 読書ノート\n\n- **書名**：\n- **著者**：\n\n## 核心的なポイント\n\n1. \n\n## 抜き書き\n\n> \n\n## 自分の考察\n\n",
+  "tpl.readingBody":
+    "# 読書ノート\n\n- **書名**：\n- **著者**：\n\n## 核心的なポイント\n\n1. \n\n## 抜き書き\n\n> \n\n## 自分の考察\n\n",
   "tpl.blog": "ブログ記事",
-  "tpl.blogBody": "# タイトル\n\n> 一言まとめ。\n\n## 導入\n\n\n## 本文\n\n### セクション\n\n\n## 結び\n\n",
+  "tpl.blogBody":
+    "# タイトル\n\n> 一言まとめ。\n\n## 導入\n\n\n## 本文\n\n### セクション\n\n\n## 結び\n\n",
   "tpl.journal": "日誌",
-  "tpl.journalBody": "# 日誌\n\n- **日付**：\n- **気分**：\n\n## 今日やったこと\n\n\n## 学んだこと\n\n\n## 明日やること\n\n- [ ] ",
+  "tpl.journalBody":
+    "# 日誌\n\n- **日付**：\n- **気分**：\n\n## 今日やったこと\n\n\n## 学んだこと\n\n\n## 明日やること\n\n- [ ] ",
   "tpl.dialogTitle": "テンプレートから新規作成",
   "tpl.use": "テンプレートを使用",
   "tpl.saveCurrent": "現在の文書をテンプレートに保存",
@@ -410,7 +421,8 @@ export const ja: Record<string, string> = {
   "export.scope.none": "先にテキストを選択してください",
   "export.note.save": "保存先はシステムの保存ダイアログで選択します。",
   "export.fileSuffix.selection": " （抜粋）",
-  "export.note.pdf": "PDF はシステムの印刷ダイアログで出力します。そこで「PDF として保存」（macOS）または「Microsoft Print to PDF」（Windows）を選択してください。",
+  "export.note.pdf":
+    "PDF はシステムの印刷ダイアログで出力します。そこで「PDF として保存」（macOS）または「Microsoft Print to PDF」（Windows）を選択してください。",
   "export.cancel": "キャンセル",
   "export.confirm": "エクスポート",
   "export.busy": "エクスポート中…",
@@ -419,7 +431,8 @@ export const ja: Record<string, string> = {
   "export.noDoc": "ドキュメントが開かれていません",
   "drawer.importDocs": "Markdown ファイルをインポート（⌘⇧O）",
   "cmd.importDocs": "Markdown ファイルをインポート",
-  "toast.imported": "{count} 件のドキュメントをインポートしました{skipped:、{skipped} 件の Markdown 以外のファイルをスキップ}",
+  "toast.imported":
+    "{count} 件のドキュメントをインポートしました{skipped:、{skipped} 件の Markdown 以外のファイルをスキップ}",
   "toast.importFailed": "インポートに失敗しました：{message}",
   "toast.importBadFile": "選択したファイルは有効な Markdown ではありません",
   "toast.pasteConverted": "貼り付けた内容を Markdown に変換しました",
@@ -445,7 +458,8 @@ export const ja: Record<string, string> = {
   "settings.theme.system": "システムに合わせる",
   "settings.themeHint": "「システムに合わせる」では、OS の外観切り替えがすぐに反映されます。",
   "settings.themePack": "テーマパック",
-  "settings.themePackHint": "テーマパックはアプリ全体の配色を変えます。下のカスタムスタイルは引き続き優先されます。",
+  "settings.themePackHint":
+    "テーマパックはアプリ全体の配色を変えます。下のカスタムスタイルは引き続き優先されます。",
   "theme.default": "既定",
   "theme.defaultHint": "内蔵スタイルシート",
   "theme.builtinTag": "内蔵",
@@ -455,27 +469,34 @@ export const ja: Record<string, string> = {
   "theme.imported": "「{name}」を読み込みました",
   "theme.importFailed": "このファイルは有効なテーマパックではありません",
   "theme.removed": "テーマパックを削除しました",
-  "theme.modeMismatch": "このパックは現在の明暗モードに対応していないため、内蔵の配色を使用します。",
+  "theme.modeMismatch":
+    "このパックは現在の明暗モードに対応していないため、内蔵の配色を使用します。",
   "settings.autosave": "自動保存",
-  "settings.autosaveHint": "入力を停止してこの時間が経過するとディスクに書き込みます。ウィンドウを閉じるまたは ⌘S で即座に保存されます。",
+  "settings.autosaveHint":
+    "入力を停止してこの時間が経過するとディスクに書き込みます。ウィンドウを閉じるまたは ⌘S で即座に保存されます。",
   "settings.typewriter": "タイプライターモード（現在行を中央に）",
   "settings.typewriterHint": "入力中の行を常に画面の縦中央に保ちます",
   "settings.focusLines": "段落フォーカス（他を薄く表示）",
   "settings.focusLinesHint": "現在の段落を鮮明に保ち、他の段落を薄く表示します",
   "settings.headingNumbers": "見出しに番号を付ける",
-  "settings.headingNumbersHint": "1 / 1.1 のような番号は UI 上のみに表示され、Markdown ソースは変更されません",
+  "settings.headingNumbersHint":
+    "1 / 1.1 のような番号は UI 上のみに表示され、Markdown ソースは変更されません",
   "settings.maxImageEdge": "画像の最大辺",
   "settings.maxImageEdgeOff": "リサイズしない",
-  "settings.maxImageEdgeHint": "貼り付けた大きな画像を等比で縮小します。最左端では元のサイズを保持します",
+  "settings.maxImageEdgeHint":
+    "貼り付けた大きな画像を等比で縮小します。最左端では元のサイズを保持します",
   "settings.imageBase": "画像のエクスポート基準パス",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "HTML エクスポート時に相対画像パスへこの接頭辞を付けます。空にすると変更しません",
+  "settings.imageBaseHint":
+    "HTML エクスポート時に相対画像パスへこの接頭辞を付けます。空にすると変更しません",
   "settings.plantUmlServer": "PlantUML サーバー",
   "settings.plantUmlServerPlaceholder": "空欄なら公開サーバーを使用",
-  "settings.plantUmlServerHint": "PlantUML コードブロックの描画に使用します。空欄なら公開サーバー、自建サーバーの URL も指定可。オフライン時はソースを表示します。",
+  "settings.plantUmlServerHint":
+    "PlantUML コードブロックの描画に使用します。空欄なら公開サーバー、自建サーバーの URL も指定可。オフライン時はソースを表示します。",
   "settings.customCss": "カスタムスタイル（CSS）",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "エディターの UI にのみ適用されます。外部 @import とリモート画像 URL は除去されます",
+  "settings.customCssHint":
+    "エディターの UI にのみ適用されます。外部 @import とリモート画像 URL は除去されます",
   "settings.px": "{value} px",
   "settings.seconds": "{value} 秒",
   "settings.reset": "リセット",
@@ -492,7 +513,8 @@ export const ja: Record<string, string> = {
   "settings.imageHost.urlTemplateHint": "{host}、{bucket}、{name} が使えます。空欄なら自動生成",
   "settings.imageHost.headers": "追加リクエストヘッダー（JSON）",
   "settings.imageHost.headersHint": "任意。JSON が不正な場合は無視",
-  "settings.imageHost.note": "ここでホストを設定し、画像貼り付けメニューで選択します。サービスは同梱されません。",
+  "settings.imageHost.note":
+    "ここでホストを設定し、画像貼り付けメニューで選択します。サービスは同梱されません。",
   "settings.language": "表示言語",
   "settings.languageHint": "インターフェースの言語を選択します。変更はすぐに反映されます。",
   "cmd.settings": "設定を開く",

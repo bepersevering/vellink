@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  Autosave,
-  type WorkspaceBackend,
-} from "./workspace-storage";
+import { Autosave, type WorkspaceBackend } from "./workspace-storage";
 import type { WorkspaceDoc } from "./workspace";
 
 const doc = (source: string): WorkspaceDoc => ({

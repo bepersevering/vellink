@@ -1,3 +1,4 @@
+import { log } from "./core/log";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DocumentStore } from "./core/store";
 import type { PluginRuntime, PluginSummary } from "./core/plugin/runtime";
@@ -34,11 +35,7 @@ import {
   saveThemePacks,
   upsertThemePack,
 } from "./core/theme-pack-store";
-import {
-  openSingleFile,
-  resolveWorkspaceEnv,
-  switchToFolderRoot,
-} from "./core/workspace-env";
+import { openSingleFile, resolveWorkspaceEnv, switchToFolderRoot } from "./core/workspace-env";
 import {
   desktopAssets,
   desktopFs,
@@ -51,11 +48,7 @@ import {
 import type { FileWorkspaceBackend } from "./core/workspace-fs";
 import { FileChangeDetector } from "./core/file-changes";
 import { TitleRenamer } from "./core/title-rename";
-import {
-  Autosave,
-  type SaveState,
-  type WorkspaceBackend,
-} from "./core/workspace-storage";
+import { Autosave, type SaveState, type WorkspaceBackend } from "./core/workspace-storage";
 import { buildExport, clampRange, type ExportFormat } from "./core/export";
 import { planImports, titleFromFileName } from "./core/import-docs";
 import { buildTable } from "./core/table-insert";
@@ -63,14 +56,18 @@ import { applyCustomCss } from "./core/custom-css";
 import { findOrphanAssets } from "./core/orphan-assets";
 import { fitWithin, needsResize } from "./core/image-resize";
 import { findRelativeImages, rewriteImagePaths } from "./core/import-images";
-import {
-  backlinksFor,
-  buildLinkIndex,
-  outgoingFor,
-} from "./core/links";
+import { backlinksFor, buildLinkIndex, outgoingFor } from "./core/links";
 import { copySlice, copyText } from "./core/copy-source";
 import { postProvider, uploadImage } from "./core/image-host";
-import { dayKey, goalProgress, normalizeLog, pruneLog, recordProgress, streakOf, type DailyLog } from "./core/goals";
+import {
+  dayKey,
+  goalProgress,
+  normalizeLog,
+  pruneLog,
+  recordProgress,
+  streakOf,
+  type DailyLog,
+} from "./core/goals";
 import {
   addCustomTemplate,
   loadCustomTemplates,
@@ -112,12 +109,7 @@ import {
 import { t, useLocale } from "./i18n";
 import { TitleBar, type AppMode, type Theme } from "./ui/TitleBar";
 import { FileDrawer } from "./ui/FileDrawer";
-import {
-  Editor,
-  type DocStats,
-  type EditorHandle,
-  type EditorMode,
-} from "./ui/Editor";
+import { Editor, type DocStats, type EditorHandle, type EditorMode } from "./ui/Editor";
 import { SideDrawer, type PanelTab } from "./ui/SideDrawer";
 import { StatusBar } from "./ui/StatusBar";
 import { UpdateNotice } from "./ui/UpdateNotice";
@@ -167,7 +159,10 @@ function loadRecents(): RecentEntry[] {
     const raw = JSON.parse(window.localStorage.getItem(RECENTS_KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
     return raw
-      .filter((e): e is RecentEntry => Boolean(e) && typeof e.path === "string" && (e.kind === "file" || e.kind === "folder"))
+      .filter(
+        (e): e is RecentEntry =>
+          Boolean(e) && typeof e.path === "string" && (e.kind === "file" || e.kind === "folder"),
+      )
       .slice(0, RECENTS_LIMIT);
   } catch {
     return [];
@@ -335,7 +330,9 @@ export default function App() {
     [tagFilter, tagIndex],
   );
   const [templateOpen, setTemplateOpen] = useState(false);
-  const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() => loadCustomTemplates());
+  const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() =>
+    loadCustomTemplates(),
+  );
   /** Non-null while an AI selection op is in flight; shows a status chip. */
   const [aiWorking, setAiWorking] = useState<string | null>(null);
   const aiAbortRef = useRef<AbortController | null>(null);
@@ -492,8 +489,7 @@ export default function App() {
               seenCharsRef.current.set(to, seen);
             }
           },
-          onError: (error) =>
-            showToast(t("toast.renameFailed", { message: errorMessage(error) })),
+          onError: (error) => showToast(t("toast.renameFailed", { message: errorMessage(error) })),
         });
       }
 
@@ -640,7 +636,7 @@ export default function App() {
         if (!stopped) setLiveWatch(true);
       } catch (error) {
         // If watching is unavailable, fall back to polling so the feature still works
-        console.warn("[vellink] folder watching unavailable, falling back to polling", error);
+        log.warn("fs", "folder watching unavailable, falling back to polling", error);
       }
     })();
 
@@ -732,9 +728,7 @@ export default function App() {
         desc:
           plugin.error ??
           plugin.description ??
-          (plugin.active
-            ? t("plugins.activated")
-            : t("plugins.installedInactive")),
+          (plugin.active ? t("plugins.activated") : t("plugins.installedInactive")),
         tag: t("plugins.tagLine", {
           version: plugin.version,
           commands: plugin.commands.length,
@@ -772,33 +766,35 @@ export default function App() {
     [pluginSummaries, locale],
   );
 
-/** Scale large images down proportionally with canvas; leave GIFs untouched (would lose animation); fall back to original bytes on failure. */
-async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
-  const original = new Uint8Array(await file.arrayBuffer());
-  if (!maxEdge || file.type === "image/gif") return original;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const size = fitWithin({ width: bitmap.width, height: bitmap.height }, maxEdge);
-    if (!needsResize({ width: bitmap.width, height: bitmap.height }, maxEdge)) {
+  /** Scale large images down proportionally with canvas; leave GIFs untouched (would lose animation); fall back to original bytes on failure. */
+  async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
+    const original = new Uint8Array(await file.arrayBuffer());
+    if (!maxEdge || file.type === "image/gif") return original;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const size = fitWithin({ width: bitmap.width, height: bitmap.height }, maxEdge);
+      if (!needsResize({ width: bitmap.width, height: bitmap.height }, maxEdge)) {
+        bitmap.close();
+        return original;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = size.width;
+      canvas.height = size.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        bitmap.close();
+        return original;
+      }
+      ctx.drawImage(bitmap, 0, 0, size.width, size.height);
       bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob(resolve, file.type, 0.92),
+      );
+      return blob ? new Uint8Array(await blob.arrayBuffer()) : original;
+    } catch {
       return original;
     }
-    const canvas = document.createElement("canvas");
-    canvas.width = size.width;
-    canvas.height = size.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      bitmap.close();
-      return original;
-    }
-    ctx.drawImage(bitmap, 0, 0, size.width, size.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, file.type, 0.92));
-    return blob ? new Uint8Array(await blob.arrayBuffer()) : original;
-  } catch {
-    return original;
   }
-}
 
   /* ------------------------------ Document actions ------------------------------ */
 
@@ -928,21 +924,27 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     [showToast],
   );
 
-  const deleteTemplate = useCallback((id: string) => {
-    setCustomTemplates((list) => {
-      const next = list.filter((entry) => entry.id !== id);
-      saveCustomTemplates(next);
-      return next;
-    });
-    showToast(t("tpl.deleted"));
-  }, [showToast]);
+  const deleteTemplate = useCallback(
+    (id: string) => {
+      setCustomTemplates((list) => {
+        const next = list.filter((entry) => entry.id !== id);
+        saveCustomTemplates(next);
+        return next;
+      });
+      showToast(t("tpl.deleted"));
+    },
+    [showToast],
+  );
 
   /** Insert an empty table via insertMarkdown's block mode so the current line isn't split. */
-  const insertTable = useCallback((rows: number, cols: number) => {
-    editorRef.current?.insertMarkdown(buildTable(rows, cols), { block: true });
-    setTableOpen(false);
-    showToast(t("table.inserted"));
-  }, [showToast]);
+  const insertTable = useCallback(
+    (rows: number, cols: number) => {
+      editorRef.current?.insertMarkdown(buildTable(rows, cols), { block: true });
+      setTableOpen(false);
+      showToast(t("table.inserted"));
+    },
+    [showToast],
+  );
 
   /**
    * Import Markdown files.
@@ -993,9 +995,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
             });
           }
 
-          const path = await files.newPath(
-            titleFromFileName(item.sourceName, t("doc.untitled")),
-          );
+          const path = await files.newPath(titleFromFileName(item.sourceName, t("doc.untitled")));
           await desktopFs.write(path, text);
           detectorRef.current?.markOwn(path);
           entries.push({ title: item.title, source: text, id: path, saved: true });
@@ -1316,7 +1316,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
   /** AI selection ops (continue / polish / translate) through the ai-chat plugin's provider. */
   const runAIEdit = async (kind: "continue" | "polish" | "translate") => {
     const editor = editorRef.current;
-    const service = runtimeRef.current?.contribution<unknown>("providers", "ai-chat.provider")?.value as
+    const service = runtimeRef.current?.contribution<unknown>("providers", "ai-chat.provider")
+      ?.value as
       | {
           configured(): boolean;
           editAction(
@@ -1356,7 +1357,10 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       showToast(t("ai.done"));
     } catch (error) {
       if ((error as Error)?.name === "AbortError") showToast(t("ai.stopped"));
-      else showToast(t("ai.failed", { message: error instanceof Error ? error.message : String(error) }));
+      else
+        showToast(
+          t("ai.failed", { message: error instanceof Error ? error.message : String(error) }),
+        );
     } finally {
       aiAbortRef.current = null;
       setAiWorking(null);
@@ -1367,9 +1371,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
 
   /** Copy Markdown source (selection if any, else whole document) to the clipboard. */
   const copySource = useCallback(async () => {
-    const doc = activeIdRef.current
-      ? workspaceRef.current?.get(activeIdRef.current)
-      : undefined;
+    const doc = activeIdRef.current ? workspaceRef.current?.get(activeIdRef.current) : undefined;
     if (!doc) {
       showToast(t("toast.copyFailed"));
       return;
@@ -1616,10 +1618,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     // Write CSS variables during the layout phase: a frame later, a user with a saved 20px font would briefly see 16px
     applySettings(settings);
     // Theme pack first, custom CSS second: the user's own tweaks win over a pack's colours
-    applyCustomCss(
-      document,
-      composeStyles(themeCssFor(activePack, theme), settings.customCss),
-    );
+    applyCustomCss(document, composeStyles(themeCssFor(activePack, theme), settings.customCss));
     document.body.classList.toggle("number-headings", settings.headingNumbers);
     saveSettings(settings);
     autosaveRef.current?.setDelay(settings.autosaveMs);
@@ -1667,10 +1666,10 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         else editorRef.current?.openFind();
       } else if (key === "z") {
         e.preventDefault();
-        const ok = e.shiftKey
-          ? editorRef.current?.redo()
-          : editorRef.current?.undo();
-        showToast(ok ? (e.shiftKey ? t("toast.redone") : t("toast.undone")) : t("toast.nothingToUndo"));
+        const ok = e.shiftKey ? editorRef.current?.redo() : editorRef.current?.undo();
+        showToast(
+          ok ? (e.shiftKey ? t("toast.redone") : t("toast.undone")) : t("toast.nothingToUndo"),
+        );
       } else if (key === "y") {
         e.preventDefault();
         showToast(editorRef.current?.redo() ? t("toast.redone") : t("toast.nothingToRedo"));
@@ -1725,7 +1724,17 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [showToast, locale, createDoc, importDocs, saveNow, switchFolder, openExport, copySource, updater]);
+  }, [
+    showToast,
+    locale,
+    createDoc,
+    importDocs,
+    saveNow,
+    switchFolder,
+    openExport,
+    copySource,
+    updater,
+  ]);
 
   const changeMode = (m: AppMode) => {
     setMode(m);
@@ -1773,7 +1782,8 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     if (cmd.action.startsWith("plugin:")) {
       const id = cmd.action.slice("plugin:".length);
       void runtimeRef.current?.runCommand(id).then(({ ok, notified }) => {
-        if (!notified) showToast(ok ? t("toast.executed", { label }) : t("toast.executeFailed", { label }));
+        if (!notified)
+          showToast(ok ? t("toast.executed", { label }) : t("toast.executeFailed", { label }));
       });
       return;
     }
@@ -1790,9 +1800,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     switch (cmd.action) {
       case "source":
         setEditorMode((m) => (m === "wysiwyg" ? "source" : "wysiwyg"));
-        showToast(
-          editorMode === "wysiwyg" ? t("toast.sourceMode") : t("toast.wysiwygMode"),
-        );
+        showToast(editorMode === "wysiwyg" ? t("toast.sourceMode") : t("toast.wysiwygMode"));
         break;
       case "new-doc":
         void createDoc();
@@ -1957,13 +1965,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
 
       <div className="body">
         <FileDrawer
-          docs={(tagMatchedIds ? docs.filter((doc) => tagMatchedIds.has(doc.id)) : docs).map((doc) => ({
-            id: doc.id,
-            uid: doc.uid,
-            title: doc.title,
-            dirty: doc.dirty,
-            fileName: storage.kind === "files" ? baseName(doc.id) : undefined,
-          }))}
+          docs={(tagMatchedIds ? docs.filter((doc) => tagMatchedIds.has(doc.id)) : docs).map(
+            (doc) => ({
+              id: doc.id,
+              uid: doc.uid,
+              title: doc.title,
+              dirty: doc.dirty,
+              fileName: storage.kind === "files" ? baseName(doc.id) : undefined,
+            }),
+          )}
           activeId={activeId}
           collapsed={mode === "focus" || !leftOpen}
           onSelect={selectDoc}
@@ -2128,19 +2138,12 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         onNotify={showToast}
       />
 
-      <TableDialog
-        open={tableOpen}
-        onClose={() => setTableOpen(false)}
-        onInsert={insertTable}
-      />
+      <TableDialog open={tableOpen} onClose={() => setTableOpen(false)} onInsert={insertTable} />
       {printSheet && (
         <>
           {/* Print sheet styles are isolated from the app: every selector is scoped under .print-sheet */}
           <style>{docCss(".print-sheet", { dark: false })}</style>
-          <div
-            className="print-sheet"
-            dangerouslySetInnerHTML={{ __html: printSheet.html }}
-          />
+          <div className="print-sheet" dangerouslySetInnerHTML={{ __html: printSheet.html }} />
         </>
       )}
 

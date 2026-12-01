@@ -8,7 +8,9 @@ describe("图片路径 base", () => {
     expect(resolveImageBase("shot.png", "/images")).toBe("/images/shot.png");
     expect(resolveImageBase("./shot.png", "/images")).toBe("/images/shot.png");
     expect(resolveImageBase("https://x.com/a.png", "/images")).toBe("https://x.com/a.png");
-    expect(resolveImageBase("data:image/png;base64,AAA", "/images")).toBe("data:image/png;base64,AAA");
+    expect(resolveImageBase("data:image/png;base64,AAA", "/images")).toBe(
+      "data:image/png;base64,AAA",
+    );
     expect(resolveImageBase("#anchor", "/images")).toBe("#anchor");
   });
 

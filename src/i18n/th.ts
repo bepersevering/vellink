@@ -31,7 +31,7 @@ export const th: Record<string, string> = {
   "props.yes": "ใช่",
   "props.no": "ไม่",
   "props.errorEmptyKey": "ทุกคุณสมบัติต้องมีชื่อ",
-  "props.errorBadKey": "ชื่อต้องไม่มี \":\" หรือ \"#\": {key}",
+  "props.errorBadKey": 'ชื่อต้องไม่มี ":" หรือ "#": {key}',
   "props.errorDuplicate": "ชื่อคุณสมบัติซ้ำ: {key}",
   "tags.files": "ไฟล์",
   "tags.tab": "แท็ก",
@@ -62,7 +62,8 @@ export const th: Record<string, string> = {
   "search.cancel": "ยกเลิก",
   "search.close": "ปิด",
   "settings.smartPunctuation": "เครื่องหมายวรรคตอนอัจฉริยะ",
-  "settings.smartPunctuationHint": "ขณะพิมพ์ -- จะกลายเป็น —, ... เป็น … และอัญประกาศตรงจะกลายเป็นอัญประกาศโค้ง ปิดไว้โดยค่าเริ่มต้นเพื่อคง ASCII ตามที่พิมพ์",
+  "settings.smartPunctuationHint":
+    "ขณะพิมพ์ -- จะกลายเป็น —, ... เป็น … และอัญประกาศตรงจะกลายเป็นอัญประกาศโค้ง ปิดไว้โดยค่าเริ่มต้นเพื่อคง ASCII ตามที่พิมพ์",
   "settings.spellcheck": "ตรวจสอบการสะกด",
   "settings.spellcheckHint": "ขีดเส้นใต้คำที่สะกดผิดในมุมมองข้อความสมบูรณ์ มุมมองซอร์สจะไม่เปิดเพื่อไม่ให้รบกวน",
   "table.toolbar": "ตาราง",
@@ -255,7 +256,8 @@ export const th: Record<string, string> = {
   "toast.imageInserted": "แทรกรูปภาพแล้ว",
   "toast.imageTooLarge": "รูปภาพแต่ละรูปต้องมีขนาดต่ำกว่า 20MB",
   "toast.storageFull": "ที่เก็บของเบราว์เซอร์เต็ม: ลบบันทึกที่มีรูปภาพขนาดใหญ่ หรือใช้แอปเดสก์ท็อป",
-  "toast.browserImageTooLarge": "ในเบราว์เซอร์ ควรใช้รูปภาพที่วางจากคลิปบอร์ดให้มีขนาดต่ำกว่า 1.5MB; สำหรับรูปภาพขนาดใหญ่ให้ใช้แอปเดสก์ท็อป",
+  "toast.browserImageTooLarge":
+    "ในเบราว์เซอร์ ควรใช้รูปภาพที่วางจากคลิปบอร์ดให้มีขนาดต่ำกว่า 1.5MB; สำหรับรูปภาพขนาดใหญ่ให้ใช้แอปเดสก์ท็อป",
   "toast.imageFailed": "ไม่สามารถแทรกรูปภาพได้: {message}",
   "toast.externalUpdated": "โหลดใหม่จากดิสก์แล้ว",
   "toast.desktopOnly": "การเปิดโฟลเดอร์ใช้ได้ในแอปเดสก์ท็อป",
@@ -304,9 +306,11 @@ export const th: Record<string, string> = {
   "service.dav.save": "บันทึกการเชื่อมต่อ",
   "service.dav.saved": "บันทึกการตั้งค่า WebDAV แล้ว",
   "service.dav.syncNow": "ซิงก์ตอนนี้",
-  "service.dav.syncReport": "ซิงก์เสร็จแล้ว · อัปโหลด {uploads} / ดาวน์โหลด {downloads} / ความขัดแย้ง {conflicts}",
+  "service.dav.syncReport":
+    "ซิงก์เสร็จแล้ว · อัปโหลด {uploads} / ดาวน์โหลด {downloads} / ความขัดแย้ง {conflicts}",
   "service.dav.syncFailed": "ซิงก์ไม่สำเร็จ: {message}",
-  "service.dav.note": "การแก้ไขแบบออฟไลน์จะเก็บไว้ในเครื่องและรวมผ่าน ETag เมื่อกลับมาออนไลน์; ความขัดแย้งจะเก็บสำเนา .conflict ไว้",
+  "service.dav.note":
+    "การแก้ไขแบบออฟไลน์จะเก็บไว้ในเครื่องและรวมผ่าน ETag เมื่อกลับมาออนไลน์; ความขัดแย้งจะเก็บสำเนา .conflict ไว้",
 
   // Updates
   "update.checking": "กำลังตรวจหาการอัปเดต…",
@@ -348,15 +352,20 @@ export const th: Record<string, string> = {
   // Export
   "cmd.export": "ส่งออกเอกสารปัจจุบัน",
   "tpl.meeting": "บันทึกการประชุม",
-  "tpl.meetingBody": "# บันทึกการประชุม\n\n- **วันที่**:\n- **ผู้เข้าร่วม**:\n\n## วาระ\n\n1. \n\n## ประเด็นการหารือ\n\n\n## สิ่งที่ต้องทำ\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# บันทึกการประชุม\n\n- **วันที่**:\n- **ผู้เข้าร่วม**:\n\n## วาระ\n\n1. \n\n## ประเด็นการหารือ\n\n\n## สิ่งที่ต้องทำ\n\n- [ ] ",
   "tpl.weekly": "รายงานประจำสัปดาห์",
-  "tpl.weeklyBody": "# รายงานประจำสัปดาห์\n\n## เสร็จสัปดาห์นี้\n\n- \n\n## อยู่ระหว่างดำเนินการ\n\n- \n\n## แผนสัปดาห์หน้า\n\n- \n\n## ความเสี่ยงและสิ่งที่ขอ\n\n- ",
+  "tpl.weeklyBody":
+    "# รายงานประจำสัปดาห์\n\n## เสร็จสัปดาห์นี้\n\n- \n\n## อยู่ระหว่างดำเนินการ\n\n- \n\n## แผนสัปดาห์หน้า\n\n- \n\n## ความเสี่ยงและสิ่งที่ขอ\n\n- ",
   "tpl.reading": "โน้ตการอ่าน",
-  "tpl.readingBody": "# โน้ตการอ่าน\n\n- **หนังสือ**:\n- **ผู้เขียน**:\n\n## แนวคิดหลัก\n\n1. \n\n## ข้อความที่จด\n\n> \n\n## ความคิดของฉัน\n\n",
+  "tpl.readingBody":
+    "# โน้ตการอ่าน\n\n- **หนังสือ**:\n- **ผู้เขียน**:\n\n## แนวคิดหลัก\n\n1. \n\n## ข้อความที่จด\n\n> \n\n## ความคิดของฉัน\n\n",
   "tpl.blog": "บทความบล็อก",
-  "tpl.blogBody": "# หัวข้อ\n\n> สรุปหนึ่งประโยค\n\n## เปิดเรื่อง\n\n\n## เนื้อหา\n\n### หัวข้อย่อย\n\n\n## บทส่งท้าย\n\n",
+  "tpl.blogBody":
+    "# หัวข้อ\n\n> สรุปหนึ่งประโยค\n\n## เปิดเรื่อง\n\n\n## เนื้อหา\n\n### หัวข้อย่อย\n\n\n## บทส่งท้าย\n\n",
   "tpl.journal": "บันทึกประจำวัน",
-  "tpl.journalBody": "# บันทึกประจำวัน\n\n- **วันที่**:\n- **อารมณ์**:\n\n## วันนี้ทำอะไร\n\n\n## ได้เรียนรู้อะไร\n\n\n## พรุ่งนี้จะทำ\n\n- [ ] ",
+  "tpl.journalBody":
+    "# บันทึกประจำวัน\n\n- **วันที่**:\n- **อารมณ์**:\n\n## วันนี้ทำอะไร\n\n\n## ได้เรียนรู้อะไร\n\n\n## พรุ่งนี้จะทำ\n\n- [ ] ",
   "tpl.dialogTitle": "สร้างใหม่จากเทมเพลต",
   "tpl.use": "ใช้เทมเพลต",
   "tpl.saveCurrent": "บันทึกเอกสารปัจจุบันเป็นเทมเพลต",
@@ -410,7 +419,8 @@ export const th: Record<string, string> = {
   "export.scope.none": "เลือกข้อความก่อน",
   "export.note.save": "คุณเป็นคนเลือกตำแหน่งบันทึกในหน้าต่างบันทึกของระบบ",
   "export.fileSuffix.selection": " (ส่วนที่เลือก)",
-  "export.note.pdf": "PDF จะผ่านหน้าต่างพิมพ์ของระบบ — เลือก \u201cบันทึกเป็น PDF\u201d (macOS) หรือ \u201cMicrosoft Print to PDF\u201d (Windows) ที่นั่น",
+  "export.note.pdf":
+    "PDF จะผ่านหน้าต่างพิมพ์ของระบบ — เลือก \u201cบันทึกเป็น PDF\u201d (macOS) หรือ \u201cMicrosoft Print to PDF\u201d (Windows) ที่นั่น",
   "export.cancel": "ยกเลิก",
   "export.confirm": "ส่งออก",
   "export.busy": "กำลังส่งออก…",
@@ -472,7 +482,8 @@ export const th: Record<string, string> = {
   "settings.imageBaseHint": "เพิ่มนำหน้าพาธสัมพัทธ์ของรูปภาพในการส่งออก HTML; ปล่อยว่างไว้เพื่อคงเดิม",
   "settings.plantUmlServer": "เซิร์ฟเวอร์ PlantUML",
   "settings.plantUmlServerPlaceholder": "เว้นว่างเพื่อใช้เซิร์ฟเวอร์สาธารณะ",
-  "settings.plantUmlServerHint": "ใช้สำหรับเรนเดอร์โค้ดบล็อก PlantUML หากเว้นว่างจะใช้เซิร์ฟเวอร์สาธารณะ หรือระบุ URL เซิร์ฟเวอร์ของตัวเองได้ เมื่อออฟไลน์จะแสดงโค้ดต้นฉบับ",
+  "settings.plantUmlServerHint":
+    "ใช้สำหรับเรนเดอร์โค้ดบล็อก PlantUML หากเว้นว่างจะใช้เซิร์ฟเวอร์สาธารณะ หรือระบุ URL เซิร์ฟเวอร์ของตัวเองได้ เมื่อออฟไลน์จะแสดงโค้ดต้นฉบับ",
   "settings.customCss": "สไตล์ที่กำหนดเอง (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "ใช้กับอินเทอร์เฟซตัวแก้ไข; @import จากระยะไกลและ URL รูปภาพจะถูกลบออก",

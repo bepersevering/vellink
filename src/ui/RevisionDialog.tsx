@@ -113,9 +113,7 @@ export function RevisionDialog({
 
         <div className="revision-body">
           <div className="revision-list">
-            {revisions.length === 0 && (
-              <div className="panel-empty">{t("revision.empty")}</div>
-            )}
+            {revisions.length === 0 && <div className="panel-empty">{t("revision.empty")}</div>}
             {groups.map((group) => (
               <div key={group.label} className="revision-group">
                 <div className="revision-group-label">{group.label}</div>
@@ -125,12 +123,17 @@ export function RevisionDialog({
                     <button
                       key={rev.id}
                       className={`revision-item ${rev.id === selectedId ? "on" : ""}`}
-                      onClick={() => { setSelectedId(rev.id); setConfirming(false); }}
+                      onClick={() => {
+                        setSelectedId(rev.id);
+                        setConfirming(false);
+                      }}
                     >
                       <span className="revision-time">{timeLabel(rev.createdAt)}</span>
                       <span className="revision-meta">
                         {rev.manual ? (
-                          <span className="revision-badge">{rev.label || t("revision.manual")}</span>
+                          <span className="revision-badge">
+                            {rev.label || t("revision.manual")}
+                          </span>
                         ) : null}
                         {t("revision.stats", { chars: revStats.chars, lines: revStats.lines })}
                       </span>
@@ -147,7 +150,9 @@ export function RevisionDialog({
                 <div className="revision-preview-head">
                   <span>
                     {t("revision.charsDelta", { delta })}
-                    {stats ? ` · ${t("revision.snapshotStats", { chars: stats.chars, lines: stats.lines })}` : ""}
+                    {stats
+                      ? ` · ${t("revision.snapshotStats", { chars: stats.chars, lines: stats.lines })}`
+                      : ""}
                   </span>
                   <button
                     className="revision-diff-toggle"

@@ -18,18 +18,26 @@ interface AIService {
   config(): (AIConfig & { hasKey: boolean }) | undefined;
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
-  ask(question: string): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
+  ask(
+    question: string,
+  ): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
   askStream(
     question: string,
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
   ): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
-  appendToDocument(result: { answer: string; sources: Array<{ headings: string[]; score: number }> }): void;
+  appendToDocument(result: {
+    answer: string;
+    sources: Array<{ headings: string[]; score: number }>;
+  }): void;
 }
 interface WebDavService {
   configured(): boolean;
   config(): { baseUrl: string; account: string; remotePath?: string } | undefined;
-  configure(config: { baseUrl: string; account: string; remotePath?: string }, secret: string): Promise<void>;
+  configure(
+    config: { baseUrl: string; account: string; remotePath?: string },
+    secret: string,
+  ): Promise<void>;
   sync(): Promise<{ actions: Array<{ type: string; path: string }>; pending: number }>;
 }
 
@@ -65,9 +73,10 @@ export function ServicePanel({ runtime, notify }: Props) {
     const davValue = runtime.contribution<unknown>("providers", "webdav.provider")?.value;
     setAI((aiValue as AIService) ?? null);
     setDav((davValue as WebDavService) ?? null);
-    const aiConfig = typeof (aiValue as AIService | undefined)?.config === "function"
-      ? (aiValue as AIService).config()
-      : undefined;
+    const aiConfig =
+      typeof (aiValue as AIService | undefined)?.config === "function"
+        ? (aiValue as AIService).config()
+        : undefined;
     if (aiConfig) {
       setBaseUrl(aiConfig.baseUrl);
       setModel(aiConfig.model);
@@ -91,7 +100,11 @@ export function ServicePanel({ runtime, notify }: Props) {
       setAiHasKey(true);
       notify(t("service.ai.saved"));
     } catch (error) {
-      notify(t("service.configFailed", { message: error instanceof Error ? error.message : String(error) }));
+      notify(
+        t("service.configFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   };
 
@@ -105,18 +118,27 @@ export function ServicePanel({ runtime, notify }: Props) {
     try {
       const result = await ai.askStream(
         question.trim(),
-        (delta) => setAnswer((prev) => (prev ? { ...prev, text: prev.text + delta } : { text: delta, sources: [] })),
+        (delta) =>
+          setAnswer((prev) =>
+            prev ? { ...prev, text: prev.text + delta } : { text: delta, sources: [] },
+          ),
         controller.signal,
       );
       setAnswer({
         text: result.answer,
-        sources: result.sources.map((s) => `${s.headings.join(" > ") || t("service.ai.body")} · ${s.score.toFixed(2)}`),
+        sources: result.sources.map(
+          (s) => `${s.headings.join(" > ") || t("service.ai.body")} · ${s.score.toFixed(2)}`,
+        ),
       });
     } catch (error) {
       if ((error as Error)?.name === "AbortError") {
         notify(t("service.ai.stopped"));
       } else {
-        notify(t("service.askFailed", { message: error instanceof Error ? error.message : String(error) }));
+        notify(
+          t("service.askFailed", {
+            message: error instanceof Error ? error.message : String(error),
+          }),
+        );
       }
     } finally {
       askAbortRef.current = null;
@@ -137,11 +159,18 @@ export function ServicePanel({ runtime, notify }: Props) {
   const saveDav = async () => {
     if (!dav) return;
     try {
-      await dav.configure({ baseUrl: davUrl, account: davAccount, remotePath: davPath || undefined }, davSecret);
+      await dav.configure(
+        { baseUrl: davUrl, account: davAccount, remotePath: davPath || undefined },
+        davSecret,
+      );
       setDavSecret("");
       notify(t("service.dav.saved"));
     } catch (error) {
-      notify(t("service.configFailed", { message: error instanceof Error ? error.message : String(error) }));
+      notify(
+        t("service.configFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      );
     }
   };
 
@@ -158,7 +187,11 @@ export function ServicePanel({ runtime, notify }: Props) {
         }),
       );
     } catch (error) {
-      notify(t("service.dav.syncFailed", { message: error instanceof Error ? error.message : String(error) }));
+      notify(
+        t("service.dav.syncFailed", {
+          message: error instanceof Error ? error.message : String(error),
+        }),
+      );
     } finally {
       setBusy(false);
     }
@@ -173,10 +206,31 @@ export function ServicePanel({ runtime, notify }: Props) {
         ) : (
           <>
             <div className="service-fields">
-              <input value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} aria-label={t("service.ai.baseUrl")} placeholder={t("service.ai.baseUrlPlaceholder")} />
-              <input value={model} onChange={(e) => setModel(e.target.value)} aria-label={t("service.ai.model")} placeholder={t("service.ai.modelPlaceholder")} />
-              <input value={account} onChange={(e) => setAccount(e.target.value)} aria-label={t("service.ai.account")} placeholder={t("service.ai.accountPlaceholder")} />
-              <input type="password" value={apiKey} onChange={(e) => setApiKey(e.target.value)} aria-label={t("service.ai.key")} placeholder={aiHasKey ? t("service.ai.keySaved") : t("service.ai.key")} />
+              <input
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                aria-label={t("service.ai.baseUrl")}
+                placeholder={t("service.ai.baseUrlPlaceholder")}
+              />
+              <input
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                aria-label={t("service.ai.model")}
+                placeholder={t("service.ai.modelPlaceholder")}
+              />
+              <input
+                value={account}
+                onChange={(e) => setAccount(e.target.value)}
+                aria-label={t("service.ai.account")}
+                placeholder={t("service.ai.accountPlaceholder")}
+              />
+              <input
+                type="password"
+                value={apiKey}
+                onChange={(e) => setApiKey(e.target.value)}
+                aria-label={t("service.ai.key")}
+                placeholder={aiHasKey ? t("service.ai.keySaved") : t("service.ai.key")}
+              />
             </div>
             <button className="service-btn" onClick={saveAI} disabled={busy}>
               {t("service.ai.save")}
@@ -223,16 +277,41 @@ export function ServicePanel({ runtime, notify }: Props) {
         ) : (
           <>
             <div className="service-fields">
-              <input value={davUrl} onChange={(e) => setDavUrl(e.target.value)} aria-label={t("service.dav.url")} placeholder="https://dav.example.com" />
-              <input value={davAccount} onChange={(e) => setDavAccount(e.target.value)} aria-label={t("service.dav.account")} placeholder={t("service.dav.accountPlaceholder")} />
-              <input value={davPath} onChange={(e) => setDavPath(e.target.value)} aria-label={t("service.dav.remotePath")} placeholder={t("service.dav.remotePathPlaceholder")} />
-              <input type="password" value={davSecret} onChange={(e) => setDavSecret(e.target.value)} aria-label={t("service.dav.secret")} placeholder={t("service.dav.secretPlaceholder")} />
+              <input
+                value={davUrl}
+                onChange={(e) => setDavUrl(e.target.value)}
+                aria-label={t("service.dav.url")}
+                placeholder="https://dav.example.com"
+              />
+              <input
+                value={davAccount}
+                onChange={(e) => setDavAccount(e.target.value)}
+                aria-label={t("service.dav.account")}
+                placeholder={t("service.dav.accountPlaceholder")}
+              />
+              <input
+                value={davPath}
+                onChange={(e) => setDavPath(e.target.value)}
+                aria-label={t("service.dav.remotePath")}
+                placeholder={t("service.dav.remotePathPlaceholder")}
+              />
+              <input
+                type="password"
+                value={davSecret}
+                onChange={(e) => setDavSecret(e.target.value)}
+                aria-label={t("service.dav.secret")}
+                placeholder={t("service.dav.secretPlaceholder")}
+              />
             </div>
             <div className="service-actions">
               <button className="service-btn" onClick={saveDav} disabled={busy}>
                 {t("service.dav.save")}
               </button>
-              <button className="service-btn primary" onClick={syncNow} disabled={busy || !dav.configured()}>
+              <button
+                className="service-btn primary"
+                onClick={syncNow}
+                disabled={busy || !dav.configured()}
+              >
                 {busy ? t("service.ai.busy") : t("service.dav.syncNow")}
               </button>
             </div>

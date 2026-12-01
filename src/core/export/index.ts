@@ -22,14 +22,7 @@ import { renderOdt } from "./odt";
 import { renderLatex, renderMediaWiki } from "./text-formats";
 
 export type ExportFormat =
-  | "markdown"
-  | "html"
-  | "pdf"
-  | "docx"
-  | "epub"
-  | "odt"
-  | "latex"
-  | "mediawiki";
+  "markdown" | "html" | "pdf" | "docx" | "epub" | "odt" | "latex" | "mediawiki";
 
 /** A source offset range (UTF-16), consistent with the editor's internal coordinates. */
 export interface ExportRange {
@@ -85,10 +78,7 @@ export interface ExportPayload {
   extension: string;
 }
 
-const FORMAT_META: Record<
-  ExportFormat,
-  { extension: string; mime: string }
-> = {
+const FORMAT_META: Record<ExportFormat, { extension: string; mime: string }> = {
   markdown: { extension: "md", mime: "text/markdown;charset=utf-8" },
   html: { extension: "html", mime: "text/html;charset=utf-8" },
   pdf: { extension: "pdf", mime: "application/pdf" },
@@ -202,7 +192,10 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
     contents = renderMediaWiki(ir);
   } else {
     // PDF: a printed copy has no sidebar, so give it a contents page (with working anchors)
-    contents = renderBody(ir, "", { autoToc: Boolean(request.tocTitle), tocTitle: request.tocTitle });
+    contents = renderBody(ir, "", {
+      autoToc: Boolean(request.tocTitle),
+      tocTitle: request.tocTitle,
+    });
   }
 
   return {

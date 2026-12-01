@@ -21,11 +21,7 @@ function decodeToRawDeflate(encoded: string): Buffer {
     const c3 = ALPHABET.indexOf(encoded[i + 2]);
     const c4 = ALPHABET.indexOf(encoded[i + 3]);
     expect([c1, c2, c3, c4].every((v) => v >= 0)).toBe(true);
-    bytes.push(
-      (c1 << 2) | (c2 >> 4),
-      ((c2 & 0xf) << 4) | (c3 >> 2),
-      ((c3 & 0x3) << 6) | c4,
-    );
+    bytes.push((c1 << 2) | (c2 >> 4), ((c2 & 0xf) << 4) | (c3 >> 2), ((c3 & 0x3) << 6) | c4);
   }
   return Buffer.from(bytes);
 }

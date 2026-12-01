@@ -8,14 +8,12 @@
  * never calls this module, so the original source stays untouched.
  */
 
-import { dataUriOf } from "../asset";
-
 export type DiagramResolver = (lang: string, code: string) => Promise<string | null>;
 
-/** Encode an SVG string as a safe base64 data URI (no raw markup inside an HTML attribute). */
-export function svgDataUri(svg: string): string {
-  return dataUriOf(new TextEncoder().encode(svg), "image/svg+xml");
-}
+// Re-exported for the callers that already import it from here; the implementation lives in
+// asset.ts because the editor's renderers need it too, and a view must not import an export
+// module just to encode an SVG.
+export { svgDataUri } from "../asset";
 
 /**
  * Replace fenced diagram blocks with image syntax.

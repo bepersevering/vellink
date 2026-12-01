@@ -27,8 +27,7 @@ export function createRegistry(): CommandRegistry {
 
   return {
     register(command) {
-      if (commands.has(command.id))
-        throw new Error(`Command already registered: ${command.id}`);
+      if (commands.has(command.id)) throw new Error(`Command already registered: ${command.id}`);
       commands.set(command.id, command);
       return () => commands.delete(command.id);
     },
@@ -48,8 +47,7 @@ export function createRegistry(): CommandRegistry {
       const q = query.toLowerCase().trim();
       if (!q) return this.list();
       return this.list().filter(
-        (c) =>
-          c.title.toLowerCase().includes(q) || c.id.toLowerCase().includes(q),
+        (c) => c.title.toLowerCase().includes(q) || c.id.toLowerCase().includes(q),
       );
     },
     clear() {

@@ -135,9 +135,7 @@ export function SideDrawer({
           <div className="link-section-head">
             {t("graph.backlinks")} <span className="link-count">{backlinks.length}</span>
           </div>
-          {backlinks.length === 0 && (
-            <div className="panel-empty">{t("graph.noBacklinks")}</div>
-          )}
+          {backlinks.length === 0 && <div className="panel-empty">{t("graph.noBacklinks")}</div>}
           {backlinks.map((link, index) => (
             <button
               key={`${link.fromId}-${link.offset}-${index}`}
@@ -155,9 +153,7 @@ export function SideDrawer({
           <div className="link-section-head">
             {t("graph.outgoing")} <span className="link-count">{outgoing.length}</span>
           </div>
-          {outgoing.length === 0 && (
-            <div className="panel-empty">{t("graph.noOutgoing")}</div>
-          )}
+          {outgoing.length === 0 && <div className="panel-empty">{t("graph.noOutgoing")}</div>}
           {outgoing.map((link, index) => (
             <button
               key={`${link.target}-${link.offset}-${index}`}

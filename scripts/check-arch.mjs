@@ -1,0 +1,264 @@
+#!/usr/bin/env node
+/**
+ * Architecture check — the rules that `tsc` cannot see.
+ *
+ * Dependency shape is the one property of a codebase that decays silently: nothing breaks when
+ * `core` starts importing `ui`, it just stops being possible to reason about or test the core
+ * without a DOM. The same is true of cycles: a 146-module graph with 0 cycles is a fact today and
+ * nobody notices the first 3-cycle introduced by a convenient import.
+ *
+ * So these are checked, not hoped for. Every rule below is a statement someone would otherwise
+ * have to keep in their head:
+ *
+ *   no-cycles       an import cycle means two modules are really one, split badly
+ *   layering        core knows nothing about React; ui knows nothing about plugin wiring
+ *   leaf-types      the IR is data only — if it imports the world, everything inherits the world
+ *   parser-first    the parser must not depend on the views it feeds
+ *   no-dead-imports every relative import resolves (a rename that missed a file)
+ *   no-test-leaks   app code never imports a `.test.ts`
+ *   fan-in          no module becomes a second centre of gravity (allowlist for the legit hubs)
+ *
+ * Usage: node scripts/check-arch.mjs [--verbose]
+ */
+
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const SRC = join(ROOT, "src");
+const VERBOSE = process.argv.includes("--verbose");
+
+/* ---------------------------------- discovery ---------------------------------- */
+
+const MODULES = [];
+function walk(dir) {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) walk(full);
+    else if (/\.(ts|tsx)$/.test(entry)) MODULES.push(full);
+  }
+}
+walk(SRC);
+
+const rel = (file) => relative(ROOT, file).replaceAll("\\", "/");
+const isTest = (file) => /\.test\.tsx?$/.test(file);
+
+/** Strip comments so a commented-out import cannot satisfy or violate a rule. */
+function withoutComments(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, (match) => match.replace(/[^\n]/g, " "))
+    .replace(/(^|[^:])\/\/[^\n]*/g, (match, lead) => lead + " ".repeat(match.length - lead.length));
+}
+
+/** Every module specifier in a file: static imports, re-exports and dynamic `import()`. */
+function specifiers(text) {
+  const code = withoutComments(text);
+  const found = [];
+  for (const match of code.matchAll(
+    /(?:from\s+|import\s*\(\s*|export\s+\*\s+from\s+|require\s*\(\s*)["'`]([^"'`]+)["'`]/g,
+  )) {
+    found.push(match[1]);
+  }
+  return found;
+}
+
+function resolveSpecifier(fromFile, spec) {
+  if (!spec.startsWith(".")) return null;
+  const base = resolve(dirname(fromFile), spec);
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.json`,
+    join(base, "index.ts"),
+    join(base, "index.tsx"),
+  ];
+  for (const candidate of candidates) {
+    try {
+      if (statSync(candidate).isFile()) return candidate;
+    } catch {
+      /* try the next shape */
+    }
+  }
+  return null;
+}
+
+/* ------------------------------------ graph ------------------------------------ */
+
+const edges = new Map(); // module -> Set<module>
+const dead = [];
+
+for (const file of MODULES) {
+  const targets = new Set();
+  for (const spec of specifiers(readFileSync(file, "utf8"))) {
+    const target = resolveSpecifier(file, spec);
+    if (!target) {
+      if (spec.startsWith(".")) dead.push(`${rel(file)} → ${spec}`);
+      continue;
+    }
+    targets.add(target);
+  }
+  edges.set(file, targets);
+}
+
+/* ------------------------------------ rules ------------------------------------ */
+
+/**
+ * Layer rules. `from` matches a path prefix; `deny` lists prefixes the module may not reach.
+ *
+ * Written as data because the value is in reading them in one place: the whole architecture fits
+ * in eight lines, which is the point.
+ */
+const LAYERS = [
+  {
+    from: "src/core/",
+    deny: ["src/ui/", "src/plugins/", "src/App.tsx"],
+    why: "core must run without React or the plugin loader",
+  },
+  {
+    from: "src/ui/",
+    deny: ["src/plugins/", "src/App.tsx"],
+    why: "plugin wiring belongs to the composition root",
+  },
+  {
+    from: "src/core/ir/",
+    deny: ["src/ui/", "src/core/view/", "src/core/export/", "src/core/parser/"],
+    why: "the IR is data; nothing it imports should leak back into it",
+  },
+  {
+    from: "src/core/parser/",
+    deny: ["src/core/view/", "src/core/export/", "src/ui/"],
+    why: "the parser is fed by the views, it must not depend on them",
+  },
+  // export may use view's pure renderers (tokenize, diagram export): one highlighter for both
+  // surfaces is the point. The reverse direction would make the editor depend on a format.
+  {
+    from: "src/core/view/",
+    deny: ["src/core/export/", "src/ui/"],
+    why: "the view must not depend on an export format",
+  },
+  {
+    from: "src/i18n/",
+    deny: ["src/core/", "src/ui/", "src/plugins/", "src/App.tsx"],
+    why: "translations are a leaf",
+  },
+];
+
+const FAN_IN_ALLOWED = new Map([
+  // The parser is where `Change` and `parseMarkdown` live: everything that touches a document
+  // ends up here. Legitimate, but the ceiling is the point — 43 modules today, and moving the
+  // `Change` type into core/ir would drop it by a dozen.
+  ["src/core/parser/markdown.ts", 60],
+  ["src/i18n/index.ts", 40],
+  ["src/ui/Icon.tsx", 30],
+  ["src/core/ir/types.ts", 30],
+]);
+const FAN_IN_LIMIT = 20;
+
+function checkLayers() {
+  const violations = [];
+  for (const [file, targets] of edges) {
+    const name = rel(file);
+    // A test exists precisely to assert across layers ("does the export reuse the editor's
+    // highlighter?"). Excluding them keeps the rule about production code, where it has teeth.
+    if (isTest(file)) continue;
+    for (const layer of LAYERS) {
+      if (!name.startsWith(layer.from)) continue;
+      for (const target of targets) {
+        const targetName = rel(target);
+        if (!layer.deny.some((prefix) => targetName.startsWith(prefix))) continue;
+        violations.push(`${name} → ${targetName}\n    ${layer.why}`);
+      }
+    }
+  }
+  return violations;
+}
+
+function checkCycles() {
+  const state = new Map();
+  const stack = [];
+  const found = [];
+  const visit = (node) => {
+    const current = state.get(node);
+    if (current === "done") return;
+    if (current === "open") {
+      const at = stack.indexOf(node);
+      found.push([...stack.slice(at), node].map(rel).join("\n    → "));
+      return;
+    }
+    state.set(node, "open");
+    stack.push(node);
+    for (const next of edges.get(node) ?? []) visit(next);
+    stack.pop();
+    state.set(node, "done");
+  };
+  for (const file of MODULES) visit(file);
+  return found;
+}
+
+function checkDeadImports() {
+  return dead;
+}
+
+function checkTestLeaks() {
+  const leaks = [];
+  for (const [file, targets] of edges) {
+    if (isTest(file)) continue;
+    for (const target of targets) {
+      if (isTest(target)) leaks.push(`${rel(file)} → ${rel(target)}`);
+    }
+  }
+  return leaks;
+}
+
+function checkFanIn() {
+  const counts = new Map();
+  for (const [, targets] of edges) {
+    for (const target of targets) counts.set(target, (counts.get(target) ?? 0) + 1);
+  }
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const violations = [];
+  for (const [file, count] of ranked) {
+    const name = rel(file);
+    const allowed = FAN_IN_ALLOWED.get(name) ?? FAN_IN_LIMIT;
+    if (count > allowed)
+      violations.push(`${name} is imported by ${count} modules (limit ${allowed})`);
+  }
+  return { violations, ranked };
+}
+
+/* ------------------------------------ report ------------------------------------ */
+
+const checks = [
+  ["no-cycles", checkCycles()],
+  ["layering", checkLayers()],
+  ["no-dead-imports", checkDeadImports()],
+  ["no-test-leaks", checkTestLeaks()],
+  ["fan-in", checkFanIn().violations],
+];
+
+const edgeCount = [...edges.values()].reduce((sum, set) => sum + set.size, 0);
+console.log(`arch: ${MODULES.length} modules, ${edgeCount} edges`);
+
+let failed = 0;
+for (const [name, violations] of checks) {
+  const ok = violations.length === 0;
+  if (!ok) failed += 1;
+  console.log(
+    `  ${ok ? "ok  " : "FAIL"}  ${name.padEnd(18)} ${ok ? "" : `${violations.length} violation(s)`}`,
+  );
+  if (!ok) for (const violation of violations.slice(0, 20)) console.log(`      ${violation}`);
+}
+
+if (VERBOSE) {
+  const { ranked } = checkFanIn();
+  console.log("\nfan-in:");
+  for (const [file, count] of ranked.slice(0, 10))
+    console.log(`  ${String(count).padStart(3)}  ${rel(file)}`);
+}
+
+if (failed) {
+  console.log(`\narch: ${failed} check(s) failed`);
+  process.exit(1);
+}
+console.log("\narch: clean");

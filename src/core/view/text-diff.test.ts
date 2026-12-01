@@ -49,7 +49,9 @@ describe("diffSource", () => {
       expect(change.fromB).toBeLessThanOrEqual(change.toB);
       // Applying the change must reproduce the new text exactly
       const applied =
-        before.slice(0, change.fromA) + after.slice(change.fromB, change.toB) + before.slice(change.toA);
+        before.slice(0, change.fromA) +
+        after.slice(change.fromB, change.toB) +
+        before.slice(change.toA);
       expect(applied).toBe(after);
     }
   });

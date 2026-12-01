@@ -7,7 +7,11 @@
  */
 
 import { validateManifest } from "../core/plugin/manifest";
-import { PluginRuntime, type PluginModule, type PluginRuntimeOptions } from "../core/plugin/runtime";
+import {
+  PluginRuntime,
+  type PluginModule,
+  type PluginRuntimeOptions,
+} from "../core/plugin/runtime";
 
 type ManifestModule = { default?: unknown };
 type EntryModule = { default?: PluginModule } & PluginModule;

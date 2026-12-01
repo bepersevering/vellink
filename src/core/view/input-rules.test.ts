@@ -239,9 +239,7 @@ describe("enter shortcuts", () => {
 
 describe("guards", () => {
   it("never rewrites text inside a code block", () => {
-    const doc = S.nodes.doc.create(null, [
-      S.nodes.codeBlock.create({ lang: "md" }, [S.text("x")]),
-    ]);
+    const doc = S.nodes.doc.create(null, [S.nodes.codeBlock.create({ lang: "md" }, [S.text("x")])]);
     const ed = editorFor(doc, 2).type("## ");
     expect(ed.state.doc.firstChild!.type).toBe(S.nodes.codeBlock);
     expect(ed.state.doc.firstChild!.textContent).toBe("x## ");
@@ -306,7 +304,9 @@ describe("backspace", () => {
 
 describe("undo", () => {
   it("Backspace right after an input rule restores the raw marker text", () => {
-    const ed = blankEditor().type("## ").run((state, dispatch) => undoInputRule(state, dispatch));
+    const ed = blankEditor()
+      .type("## ")
+      .run((state, dispatch) => undoInputRule(state, dispatch));
     const node = ed.state.doc.firstChild!;
     expect(node.type).toBe(S.nodes.paragraph);
     expect(node.textContent).toBe("## ");

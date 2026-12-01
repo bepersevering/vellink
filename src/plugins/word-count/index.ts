@@ -1,4 +1,5 @@
 /** 示例插件：M3 验收锚点——20 行级实现，命令可读文档、写私有存储、订阅事件。 */
+import { log } from "../../core/log";
 import type { PluginContext, PluginModule } from "../../core/plugin/runtime";
 
 function report(ctx: PluginContext): boolean {
@@ -16,7 +17,7 @@ const plugin: PluginModule = {
     ctx.events.on("document:changed", (event) => ctx.log(`文档更新至 v${event.version}`));
   },
   deactivate() {
-    console.info("[plugin:word-count] 已停用");
+    log.info("plugin:word-count", "disabled");
   },
   commands: { report },
 };

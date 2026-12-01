@@ -58,7 +58,10 @@ describe("MediaWiki 导出", () => {
 
 describe("格式注册", () => {
   it("导出面板拿得到扩展名与 MIME", async () => {
-    for (const [format, ext] of [["latex", "tex"], ["mediawiki", "wiki"]] as const) {
+    for (const [format, ext] of [
+      ["latex", "tex"],
+      ["mediawiki", "wiki"],
+    ] as const) {
       const payload = await buildExport({ format, title: "标题", source: SOURCE });
       expect(payload.extension).toBe(ext);
       expect(payload.fileName.endsWith(`.${ext}`)).toBe(true);

@@ -56,7 +56,12 @@ function buildTable(rows: PMNode[][], align: TableAlign[]): PMNode {
 }
 
 /** Position just inside the (row, column) cell of the table starting at `tablePos`. */
-export function cellContentPos(doc: PMNode, tablePos: number, rowIndex: number, colIndex: number): number {
+export function cellContentPos(
+  doc: PMNode,
+  tablePos: number,
+  rowIndex: number,
+  colIndex: number,
+): number {
   const table = doc.nodeAt(tablePos);
   if (!table) return tablePos + 1;
   const row = Math.max(0, Math.min(rowIndex, table.childCount - 1));
@@ -86,11 +91,19 @@ export function tableCommand(action: TableAction): Command {
 
     switch (action) {
       case "row-before":
-        rows.splice(rowIndex, 0, Array.from({ length: rows[0].length }, () => emptyCell()));
+        rows.splice(
+          rowIndex,
+          0,
+          Array.from({ length: rows[0].length }, () => emptyCell()),
+        );
         caretRow = rowIndex;
         break;
       case "row-after":
-        rows.splice(rowIndex + 1, 0, Array.from({ length: rows[0].length }, () => emptyCell()));
+        rows.splice(
+          rowIndex + 1,
+          0,
+          Array.from({ length: rows[0].length }, () => emptyCell()),
+        );
         caretRow = rowIndex + 1;
         break;
       case "row-delete":
@@ -118,7 +131,13 @@ export function tableCommand(action: TableAction): Command {
       case "align-right":
       case "align-none": {
         const value: TableAlign =
-          action === "align-left" ? "left" : action === "align-center" ? "center" : action === "align-right" ? "right" : null;
+          action === "align-left"
+            ? "left"
+            : action === "align-center"
+              ? "center"
+              : action === "align-right"
+                ? "right"
+                : null;
         align[colIndex] = value;
         break;
       }

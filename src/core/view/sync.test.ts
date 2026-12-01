@@ -56,9 +56,7 @@ describe("ViewBridge · dual-view sync", () => {
     const state = stateOf(bridge);
     const target = DOC.indexOf("List item");
     const next = state.apply(
-      state.tr.setSelection(
-        TextSelection.create(state.doc, bridge.sourceToPM(target)),
-      ),
+      state.tr.setSelection(TextSelection.create(state.doc, bridge.sourceToPM(target))),
     );
 
     const snap = bridge.fromPM(next, false);

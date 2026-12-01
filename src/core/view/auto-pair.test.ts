@@ -46,12 +46,18 @@ describe("WYSIWYG 自动配对", () => {
 
   it("mark 类型映射正确", () => {
     const plugin = createAutoPairPlugin();
-    for (const [text, mark] of [["*", "strong"], ["_", "em"], ["`", "code"]] as const) {
+    for (const [text, mark] of [
+      ["*", "strong"],
+      ["_", "em"],
+      ["`", "code"],
+    ] as const) {
       const state = withSel("abc", 1, 4);
       let applied: unknown = null;
       const view = {
         state,
-        dispatch: (tr: never) => { applied = tr; },
+        dispatch: (tr: never) => {
+          applied = tr;
+        },
       };
       const call = plugin.props.handleTextInput as (...a: unknown[]) => boolean;
       expect(call(view, 1, 4, text, undefined, view.dispatch)).toBe(true);

@@ -4,8 +4,7 @@ import { t } from "../i18n";
 import type { CommandItem } from "./data";
 
 /** 解析 i18n key；不是 key（如插件命令的真实标题）原样返回。 */
-const tr = (value: string) =>
-  value.includes(".") && !value.includes(" ") ? t(value) : value;
+const tr = (value: string) => (value.includes(".") && !value.includes(" ") ? t(value) : value);
 
 interface Props {
   open: boolean;
@@ -37,9 +36,7 @@ export function CommandPalette({ open, commands, onClose, onRun, searchNotes }: 
     const q = query.trim().toLowerCase();
     const matched = q
       ? commands.filter(
-          (c) =>
-            tr(c.label).toLowerCase().includes(q) ||
-            tr(c.group).toLowerCase().includes(q),
+          (c) => tr(c.label).toLowerCase().includes(q) || tr(c.group).toLowerCase().includes(q),
         )
       : commands;
     // 笔记命中在前：搜索时通常先想找内容，再找命令
@@ -98,9 +95,7 @@ export function CommandPalette({ open, commands, onClose, onRun, searchNotes }: 
           <span className="kbd">esc</span>
         </div>
         <div className="palette-list">
-          {filtered.length === 0 && (
-            <div className="palette-group">{t("palette.noMatch")}</div>
-          )}
+          {filtered.length === 0 && <div className="palette-group">{t("palette.noMatch")}</div>}
           {filtered.map((c, i) => {
             const group = tr(c.group);
             const showGroup = group !== lastGroup;
@@ -115,7 +110,9 @@ export function CommandPalette({ open, commands, onClose, onRun, searchNotes }: 
                 >
                   <Icon name={c.icon as IconName} />
                   {tr(c.label)}
-                  {c.hint && <span className="right">{c.hint.includes(".") ? tr(c.hint) : c.hint}</span>}
+                  {c.hint && (
+                    <span className="right">{c.hint.includes(".") ? tr(c.hint) : c.hint}</span>
+                  )}
                 </div>
               </div>
             );

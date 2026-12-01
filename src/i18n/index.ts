@@ -21,19 +21,7 @@ import { ms } from "./ms";
 import { fil } from "./fil";
 
 export type Locale =
-  | "en"
-  | "zh-CN"
-  | "ja"
-  | "ko"
-  | "fr"
-  | "es"
-  | "de"
-  | "it"
-  | "th"
-  | "vi"
-  | "id"
-  | "ms"
-  | "fil";
+  "en" | "zh-CN" | "ja" | "ko" | "fr" | "es" | "de" | "it" | "th" | "vi" | "id" | "ms" | "fil";
 
 const PACKS: Record<Locale, Record<string, string>> = {
   en,
@@ -137,14 +125,11 @@ function detectLocale(): Locale {
   const saved = storage.get();
   if (isLocale(saved)) return saved;
   return (
-    matchBrowserLocale(
-      typeof navigator !== "undefined" ? navigator.language : undefined,
-    ) ?? "en"
+    matchBrowserLocale(typeof navigator !== "undefined" ? navigator.language : undefined) ?? "en"
   );
 }
 
-let current: Locale =
-  typeof navigator !== "undefined" ? detectLocale() : "en";
+let current: Locale = typeof navigator !== "undefined" ? detectLocale() : "en";
 
 const listeners = new Set<() => void>();
 

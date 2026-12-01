@@ -32,7 +32,9 @@ let rendering = false;
 export function findBlockRenderer(lang: string | null | undefined): BlockRenderer | null {
   if (!lang) return null;
   const wanted = lang.toLowerCase();
-  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>("blockRenderers")) {
+  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>(
+    "blockRenderers",
+  )) {
     const value = entry.value as Partial<BlockRenderer> & RendererDescriptor;
     const candidate = value.lang ?? value.type;
     if (candidate?.toLowerCase() !== wanted || typeof value.render !== "function") continue;
@@ -44,7 +46,9 @@ export function findBlockRenderer(lang: string | null | undefined): BlockRendere
 /** All active renderers (used by the editor to fill every placeholder after a settings change). */
 export function listBlockRenderers(): BlockRenderer[] {
   const out: BlockRenderer[] = [];
-  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>("blockRenderers")) {
+  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>(
+    "blockRenderers",
+  )) {
     const value = entry.value as Partial<BlockRenderer>;
     if (typeof value.render === "function") out.push(value as BlockRenderer);
   }
@@ -59,10 +63,7 @@ export function renderBlockExport(lang: string | null | undefined, code: string)
 }
 
 /** Resolve a diagram data URI for export; any renderer failure falls back to source. */
-export async function resolveDiagramDataUri(
-  lang: string,
-  code: string,
-): Promise<string | null> {
+export async function resolveDiagramDataUri(lang: string, code: string): Promise<string | null> {
   const renderer = findBlockRenderer(lang);
   if (!renderer?.exportDataUri) return null;
   try {

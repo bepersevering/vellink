@@ -95,7 +95,9 @@ describe("parsing a theme pack", () => {
 
   it("sanitises the extra CSS instead of trusting it", () => {
     const result = parseThemePack(
-      manifest({ css: "@import url(https://evil.test/t.css); .doc-body { background: url(//evil.test/a.png) }" }),
+      manifest({
+        css: "@import url(https://evil.test/t.css); .doc-body { background: url(//evil.test/a.png) }",
+      }),
     );
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -130,9 +132,10 @@ describe("parsing a theme pack", () => {
       error: "name",
     });
     // Known nothing: no usable variables, no CSS
-    expect(
-      parseThemePack(JSON.stringify({ name: "Empty", vars: { "--nope": "1" } })),
-    ).toEqual({ ok: false, error: "empty" });
+    expect(parseThemePack(JSON.stringify({ name: "Empty", vars: { "--nope": "1" } }))).toEqual({
+      ok: false,
+      error: "empty",
+    });
     expect(parseThemePack("{}")).toEqual({ ok: false, error: "name" });
   });
 
@@ -207,7 +210,10 @@ describe("applying a theme pack", () => {
   });
 
   it("puts the theme before the user's own CSS so overrides win", () => {
-    const composed = composeStyles('html[data-t="light"] { --bg: #fff; }', ".doc-body { --bg: #eee; }");
+    const composed = composeStyles(
+      'html[data-t="light"] { --bg: #fff; }',
+      ".doc-body { --bg: #eee; }",
+    );
     expect(composed.indexOf("--bg: #fff")).toBeLessThan(composed.indexOf("--bg: #eee"));
     expect(composeStyles("", ".doc-body { }")).toBe(".doc-body { }");
   });

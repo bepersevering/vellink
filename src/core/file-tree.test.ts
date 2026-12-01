@@ -23,20 +23,29 @@ describe("relDirOf", () => {
 describe("buildFileTree", () => {
   it("nests docs under their folders and sorts folders before docs", () => {
     const tree = buildFileTree(
-      [doc(`${ROOT}/zebra.md`), doc(`${ROOT}/work/plan.md`), doc(`${ROOT}/alpha.md`), doc(`${ROOT}/work/notes.md`)],
+      [
+        doc(`${ROOT}/zebra.md`),
+        doc(`${ROOT}/work/plan.md`),
+        doc(`${ROOT}/alpha.md`),
+        doc(`${ROOT}/work/notes.md`),
+      ],
       ROOT,
     );
     expect(tree.map((n) => n.type)).toEqual(["folder", "doc", "doc"]);
     const folder = tree[0];
     expect(folder.type === "folder" && folder.name).toBe("work");
-    expect(folder.type === "folder" && folder.children.map((c) => c.name).join(",")).toBe("notes.md,plan.md");
+    expect(folder.type === "folder" && folder.children.map((c) => c.name).join(",")).toBe(
+      "notes.md,plan.md",
+    );
     expect(tree[1].type === "doc" && tree[1].name).toBe("alpha.md");
   });
 
   it("sorts naturally within folders (notes2 before notes10)", () => {
     const tree = buildFileTree([doc(`${ROOT}/s/notes10.md`), doc(`${ROOT}/s/notes2.md`)], ROOT);
     const folder = tree[0];
-    expect(folder.type === "folder" && folder.children.map((c) => c.name).join(",")).toBe("notes2.md,notes10.md");
+    expect(folder.type === "folder" && folder.children.map((c) => c.name).join(",")).toBe(
+      "notes2.md,notes10.md",
+    );
   });
 
   it("sorts sibling folders alphabetically and keeps doc nodes at the right depth", () => {

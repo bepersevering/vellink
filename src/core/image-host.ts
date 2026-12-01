@@ -82,7 +82,11 @@ export interface ImageHostProvider {
     credential: { username: string; secret: string },
   ): Promise<UploadRequest>;
   /** Turn a successful response into the public URL. */
-  resolveUrl(response: UploadResponse, request: UploadRequest, config: ImageHostSettings): Promise<string>;
+  resolveUrl(
+    response: UploadResponse,
+    request: UploadRequest,
+    config: ImageHostSettings,
+  ): Promise<string>;
 }
 
 /** Replace `{host}` / `{bucket}` / `{name}` in a URL template. */
@@ -190,7 +194,11 @@ export function createS3Provider(signer: Signer): ImageHostProvider {
       if (!response.ok) throw new Error(`Image host returned ${response.status}`);
       const name = objectNameOf(request);
       return config.urlTemplate
-        ? fillUrlTemplate(config.urlTemplate, { host: config.endpoint, bucket: config.bucket, name })
+        ? fillUrlTemplate(config.urlTemplate, {
+            host: config.endpoint,
+            bucket: config.bucket,
+            name,
+          })
         : deriveUrl(config, name);
     },
   };

@@ -83,9 +83,11 @@ describe("writtenInLastDays / pruneLog / normalizeLog", () => {
     expect(pruned).toEqual({ "2026-11-29": 100 });
   });
   it("normalizeLog drops malformed keys and values", () => {
-    expect(normalizeLog({ "bad": 1, "2026-13-40": 5, "2026-11-30": -3, "2026-11-29": 12.7 })).toEqual({
-      "2026-11-29": 13,
-    });
+    expect(normalizeLog({ bad: 1, "2026-13-40": 5, "2026-11-30": -3, "2026-11-29": 12.7 })).toEqual(
+      {
+        "2026-11-29": 13,
+      },
+    );
     expect(normalizeLog("junk")).toEqual({});
   });
 });

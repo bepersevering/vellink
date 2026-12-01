@@ -9,7 +9,6 @@ export const CONTRIBUTION_KINDS = [
   "providers",
 ] as const;
 
-
 export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];
 
 export interface Contribution<T = unknown> {
@@ -22,12 +21,7 @@ export interface Contribution<T = unknown> {
 export class ContributionRegistry {
   private buckets = new Map<ContributionKind, Map<string, Contribution>>();
 
-  register<T>(
-    pluginId: string,
-    kind: ContributionKind,
-    id: string,
-    value: T,
-  ): () => void {
+  register<T>(pluginId: string, kind: ContributionKind, id: string, value: T): () => void {
     let bucket = this.buckets.get(kind);
     if (!bucket) {
       bucket = new Map();

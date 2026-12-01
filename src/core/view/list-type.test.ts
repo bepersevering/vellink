@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { EditorState, TextSelection } from "prosemirror-state";
 import { parseMarkdown } from "../parser/markdown";
 import { buildPMView } from "./mapping";
-import { convertList, convertListCommand, enclosingList, exitEmptyListItem, listKind } from "./list-type";
+import {
+  convertList,
+  convertListCommand,
+  enclosingList,
+  exitEmptyListItem,
+  listKind,
+} from "./list-type";
 import { vellinkSchema as S } from "./schema";
 
 function listDoc(source: string) {
@@ -62,7 +68,9 @@ describe("列表类型转换", () => {
     const doc = listDoc("- 甲\n- 乙\n");
     const state = withCaret(doc, 3);
     let result: unknown = null;
-    const ok = convertListCommand("ordered")(state, (tr) => { result = tr; });
+    const ok = convertListCommand("ordered")(state, (tr) => {
+      result = tr;
+    });
     expect(ok).toBe(true);
     expect(result).not.toBeNull();
 
@@ -71,17 +79,16 @@ describe("列表类型转换", () => {
   });
 });
 
-
 describe("空列表项回车退出", () => {
   it("空列表项消费回车并 lift 出列表", () => {
     const doc = S.node("doc", null, [
-      S.node("bulletList", null, [
-        S.node("listItem", null, [S.node("paragraph")]),
-      ]),
+      S.node("bulletList", null, [S.node("listItem", null, [S.node("paragraph")])]),
     ]);
     const state = EditorState.create({ doc, selection: TextSelection.create(doc, 2) });
     let tr: unknown = null;
-    const ok = exitEmptyListItem()(state, (next) => { tr = next; });
+    const ok = exitEmptyListItem()(state, (next) => {
+      tr = next;
+    });
     expect(ok).toBe(true);
     expect(tr).not.toBeNull();
   });

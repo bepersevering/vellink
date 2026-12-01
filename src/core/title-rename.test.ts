@@ -111,11 +111,7 @@ describe("TitleRenamer", () => {
 
     expect(renamed).toEqual([[OLD, `${ROOT}/New.md`]]);
     // Write the body to the old path first, then queue the new id after renaming (the fake doesn't write back savedSource)
-    expect(autosave.calls).toEqual([
-      `schedule:${OLD}`,
-      `flush:${OLD}`,
-      `schedule:${ROOT}/New.md`,
-    ]);
+    expect(autosave.calls).toEqual([`schedule:${OLD}`, `flush:${OLD}`, `schedule:${ROOT}/New.md`]);
     expect(workspace.summaries()[0].id).toBe(`${ROOT}/New.md`);
     expect(workspace.summaries()[0].uid).toBe(uid);
     // Undo history follows along: renaming isn't the same as switching documents
@@ -167,10 +163,7 @@ describe("TitleRenamer", () => {
 
     observeActive(renamer, workspace);
     // Another editor changed the H1: the file belongs to that tool now, don't touch its name
-    workspace.syncExternal(
-      [{ id: OLD, source: "# External\n\nBody", updatedAt: 4000 }],
-      [OLD],
-    );
+    workspace.syncExternal([{ id: OLD, source: "# External\n\nBody", updatedAt: 4000 }], [OLD]);
     observeActive(renamer, workspace);
     await vi.advanceTimersByTimeAsync(1000);
 

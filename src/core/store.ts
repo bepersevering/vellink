@@ -1,10 +1,6 @@
 import { emptyDocument, type DocumentIR } from "./ir/types";
 import { commit, undo as undoTransaction } from "./transaction/engine";
-import type {
-  ApplyOptions,
-  Op,
-  Transaction,
-} from "./transaction/types";
+import type { ApplyOptions, Op, Transaction } from "./transaction/types";
 import { bus, type EventBus } from "./event/bus";
 import { commands, type CommandRegistry } from "./command/registry";
 
@@ -107,8 +103,7 @@ export class DocumentStore {
       options.mergeKey !== undefined &&
       last !== undefined &&
       last.mergeKey === options.mergeKey &&
-      result.transaction.timestamp - last.timestamp <=
-        (options.mergeWindowMs ?? 500) &&
+      result.transaction.timestamp - last.timestamp <= (options.mergeWindowMs ?? 500) &&
       last.ops.length === 1 &&
       ops.length === 1 &&
       last.ops[0].type === "replaceDocument" &&

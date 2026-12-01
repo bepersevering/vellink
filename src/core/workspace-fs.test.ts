@@ -102,10 +102,7 @@ describe("File backend", () => {
 
     const docs = (await backend.load())!;
 
-    expect(docs.map((doc) => doc.id)).toEqual([
-      `${ROOT}/notes/b.md`,
-      `${ROOT}/a.md`,
-    ]);
+    expect(docs.map((doc) => doc.id)).toEqual([`${ROOT}/notes/b.md`, `${ROOT}/a.md`]);
     expect(docs[0].title).toBe("Beta");
     expect(docs[0].savedSource).toBe(docs[0].source);
     expect(docs[0].updatedAt).toBe(300);
@@ -150,10 +147,7 @@ describe("File backend", () => {
     ]);
 
     expect(first).not.toBe(second);
-    expect([first, second]).toEqual([
-      `${ROOT}/Untitled.md`,
-      `${ROOT}/Untitled-2.md`,
-    ]);
+    expect([first, second]).toEqual([`${ROOT}/Untitled.md`, `${ROOT}/Untitled-2.md`]);
   });
 
   it("save writes back to the same file, remove moves to trash instead of deleting", async () => {
@@ -165,9 +159,7 @@ describe("File backend", () => {
     expect(disk.store.get(`${ROOT}/a.md`)?.content).toBe("# A\n\nEdited");
 
     await backend.remove(doc.id);
-    expect(disk.trashed).toEqual([
-      { path: `${ROOT}/a.md`, dir: `${ROOT}/.vellink-trash` },
-    ]);
+    expect(disk.trashed).toEqual([{ path: `${ROOT}/a.md`, dir: `${ROOT}/.vellink-trash` }]);
     expect(backend.trashDir).toBe(`${ROOT}/.vellink-trash`);
   });
 
@@ -181,9 +173,7 @@ describe("File backend", () => {
 
     await backend.trashFolder(`${ROOT}/notes`);
 
-    expect(disk.trashedFolders).toEqual([
-      { path: `${ROOT}/notes`, dir: `${ROOT}/.vellink-trash` },
-    ]);
+    expect(disk.trashedFolders).toEqual([{ path: `${ROOT}/notes`, dir: `${ROOT}/.vellink-trash` }]);
     // Files under the trashed folder are gone; siblings stay untouched
     expect(disk.store.has(`${ROOT}/notes/a.md`)).toBe(false);
     expect(disk.store.has(`${ROOT}/notes/deep/b.md`)).toBe(false);
@@ -208,9 +198,7 @@ describe("File backend", () => {
     const backend = createFileWorkspaceBackend(ROOT, disk.deps);
 
     // Title is still A: the filename already matches, no rename needed
-    expect(await backend.pathForTitle("A", `${ROOT}/notes/a.md`)).toBe(
-      `${ROOT}/notes/a.md`,
-    );
+    expect(await backend.pathForTitle("A", `${ROOT}/notes/a.md`)).toBe(`${ROOT}/notes/a.md`);
     // Switch to "NewTitle": already taken in this directory, so append a number
     expect(await backend.pathForTitle("NewTitle", `${ROOT}/notes/a.md`)).toBe(
       `${ROOT}/notes/NewTitle-2.md`,
@@ -249,7 +237,10 @@ describe("createSingleFileBackend", () => {
     const disk = fakeDisk();
     await disk.deps.write(`${ROOT}/keep.md`, "# Keep");
     await disk.deps.write(`${ROOT}/hidden.md`, "# Hidden");
-    const backend = createSingleFileBackend(createFileWorkspaceBackend(ROOT, disk.deps), `${ROOT}/keep.md`);
+    const backend = createSingleFileBackend(
+      createFileWorkspaceBackend(ROOT, disk.deps),
+      `${ROOT}/keep.md`,
+    );
 
     const docs = await backend.load();
     expect(docs?.length).toBe(1);
@@ -258,7 +249,14 @@ describe("createSingleFileBackend", () => {
     expect((await backend.listMeta()).map((e) => e.path)).toEqual([`${ROOT}/keep.md`]);
 
     // Writes and renames go straight through by id.
-    await backend.save({ id: `${ROOT}/keep.md`, title: "Keep", source: "# Edited", savedSource: "", createdAt: 1, updatedAt: 1 });
+    await backend.save({
+      id: `${ROOT}/keep.md`,
+      title: "Keep",
+      source: "# Edited",
+      savedSource: "",
+      createdAt: 1,
+      updatedAt: 1,
+    });
     expect(disk.store.get(`${ROOT}/keep.md`)?.content).toBe("# Edited");
     await backend.rename(`${ROOT}/keep.md`, `${ROOT}/renamed.md`);
     expect(disk.store.has(`${ROOT}/hidden.md`)).toBe(true);
@@ -267,7 +265,10 @@ describe("createSingleFileBackend", () => {
   it("returns null when the picked file disappears (deleted externally)", async () => {
     const disk = fakeDisk();
     await disk.deps.write(`${ROOT}/gone.md`, "# Gone");
-    const backend = createSingleFileBackend(createFileWorkspaceBackend(ROOT, disk.deps), `${ROOT}/gone.md`);
+    const backend = createSingleFileBackend(
+      createFileWorkspaceBackend(ROOT, disk.deps),
+      `${ROOT}/gone.md`,
+    );
     expect(await backend.load()).not.toBeNull();
     await disk.deps.trash(`${ROOT}/gone.md`, `${ROOT}/.vellink-trash`);
     expect(await backend.load()).toBeNull();

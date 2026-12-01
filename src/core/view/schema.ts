@@ -12,16 +12,35 @@ import { headingAnchor } from "../ext-syntax";
 export const vellinkSchema = new Schema({
   nodes: {
     doc: { content: "block+" },
-    paragraph: { content: "inline*", group: "block", parseDOM: [{ tag: "p" }], toDOM: () => ["p", 0] },
+    paragraph: {
+      content: "inline*",
+      group: "block",
+      parseDOM: [{ tag: "p" }],
+      toDOM: () => ["p", 0],
+    },
     heading: {
       content: "inline*",
       group: "block",
       attrs: { level: { default: 1 } },
-      parseDOM: [{ tag: "h1", attrs: { level: 1 } }, { tag: "h2", attrs: { level: 2 } }, { tag: "h3", attrs: { level: 3 } }],
+      parseDOM: [
+        { tag: "h1", attrs: { level: 1 } },
+        { tag: "h2", attrs: { level: 2 } },
+        { tag: "h3", attrs: { level: 3 } },
+      ],
       toDOM: (node) => [`h${node.attrs.level}`, { id: headingAnchor(node.textContent) }, 0],
     },
-    blockquote: { content: "block+", group: "block", parseDOM: [{ tag: "blockquote" }], toDOM: () => ["blockquote", 0] },
-    bulletList: { content: "listItem+", group: "block", parseDOM: [{ tag: "ul" }], toDOM: () => ["ul", 0] },
+    blockquote: {
+      content: "block+",
+      group: "block",
+      parseDOM: [{ tag: "blockquote" }],
+      toDOM: () => ["blockquote", 0],
+    },
+    bulletList: {
+      content: "listItem+",
+      group: "block",
+      parseDOM: [{ tag: "ul" }],
+      toDOM: () => ["ul", 0],
+    },
     orderedList: {
       content: "listItem+",
       group: "block",
@@ -35,7 +54,8 @@ export const vellinkSchema = new Schema({
       attrs: { checked: { default: null } },
       parseDOM: [{ tag: "li" }],
       toDOM: (node) => {
-        const attrs = node.attrs.checked === null ? {} : { "data-checked": String(node.attrs.checked) };
+        const attrs =
+          node.attrs.checked === null ? {} : { "data-checked": String(node.attrs.checked) };
         return ["li", attrs, 0];
       },
     },
@@ -45,7 +65,11 @@ export const vellinkSchema = new Schema({
       attrs: { lang: { default: null } },
       marks: "",
       parseDOM: [{ tag: "pre" }],
-      toDOM: (node) => ["pre", node.attrs.lang ? { "data-lang": node.attrs.lang } : {}, ["code", 0]],
+      toDOM: (node) => [
+        "pre",
+        node.attrs.lang ? { "data-lang": node.attrs.lang } : {},
+        ["code", 0],
+      ],
     },
     // Generic extension block: the fence language decides which plugin renderer fills it.
     // The core owns the atom; plugins only supply rendering behaviour.
@@ -82,8 +106,18 @@ export const vellinkSchema = new Schema({
       parseDOM: [{ tag: "table" }],
       toDOM: () => ["table", ["tbody", 0]],
     },
-    tableRow: { content: "tableCell+", group: "tableRow", parseDOM: [{ tag: "tr" }], toDOM: () => ["tr", 0] },
-    tableCell: { content: "inline*", group: "tableCell", parseDOM: [{ tag: "td" }], toDOM: () => ["td", 0] },
+    tableRow: {
+      content: "tableCell+",
+      group: "tableRow",
+      parseDOM: [{ tag: "tr" }],
+      toDOM: () => ["tr", 0],
+    },
+    tableCell: {
+      content: "inline*",
+      group: "tableCell",
+      parseDOM: [{ tag: "td" }],
+      toDOM: () => ["td", 0],
+    },
     text: { group: "inline" },
     hardBreak: { group: "inline", inline: true, parseDOM: [{ tag: "br" }], toDOM: () => ["br"] },
     // 图片是 atom：光标不进内部，反向序列化时从 attrs 还原 markdown，
@@ -147,7 +181,9 @@ export const vellinkSchema = new Schema({
       parseDOM: [
         {
           tag: "div[data-math-block]",
-          getAttrs: (dom) => ({ value: (dom as HTMLElement).getAttribute("data-math-block") ?? "" }),
+          getAttrs: (dom) => ({
+            value: (dom as HTMLElement).getAttribute("data-math-block") ?? "",
+          }),
         },
       ],
       toDOM: (node) => [
@@ -163,7 +199,9 @@ export const vellinkSchema = new Schema({
       parseDOM: [
         {
           tag: "div[data-frontmatter]",
-          getAttrs: (dom) => ({ value: (dom as HTMLElement).getAttribute("data-frontmatter") ?? "" }),
+          getAttrs: (dom) => ({
+            value: (dom as HTMLElement).getAttribute("data-frontmatter") ?? "",
+          }),
         },
       ],
       toDOM: (node) => [
@@ -226,8 +264,17 @@ export const vellinkSchema = new Schema({
     link: {
       attrs: { href: {}, title: { default: null } },
       inclusive: false,
-      parseDOM: [{ tag: "a", getAttrs: (dom) => ({ href: (dom as HTMLElement).getAttribute("href") ?? "" }) }],
-      toDOM: (mark) => ["a", { href: mark.attrs.href, ...(mark.attrs.title ? { title: mark.attrs.title } : {}) }, 0],
+      parseDOM: [
+        {
+          tag: "a",
+          getAttrs: (dom) => ({ href: (dom as HTMLElement).getAttribute("href") ?? "" }),
+        },
+      ],
+      toDOM: (mark) => [
+        "a",
+        { href: mark.attrs.href, ...(mark.attrs.title ? { title: mark.attrs.title } : {}) },
+        0,
+      ],
     },
     wikiLink: {
       attrs: { target: {} },

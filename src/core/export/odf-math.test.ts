@@ -122,7 +122,8 @@ describe("ODT export with formulas", () => {
 
   it("内嵌 data URI 图片：Pictures/ 条目 + draw:image 引用 + manifest 登记", async () => {
     // 1×1 PNG
-    const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
+    const png =
+      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
     const files = await odtOf(`![图](data:image/png;base64,${png})`);
     expect(files.has("Pictures/image1.png")).toBe(true);
     const content = files.get("content.xml")!;

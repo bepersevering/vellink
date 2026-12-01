@@ -16,7 +16,12 @@ import { Plugin, TextSelection, type Command, type EditorState } from "prosemirr
 import { chainCommands } from "prosemirror-commands";
 import { splitListItem } from "prosemirror-schema-list";
 import type { MarkType } from "prosemirror-model";
-import { InputRule, inputRules, textblockTypeInputRule, wrappingInputRule } from "prosemirror-inputrules";
+import {
+  InputRule,
+  inputRules,
+  textblockTypeInputRule,
+  wrappingInputRule,
+} from "prosemirror-inputrules";
 import { vellinkSchema as S } from "./schema";
 
 /* --------------------------------- blocks --------------------------------- */
@@ -101,17 +106,20 @@ const ellipsisRule = new InputRule(/\.\.\.$/, (state, _match, start, end) => {
 function quoteRule(straight: '"' | "'"): InputRule {
   const [open, close] = straight === '"' ? ["“", "”"] : ["‘", "’"];
   const countOf = (text: string, char: string) => text.split(char).length - 1;
-  return new InputRule(new RegExp(`${straight === '"' ? '"' : "'"}$`), (state, _match, start, end) => {
-    if (!smartPunctuationEnabled) return null;
-    const $pos = state.doc.resolve(start);
-    const offset = $pos.parentOffset;
-    const before = offset > 0 ? $pos.parent.textBetween(offset - 1, offset) : "";
-    const preceding = $pos.parent.textBetween(0, offset);
-    const unbalanced = countOf(preceding, open) > countOf(preceding, close);
-    const afterWord = /[0-9A-Za-z)\]]/.test(before);
-    const opens = !unbalanced && !afterWord;
-    return state.tr.insertText(opens ? open : close, start, end);
-  });
+  return new InputRule(
+    new RegExp(`${straight === '"' ? '"' : "'"}$`),
+    (state, _match, start, end) => {
+      if (!smartPunctuationEnabled) return null;
+      const $pos = state.doc.resolve(start);
+      const offset = $pos.parentOffset;
+      const before = offset > 0 ? $pos.parent.textBetween(offset - 1, offset) : "";
+      const preceding = $pos.parent.textBetween(0, offset);
+      const unbalanced = countOf(preceding, open) > countOf(preceding, close);
+      const afterWord = /[0-9A-Za-z)\]]/.test(before);
+      const opens = !unbalanced && !afterWord;
+      return state.tr.insertText(opens ? open : close, start, end);
+    },
+  );
 }
 
 const smartQuotes = [quoteRule('"'), quoteRule("'")];
@@ -293,9 +301,7 @@ export function exitEmptyBlockquote(): Command {
     if (!onlyChild || !onlyChild.isTextblock || onlyChild.content.size !== 0) return false;
     const $parent = state.doc.resolve($from.before(quoteDepth));
     const parent = $parent.parent;
-    if (
-      !parent.canReplaceWith($parent.index(), $parent.indexAfter(), S.nodes.paragraph)
-    )
+    if (!parent.canReplaceWith($parent.index(), $parent.indexAfter(), S.nodes.paragraph))
       return false;
     if (dispatch) {
       const from = $from.before(quoteDepth);

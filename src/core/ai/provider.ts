@@ -45,7 +45,7 @@ interface ChatCompletionResponse {
 }
 
 interface StreamChunk {
-  choices?: Array<{ delta?: { content?: string }, message?: { content?: string } }>;
+  choices?: Array<{ delta?: { content?: string }; message?: { content?: string } }>;
   error?: { message?: string };
 }
 
@@ -97,7 +97,8 @@ export class OpenAICompatProvider implements AIProvider {
       ...(options.signal ? { signal: options.signal } : {}),
     });
     const data = (await response.json()) as ChatCompletionResponse;
-    if (!response.ok) throw new Error(`AI 服务返回 ${response.status}: ${data.error?.message ?? "未知错误"}`);
+    if (!response.ok)
+      throw new Error(`AI 服务返回 ${response.status}: ${data.error?.message ?? "未知错误"}`);
     const content = data.choices?.[0]?.message?.content;
     if (!content) throw new Error("AI 服务返回空内容");
     return content;
@@ -127,7 +128,8 @@ export class OpenAICompatProvider implements AIProvider {
     const contentType = response.headers.get("content-type") ?? "";
     if (!response.ok || !contentType.includes("text/event-stream")) {
       const data = (await response.json().catch(() => ({}))) as ChatCompletionResponse;
-      if (!response.ok) throw new Error(`AI 服务返回 ${response.status}: ${data.error?.message ?? "未知错误"}`);
+      if (!response.ok)
+        throw new Error(`AI 服务返回 ${response.status}: ${data.error?.message ?? "未知错误"}`);
       const content = data.choices?.[0]?.message?.content;
       if (content) {
         options.onDelta?.(content);

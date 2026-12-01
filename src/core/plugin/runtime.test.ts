@@ -119,7 +119,10 @@ describe("PluginRuntime installation and activation", () => {
       runtime.install(manifest({ engines: { vellink: "^9.0.0" } }), moduleWith()),
     ).toThrow(/requires Vellink/);
     expect(() =>
-      runtime.install(manifest({ contributes: { commands: [{ command: "demo.report", title: "R" }] } }), {}),
+      runtime.install(
+        manifest({ contributes: { commands: [{ command: "demo.report", title: "R" }] } }),
+        {},
+      ),
     ).toThrow(/implementation missing/);
     runtime.install(manifest(), moduleWith());
     expect(() => runtime.install(manifest(), moduleWith())).toThrow(/already installed/);

@@ -43,7 +43,8 @@ function createService(ctx: PluginContext): WebDavService {
           rootPath: config.remotePath,
           credentials: {
             get: (service, account) => ctx.credentials.get(service, account),
-            set: (service, account, credential) => ctx.credentials.set(service, account, credential),
+            set: (service, account, credential) =>
+              ctx.credentials.set(service, account, credential),
             delete: (service, account) => ctx.credentials.delete(service, account),
           },
           service: SERVICE,
@@ -97,7 +98,10 @@ function createService(ctx: PluginContext): WebDavService {
     async remoteFiles() {
       if (!provider) return [];
       const list = await provider.list("/");
-      return list.entries.map((entry) => ({ path: entry.path, ...(entry.etag ? { etag: entry.etag } : {}) }));
+      return list.entries.map((entry) => ({
+        path: entry.path,
+        ...(entry.etag ? { etag: entry.etag } : {}),
+      }));
     },
   };
 }

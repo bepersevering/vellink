@@ -20,10 +20,7 @@ export const PLUGIN_PERMISSIONS = [
 export type PluginPermission = (typeof PLUGIN_PERMISSIONS)[number];
 
 export type ActivationEvent =
-  | "onStartup"
-  | `onCommand:${string}`
-  | `onView:${string}`
-  | `onLanguage:${string}`;
+  "onStartup" | `onCommand:${string}` | `onView:${string}` | `onLanguage:${string}`;
 
 export interface ManifestCommand {
   command: string;
@@ -132,7 +129,8 @@ function matchesComparator(version: Version, part: string): boolean {
   const op = operators.find((candidate) => part.startsWith(candidate));
   const raw = op ? part.slice(op.length) : part;
   const base = parseVersion(raw);
-  if (!base) throw new PluginManifestError("engines.vellink", `unrecognized version range: ${part}`);
+  if (!base)
+    throw new PluginManifestError("engines.vellink", `unrecognized version range: ${part}`);
 
   switch (op) {
     case ">=":
@@ -194,15 +192,22 @@ export function validateManifest(input: unknown): PluginManifest {
 
   const id = readString(input, "id", "id")!;
   if (!/^[a-z][a-z0-9-]{1,63}$/.test(id))
-    throw new PluginManifestError("id", "may only use lowercase letters, digits, and hyphens; length 2-64");
+    throw new PluginManifestError(
+      "id",
+      "may only use lowercase letters, digits, and hyphens; length 2-64",
+    );
 
   const name = readString(input, "name", "name")!;
   const version = readString(input, "version", "version")!;
-  if (!parseVersion(version)) throw new PluginManifestError("version", "must be an x.y.z semantic version");
+  if (!parseVersion(version))
+    throw new PluginManifestError("version", "must be an x.y.z semantic version");
 
   const entry = readString(input, "entry", "entry")!;
   if (entry.startsWith("/") || entry.includes("..") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(entry))
-    throw new PluginManifestError("entry", "must be a relative path inside the plugin directory; .. and remote URLs are not allowed");
+    throw new PluginManifestError(
+      "entry",
+      "must be a relative path inside the plugin directory; .. and remote URLs are not allowed",
+    );
 
   const description = readString(input, "description", "description", false);
   const author = readString(input, "author", "author", false);
@@ -210,8 +215,7 @@ export function validateManifest(input: unknown): PluginManifest {
 
   let engines: PluginManifest["engines"];
   if (input.engines !== undefined) {
-    if (!isRecord(input.engines))
-      throw new PluginManifestError("engines", "must be an object");
+    if (!isRecord(input.engines)) throw new PluginManifestError("engines", "must be an object");
     const range = readString(input.engines, "vellink", "engines.vellink", false);
     if (range !== undefined) {
       // Parse once immediately so a bad range fails at install time
@@ -263,7 +267,8 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
   const result: ManifestContributes = {};
 
   if (raw.commands !== undefined) {
-    if (!Array.isArray(raw.commands)) throw new PluginManifestError("contributes.commands", "must be an array");
+    if (!Array.isArray(raw.commands))
+      throw new PluginManifestError("contributes.commands", "must be an array");
     result.commands = raw.commands.map((entry, index) => {
       const path = `contributes.commands[${index}]`;
       if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
@@ -275,13 +280,17 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
   }
 
   if (raw.menus !== undefined) {
-    if (!Array.isArray(raw.menus)) throw new PluginManifestError("contributes.menus", "must be an array");
+    if (!Array.isArray(raw.menus))
+      throw new PluginManifestError("contributes.menus", "must be an array");
     result.menus = raw.menus.map((entry, index) => {
       const path = `contributes.menus[${index}]`;
       if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
       const location = entry.location;
       if (location !== "commandPalette" && location !== "editorContext")
-        throw new PluginManifestError(`${path}.location`, "must be commandPalette or editorContext");
+        throw new PluginManifestError(
+          `${path}.location`,
+          "must be commandPalette or editorContext",
+        );
       const commands = readOptionalStringArray(entry, "commands", `${path}.commands`) ?? [];
       commands.forEach((command, i) => ns(command, `${path}.commands[${i}]`));
       return { location, commands };
@@ -289,7 +298,8 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
   }
 
   if (raw.views !== undefined) {
-    if (!Array.isArray(raw.views)) throw new PluginManifestError("contributes.views", "must be an array");
+    if (!Array.isArray(raw.views))
+      throw new PluginManifestError("contributes.views", "must be an array");
     result.views = raw.views.map((entry, index) => {
       const path = `contributes.views[${index}]`;
       if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
@@ -297,7 +307,10 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
       const title = readString(entry, "title", `${path}.title`)!;
       const location = entry.location;
       if (location !== "leftDrawer" && location !== "rightDrawer" && location !== "editor")
-        throw new PluginManifestError(`${path}.location`, "must be leftDrawer / rightDrawer / editor");
+        throw new PluginManifestError(
+          `${path}.location`,
+          "must be leftDrawer / rightDrawer / editor",
+        );
       const icon = readString(entry, "icon", `${path}.icon`, false);
       return { id, title, location, ...(icon ? { icon } : {}) };
     });
@@ -316,7 +329,8 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
   }
 
   if (raw.syntax !== undefined) {
-    if (!Array.isArray(raw.syntax)) throw new PluginManifestError("contributes.syntax", "must be an array");
+    if (!Array.isArray(raw.syntax))
+      throw new PluginManifestError("contributes.syntax", "must be an array");
     result.syntax = raw.syntax.map((entry, index) => {
       const path = `contributes.syntax[${index}]`;
       if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
@@ -327,7 +341,8 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
   }
 
   if (raw.providers !== undefined) {
-    if (!Array.isArray(raw.providers)) throw new PluginManifestError("contributes.providers", "must be an array");
+    if (!Array.isArray(raw.providers))
+      throw new PluginManifestError("contributes.providers", "must be an array");
     result.providers = raw.providers.map((entry, index) => {
       const path = `contributes.providers[${index}]`;
       if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");

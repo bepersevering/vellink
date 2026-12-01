@@ -39,10 +39,7 @@ function contains(span: SourceSpan, offset: number): boolean {
  * Find the deepest IR node at the given offset.
  * Returns undefined if not found (offset out of range or in a gap between nodes).
  */
-export function nodeAtOffset(
-  ir: DocumentIR,
-  offset: number,
-): NodeAtOffset | undefined {
+export function nodeAtOffset(ir: DocumentIR, offset: number): NodeAtOffset | undefined {
   let hit: NodeAtOffset | undefined;
 
   const visitBlock = (block: BlockNode): boolean => {
@@ -63,8 +60,7 @@ export function nodeAtOffset(
         if (n.type === "text" || !contains(n.span, offset)) return;
         if (
           !deepestInline ||
-          n.span.end - n.span.start <=
-            deepestInline.span.end - deepestInline.span.start
+          n.span.end - n.span.start <= deepestInline.span.end - deepestInline.span.start
         )
           deepestInline = n;
       };
@@ -122,11 +118,7 @@ export function nodeById(
  * Find all block nodes intersecting the dirty region [from, to).
  * Used after incremental parsing to locate view regions that need repainting.
  */
-export function blocksInRange(
-  ir: DocumentIR,
-  from: number,
-  to: number,
-): BlockNode[] {
+export function blocksInRange(ir: DocumentIR, from: number, to: number): BlockNode[] {
   const out: BlockNode[] = [];
   const intersects = (s: SourceSpan) => s.start < to && s.end > from;
   walkBlocks(ir.children, (n) => {
@@ -155,7 +147,9 @@ export function validateSpans(ir: DocumentIR): string[] {
   const errors: string[] = [];
   const check = (span: SourceSpan, label: string) => {
     if (span.start < 0 || span.end > ir.source.length || span.start >= span.end) {
-      errors.push(`${label}: span [${span.start},${span.end}) out of bounds (source length ${ir.source.length})`);
+      errors.push(
+        `${label}: span [${span.start},${span.end}) out of bounds (source length ${ir.source.length})`,
+      );
     }
   };
   walkBlocks(ir.children, (b) => {

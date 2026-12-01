@@ -31,6 +31,11 @@ jobs:
       - name: Verify version consistency
         run: npm run version:check
 
+      # Runs before the tests on purpose: a layering breach or a forbidden API is a design
+      # problem, and it is cheaper to read that message than a pile of failing assertions.
+      - name: Lint and architecture guards
+        run: npm run check
+
       - name: Unit tests
         run: npm test
 

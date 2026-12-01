@@ -28,10 +28,7 @@ export interface PluginUnloadedEvent {
 }
 
 export type AppEvent =
-  | DocumentChangedEvent
-  | DocumentSavedEvent
-  | PluginLoadedEvent
-  | PluginUnloadedEvent;
+  DocumentChangedEvent | DocumentSavedEvent | PluginLoadedEvent | PluginUnloadedEvent;
 
 type Handler<E extends AppEvent = AppEvent> = (event: E) => void;
 

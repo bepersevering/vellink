@@ -230,7 +230,9 @@ describe("HTML export", () => {
     const html = htmlOf(SAMPLE);
     // Highlighting only adds spans; all text still goes through HTML escaping
     expect(html).toContain('class="language-js"');
-    expect(html).toContain('<span class="kw">const</span> a = <span class="nu">1</span> &lt; <span class="nu">2</span>;');
+    expect(html).toContain(
+      '<span class="kw">const</span> a = <span class="nu">1</span> &lt; <span class="nu">2</span>;',
+    );
     expect(html).not.toContain("< 2;");
   });
 
@@ -252,8 +254,12 @@ describe("HTML export", () => {
 
   it("puts the table header row in thead and applies alignment to cells", () => {
     const html = htmlOf(SAMPLE);
-    expect(html).toContain('<thead><tr><th style="text-align:left">Left</th><th style="text-align:right">Right</th></tr></thead>');
-    expect(html).toContain('<tbody><tr><td style="text-align:left">1</td><td style="text-align:right">2</td></tr></tbody>');
+    expect(html).toContain(
+      '<thead><tr><th style="text-align:left">Left</th><th style="text-align:right">Right</th></tr></thead>',
+    );
+    expect(html).toContain(
+      '<tbody><tr><td style="text-align:left">1</td><td style="text-align:right">2</td></tr></tbody>',
+    );
   });
 
   it("renders blockquotes and horizontal rules", () => {
@@ -284,7 +290,7 @@ describe("HTML export", () => {
   it("doesn't include raw HTML blocks in the IR: export hides them just as the editor does", async () => {
     // The IR has no HTML node and WYSIWYG never renders it; export keeps the same
     // semantics instead of silently injecting a piece of markdown as HTML into the new file
-    const html = htmlOf("<div onclick=\"x()\">hi</div>\n");
+    const html = htmlOf('<div onclick="x()">hi</div>\n');
     expect(html).not.toContain("<div");
     expect(html).not.toContain("onclick");
   });

@@ -1,11 +1,4 @@
-import {
-  forwardRef,
-  useCallback,
-  useEffect,
-  useImperativeHandle,
-  useRef,
-  useState,
-} from "react";
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state";
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
@@ -27,11 +20,21 @@ import { clipboardHtml, htmlToMarkdown } from "../core/paste-html";
 import { createHighlightPlugin } from "../core/view/highlight-plugin";
 import { createAutoPairPlugin } from "../core/view/auto-pair";
 import { createEmojiPlugin } from "../core/view/emoji-plugin";
-import { createMarkdownInputRules, demoteHeadingOnBackspace, enterChain } from "../core/view/input-rules";
+import {
+  createMarkdownInputRules,
+  demoteHeadingOnBackspace,
+  enterChain,
+} from "../core/view/input-rules";
 import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { moveTableCell } from "../core/view/table-move";
-import { columnAlign, inTable, tableCommand, type TableAction, type TableAlign } from "../core/view/table-edit";
+import {
+  columnAlign,
+  inTable,
+  tableCommand,
+  type TableAction,
+  type TableAlign,
+} from "../core/view/table-edit";
 import { codeBlockAt, setCodeBlockLang } from "../core/view/code-lang-edit";
 import { TableToolbar } from "./TableToolbar";
 import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
@@ -163,11 +166,9 @@ const findPlugin = new Plugin<FindDecorState>({
       if (!value || value.ranges.length === 0) return null;
       const size = state.doc.content.size;
       const decorations = value.ranges.map((range, index) =>
-        Decoration.inline(
-          Math.min(range.from, size),
-          Math.min(range.to, size),
-          { class: index === value.current ? "find-hit find-hit-on" : "find-hit" },
-        ),
+        Decoration.inline(Math.min(range.from, size), Math.min(range.to, size), {
+          class: index === value.current ? "find-hit find-hit-on" : "find-hit",
+        }),
       );
       return DecorationSet.create(state.doc, decorations);
     },
@@ -340,11 +341,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     fromSourceRef.current = true;
     try {
       const { doc, snapshot } = bridge.fromSource(next, caret);
-      const tr = view.state.tr.replaceWith(
-        0,
-        view.state.doc.content.size,
-        doc.content,
-      );
+      const tr = view.state.tr.replaceWith(0, view.state.doc.content.size, doc.content);
       const pos = Math.min(snapshot.cursor.pm, tr.doc.content.size);
       tr.setSelection(TextSelection.create(tr.doc, pos));
       view.dispatch(tr);
@@ -461,9 +458,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     setFindError(error);
     setFindTruncated(truncated);
     // 替换掉一处后停在原序号，等于「接着往下找」
-    setHitIndex((prev) =>
-      list.length === 0 ? -1 : Math.min(Math.max(prev, 0), list.length - 1),
-    );
+    setHitIndex((prev) => (list.length === 0 ? -1 : Math.min(Math.max(prev, 0), list.length - 1)));
   }, [findOpen, computeHits, paintHits, mode]);
 
   // 高亮 + 把当前一处选中并滚进视野
@@ -486,11 +481,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     view.dispatch(
       view.state.tr
         .setSelection(
-          TextSelection.create(
-            view.state.doc,
-            Math.min(hit.from, size),
-            Math.min(hit.to, size),
-          ),
+          TextSelection.create(view.state.doc, Math.min(hit.from, size), Math.min(hit.to, size)),
         )
         .scrollIntoView(),
     );
@@ -557,9 +548,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         for (let i = targets.length - 1; i >= 0; i -= 1) {
           const hit = targets[i];
           next =
-            next.slice(0, hit.from) +
-            expandReplacement(findReplaceText, hit) +
-            next.slice(hit.to);
+            next.slice(0, hit.from) + expandReplacement(findReplaceText, hit) + next.slice(hit.to);
         }
         if (next === current) return;
         const caret = Math.min(
@@ -612,15 +601,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     bridge.reset(ir);
     fromSourceRef.current = true;
     try {
-      const tr = view.state.tr.replaceWith(
-        0,
-        view.state.doc.content.size,
-        bridge.doc.content,
-      );
-      const pos = Math.min(
-        bridge.sourceToPM(cursorRef.current.source),
-        tr.doc.content.size,
-      );
+      const tr = view.state.tr.replaceWith(0, view.state.doc.content.size, bridge.doc.content);
+      const pos = Math.min(bridge.sourceToPM(cursorRef.current.source), tr.doc.content.size);
       tr.setSelection(TextSelection.create(tr.doc, pos));
       view.dispatch(tr);
     } finally {
@@ -670,9 +652,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       insertion = `${before}\n${text}\n`;
     }
     const next =
-      bridge.source.slice(0, at) +
-      insertion +
-      bridge.source.slice(options?.block ? at : to);
+      bridge.source.slice(0, at) + insertion + bridge.source.slice(options?.block ? at : to);
     commitSource(next, at + insertion.length);
     return true;
   };
@@ -988,8 +968,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         renderMath(host);
         renderFrontmatterCards(host);
         void renderExtensionBlocks(host);
-        if (bridgeRef.current)
-          renderExtSyntax(host, bridgeRef.current.source);
+        if (bridgeRef.current) renderExtSyntax(host, bridgeRef.current.source);
         // 源码输入 / 撤销回灌引发的事务不再反向提交，避免循环
         if (fromSourceRef.current) return;
         // 输入法组合中的中间态：不序列化、不进撤销栈
@@ -1098,8 +1077,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     // 新建文档只有一行标题时补一个空正文段落：PM 必须有真实文本块才能把光标
     // 渲染在标题之后，否则浏览器会把输入直接拼进标题。空段落序列化后不产出
     // 额外字符（块间由 "\n" 连接），所以正文与脏标记都不受影响。
-    const onlyHeading =
-      bridge.ir.children.length === 1 && bridge.ir.children[0].type === "heading";
+    const onlyHeading = bridge.ir.children.length === 1 && bridge.ir.children[0].type === "heading";
     if (onlyHeading) {
       const tr = view.state.tr.insert(
         view.state.doc.content.size,
@@ -1144,9 +1122,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     if (!view) return;
     view.focus();
     const pos = Math.min(cursorRef.current.pm, view.state.doc.content.size);
-    view.dispatch(
-      view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)),
-    );
+    view.dispatch(view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)));
   }, [mode]);
 
   // 换文档或切视图时收起预览：它捕获的是上一份文档的图片列表
@@ -1212,7 +1188,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         onAction={runTableAction}
       />
       <CodeLangPicker
-        anchor={mode === "wysiwyg" ? codeState?.anchor ?? null : null}
+        anchor={mode === "wysiwyg" ? (codeState?.anchor ?? null) : null}
         lang={codeState?.lang ?? ""}
         open={codeOpen && Boolean(codeState)}
         onToggle={() => setCodeMenu(!codeOpenRef.current)}
@@ -1228,12 +1204,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         />
       )}
       <div className="editor" id="editor">
-        <div
-          ref={wrapRef}
-          className="doc-wrap"
-          data-editor-id={docId}
-          data-editor-host={docName}
-        >
+        <div ref={wrapRef} className="doc-wrap" data-editor-id={docId} data-editor-host={docName}>
           {!store && <div className="doc-empty">{t("editor.loading")}</div>}
           <div
             ref={hostRef}

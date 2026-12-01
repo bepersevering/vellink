@@ -26,9 +26,31 @@ function esc(text: string): string {
 
 /** Elements ODF knows about; anything else is unwrapped into its children. */
 const KNOWN = new Set([
-  "mi", "mn", "mo", "mtext", "mspace", "mrow", "mfrac", "msqrt", "mroot", "mstyle",
-  "merror", "mtable", "mtr", "mtd", "msub", "msup", "msubsup", "munder", "mover",
-  "munderover", "mfenced", "menclose", "mphantom", "mpadded", "maction",
+  "mi",
+  "mn",
+  "mo",
+  "mtext",
+  "mspace",
+  "mrow",
+  "mfrac",
+  "msqrt",
+  "mroot",
+  "mstyle",
+  "merror",
+  "mtable",
+  "mtr",
+  "mtd",
+  "msub",
+  "msup",
+  "msubsup",
+  "munder",
+  "mover",
+  "munderover",
+  "mfenced",
+  "menclose",
+  "mphantom",
+  "mpadded",
+  "maction",
 ]);
 
 function attributes(node: XmlElement): string {
@@ -52,7 +74,8 @@ function toNode(node: XmlElement): string {
   if (name === "annotation" || name === "annotation-xml") return "";
   if (name === "semantics") {
     const presentation = childElements(node).filter(
-      (child) => localName(child.name) !== "annotation" && localName(child.name) !== "annotation-xml",
+      (child) =>
+        localName(child.name) !== "annotation" && localName(child.name) !== "annotation-xml",
     );
     return presentation.map(toNode).join("");
   }
@@ -69,7 +92,10 @@ export function mathmlToOdfMath(mathml: string): string {
   const math = root ? findMath(root) : null;
   if (!math) return "";
   const body = childElements(math)
-    .filter((child) => localName(child.name) !== "annotation" && localName(child.name) !== "annotation-xml")
+    .filter(
+      (child) =>
+        localName(child.name) !== "annotation" && localName(child.name) !== "annotation-xml",
+    )
     .map(toNode)
     .join("");
   if (!body) return "";

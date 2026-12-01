@@ -9,10 +9,7 @@
  *    a DOM/SAX dependency.
  */
 
-import {
-  basicAuthHeader,
-  type CredentialStore,
-} from "./credentials";
+import { basicAuthHeader, type CredentialStore } from "./credentials";
 import {
   VfsError,
   joinPath,
@@ -59,13 +56,17 @@ function decodeXml(value: string): string {
 }
 
 const tag = (xml: string, name: string): string | undefined => {
-  const match = new RegExp(`<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`, "i").exec(xml);
+  const match = new RegExp(
+    `<(?:[\\w-]+:)?${name}(?:\\s[^>]*)?>([\\s\\S]*?)</(?:[\\w-]+:)?${name}>`,
+    "i",
+  ).exec(xml);
   return match?.[1] ? decodeXml(match[1]).trim() : undefined;
 };
 
 /** Parse DAV:multistatus, returning the relative path and properties of each response. */
 export function parseMultistatus(xml: string): DavEntry[] {
-  const responses = xml.match(/<(?:[\w-]+:)?response(?:\s[^>]*)?>[\s\S]*?<\/(?:[\w-]+:)?response>/gi) ?? [];
+  const responses =
+    xml.match(/<(?:[\w-]+:)?response(?:\s[^>]*)?>[\s\S]*?<\/(?:[\w-]+:)?response>/gi) ?? [];
   return responses.map((response) => {
     const rawHref = tag(response, "href") ?? "";
     let href: string;
@@ -137,7 +138,10 @@ export class WebDavProvider implements VfsProvider {
   private async headers(): Promise<HeadersInit> {
     const auth = this.options.auth ?? "basic";
     if (auth === "none") return {};
-    const credential = await this.options.credentials.get(this.options.service, this.options.account);
+    const credential = await this.options.credentials.get(
+      this.options.service,
+      this.options.account,
+    );
     if (!credential) throw new VfsError(this.base.href, "凭据缺失，请先配置 WebDAV 账号");
     return {
       Authorization: auth === "basic" ? basicAuthHeader(credential) : `Bearer ${credential.secret}`,

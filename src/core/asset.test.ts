@@ -59,9 +59,7 @@ describe("Markdown images", () => {
   });
 
   it("encodes data URIs in chunks to avoid stack overflow on large arrays", () => {
-    expect(dataUriOf(new Uint8Array([104, 105]), "image/png")).toBe(
-      "data:image/png;base64,aGk=",
-    );
+    expect(dataUriOf(new Uint8Array([104, 105]), "image/png")).toBe("data:image/png;base64,aGk=");
     const big = new Uint8Array(100_000).fill(65);
     expect(dataUriOf(big, "image/png").startsWith("data:image/png;base64,")).toBe(true);
   });
@@ -95,9 +93,7 @@ describe("export inlining", () => {
     const out = await inlineLocalImages(two, async (p) =>
       p.endsWith("a.png") ? "data:image/png;base64,AA==" : "data:image/png;base64,BB==",
     );
-    expect(out).toBe(
-      "![a](data:image/png;base64,AA==) ![b](data:image/png;base64,BB==)",
-    );
+    expect(out).toBe("![a](data:image/png;base64,AA==) ![b](data:image/png;base64,BB==)");
   });
 });
 

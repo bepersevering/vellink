@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { bodyTags, buildTagTree, collectTags, docsWithTag, frontmatterTags, normalizeTag } from "./tags";
+import {
+  bodyTags,
+  buildTagTree,
+  collectTags,
+  docsWithTag,
+  frontmatterTags,
+  normalizeTag,
+} from "./tags";
 
 describe("normalizeTag", () => {
   it("strips markers and trailing slashes", () => {
@@ -76,11 +83,7 @@ describe("collectTags", () => {
 });
 
 describe("buildTagTree", () => {
-  const perDoc = [
-    ["项目/前端", "项目/后端"],
-    ["项目/前端"],
-    ["随笔"],
-  ];
+  const perDoc = [["项目/前端", "项目/后端"], ["项目/前端"], ["随笔"]];
 
   it("counts documents, not occurrences", () => {
     const tree = buildTagTree(perDoc);

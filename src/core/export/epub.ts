@@ -57,9 +57,7 @@ function nav(ir: DocumentIR | readonly BlockNode[]): string {
   const items = blocks
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
     .map((h) => {
-      const text = h.children
-        .map((c) => ("value" in c ? String(c.value) : ""))
-        .join("");
+      const text = h.children.map((c) => ("value" in c ? String(c.value) : "")).join("");
       return `<li><a href="document.xhtml#h${h.depth}-${escapeXml(text)}">${escapeXml(text)}</a></li>`;
     })
     .join("\n");
@@ -85,6 +83,9 @@ export async function renderEpub(
     textEntry("OEBPS/content.opf", opf(title, lang)),
     textEntry("OEBPS/nav.xhtml", nav(ir)),
     textEntry("OEBPS/document.xhtml", xhtml(title, lang, body)),
-    textEntry("OEBPS/style.css", "body{font-family:serif;line-height:1.8}pre{white-space:pre-wrap}"),
+    textEntry(
+      "OEBPS/style.css",
+      "body{font-family:serif;line-height:1.8}pre{white-space:pre-wrap}",
+    ),
   ]);
 }

@@ -52,10 +52,16 @@ export function normalizeCustomTemplates(raw: unknown): CustomTemplate[] {
     const source = typeof rec.source === "string" ? rec.source.slice(0, MAX_TEMPLATE_SOURCE) : "";
     if (!name || !source) continue;
     out.push({
-      id: typeof rec.id === "string" && rec.id.startsWith("custom-") ? rec.id : `custom-${Date.now().toString(36)}-${out.length}`,
+      id:
+        typeof rec.id === "string" && rec.id.startsWith("custom-")
+          ? rec.id
+          : `custom-${Date.now().toString(36)}-${out.length}`,
       name,
       source,
-      createdAt: typeof rec.createdAt === "number" && Number.isFinite(rec.createdAt) ? rec.createdAt : Date.now(),
+      createdAt:
+        typeof rec.createdAt === "number" && Number.isFinite(rec.createdAt)
+          ? rec.createdAt
+          : Date.now(),
     });
   }
   return out;

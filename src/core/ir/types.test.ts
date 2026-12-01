@@ -1,11 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  emptyDocument,
-  findBlockById,
-  walkBlocks,
-  walkInline,
-  type BlockNode,
-} from "./types";
+import { emptyDocument, findBlockById, walkBlocks, walkInline, type BlockNode } from "./types";
 
 const doc = (): BlockNode[] => [
   {

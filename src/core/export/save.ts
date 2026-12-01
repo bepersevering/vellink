@@ -5,6 +5,7 @@
  * 两条路都以 `{ saved, location }` 收尾，调用方不需要知道当前跑在哪。
  */
 
+import { log } from "../log";
 import { desktopExport, isDesktop } from "../desktop/bridge";
 
 /** 保存对话框里的类型名；格式名中英文一致，不必过 i18n。 */
@@ -110,7 +111,7 @@ export async function printCurrentWindow(): Promise<"native" | "web"> {
       return "native";
     } catch (error) {
       // 原生打印不可用时不要静默失败：退到 window.print()，至少还有一条路
-      console.warn("[vellink] 原生打印不可用，退回 window.print()", error);
+      log.warn("export", "native print unavailable, falling back to window.print()", error);
     }
   }
   window.print();

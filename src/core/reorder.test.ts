@@ -3,18 +3,29 @@ import { Workspace, type WorkspaceDoc } from "./workspace";
 import { createMemoryWorkspaceBackend, createLocalWorkspaceBackend } from "./workspace-storage";
 
 function doc(id: string): WorkspaceDoc {
-  return { id, title: id, source: `# ${id}\n`, savedSource: `# ${id}\n`, createdAt: 1, updatedAt: 1 };
+  return {
+    id,
+    title: id,
+    source: `# ${id}\n`,
+    savedSource: `# ${id}\n`,
+    createdAt: 1,
+    updatedAt: 1,
+  };
 }
 
 function storageStub(initial: Record<string, string> = {}): Storage {
   const map = new Map(Object.entries(initial));
   return {
-    get length() { return map.size; },
+    get length() {
+      return map.size;
+    },
     clear: () => map.clear(),
     getItem: (k: string) => map.get(k) ?? null,
     key: (i: number) => [...map.keys()][i] ?? null,
     removeItem: (k: string) => map.delete(k),
-    setItem: (k: string, v: string) => { map.set(k, v); },
+    setItem: (k: string, v: string) => {
+      map.set(k, v);
+    },
   };
 }
 
@@ -38,7 +49,9 @@ describe("workspace reordering", () => {
   it("doesn't notify when the order is unchanged", () => {
     const w = new Workspace([doc("a"), doc("b")]);
     let n = 0;
-    w.subscribe(() => { n += 1; });
+    w.subscribe(() => {
+      n += 1;
+    });
     w.reorder(["a", "b"]);
     expect(n).toBe(0);
     w.reorder(["b", "a"]);

@@ -62,9 +62,9 @@ describe("settings bounds", () => {
   });
 
   it("PlantUML server accepts a string and truncates hand-corrupted values", () => {
-    expect(normalizeSettings({ plantUmlServer: "http://localhost:8080/plantuml" }).plantUmlServer).toBe(
-      "http://localhost:8080/plantuml",
-    );
+    expect(
+      normalizeSettings({ plantUmlServer: "http://localhost:8080/plantuml" }).plantUmlServer,
+    ).toBe("http://localhost:8080/plantuml");
     expect(normalizeSettings({ plantUmlServer: 42 }).plantUmlServer).toBe("");
     expect(normalizeSettings({ plantUmlServer: "x".repeat(900) }).plantUmlServer).toHaveLength(500);
   });
@@ -137,7 +137,6 @@ describe("applying styles", () => {
     expect(isDefaultSettings({ ...DEFAULT_SETTINGS, customCss: ".doc-body{}" })).toBe(false);
   });
 });
-
 
 describe("writing mode preferences", () => {
   it("boolean fields only accept true; bad values fall back to false", () => {

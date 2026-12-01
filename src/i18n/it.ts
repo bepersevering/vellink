@@ -62,9 +62,11 @@ export const it: Record<string, string> = {
   "search.cancel": "Annulla",
   "search.close": "Chiudi",
   "settings.smartPunctuation": "Punteggiatura intelligente",
-  "settings.smartPunctuationHint": "Durante la digitazione: -- diventa —, ... diventa …, le virgolette dritte diventano caporali. Disattivato per impostazione predefinita.",
+  "settings.smartPunctuationHint":
+    "Durante la digitazione: -- diventa —, ... diventa …, le virgolette dritte diventano caporali. Disattivato per impostazione predefinita.",
   "settings.spellcheck": "Controllo ortografico",
-  "settings.spellcheckHint": "Sottolinea le parole errate nella vista formattata. La vista sorgente resta volutamente pulita.",
+  "settings.spellcheckHint":
+    "Sottolinea le parole errate nella vista formattata. La vista sorgente resta volutamente pulita.",
   "table.toolbar": "Tabella",
   "table.rowBefore": "Inserisci riga sopra",
   "table.rowAfter": "Inserisci riga sotto",
@@ -187,7 +189,8 @@ export const it: Record<string, string> = {
   "settings.dailyGoal": "Obiettivo di scrittura giornaliero",
   "settings.dailyGoalValue": "{goal} caratteri / giorno",
   "settings.dailyGoalOff": "Disattivo",
-  "settings.dailyGoalHint": "Mostra quanto scrivi ogni giorno nella barra di stato. 0 per disattivare.",
+  "settings.dailyGoalHint":
+    "Mostra quanto scrivi ogni giorno nella barra di stato. 0 per disattivare.",
   "status.saved": "Salvato",
   "status.savedAt": "Salvato · {time}",
   "status.saving": "Salvataggio…",
@@ -203,7 +206,8 @@ export const it: Record<string, string> = {
   "status.storageBrowser": "Archiviazione del browser",
   "status.watchLive": "Monitoraggio in tempo reale",
   "status.watchPoll": "Polling",
-  "status.watchHint": "Le modifiche apportate all'esterno dell'app vengono rilevate automaticamente",
+  "status.watchHint":
+    "Le modifiche apportate all'esterno dell'app vengono rilevate automaticamente",
 
   // CommandPalette
   "palette.placeholder": "Digita un comando, un nome di file o cerca nelle note…",
@@ -254,8 +258,10 @@ export const it: Record<string, string> = {
   "toast.imageUploaded": "Immagine caricata e inserita",
   "toast.imageInserted": "Immagine inserita",
   "toast.imageTooLarge": "Una singola immagine deve essere inferiore a 20MB",
-  "toast.storageFull": "Archiviazione del browser piena: rimuovi le note con immagini grandi oppure usa l'app desktop",
-  "toast.browserImageTooLarge": "Nel browser, mantieni le immagini incollate sotto 1,5MB; per immagini più grandi usa l'app desktop",
+  "toast.storageFull":
+    "Archiviazione del browser piena: rimuovi le note con immagini grandi oppure usa l'app desktop",
+  "toast.browserImageTooLarge":
+    "Nel browser, mantieni le immagini incollate sotto 1,5MB; per immagini più grandi usa l'app desktop",
   "toast.imageFailed": "Impossibile inserire l'immagine: {message}",
   "toast.externalUpdated": "Ricaricato dal disco",
   "toast.desktopOnly": "L'apertura delle cartelle è disponibile nell'app desktop",
@@ -304,9 +310,11 @@ export const it: Record<string, string> = {
   "service.dav.save": "Salva connessione",
   "service.dav.saved": "Configurazione WebDAV salvata",
   "service.dav.syncNow": "Sincronizza ora",
-  "service.dav.syncReport": "Sincronizzazione completata · {uploads} caricati / {downloads} scaricati / {conflicts} conflitti",
+  "service.dav.syncReport":
+    "Sincronizzazione completata · {uploads} caricati / {downloads} scaricati / {conflicts} conflitti",
   "service.dav.syncFailed": "Sincronizzazione non riuscita: {message}",
-  "service.dav.note": "Le modifiche offline vengono salvate localmente e unite tramite ETag quando si torna online; i conflitti conservano copie .conflict.",
+  "service.dav.note":
+    "Le modifiche offline vengono salvate localmente e unite tramite ETag quando si torna online; i conflitti conservano copie .conflict.",
 
   // Updates
   "update.checking": "Verifica degli aggiornamenti…",
@@ -348,15 +356,20 @@ export const it: Record<string, string> = {
   // Export
   "cmd.export": "Esporta il documento corrente",
   "tpl.meeting": "Verbale",
-  "tpl.meetingBody": "# Verbale\n\n- **Data**:\n- **Partecipanti**:\n\n## Ordine del giorno\n\n1. \n\n## Discussione\n\n\n## Azioni da svolgere\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Verbale\n\n- **Data**:\n- **Partecipanti**:\n\n## Ordine del giorno\n\n1. \n\n## Discussione\n\n\n## Azioni da svolgere\n\n- [ ] ",
   "tpl.weekly": "Report settimanale",
-  "tpl.weeklyBody": "# Report settimanale\n\n## Completato questa settimana\n\n- \n\n## In corso\n\n- \n\n## Prossima settimana\n\n- \n\n## Rischi e richieste\n\n- ",
+  "tpl.weeklyBody":
+    "# Report settimanale\n\n## Completato questa settimana\n\n- \n\n## In corso\n\n- \n\n## Prossima settimana\n\n- \n\n## Rischi e richieste\n\n- ",
   "tpl.reading": "Note di lettura",
-  "tpl.readingBody": "# Note di lettura\n\n- **Libro**:\n- **Autore**:\n\n## Idee chiave\n\n1. \n\n## Citazioni\n\n> \n\n## Le mie riflessioni\n\n",
+  "tpl.readingBody":
+    "# Note di lettura\n\n- **Libro**:\n- **Autore**:\n\n## Idee chiave\n\n1. \n\n## Citazioni\n\n> \n\n## Le mie riflessioni\n\n",
   "tpl.blog": "Articolo del blog",
-  "tpl.blogBody": "# Titolo\n\n> Riassunto in una frase.\n\n## Introduzione\n\n\n## Corpo\n\n### Sezione\n\n\n## Conclusione\n\n",
+  "tpl.blogBody":
+    "# Titolo\n\n> Riassunto in una frase.\n\n## Introduzione\n\n\n## Corpo\n\n### Sezione\n\n\n## Conclusione\n\n",
   "tpl.journal": "Diario",
-  "tpl.journalBody": "# Diario\n\n- **Data**:\n- **Umore**:\n\n## Cosa ho fatto oggi\n\n\n## Cosa ho imparato\n\n\n## Domani\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Diario\n\n- **Data**:\n- **Umore**:\n\n## Cosa ho fatto oggi\n\n\n## Cosa ho imparato\n\n\n## Domani\n\n- [ ] ",
   "tpl.dialogTitle": "Nuovo da modello",
   "tpl.use": "Usa modello",
   "tpl.saveCurrent": "Salva il documento corrente come modello",
@@ -410,7 +423,8 @@ export const it: Record<string, string> = {
   "export.scope.none": "Seleziona prima un po' di testo",
   "export.note.save": "Scegli tu dove salvarlo nella finestra di dialogo del sistema.",
   "export.fileSuffix.selection": " (estratto)",
-  "export.note.pdf": "Il PDF passa dalla finestra di stampa del sistema — scegli \u201cSalva come PDF\u201d (macOS) o \u201cMicrosoft Print to PDF\u201d (Windows).",
+  "export.note.pdf":
+    "Il PDF passa dalla finestra di stampa del sistema — scegli \u201cSalva come PDF\u201d (macOS) o \u201cMicrosoft Print to PDF\u201d (Windows).",
   "export.cancel": "Annulla",
   "export.confirm": "Esporta",
   "export.busy": "Esportazione…",
@@ -438,14 +452,16 @@ export const it: Record<string, string> = {
   "settings.fontSize": "Dimensione del testo",
   "settings.fontSizeHint": "Titoli e blocchi di codice scalano di conseguenza.",
   "settings.lineWidth": "Larghezza della colonna di testo",
-  "settings.lineWidthHint": "Più stretta è più facile da scorrere; più larga ne mostra di più per schermo.",
+  "settings.lineWidthHint":
+    "Più stretta è più facile da scorrere; più larga ne mostra di più per schermo.",
   "settings.theme": "Tema",
   "settings.theme.light": "Chiaro",
   "settings.theme.dark": "Scuro",
   "settings.theme.system": "Sistema",
   "settings.themeHint": "Con Sistema, cambiare l'aspetto del SO cambia immediatamente l'app.",
   "settings.themePack": "Temi",
-  "settings.themePackHint": "Un tema ricolora tutta l’app; gli stili personalizzati qui sotto hanno comunque la precedenza.",
+  "settings.themePackHint":
+    "Un tema ricolora tutta l’app; gli stili personalizzati qui sotto hanno comunque la precedenza.",
   "theme.default": "Predefinito",
   "theme.defaultHint": "Foglio di stile integrato",
   "theme.builtinTag": "Integrato",
@@ -455,33 +471,41 @@ export const it: Record<string, string> = {
   "theme.imported": "«{name}» importato",
   "theme.importFailed": "Quel file non è un tema valido",
   "theme.removed": "Tema eliminato",
-  "theme.modeMismatch": "Questo tema non copre la modalità chiara/scura attuale, quindi si usano i colori integrati.",
+  "theme.modeMismatch":
+    "Questo tema non copre la modalità chiara/scura attuale, quindi si usano i colori integrati.",
   "settings.autosave": "Salvataggio automatico",
-  "settings.autosaveHint": "Scrive su disco dopo questo periodo di inattività. Chiudere la finestra o premere ⌘S salva immediatamente.",
+  "settings.autosaveHint":
+    "Scrive su disco dopo questo periodo di inattività. Chiudere la finestra o premere ⌘S salva immediatamente.",
   "settings.typewriter": "Modalità macchina da scrivere (centra la riga corrente)",
   "settings.typewriterHint": "Mantiene la riga in cui stai scrivendo al centro verticale",
   "settings.focusLines": "Concentra paragrafo (attenua il resto)",
   "settings.focusLinesHint": "Mantiene chiaro il paragrafo corrente e attenua gli altri",
   "settings.headingNumbers": "Numera i titoli",
-  "settings.headingNumbersHint": "Mostra la numerazione 1 / 1.1 solo nell'interfaccia; il sorgente Markdown resta pulito",
+  "settings.headingNumbersHint":
+    "Mostra la numerazione 1 / 1.1 solo nell'interfaccia; il sorgente Markdown resta pulito",
   "settings.maxImageEdge": "Lato massimo delle immagini",
   "settings.maxImageEdgeOff": "Nessun ridimensionamento",
-  "settings.maxImageEdgeHint": "Riduce proporzionalmente le immagini incollate grandi; tutto a sinistra mantiene l'originale",
+  "settings.maxImageEdgeHint":
+    "Riduce proporzionalmente le immagini incollate grandi; tutto a sinistra mantiene l'originale",
   "settings.imageBase": "Percorso base delle immagini esportate",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Antepone il prefisso ai percorsi relativi delle immagini nell'export HTML; lascia vuoto per mantenerli",
+  "settings.imageBaseHint":
+    "Antepone il prefisso ai percorsi relativi delle immagini nell'export HTML; lascia vuoto per mantenerli",
   "settings.plantUmlServer": "Server PlantUML",
   "settings.plantUmlServerPlaceholder": "Lascia vuoto per il server pubblico",
-  "settings.plantUmlServerHint": "Usato per renderizzare i blocchi di codice PlantUML. Vuoto usa il server pubblico; è possibile indicare un server self-hosted. Offline mostra il codice sorgente.",
+  "settings.plantUmlServerHint":
+    "Usato per renderizzare i blocchi di codice PlantUML. Vuoto usa il server pubblico; è possibile indicare un server self-hosted. Offline mostra il codice sorgente.",
   "settings.customCss": "Stili personalizzati (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "Si applica all'interfaccia dell'editor; @import remoti e URL delle immagini vengono rimossi",
+  "settings.customCssHint":
+    "Si applica all'interfaccia dell'editor; @import remoti e URL delle immagini vengono rimossi",
   "settings.px": "{value} px",
   "settings.seconds": "{value}s",
   "settings.reset": "Reimposta",
   "settings.done": "Fine",
   "settings.imageHost.enable": "Abilita host immagini",
-  "settings.imageHost.hint": "Le immagini incollate vengono caricate su un host remoto invece della cartella locale",
+  "settings.imageHost.hint":
+    "Le immagini incollate vengono caricate su un host remoto invece della cartella locale",
   "settings.imageHost.provider": "Tipo di servizio",
   "settings.imageHost.kind.post": "POST personalizzato",
   "settings.imageHost.kind.s3": "Compatibile S3",
@@ -489,10 +513,12 @@ export const it: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / prefisso percorso",
   "settings.imageHost.bucketPlaceholder": "es. pics (facoltativo)",
   "settings.imageHost.urlTemplate": "Modello URL pubblico",
-  "settings.imageHost.urlTemplateHint": "Usa {host}, {bucket} e {name}; vuoto = generato automaticamente",
+  "settings.imageHost.urlTemplateHint":
+    "Usa {host}, {bucket} e {name}; vuoto = generato automaticamente",
   "settings.imageHost.headers": "Header di richiesta aggiuntivi (JSON)",
   "settings.imageHost.headersHint": "Facoltativo; ignorato se il JSON non è valido",
-  "settings.imageHost.note": "Configura un host qui, poi sceglilo dal menu di incollaggio immagini. Nessun servizio è incluso.",
+  "settings.imageHost.note":
+    "Configura un host qui, poi sceglilo dal menu di incollaggio immagini. Nessun servizio è incluso.",
   "settings.language": "Lingua",
   "settings.languageHint": "Scegli la lingua dell'interfaccia. Le modifiche si applicano subito.",
   "cmd.settings": "Apri impostazioni",

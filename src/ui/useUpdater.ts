@@ -5,6 +5,7 @@
  * idle → checking → available → downloading → installing → ready。
  * 手动检查失败会留下 error 让用户看到原因；后台静默检查失败就当没发生。
  */
+import { log } from "../core/log";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDesktop } from "../core/desktop/bridge";
 import { checkForUpdate, relaunchApp, type PendingUpdate } from "../core/desktop/updater";
@@ -16,14 +17,7 @@ const LAST_CHECK_KEY = "vellink-update-last-check";
 const SKIP_KEY = "vellink-update-skip";
 
 export type UpdatePhase =
-  | "idle"
-  | "checking"
-  | "available"
-  | "downloading"
-  | "installing"
-  | "ready"
-  | "current"
-  | "error";
+  "idle" | "checking" | "available" | "downloading" | "installing" | "ready" | "current" | "error";
 
 export interface UpdateProgress {
   downloaded: number;
@@ -109,55 +103,58 @@ export function useUpdater(): UpdaterController {
     if (pending) void pending.dismiss().catch(() => undefined);
   }, []);
 
-  const check = useCallback(async (manual: boolean) => {
-    if (checkingRef.current) return;
-    if (!isDesktop()) {
-      setError(t("update.desktopOnly"));
-      setPhase("error");
-      return;
-    }
-    checkingRef.current = true;
-    setPhase("checking");
-    setError("");
-    try {
-      const found = await checkForUpdate();
-      if (!aliveRef.current) {
-        await found?.dismiss();
+  const check = useCallback(
+    async (manual: boolean) => {
+      if (checkingRef.current) return;
+      if (!isDesktop()) {
+        setError(t("update.desktopOnly"));
+        setPhase("error");
         return;
       }
-      write(LAST_CHECK_KEY, String(Date.now()));
-
-      if (!found) {
-        setPhase(manual ? "current" : "idle");
-        return;
-      }
-      // 自动检查会尊重「稍后」：同一个版本被跳过过就不再弹
-      if (!manual && readString(SKIP_KEY) === found.version) {
-        await found.dismiss();
-        setPhase("idle");
-        return;
-      }
-      // 之前那次（例如用户已经点了关闭）先释放，避免新旧两个资源并存
-      releasePending();
-      pendingRef.current = found;
-      setUpdate(found);
-      setProgress({ downloaded: 0, total: null });
-      setPhase("available");
-    } catch (err) {
-      if (aliveRef.current) {
-        if (manual) {
-          setError(errorMessage(err));
-          setPhase("error");
-        } else {
-          // 离线、GitHub 被墙、接口 404：后台检查失败不该打扰写作
-          console.warn("[vellink] update check failed", err);
-          setPhase("idle");
+      checkingRef.current = true;
+      setPhase("checking");
+      setError("");
+      try {
+        const found = await checkForUpdate();
+        if (!aliveRef.current) {
+          await found?.dismiss();
+          return;
         }
+        write(LAST_CHECK_KEY, String(Date.now()));
+
+        if (!found) {
+          setPhase(manual ? "current" : "idle");
+          return;
+        }
+        // 自动检查会尊重「稍后」：同一个版本被跳过过就不再弹
+        if (!manual && readString(SKIP_KEY) === found.version) {
+          await found.dismiss();
+          setPhase("idle");
+          return;
+        }
+        // 之前那次（例如用户已经点了关闭）先释放，避免新旧两个资源并存
+        releasePending();
+        pendingRef.current = found;
+        setUpdate(found);
+        setProgress({ downloaded: 0, total: null });
+        setPhase("available");
+      } catch (err) {
+        if (aliveRef.current) {
+          if (manual) {
+            setError(errorMessage(err));
+            setPhase("error");
+          } else {
+            // 离线、GitHub 被墙、接口 404：后台检查失败不该打扰写作
+            log.warn("updater", "update check failed", err);
+            setPhase("idle");
+          }
+        }
+      } finally {
+        checkingRef.current = false;
       }
-    } finally {
-      checkingRef.current = false;
-    }
-  }, [releasePending]);
+    },
+    [releasePending],
+  );
 
   useEffect(() => {
     if (!isDesktop()) return;

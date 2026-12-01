@@ -30,11 +30,7 @@ function escaped(source: string, at: number): boolean {
 }
 
 /** Find the matching closing delimiter starting at `at`; return the end offset (exclusive) and content. */
-function closing(
-  source: string,
-  at: number,
-  delim: string,
-): { end: number; value: string } | null {
+function closing(source: string, at: number, delim: string): { end: number; value: string } | null {
   const contentStart = at + delim.length;
   for (let i = contentStart; i <= source.length - delim.length; i++) {
     if (source.slice(i, i + delim.length) !== delim) continue;

@@ -20,7 +20,9 @@ const response = (href: string, etag: string, collection = false, body = "") => 
   </d:prop><d:status>HTTP/1.1 200 OK</d:status></d:propstat>
 </d:response>`;
 
-function davFetch(handler: (url: string, init: RequestInit) => Response | Promise<Response>): typeof fetch {
+function davFetch(
+  handler: (url: string, init: RequestInit) => Response | Promise<Response>,
+): typeof fetch {
   return vi.fn(async (input: RequestInit | string | URL, init?: RequestInit) =>
     handler(String(input), (init ?? {}) as RequestInit),
   ) as unknown as typeof fetch;
@@ -75,8 +77,8 @@ describe("WebDAV Provider", () => {
               "%s",
               collection
                 ? response("/dav/notes/", "dir", true) +
-                  response("/dav/notes/a%20b.md", "etag1", false, "hello") +
-                  response("/dav/notes/sub/", "sub", true)
+                    response("/dav/notes/a%20b.md", "etag1", false, "hello") +
+                    response("/dav/notes/sub/", "sub", true)
                 : response("/dav/notes/a%20b.md", "etag1", false, "hello"),
             ),
           );

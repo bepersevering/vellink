@@ -23,7 +23,8 @@ export class LocalVfs implements VfsProvider {
   async stat(path: VfsPath): Promise<VfsStat> {
     const clean = normalizePath(path);
     const file = this.files.get(clean);
-    if (file) return { path: clean, isDirectory: false, etag: file.etag, size: file.content.length };
+    if (file)
+      return { path: clean, isDirectory: false, etag: file.etag, size: file.content.length };
     if (this.directories.has(clean)) return { path: clean, isDirectory: true };
     throw new VfsError(clean, "路径不存在");
   }
@@ -64,7 +65,12 @@ export class LocalVfs implements VfsProvider {
     }
     for (const [filePath, file] of this.files) {
       if (filePath.startsWith(prefix) && filePath.slice(prefix.length).indexOf("/") === -1)
-        entries.push({ path: filePath, isDirectory: false, etag: file.etag, size: file.content.length });
+        entries.push({
+          path: filePath,
+          isDirectory: false,
+          etag: file.etag,
+          size: file.content.length,
+        });
     }
     return { entries };
   }

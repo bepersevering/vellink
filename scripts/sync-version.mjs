@@ -76,8 +76,7 @@ const results = [
         `$1${version}$2`,
       );
     },
-    (text) =>
-      (text.match(/\[\[package\]\]\r?\nname = "vellink"\r?\nversion = "([^"]*)"/) ?? [])[1],
+    (text) => (text.match(/\[\[package\]\]\r?\nname = "vellink"\r?\nversion = "([^"]*)"/) ?? [])[1],
   ),
 ];
 

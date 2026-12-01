@@ -48,10 +48,7 @@ check(endpoint.startsWith("https://"), "updater endpoint is HTTPS", endpoint);
 check(pubkey.length > 100, "updater public key present", `${pubkey.length} chars`);
 
 // 3. Bundle settings required for a usable updater
-check(
-  tauri.bundle?.createUpdaterArtifacts === true,
-  "createUpdaterArtifacts enabled",
-);
+check(tauri.bundle?.createUpdaterArtifacts === true, "createUpdaterArtifacts enabled");
 check(
   tauri.plugins?.updater?.windows?.installMode === "passive",
   "Windows updater uses passive install",
@@ -62,18 +59,9 @@ check(
   /tags:\s*\["v\*"\]/.test(workflow) && /workflow_dispatch/.test(workflow),
   "workflow triggers on v* tags and manual dispatch",
 );
-check(
-  /uploadUpdaterJson:\s*true/.test(workflow),
-  "workflow uploads latest.json",
-);
-check(
-  /releaseDraft:\s*false/.test(workflow),
-  "releases are not drafts (latest.json is readable)",
-);
-check(
-  /max-parallel:\s*1/.test(workflow),
-  "platform builds are serialised (single latest.json)",
-);
+check(/uploadUpdaterJson:\s*true/.test(workflow), "workflow uploads latest.json");
+check(/releaseDraft:\s*false/.test(workflow), "releases are not drafts (latest.json is readable)");
+check(/max-parallel:\s*1/.test(workflow), "platform builds are serialised (single latest.json)");
 check(
   /TAURI_SIGNING_PRIVATE_KEY/.test(workflow) && /TAURI_SIGNING_PRIVATE_KEY_PASSWORD/.test(workflow),
   "workflow passes both signing env vars (CLI must not prompt)",
@@ -85,10 +73,7 @@ for (const name of ["tauri.windows.conf.json", "tauri.linux.conf.json"]) {
   check(existsSync(resolve(root, path)), `${path} exists`);
   if (existsSync(resolve(root, path))) {
     const cfg = JSON.parse(read(path));
-    check(
-      cfg.app?.windows?.[0]?.decorations === false,
-      `${name} disables decorations`,
-    );
+    check(cfg.app?.windows?.[0]?.decorations === false, `${name} disables decorations`);
   }
 }
 if (existsSync(resolve(root, "src-tauri/tauri.macos.conf.json"))) {
@@ -110,7 +95,9 @@ if (key) {
 } else {
   // Missing key is a warning here: the CI preflight gate already blocks tag
   // releases without it. Local checks should still pass for development work.
-  console.log("WARN signing key not in env — set TAURI_SIGNING_PRIVATE_KEY before pushing a v* tag (CI preflight enforces this)");
+  console.log(
+    "WARN signing key not in env — set TAURI_SIGNING_PRIVATE_KEY before pushing a v* tag (CI preflight enforces this)",
+  );
 }
 
 console.log("");

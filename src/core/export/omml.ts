@@ -118,12 +118,11 @@ function convert(node: XmlElement): string {
         }
       }
       let body = wrap("e", kids[0]);
-      if (name !== "mover") body = `<m:limLow><m:limLowPr/>${body}${wrap("lim", kids[1])}</m:limLow>`;
+      if (name !== "mover")
+        body = `<m:limLow><m:limLowPr/>${body}${wrap("lim", kids[1])}</m:limLow>`;
       if (name !== "munder") {
         const upper = name === "mover" ? kids[1] : kids[2];
-        body = upper
-          ? `<m:limUpp><m:limUppPr/>${body}${wrap("lim", upper)}</m:limUpp>`
-          : body;
+        body = upper ? `<m:limUpp><m:limUppPr/>${body}${wrap("lim", upper)}</m:limUpp>` : body;
       }
       return body;
     }

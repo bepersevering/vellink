@@ -62,7 +62,12 @@ describe("URL helpers", () => {
   });
 
   it("extracts object names without query strings", () => {
-    const req: UploadRequest = { method: "PUT", url: "https://h/b/x.png?sig=1", headers: {}, body: new Uint8Array() };
+    const req: UploadRequest = {
+      method: "PUT",
+      url: "https://h/b/x.png?sig=1",
+      headers: {},
+      body: new Uint8Array(),
+    };
     expect(objectNameOf(req)).toBe("x.png");
   });
 });
@@ -138,14 +143,10 @@ describe("uploadImage", () => {
       auth = (init?.headers as Record<string, string>)?.Authorization ?? "";
       return { ok: true, status: 200, text: async () => "" } as Response;
     }) as typeof fetch;
-    const url = await uploadImage(
-      provider,
-      config,
-      "shot.png",
-      bytes,
-      fakeFetch,
-      { username: "AKIA...", secret: "secret" },
-    );
+    const url = await uploadImage(provider, config, "shot.png", bytes, fakeFetch, {
+      username: "AKIA...",
+      secret: "secret",
+    });
     expect(signed).toBe(true);
     expect(auth).toBe("signed");
     expect(url).toBe("https://img.example.com/pics/shot.png");

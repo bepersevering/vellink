@@ -30,15 +30,13 @@ export const desktopFs = {
   ensureDir: (path: string) => call<void>("fs_ensure_dir", { path }),
   list: (root: string) => call<FsEntry[]>("fs_list_markdown", { root }),
   read: (path: string) => call<string>("fs_read_markdown", { path }),
-  write: (path: string, contents: string) =>
-    call<FsEntry>("fs_write_markdown", { path, contents }),
+  write: (path: string, contents: string) => call<FsEntry>("fs_write_markdown", { path, contents }),
   trash: (path: string, trashDir: string) =>
     call<string>("fs_trash_markdown", { path, trash_dir: trashDir }),
   /** 把整个子文件夹移入回收站目录（文件夹树删除）。 */
   trashFolder: (path: string, trashDir: string) =>
     call<string>("fs_trash_folder", { path, trash_dir: trashDir }),
-  rename: (from: string, to: string) =>
-    call<FsEntry>("fs_rename_markdown", { from, to }),
+  rename: (from: string, to: string) => call<FsEntry>("fs_rename_markdown", { from, to }),
   reveal: (path: string) => call<void>("fs_reveal", { path }),
   /** 递归监听目录；事件通过 onFsChanged 推回来。 */
   watch: (root: string) => call<void>("fs_watch_start", { root }),
@@ -67,8 +65,7 @@ export const desktopExport = {
 export const desktopAssets = {
   write: (root: string, name: string, bytes: Uint8Array) =>
     call<string>("fs_write_asset", { root, name, data: Array.from(bytes) }),
-  read: (root: string, name: string) =>
-    call<number[]>("fs_read_asset", { root, name }),
+  read: (root: string, name: string) => call<number[]>("fs_read_asset", { root, name }),
   /** 导入 md 时读源文件旁边的图片（绝对路径 + 图片扩展名白名单）。 */
   readImage: (path: string) => call<number[]>("fs_read_image", { path }),
   list: (root: string) => call<string[]>("fs_list_assets", { root }),
@@ -84,9 +81,7 @@ const FS_CHANGED = "vellink://fs-changed";
  *
  * 返回退订函数；网页版（无 Tauri 运行时）返回空操作，调用方无需分支。
  */
-export async function onFsChanged(
-  handler: (paths: string[]) => void,
-): Promise<() => void> {
+export async function onFsChanged(handler: (paths: string[]) => void): Promise<() => void> {
   if (!isDesktop()) return () => undefined;
   const { listen } = await import("@tauri-apps/api/event");
   const unlisten = await listen<string[]>(FS_CHANGED, (event) => {

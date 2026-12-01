@@ -22,14 +22,27 @@ interface Props {
   onClose: () => void;
 }
 
-export function TemplateDialog({ open, custom, currentSource, onPick, onSaveCustom, onDeleteCustom, onClose }: Props) {
+export function TemplateDialog({
+  open,
+  custom,
+  currentSource,
+  onPick,
+  onSaveCustom,
+  onDeleteCustom,
+  onClose,
+}: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [name, setName] = useState("");
 
   const templates: DocTemplate[] = useMemo(
     () => [
-      ...custom.map((entry) => ({ id: entry.id, name: entry.name, source: entry.source, custom: true })),
+      ...custom.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        source: entry.source,
+        custom: true,
+      })),
       ...builtinTemplates(),
     ],
     [custom],
@@ -74,7 +87,12 @@ export function TemplateDialog({ open, custom, currentSource, onPick, onSaveCust
             <strong>{t("tpl.dialogTitle")}</strong>
             <span className="export-sub">{t("tpl.saveCurrentHint")}</span>
           </div>
-          <button className="export-close" onClick={onClose} aria-label={t("export.cancel")} title={t("export.cancel")}>
+          <button
+            className="export-close"
+            onClick={onClose}
+            aria-label={t("export.cancel")}
+            title={t("export.cancel")}
+          >
             <Icon name="close" />
           </button>
         </header>
@@ -144,13 +162,18 @@ export function TemplateDialog({ open, custom, currentSource, onPick, onSaveCust
                 </button>
               </li>
             ))}
-            {custom.length === 0 && <li className="panel-empty template-empty">{t("tpl.customEmpty")}</li>}
+            {custom.length === 0 && (
+              <li className="panel-empty template-empty">{t("tpl.customEmpty")}</li>
+            )}
           </ul>
           <div className="template-preview">
             {selected ? (
               <>
                 <pre className="template-source">{previewLines.join("\n")}</pre>
-                <button className="service-btn primary template-use" onClick={() => onPick(selected)}>
+                <button
+                  className="service-btn primary template-use"
+                  onClick={() => onPick(selected)}
+                >
                   {t("tpl.use")}
                 </button>
               </>

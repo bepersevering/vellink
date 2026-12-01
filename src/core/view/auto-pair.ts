@@ -13,7 +13,7 @@ import { vellinkSchema } from "./schema";
 
 const PAIR: Record<string, "strong" | "em" | "code"> = {
   "*": "strong",
-  "_": "em",
+  _: "em",
   "`": "code",
 };
 

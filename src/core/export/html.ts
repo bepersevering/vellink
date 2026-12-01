@@ -34,8 +34,7 @@ function mathHtml(value: string, displayMode: boolean): string {
   }
 }
 
-const FONT_DOC =
-  'Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif';
+const FONT_DOC = 'Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif';
 const FONT_UI =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
 const FONT_MONO = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
@@ -155,7 +154,11 @@ function renderBlocks(
     .join("\n");
 }
 
-function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor: string }[] = [], imageBase = ""): string {
+function renderBlock(
+  node: BlockNode,
+  toc: { depth: number; text: string; anchor: string }[] = [],
+  imageBase = "",
+): string {
   switch (node.type) {
     case "paragraph": {
       const inner = renderInline(node.children, imageBase);
@@ -216,15 +219,12 @@ function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor
       return `<blockquote>\n${renderBlocks(node.children)}\n</blockquote>`;
     case "list": {
       const tag = node.ordered ? "ol" : "ul";
-      const start =
-        node.ordered && node.start && node.start !== 1 ? ` start="${node.start}"` : "";
+      const start = node.ordered && node.start && node.start !== 1 ? ` start="${node.start}"` : "";
       const items = node.children
         .map((item) => {
           const task = item.checked;
           const box =
-            task === undefined
-              ? ""
-              : `<input type="checkbox" disabled${task ? " checked" : ""}> `;
+            task === undefined ? "" : `<input type="checkbox" disabled${task ? " checked" : ""}> `;
           // Single paragraph per item: don't wrap in <p>, or list items gain phantom paragraph spacing
           const compact =
             item.children.length === 1 && item.children[0].type === "paragraph"
@@ -240,11 +240,7 @@ function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor
       const rows = node.children;
       if (rows.length === 0) return "";
       const alignOf = (index: number) => node.align[index] ?? null;
-      const cell = (
-        tag: "th" | "td",
-        index: number,
-        children: readonly InlineNode[],
-      ) => {
+      const cell = (tag: "th" | "td", index: number, children: readonly InlineNode[]) => {
         const align = alignOf(index);
         const style = align ? ` style="text-align:${align}"` : "";
         return `<${tag}${style}>${renderInline(children)}</${tag}>`;
@@ -294,7 +290,11 @@ export function renderBody(
   // [TOC] needs every heading in the document: scan first, then add anchors to heading nodes for in-page links
   const toc = blocks
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
-    .map((h) => ({ depth: h.depth, text: inlinePlain(h.children), anchor: headingAnchor(inlinePlain(h.children)) }));
+    .map((h) => ({
+      depth: h.depth,
+      text: inlinePlain(h.children),
+      anchor: headingAnchor(inlinePlain(h.children)),
+    }));
   const defs = blocks.filter(
     (b): b is Extract<BlockNode, { type: "footnoteDef" }> => b.type === "footnoteDef",
   );
@@ -542,10 +542,7 @@ export interface HtmlDocumentOptions {
 /**
  * Generate a standalone HTML file you can send directly to someone: no external links, no scripts, no remote fonts.
  */
-export function renderHtmlDocument(
-  ir: DocumentIR,
-  options: HtmlDocumentOptions,
-): string {
+export function renderHtmlDocument(ir: DocumentIR, options: HtmlDocumentOptions): string {
   const title = escapeHtml(options.title || "Untitled");
   const lang = escapeHtml(options.lang || "zh-CN");
   return `<!doctype html>
@@ -557,9 +554,13 @@ export function renderHtmlDocument(
 <title>${title}</title>
 <style>
 ${docCss("body", { dark: options.dark !== false })}
-${options.extraCss ? `
+${
+  options.extraCss
+    ? `
 /* User custom styles */
-${sanitizeCss(options.extraCss)}` : ""}
+${sanitizeCss(options.extraCss)}`
+    : ""
+}
 </style>
 </head>
 <body>

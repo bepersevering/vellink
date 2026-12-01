@@ -9,12 +9,7 @@
  * Corrupt entries are dropped individually; one bad snapshot never breaks
  * the whole history.
  */
-import {
-  appendRevision,
-  createRevision,
-  shouldSnapshot,
-  type Revision,
-} from "./revisions";
+import { appendRevision, createRevision, shouldSnapshot, type Revision } from "./revisions";
 
 const KEY = "vellink:revisions:v1";
 /** Keep history bounded across all documents, not just per document. */
@@ -92,14 +87,7 @@ export function createRevisionStore(storageArg?: Storage | null): RevisionStore 
       const previous = all.find((r) => r.docId === docId);
       if (!shouldSnapshot(previous, source, manual)) return all;
       const seq = all.length + 1;
-      const revision = createRevision(
-        docId,
-        source,
-        Date.now(),
-        seq,
-        manual,
-        label,
-      );
+      const revision = createRevision(docId, source, Date.now(), seq, manual, label);
       const docHistory = appendRevision(
         all.filter((r) => r.docId === docId),
         revision,

@@ -31,12 +31,13 @@ export const fil: Record<string, string> = {
   "props.yes": "Oo",
   "props.no": "Hindi",
   "props.errorEmptyKey": "Kailangan ng pangalan ang bawat katangian",
-  "props.errorBadKey": "Hindi maaaring may \":\" o \"#\" ang pangalan: {key}",
+  "props.errorBadKey": 'Hindi maaaring may ":" o "#" ang pangalan: {key}',
   "props.errorDuplicate": "Doble ang pangalan ng katangian: {key}",
   "tags.files": "Mga file",
   "tags.tab": "Mga tag",
   "tags.all": "Lahat ng tag",
-  "tags.empty": "Wala pang tag. Isulat ang #tag sa katawan o magdagdag ng tags sa panel ng katangian.",
+  "tags.empty":
+    "Wala pang tag. Isulat ang #tag sa katawan o magdagdag ng tags sa panel ng katangian.",
   "tags.clearFilter": "Alisin ang filter ng tag",
   "cmd.searchLibrary": "Maghanap sa lahat ng dokumento",
   "toast.replacedInLibrary": "Pinalitan ang {count} pagkakataon sa {docs} dokumento",
@@ -62,9 +63,11 @@ export const fil: Record<string, string> = {
   "search.cancel": "Kanselahin",
   "search.close": "Isara",
   "settings.smartPunctuation": "Matalinong bantas",
-  "settings.smartPunctuationHint": "Habang nagta-type: -- ay nagiging —, ... ay nagiging …, ang tuwid na quote ay nagiging kulot. Naka-off bilang default para manatili ang ASCII.",
+  "settings.smartPunctuationHint":
+    "Habang nagta-type: -- ay nagiging —, ... ay nagiging …, ang tuwid na quote ay nagiging kulot. Naka-off bilang default para manatili ang ASCII.",
   "settings.spellcheck": "Spell check",
-  "settings.spellcheckHint": "Naglalagay ng guhit sa maling baybay sa rich text view. Sadyang hindi ito ginagamit sa source view.",
+  "settings.spellcheckHint":
+    "Naglalagay ng guhit sa maling baybay sa rich text view. Sadyang hindi ito ginagamit sa source view.",
   "table.toolbar": "Talahanayan",
   "table.rowBefore": "Maglagay ng hilera sa itaas",
   "table.rowAfter": "Maglagay ng hilera sa ibaba",
@@ -187,7 +190,8 @@ export const fil: Record<string, string> = {
   "settings.dailyGoal": "Araw-araw na target sa pagsusulat",
   "settings.dailyGoalValue": "{goal} character / araw",
   "settings.dailyGoalOff": "Naka-off",
-  "settings.dailyGoalHint": "Ipinapakita ang araw-araw na dami ng sinusulat sa status bar. 0 para i-off.",
+  "settings.dailyGoalHint":
+    "Ipinapakita ang araw-araw na dami ng sinusulat sa status bar. 0 para i-off.",
   "status.saved": "Nai-save",
   "status.savedAt": "Nai-save · {time}",
   "status.saving": "Nese-save…",
@@ -254,8 +258,10 @@ export const fil: Record<string, string> = {
   "toast.imageUploaded": "Na-upload at na-insert ang imahe",
   "toast.imageInserted": "Na-insert ang imahe",
   "toast.imageTooLarge": "Ang isang imahe ay dapat mas mababa sa 20MB",
-  "toast.storageFull": "Puno na ang storage ng browser: tanggalin ang mga talang may malalaking imahe, o gamitin ang desktop app",
-  "toast.browserImageTooLarge": "Sa browser, panatilihing mas mababa sa 1.5MB ang mga paste na imahe; gamitin ang desktop app para sa mas malaki",
+  "toast.storageFull":
+    "Puno na ang storage ng browser: tanggalin ang mga talang may malalaking imahe, o gamitin ang desktop app",
+  "toast.browserImageTooLarge":
+    "Sa browser, panatilihing mas mababa sa 1.5MB ang mga paste na imahe; gamitin ang desktop app para sa mas malaki",
   "toast.imageFailed": "Hindi ma-insert ang imahe: {message}",
   "toast.externalUpdated": "Muling na-load mula sa disk",
   "toast.desktopOnly": "Ang pagbukas ng mga folder ay available lang sa desktop app",
@@ -289,7 +295,8 @@ export const fil: Record<string, string> = {
   "service.ai.answer": "Sagot",
   "service.ai.sources": "Mga pinagkunan: {sources}",
   "service.ai.writeBack": "Isulat muli sa dokumento",
-  "service.ai.writeBackDone": "Na-isulat muli ang sagot sa kasalukuyang dokumento (maaaring i-undo)",
+  "service.ai.writeBackDone":
+    "Na-isulat muli ang sagot sa kasalukuyang dokumento (maaaring i-undo)",
   "service.askFailed": "Nabigo ang Q&A: {message}",
   "service.configFailed": "Nabigo ang configuration: {message}",
   "service.dav.title": "WebDAV cloud sync",
@@ -304,9 +311,11 @@ export const fil: Record<string, string> = {
   "service.dav.save": "I-save ang koneksyon",
   "service.dav.saved": "Na-save ang WebDAV configuration",
   "service.dav.syncNow": "I-sync ngayon",
-  "service.dav.syncReport": "Tapos na ang pag-sync · {uploads} na-upload / {downloads} na-download / {conflicts} conflict",
+  "service.dav.syncReport":
+    "Tapos na ang pag-sync · {uploads} na-upload / {downloads} na-download / {conflicts} conflict",
   "service.dav.syncFailed": "Nabigo ang pag-sync: {message}",
-  "service.dav.note": "Ang mga offline na pagbabago ay naka-imbak nang lokal at pinagsasama ng ETag kapag back online; pinapanatili ng mga conflict ang .conflict na kopya.",
+  "service.dav.note":
+    "Ang mga offline na pagbabago ay naka-imbak nang lokal at pinagsasama ng ETag kapag back online; pinapanatili ng mga conflict ang .conflict na kopya.",
 
   // Updates
   "update.checking": "Nine-check ang mga update…",
@@ -348,15 +357,20 @@ export const fil: Record<string, string> = {
   // Export
   "cmd.export": "I-export ang kasalukuyang dokumento",
   "tpl.meeting": "Talaan ng pulong",
-  "tpl.meetingBody": "# Talaan ng pulong\n\n- **Petsa**:\n- **Mga dumalo**:\n\n## Agenda\n\n1. \n\n## Diskusyon\n\n\n## Mga gagawin\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Talaan ng pulong\n\n- **Petsa**:\n- **Mga dumalo**:\n\n## Agenda\n\n1. \n\n## Diskusyon\n\n\n## Mga gagawin\n\n- [ ] ",
   "tpl.weekly": "Linggong ulat",
-  "tpl.weeklyBody": "# Linggong ulat\n\n## Natapos ngayong linggo\n\n- \n\n## Isinasagawa\n\n- \n\n## plano sa susunod na linggo\n\n- \n\n## Mga panganib at hiling\n\n- ",
+  "tpl.weeklyBody":
+    "# Linggong ulat\n\n## Natapos ngayong linggo\n\n- \n\n## Isinasagawa\n\n- \n\n## plano sa susunod na linggo\n\n- \n\n## Mga panganib at hiling\n\n- ",
   "tpl.reading": "Basaing tala",
-  "tpl.readingBody": "# Basaing tala\n\n- **Aklat**:\n- **May-akda**:\n\n## Pangunahing ideya\n\n1. \n\n## Mga sipi\n\n> \n\n## Mga saloobin ko\n\n",
+  "tpl.readingBody":
+    "# Basaing tala\n\n- **Aklat**:\n- **May-akda**:\n\n## Pangunahing ideya\n\n1. \n\n## Mga sipi\n\n> \n\n## Mga saloobin ko\n\n",
   "tpl.blog": "Blog post",
-  "tpl.blogBody": "# Pamagat\n\n> Buod sa isang pangungusap.\n\n## Panimula\n\n\n## Katawan\n\n### Seksyon\n\n\n## Wakas\n\n",
+  "tpl.blogBody":
+    "# Pamagat\n\n> Buod sa isang pangungusap.\n\n## Panimula\n\n\n## Katawan\n\n### Seksyon\n\n\n## Wakas\n\n",
   "tpl.journal": "Talaarawan",
-  "tpl.journalBody": "# Talaarawan\n\n- **Petsa**:\n- **Damdamin**:\n\n## Ginawa ko ngayon\n\n\n## Natutunan ko\n\n\n## Bukas\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Talaarawan\n\n- **Petsa**:\n- **Damdamin**:\n\n## Ginawa ko ngayon\n\n\n## Natutunan ko\n\n\n## Bukas\n\n- [ ] ",
   "tpl.dialogTitle": "Bago mula sa template",
   "tpl.use": "Gamitin ang template",
   "tpl.saveCurrent": "I-save ang kasalukuyang dokumento bilang template",
@@ -410,7 +424,8 @@ export const fil: Record<string, string> = {
   "export.scope.none": "Pumili muna ng ilang teksto",
   "export.note.save": "Piliin mo kung saan ito ilalagay sa system save dialog.",
   "export.fileSuffix.selection": " (excerpt)",
-  "export.note.pdf": "Dumadaan ang PDF sa system print dialog — piliin ang “I-save bilang PDF” (macOS) o “Microsoft Print to PDF” (Windows) doon.",
+  "export.note.pdf":
+    "Dumadaan ang PDF sa system print dialog — piliin ang “I-save bilang PDF” (macOS) o “Microsoft Print to PDF” (Windows) doon.",
   "export.cancel": "Kanselahin",
   "export.confirm": "I-export",
   "export.busy": "Nine-export…",
@@ -419,7 +434,8 @@ export const fil: Record<string, string> = {
   "export.noDoc": "walang bukas na dokumento",
   "drawer.importDocs": "I-import ang mga Markdown file (⌘⇧O)",
   "cmd.importDocs": "I-import ang mga Markdown file",
-  "toast.imported": "Na-import ang {count} dokumento{skipped:, {skipped} na file ang nilaktawan (hindi Markdown)}",
+  "toast.imported":
+    "Na-import ang {count} dokumento{skipped:, {skipped} na file ang nilaktawan (hindi Markdown)}",
   "toast.importFailed": "Nabigo ang pag-import: {message}",
   "toast.importBadFile": "hindi wastong Markdown ang mga napiling file",
   "toast.pasteConverted": "Na-convert ang nilamang nilalaman sa Markdown",
@@ -438,14 +454,16 @@ export const fil: Record<string, string> = {
   "settings.fontSize": "Laki ng body text",
   "settings.fontSizeHint": "Sinusunod din ito ng mga heading at code block.",
   "settings.lineWidth": "Lapad ng text column",
-  "settings.lineWidthHint": "Mas manipis ay mas madaling basahin; mas malapad ay mas maraming kasya sa screen.",
+  "settings.lineWidthHint":
+    "Mas manipis ay mas madaling basahin; mas malapad ay mas maraming kasya sa screen.",
   "settings.theme": "Theme",
   "settings.theme.light": "Light",
   "settings.theme.dark": "Dark",
   "settings.theme.system": "System",
   "settings.themeHint": "Sa System, ang pagpapalit ng OS appearance ay agad na nagpapalit sa app.",
   "settings.themePack": "Mga temang pakete",
-  "settings.themePackHint": "Binabago ng pakete ang kulay ng buong app; nangunguna pa rin ang iyong custom na estilo sa ibaba.",
+  "settings.themePackHint":
+    "Binabago ng pakete ang kulay ng buong app; nangunguna pa rin ang iyong custom na estilo sa ibaba.",
   "theme.default": "Default",
   "theme.defaultHint": "Built-in na stylesheet",
   "theme.builtinTag": "Built-in",
@@ -455,33 +473,41 @@ export const fil: Record<string, string> = {
   "theme.imported": "Na-import ang “{name}”",
   "theme.importFailed": "Hindi valid na temang pakete ang file na iyon",
   "theme.removed": "Natanggal ang temang pakete",
-  "theme.modeMismatch": "Hindi saklaw ng paketeng ito ang kasalukuyang light/dark mode, kaya ginagamit ang built-in na kulay.",
+  "theme.modeMismatch":
+    "Hindi saklaw ng paketeng ito ang kasalukuyang light/dark mode, kaya ginagamit ang built-in na kulay.",
   "settings.autosave": "Autosave",
-  "settings.autosaveHint": "Nagsusulat sa disk pagkatapos mong maghintay nang ganitong tagal. Ang pagsara ng window o ⌘S ay agad na nasa-save.",
+  "settings.autosaveHint":
+    "Nagsusulat sa disk pagkatapos mong maghintay nang ganitong tagal. Ang pagsara ng window o ⌘S ay agad na nasa-save.",
   "settings.typewriter": "Typewriter mode (ikesenta ang kasalukuyang linya)",
   "settings.typewriterHint": "Pinananatiling nasa gitna nang patayo ang linyang kinatitik mo",
   "settings.focusLines": "Focus paragraph (papahina ang iba)",
   "settings.focusLinesHint": "Pinananatiling malinaw ang kasalukuyang talata at pinapahina ang iba",
   "settings.headingNumbers": "Bigyan ng numero ang mga heading",
-  "settings.headingNumbersHint": "Ipapakita ang 1 / 1.1 na pag-numero sa UI lang; mananatiling malinis ang Markdown source",
+  "settings.headingNumbersHint":
+    "Ipapakita ang 1 / 1.1 na pag-numero sa UI lang; mananatiling malinis ang Markdown source",
   "settings.maxImageEdge": "Pinakamalaking gilid ng imahe",
   "settings.maxImageEdgeOff": "Walang pagpapaliit",
-  "settings.maxImageEdgeHint": "Pinapaliit nang proporsyonal ang malalaking paste na imahe; pinakakaliwa ay pinapanatili ang orihinal",
+  "settings.maxImageEdgeHint":
+    "Pinapaliit nang proporsyonal ang malalaking paste na imahe; pinakakaliwa ay pinapanatili ang orihinal",
   "settings.imageBase": "Base path ng imahe sa export",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Nagdaragdag ng prefix sa mga relatibong path ng imahe sa HTML export; iwangang blanco para panatilihin",
+  "settings.imageBaseHint":
+    "Nagdaragdag ng prefix sa mga relatibong path ng imahe sa HTML export; iwangang blanco para panatilihin",
   "settings.plantUmlServer": "PlantUML server",
   "settings.plantUmlServerPlaceholder": "Iwanang blanco para sa pampublikong server",
-  "settings.plantUmlServerHint": "Ginagamit para i-render ang mga PlantUML code block. Kung blanco, gagamitin ang pampublikong server; maaari ring maglagay ng sariling server URL. Kapag offline, ipapakita ang source code.",
+  "settings.plantUmlServerHint":
+    "Ginagamit para i-render ang mga PlantUML code block. Kung blanco, gagamitin ang pampublikong server; maaari ring maglagay ng sariling server URL. Kapag offline, ipapakita ang source code.",
   "settings.customCss": "Mga custom na style (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "Naa-apply sa UI editor; tinatanggal ang remote @import at mga URL ng imahe",
+  "settings.customCssHint":
+    "Naa-apply sa UI editor; tinatanggal ang remote @import at mga URL ng imahe",
   "settings.px": "{value} px",
   "settings.seconds": "{value}s",
   "settings.reset": "I-reset",
   "settings.done": "Tapos",
   "settings.imageHost.enable": "I-enable ang image host",
-  "settings.imageHost.hint": "Ang mga naka-paste na imahe ay ia-upload sa remote host sa halip na local folder",
+  "settings.imageHost.hint":
+    "Ang mga naka-paste na imahe ay ia-upload sa remote host sa halip na local folder",
   "settings.imageHost.provider": "Uri ng serbisyo",
   "settings.imageHost.kind.post": "Custom POST",
   "settings.imageHost.kind.s3": "S3-compatible",
@@ -489,10 +515,12 @@ export const fil: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / path prefix",
   "settings.imageHost.bucketPlaceholder": "hal. pics (opsyonal)",
   "settings.imageHost.urlTemplate": "Template ng pampublikong URL",
-  "settings.imageHost.urlTemplateHint": "Gamitin ang {host}, {bucket}, {name}; blanko = awtomatikong buuin",
+  "settings.imageHost.urlTemplateHint":
+    "Gamitin ang {host}, {bucket}, {name}; blanko = awtomatikong buuin",
   "settings.imageHost.headers": "Mga karagdagang request header (JSON)",
   "settings.imageHost.headersHint": "Opsyon; binabalewala kung invalid ang JSON",
-  "settings.imageHost.note": "I-configure ang host dito, pagkatapos piliin sa image paste menu. Walang kasamang serbisyo.",
+  "settings.imageHost.note":
+    "I-configure ang host dito, pagkatapos piliin sa image paste menu. Walang kasamang serbisyo.",
   "settings.language": "Wika",
   "settings.languageHint": "Piliin ang wika ng interface. Agad na mailalapat ang mga pagbabago.",
   "cmd.settings": "Buksan ang mga setting",

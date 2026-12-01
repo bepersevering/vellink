@@ -66,7 +66,8 @@ export function normalizePath(input: string): VfsPath {
 
 /** Join a parent directory and a filename (/ inside the name is rejected). */
 export function joinPath(parent: VfsPath, name: string): VfsPath {
-  if (!name || name.includes("/")) throw new VfsError(name, "filename must not be empty or contain /");
+  if (!name || name.includes("/"))
+    throw new VfsError(name, "filename must not be empty or contain /");
   return normalizePath(`${parent}/${name}`);
 }
 

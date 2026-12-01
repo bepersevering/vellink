@@ -58,10 +58,7 @@ export function buildPMTextMap(doc: PMNode): PMTextMap {
 }
 
 /** 二分找到包含 `offset` 的段（`from <= offset < to`）。 */
-function segmentAt(
-  segments: readonly PMTextSegment[],
-  offset: number,
-): PMTextSegment | null {
+function segmentAt(segments: readonly PMTextSegment[], offset: number): PMTextSegment | null {
   let low = 0;
   let high = segments.length - 1;
   while (low <= high) {

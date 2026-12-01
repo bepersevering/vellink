@@ -2,11 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { parseMarkdown } from "./parser/markdown";
 import type { DocumentStore } from "./store";
 import { Workspace, type WorkspaceDoc } from "./workspace";
-import {
-  Autosave,
-  createMemoryWorkspaceBackend,
-  type SaveState,
-} from "./workspace-storage";
+import { Autosave, createMemoryWorkspaceBackend, type SaveState } from "./workspace-storage";
 
 function doc(id: string, source: string, savedSource = source): WorkspaceDoc {
   return {
@@ -41,10 +37,12 @@ describe("Workspace", () => {
   });
 
   it("重名新建自动加序号", () => {
-    const workspace = new Workspace([], { idFactory: (() => {
-      let n = 0;
-      return () => `id-${++n}`;
-    })() });
+    const workspace = new Workspace([], {
+      idFactory: (() => {
+        let n = 0;
+        return () => `id-${++n}`;
+      })(),
+    });
 
     workspace.create("笔记");
     expect(workspace.create("笔记").title).toBe("笔记 2");

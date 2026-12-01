@@ -40,9 +40,7 @@ export function createEmojiPlugin(): Plugin<Capture | null> {
 
         if (!capture) {
           if (text !== ":") return false;
-          view.dispatch(
-            view.state.tr.setMeta(emojiPluginKey, { from, code: "" }),
-          );
+          view.dispatch(view.state.tr.setMeta(emojiPluginKey, { from, code: "" }));
           return false; // Let the colon be typed normally
         }
 

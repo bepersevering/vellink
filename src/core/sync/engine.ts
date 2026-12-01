@@ -14,13 +14,7 @@
  * engine can be replaced later without changing the plugin API.
  */
 
-import {
-  VfsError,
-  dirname,
-  normalizePath,
-  type VfsPath,
-  type VfsProvider,
-} from "../vfs/types";
+import { VfsError, dirname, normalizePath, type VfsPath, type VfsProvider } from "../vfs/types";
 
 export interface SyncEntry {
   path: VfsPath;
@@ -100,7 +94,11 @@ export class SyncEngine {
         remoteEtag = (await this.remote.stat(path)).etag;
       } catch (error) {
         if (!(error instanceof VfsError) || error.status !== 404) {
-          actions.push({ type: "noop", path, reason: "remote temporarily unreachable; keeping pending" });
+          actions.push({
+            type: "noop",
+            path,
+            reason: "remote temporarily unreachable; keeping pending",
+          });
           continue;
         }
       }

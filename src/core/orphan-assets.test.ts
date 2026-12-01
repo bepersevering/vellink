@@ -4,7 +4,7 @@ import { findOrphanAssets, referencedAssets } from "./orphan-assets";
 describe("orphan image detection", () => {
   it("collects .vellink-assets references from source", () => {
     const refs = referencedAssets(
-      "![A](.vellink-assets/a.png) and ![B](.vellink-assets/b.jpg \"title\")",
+      '![A](.vellink-assets/a.png) and ![B](.vellink-assets/b.jpg "title")',
     );
     expect([...refs].sort()).toEqual(["a.png", "b.jpg"]);
   });

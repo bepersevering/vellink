@@ -104,6 +104,7 @@ export function splitFootnoteRefs(
     out.push({ kind: "ref", start: hit.start, end: hit.end, label: hit.label });
     cursor = hit.end;
   }
-  if (cursor < to) out.push({ kind: "text", start: cursor, end: to, value: source.slice(cursor, to) });
+  if (cursor < to)
+    out.push({ kind: "text", start: cursor, end: to, value: source.slice(cursor, to) });
   return out;
 }

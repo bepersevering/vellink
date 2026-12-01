@@ -58,9 +58,14 @@ function texBlocks(nodes: readonly BlockNode[]): string {
   for (const node of nodes) {
     switch (node.type) {
       case "heading": {
-        const env = ["chapter", "section", "subsection", "subsubsection", "paragraph", "subparagraph"][
-          Math.min(5, Math.max(0, node.depth - 1))
-        ];
+        const env = [
+          "chapter",
+          "section",
+          "subsection",
+          "subsubsection",
+          "paragraph",
+          "subparagraph",
+        ][Math.min(5, Math.max(0, node.depth - 1))];
         out += `\\${env}{${texInline(node.children)}}\n`;
         break;
       }

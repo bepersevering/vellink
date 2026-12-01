@@ -46,12 +46,10 @@ export function ImageLightbox({ images, index, onIndex, onClose }: Props) {
   const clampToStage = useCallback((next: { x: number; y: number }, atScale: number) => {
     const stage = stageRef.current;
     if (!stage) return next;
-    return clampOffset(
-      next,
-      baseRef.current,
-      atScale,
-      { width: stage.clientWidth, height: stage.clientHeight },
-    );
+    return clampOffset(next, baseRef.current, atScale, {
+      width: stage.clientWidth,
+      height: stage.clientHeight,
+    });
   }, []);
 
   const zoomTo = useCallback(

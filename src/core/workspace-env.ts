@@ -9,16 +9,14 @@
  * new folder and there's no half-switched state.
  */
 
+import { log } from "./log";
 import { desktopFs, isDesktop } from "./desktop/bridge";
 import {
   createFileWorkspaceBackend,
   createSingleFileBackend,
   type FileWorkspaceBackend,
 } from "./workspace-fs";
-import {
-  createLocalWorkspaceBackend,
-  type WorkspaceBackend,
-} from "./workspace-storage";
+import { createLocalWorkspaceBackend, type WorkspaceBackend } from "./workspace-storage";
 
 export interface WorkspaceEnv {
   kind: "files" | "browser";
@@ -120,7 +118,7 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
     return { kind: "files", backend: files, files, root, fresh, singleFile };
   } catch (error) {
     // An unusable folder (permissions, read-only disk) must not block startup: fall back to browser storage and keep the data
-    console.warn("[vellink] local folder unavailable, falling back to browser storage", error);
+    log.warn("workspace", "local folder unavailable, falling back to browser storage", error);
     return {
       kind: "browser",
       backend: createLocalWorkspaceBackend(),

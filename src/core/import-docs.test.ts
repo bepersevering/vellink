@@ -27,9 +27,7 @@ describe("Pure functions for importing Markdown", () => {
   });
 
   it("normalizes BOM and CRLF / isolated CR", () => {
-    expect(normalizeImportedText("\ufeff# Title\r\n\r\nBody\rLine")).toBe(
-      "# Title\n\nBody\nLine",
-    );
+    expect(normalizeImportedText("\ufeff# Title\r\n\r\nBody\rLine")).toBe("# Title\n\nBody\nLine");
     expect(normalizeImportedText("plain\ntext")).toBe("plain\ntext");
   });
 
@@ -117,11 +115,12 @@ describe("Workspace.importDocs", () => {
       { title: "A", source: "3", saved: true },
     ]);
     expect(notifications).toBe(1);
-    expect(workspace.summaries().map((doc) => doc.title).sort()).toEqual([
-      "A",
-      "A 2",
-      "A 3",
-    ]);
+    expect(
+      workspace
+        .summaries()
+        .map((doc) => doc.title)
+        .sort(),
+    ).toEqual(["A", "A 2", "A 3"]);
   });
 
   it("leaves state unchanged and sends no notification for an empty list", () => {

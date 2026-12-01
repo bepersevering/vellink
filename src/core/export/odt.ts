@@ -119,7 +119,9 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
           : { width: 480, height: 320 };
         const width = pxToCm(n.width ?? fitted.width);
         const ratio = n.width && n.height ? n.height / n.width : fitted.height / fitted.width;
-        const height = pxToCm(n.height ?? Math.max(1, Math.round((n.width ?? fitted.width) * ratio)));
+        const height = pxToCm(
+          n.height ?? Math.max(1, Math.round((n.width ?? fitted.width) * ratio)),
+        );
         out += `<draw:frame draw:style-name="Figure" draw:name="Image${index + 1}" text:anchor-type="as-char" svg:width="${width}cm" svg:height="${height}cm"><draw:image xlink:href="Pictures/image${index + 1}.${ext}" xlink:type="simple" xlink:show="embed" xlink:actuate="onLoad"/></draw:frame>`;
         break;
       }
@@ -163,7 +165,10 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
           .map(
             (row) =>
               `<table:table-row>${row.children
-                .map((cell) => `<table:table-cell><text:p>${inline(cell.children, ctx)}</text:p></table:table-cell>`)
+                .map(
+                  (cell) =>
+                    `<table:table-cell><text:p>${inline(cell.children, ctx)}</text:p></table:table-cell>`,
+                )
                 .join("")}</table:table-row>`,
           )
           .join("")}</table:table>`;
@@ -201,9 +206,11 @@ const MIME_BY_EXT: Record<string, string> = {
 
 function manifestFor(formulas: number, images: readonly { ext: string }[]): string {
   // Each formula is a subdocument directory; both the folder and its content.xml need an entry
-  const objects = Array.from({ length: formulas }, (_, i) =>
-    `<manifest:file-entry manifest:full-path="Object ${i + 1}/" manifest:media-type=""/>` +
-    `<manifest:file-entry manifest:full-path="Object ${i + 1}/content.xml" manifest:media-type="text/xml"/>`,
+  const objects = Array.from(
+    { length: formulas },
+    (_, i) =>
+      `<manifest:file-entry manifest:full-path="Object ${i + 1}/" manifest:media-type=""/>` +
+      `<manifest:file-entry manifest:full-path="Object ${i + 1}/content.xml" manifest:media-type="text/xml"/>`,
   ).join("");
   const pictures = images.length
     ? `<manifest:file-entry manifest:full-path="Pictures/" manifest:media-type=""/>` +
@@ -253,7 +260,10 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
     textEntry("META-INF/manifest.xml", manifestFor(ctx.formulas.length, ctx.images)),
     textEntry("content.xml", content),
     textEntry("styles.xml", STYLES),
-    textEntry("meta.xml", `<?xml version="1.0" encoding="UTF-8"?><office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"><office:meta/></office:document-meta>`),
+    textEntry(
+      "meta.xml",
+      `<?xml version="1.0" encoding="UTF-8"?><office:document-meta xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0"><office:meta/></office:document-meta>`,
+    ),
     ...ctx.formulas.map((formula, i) => textEntry(`Object ${i + 1}/content.xml`, formula)),
     ...ctx.images.map((image, i) => ({
       name: `Pictures/image${i + 1}.${image.ext}`,

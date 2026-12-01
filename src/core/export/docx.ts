@@ -81,8 +81,14 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "image": {
         const id = `rId${ctx.images.length + 1}`;
         const match = /^data:image\/(png|jpeg|gif|webp);base64,(.+)$/s.exec(n.url);
-        const bin = match ? Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0)) : new Uint8Array();
-        ctx.images.push({ id, data: bin, ext: match ? (match[1] === "jpeg" ? "jpeg" : match[1]) : "png" });
+        const bin = match
+          ? Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0))
+          : new Uint8Array();
+        ctx.images.push({
+          id,
+          data: bin,
+          ext: match ? (match[1] === "jpeg" ? "jpeg" : match[1]) : "png",
+        });
 
         // Size the frame from the real pixel dimensions; a fixed box would squash every
         // picture into the same 10.6 × 7 cm rectangle.
@@ -92,7 +98,12 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         if (n.width) {
           // Explicit `![alt](url =300x200)` wins over whatever the file says
           cx = pxToEmu(n.width);
-          const ratio = n.height && n.width ? n.height / n.width : measured ? measured.height / measured.width : 0.75;
+          const ratio =
+            n.height && n.width
+              ? n.height / n.width
+              : measured
+                ? measured.height / measured.width
+                : 0.75;
           cy = pxToEmu(Math.max(1, Math.round(n.width * ratio)));
         } else if (measured) {
           const fitted = fitWidth(measured, MAX_IMAGE_EMU / 9525);
@@ -145,7 +156,8 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
       case "table": {
         const rows = node.children;
         if (!rows.length) break;
-        out += "<w:tbl><w:tblPr><w:tblBorders><w:top w:val=\"single\"/><w:left w:val=\"single\"/><w:bottom w:val=\"single\"/><w:right w:val=\"single\"/><w:insideH w:val=\"single\"/><w:insideV w:val=\"single\"/></w:tblBorders></w:tblPr>";
+        out +=
+          '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single"/><w:left w:val="single"/><w:bottom w:val="single"/><w:right w:val="single"/><w:insideH w:val="single"/><w:insideV w:val="single"/></w:tblBorders></w:tblPr>';
         for (const row of rows) {
           out += "<w:tr>";
           for (const cell of row.children) {
@@ -195,7 +207,10 @@ function collectFootnoteDefs(nodes: readonly BlockNode[], into: Map<string, stri
 function footnoteRuns(text: string): string {
   return text
     .split("\n")
-    .map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${esc(line)}</w:t></w:r>`)
+    .map(
+      (line, index) =>
+        `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${esc(line)}</w:t></w:r>`,
+    )
     .join("");
 }
 
@@ -270,7 +285,10 @@ export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise
     textEntry("[Content_Types].xml", CONTENT_TYPES),
     textEntry("_rels/.rels", ROOT_RELS),
     textEntry("word/document.xml", document),
-    textEntry("word/_rels/document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`),
+    textEntry(
+      "word/_rels/document.xml.rels",
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels}</Relationships>`,
+    ),
     textEntry("word/styles.xml", STYLES),
     ...ctx.images.map((img) => ({
       name: `word/media/image${img.id.slice(3)}.${img.ext}`,
@@ -278,9 +296,7 @@ export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise
     })),
     // Only emit the part when something actually references it: an empty footnotes
     // document is legal but pointless, and Word flags unlinked parts on repair.
-    ...(ctx.footnotes.length
-      ? [textEntry("word/footnotes.xml", footnotesXml(ctx.footnotes))]
-      : []),
+    ...(ctx.footnotes.length ? [textEntry("word/footnotes.xml", footnotesXml(ctx.footnotes))] : []),
   ];
   return createZip(entries);
 }

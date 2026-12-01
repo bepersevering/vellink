@@ -10,7 +10,7 @@ function docOf(source: string) {
 
 describe("代码块高亮 Decoration", () => {
   it("给关键字 / 数字 / 字符串 / 注释分别加 class", () => {
-    const doc = docOf("```js\nconst x = 42; // 注\nlet s = \"hi\";\n```");
+    const doc = docOf('```js\nconst x = 42; // 注\nlet s = "hi";\n```');
     const set = buildDecorations(doc);
     const classes = set.find().map((d) => d.spec.tokenClass);
     expect(classes).toContain("kw");
@@ -57,7 +57,9 @@ describe("代码块高亮 Decoration", () => {
 
   it("无语言标记也着色", () => {
     const doc = docOf("```\nconst x = 1;\n```");
-    const classes = buildDecorations(doc).find().map((d) => d.spec.tokenClass);
+    const classes = buildDecorations(doc)
+      .find()
+      .map((d) => d.spec.tokenClass);
     expect(classes).toContain("kw");
   });
 });

@@ -174,7 +174,9 @@ export function PropertyDialog({ open, source, onSave, onClose }: Props) {
           <input
             type="checkbox"
             checked={draft.value === "true"}
-            onChange={(event) => update(draft.id, { value: event.target.checked ? "true" : "false" })}
+            onChange={(event) =>
+              update(draft.id, { value: event.target.checked ? "true" : "false" })
+            }
           />
           <span>{draft.value === "true" ? t("props.yes") : t("props.no")}</span>
         </label>
@@ -242,9 +244,7 @@ export function PropertyDialog({ open, source, onSave, onClose }: Props) {
                 className="prop-type"
                 value={draft.type}
                 disabled={draft.type === "raw"}
-                onChange={(event) =>
-                  update(draft.id, { type: event.target.value as PropertyType })
-                }
+                onChange={(event) => update(draft.id, { type: event.target.value as PropertyType })}
                 aria-label={t("props.type")}
                 title={draft.type === "raw" ? t("props.rawHint") : t("props.type")}
               >

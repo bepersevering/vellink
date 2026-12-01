@@ -70,7 +70,10 @@ describe("custom template persistence", () => {
   it("round-trips through a Storage", () => {
     const store = fakeStorage();
     expect(loadCustomTemplates(store)).toEqual([]);
-    saveCustomTemplates([{ id: "custom-a", name: "Weekly", source: "# Weekly", createdAt: 1 }], store);
+    saveCustomTemplates(
+      [{ id: "custom-a", name: "Weekly", source: "# Weekly", createdAt: 1 }],
+      store,
+    );
     expect(loadCustomTemplates(store)).toEqual([
       { id: "custom-a", name: "Weekly", source: "# Weekly", createdAt: 1 },
     ]);
@@ -89,7 +92,8 @@ describe("addCustomTemplate", () => {
   });
   it("falls back to the untitled name and caps growth", () => {
     let list: CustomTemplate[] = [];
-    for (let i = 0; i < MAX_CUSTOM_TEMPLATES + 3; i += 1) list = addCustomTemplate(list, `t${i}`, "# x", i);
+    for (let i = 0; i < MAX_CUSTOM_TEMPLATES + 3; i += 1)
+      list = addCustomTemplate(list, `t${i}`, "# x", i);
     expect(list.length).toBe(MAX_CUSTOM_TEMPLATES);
     expect(list[0].name).toBe(`t${3}`); // oldest dropped
   });

@@ -96,7 +96,7 @@ describe("PM → Markdown 往返语义一致性", () => {
   it("行内标记：粗体/斜体/行内代码/链接/双链", () => {
     const src =
       "这是 **粗体** 和 *斜体* 和 `inline code`。\n\n" +
-      "链接 [示例](https://example.com \"标题\") 与 [[双链笔记]]。\n";
+      '链接 [示例](https://example.com "标题") 与 [[双链笔记]]。\n';
     const { markdown, ir1, ir2 } = roundtrip(src);
     expect(fp(ir2)).toEqual(fp(ir1));
     expect(markdown).toContain("**粗体**");
@@ -237,9 +237,7 @@ describe("序列化锚点质量", () => {
     for (const word of ["cat", "dog"]) {
       const idx = markdown.indexOf(word);
       expect(idx).toBeGreaterThan(0);
-      const hit = anchors.find(
-        (a) => a.sourceFrom <= idx && idx < a.sourceFrom + a.length,
-      );
+      const hit = anchors.find((a) => a.sourceFrom <= idx && idx < a.sourceFrom + a.length);
       expect(hit, `${word} 应有锚点覆盖`).toBeDefined();
     }
   });

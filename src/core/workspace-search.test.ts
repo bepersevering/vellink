@@ -13,7 +13,10 @@ const doc = (id: string, source: string, updatedAt = 1): WorkspaceDoc => ({
 
 const workspaceOf = () =>
   new Workspace([
-    doc("a.md", "# 知识体系\n\n我们每天都在接收大量信息，但真正能沉淀下来的少之又少。\n\n## 从收集到连接\n\n收藏夹越来越满。\n"),
+    doc(
+      "a.md",
+      "# 知识体系\n\n我们每天都在接收大量信息，但真正能沉淀下来的少之又少。\n\n## 从收集到连接\n\n收藏夹越来越满。\n",
+    ),
     doc("b.md", "# Vellink\n\nVellink is a local-first editor. Try Vellink today.\n"),
     doc("c.md", "# 无关\n\n这篇没有那个词。\n"),
   ]);

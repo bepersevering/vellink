@@ -5,12 +5,18 @@
  * 这样核心运行时可在 Node 单测里直接跑，也方便未来换 Worker 宿主。
  */
 
+import { log } from "../log";
 import type { DocumentIR } from "../ir/types";
 import type { ApplyOptions, Op } from "../transaction/types";
 import type { DocumentStore } from "../store";
 import { commands as globalCommands, type CommandRegistry } from "../command/registry";
 import { bus as globalBus, type AppEvent, type EventBus } from "../event/bus";
-import { satisfiesVersion, type ManifestCommand, type PluginManifest, type PluginPermission } from "./manifest";
+import {
+  satisfiesVersion,
+  type ManifestCommand,
+  type PluginManifest,
+  type PluginPermission,
+} from "./manifest";
 import type { Credential, CredentialStore } from "../vfs/credentials";
 import { ContributionRegistry, type Contribution, type ContributionKind } from "./contributions";
 
@@ -59,7 +65,12 @@ export interface PluginContext {
   notify(message: string): void;
   hasPermission(permission: PluginPermission): boolean;
   commands: {
-    register(id: string, title: string, run: () => unknown | Promise<unknown>, keybinding?: string): () => void;
+    register(
+      id: string,
+      title: string,
+      run: () => unknown | Promise<unknown>,
+      keybinding?: string,
+    ): () => void;
     run(id: string): Promise<boolean>;
   };
   events: {
@@ -180,8 +191,7 @@ export class PluginRuntime {
    * 声明式命令在这时就注册代理（点击时才激活插件），保证命令面板能搜到。
    */
   install(manifest: PluginManifest, module: PluginModule, enabled = true): PluginSummary {
-    if (this.records.has(manifest.id))
-      throw new Error(`Plugin already installed: ${manifest.id}`);
+    if (this.records.has(manifest.id)) throw new Error(`Plugin already installed: ${manifest.id}`);
 
     const incompatible = manifest.engines?.vellink;
     if (incompatible && !satisfiesVersion(this.appVersion, incompatible))
@@ -206,7 +216,9 @@ export class PluginRuntime {
         const short = cmd.command.slice(manifest.id.length + 1);
         const handler = module.commands?.[short];
         if (!handler)
-          throw new Error(`Command implementation missing: ${cmd.command} (export commands.${short})`);
+          throw new Error(
+            `Command implementation missing: ${cmd.command} (export commands.${short})`,
+          );
         record.installDisposers.push(
           this.commandRegistry.register({
             id: cmd.command,
@@ -233,7 +245,12 @@ export class PluginRuntime {
       const contributes = manifest.contributes;
       if (contributes?.menus)
         record.installDisposers.push(
-          this.contributions.register(manifest.id, "menus", `${manifest.id}.menus`, contributes.menus),
+          this.contributions.register(
+            manifest.id,
+            "menus",
+            `${manifest.id}.menus`,
+            contributes.menus,
+          ),
         );
       for (const view of contributes?.views ?? [])
         record.installDisposers.push(
@@ -415,7 +432,7 @@ export class PluginRuntime {
       manifest: record.manifest,
       subscriptions: record.runtimeDisposers,
       onDeactivate: (fn) => void track(fn),
-      log: (...args) => console.info(`[plugin:${pluginId}]`, ...args),
+      log: (...args) => log.info(`plugin:${pluginId}`, args.map(String).join(" ")),
       notify: (message) => self.notify(message),
       hasPermission: (permission) => (record.manifest.permissions ?? []).includes(permission),
 
@@ -432,12 +449,10 @@ export class PluginRuntime {
               return result === false ? false : true;
             },
           });
-          const disposeContribution = self.contributions.register(
-            pluginId,
-            "commands",
-            fullId,
-            { command: fullId, title },
-          );
+          const disposeContribution = self.contributions.register(pluginId, "commands", fullId, {
+            command: fullId,
+            title,
+          });
           return track(() => {
             disposeCommand();
             disposeContribution();
@@ -458,7 +473,7 @@ export class PluginRuntime {
       },
 
       storage: {
-        get: <T,>(key: string): T | undefined => {
+        get: <T>(key: string): T | undefined => {
           self.require(record, "storage");
           return self.storage.get(pluginId, key) as T | undefined;
         },
@@ -514,7 +529,7 @@ export class PluginRuntime {
       },
 
       contributions: {
-        register: <T,>(kind: ContributionKind, id: string, value: T) => {
+        register: <T>(kind: ContributionKind, id: string, value: T) => {
           const fullId = id.startsWith(`${pluginId}.`) ? id : `${pluginId}.${id}`;
           const dispose = self.contributions.register(pluginId, kind, fullId, value);
           return track(dispose);

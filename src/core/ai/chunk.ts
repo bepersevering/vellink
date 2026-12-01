@@ -68,7 +68,10 @@ function blockText(node: BlockNode): string {
         .map((item) =>
           item.children
             .map(blockText)
-            .map((line, i) => `${i === 0 ? `- ${item.checked === true ? "[x] " : item.checked === false ? "[ ] " : ""}` : "  "}${line}`)
+            .map(
+              (line, i) =>
+                `${i === 0 ? `- ${item.checked === true ? "[x] " : item.checked === false ? "[ ] " : ""}` : "  "}${line}`,
+            )
             .join("\n"),
         )
         .join("\n");
@@ -83,7 +86,9 @@ function blockText(node: BlockNode): string {
 
 /** Render inline nodes as plain text (for heading paths), stripping Markdown decorations. */
 export function plainText(nodes: InlineNode[]): string {
-  return inlineText(nodes).replace(/\[\[([^\]]+)\]\]/g, "$1").trim();
+  return inlineText(nodes)
+    .replace(/\[\[([^\]]+)\]\]/g, "$1")
+    .trim();
 }
 
 interface Piece {
@@ -128,7 +133,10 @@ export function chunkDocument(ir: DocumentIR, maxChars = 1200): DocChunk[] {
 
   const flush = () => {
     if (!buffer.length) return;
-    const text = buffer.map((piece) => piece.text).join("\n\n").trim();
+    const text = buffer
+      .map((piece) => piece.text)
+      .join("\n\n")
+      .trim();
     if (text)
       chunks.push({
         id: `chunk-${chunks.length}`,

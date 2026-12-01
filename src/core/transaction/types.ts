@@ -45,12 +45,7 @@ export interface ReplaceDocumentOp {
   source: string;
 }
 
-export type Op =
-  | InsertOp
-  | DeleteOp
-  | ReplaceOp
-  | UpdateSourceOp
-  | ReplaceDocumentOp;
+export type Op = InsertOp | DeleteOp | ReplaceOp | UpdateSourceOp | ReplaceDocumentOp;
 
 /** A transaction: a group of atomic ops. */
 export interface Transaction {

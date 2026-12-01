@@ -21,7 +21,8 @@ export const fr: Record<string, string> = {
   "props.type.list": "Liste",
   "props.type.tags": "Étiquettes",
   "props.typeRaw": "YAML d'origine",
-  "props.rawHint": "Les valeurs imbriquées restent telles quelles ; modifiez-les dans la vue source",
+  "props.rawHint":
+    "Les valeurs imbriquées restent telles quelles ; modifiez-les dans la vue source",
   "props.listPlaceholder": "séparés par des virgules",
   "props.rawNote": "Les valeurs imbriquées ou multilignes sont conservées",
   "props.add": "Ajouter une propriété",
@@ -36,7 +37,8 @@ export const fr: Record<string, string> = {
   "tags.files": "Fichiers",
   "tags.tab": "Étiquettes",
   "tags.all": "Toutes les étiquettes",
-  "tags.empty": "Aucune étiquette. Écrivez #étiquette dans le texte ou ajoutez tags dans les propriétés.",
+  "tags.empty":
+    "Aucune étiquette. Écrivez #étiquette dans le texte ou ajoutez tags dans les propriétés.",
   "tags.clearFilter": "Effacer le filtre",
   "cmd.searchLibrary": "Rechercher dans tous les documents",
   "toast.replacedInLibrary": "{count} occurrences remplacées dans {docs} documents",
@@ -62,9 +64,11 @@ export const fr: Record<string, string> = {
   "search.cancel": "Annuler",
   "search.close": "Fermer",
   "settings.smartPunctuation": "Ponctuation intelligente",
-  "settings.smartPunctuationHint": "Pendant la frappe : -- devient —, ... devient …, les guillemets droits deviennent courbes. Désactivé par défaut pour préserver l'ASCII.",
+  "settings.smartPunctuationHint":
+    "Pendant la frappe : -- devient —, ... devient …, les guillemets droits deviennent courbes. Désactivé par défaut pour préserver l'ASCII.",
   "settings.spellcheck": "Vérification orthographique",
-  "settings.spellcheckHint": "Souligne les mots mal orthographiés dans la vue riche. La vue source reste volontairement propre.",
+  "settings.spellcheckHint":
+    "Souligne les mots mal orthographiés dans la vue riche. La vue source reste volontairement propre.",
   "table.toolbar": "Tableau",
   "table.rowBefore": "Insérer une ligne au-dessus",
   "table.rowAfter": "Insérer une ligne en dessous",
@@ -187,7 +191,8 @@ export const fr: Record<string, string> = {
   "settings.dailyGoal": "Objectif d'écriture quotidien",
   "settings.dailyGoalValue": "{goal} caractères / jour",
   "settings.dailyGoalOff": "Désactivé",
-  "settings.dailyGoalHint": "Affiche votre volume quotidien dans la barre d'état. 0 pour désactiver.",
+  "settings.dailyGoalHint":
+    "Affiche votre volume quotidien dans la barre d'état. 0 pour désactiver.",
   "status.saved": "Enregistré",
   "status.savedAt": "Enregistré · {time}",
   "status.saving": "Enregistrement…",
@@ -203,7 +208,8 @@ export const fr: Record<string, string> = {
   "status.storageBrowser": "Stockage du navigateur",
   "status.watchLive": "Surveillance en direct",
   "status.watchPoll": "Interrogation périodique",
-  "status.watchHint": "Les modifications apportées hors de l'application sont détectées automatiquement",
+  "status.watchHint":
+    "Les modifications apportées hors de l'application sont détectées automatiquement",
 
   // CommandPalette
   "palette.placeholder": "Saisissez une commande, un nom de fichier ou recherchez des notes…",
@@ -254,8 +260,10 @@ export const fr: Record<string, string> = {
   "toast.imageUploaded": "Image envoyée et insérée",
   "toast.imageInserted": "Image insérée",
   "toast.imageTooLarge": "Une seule image ne doit pas dépasser 20 Mo",
-  "toast.storageFull": "Le stockage du navigateur est plein : supprimez les notes contenant de grandes images ou utilisez l'application de bureau",
-  "toast.browserImageTooLarge": "Dans le navigateur, les images collées ne doivent pas dépasser 1,5 Mo ; utilisez l'application de bureau pour les plus grandes",
+  "toast.storageFull":
+    "Le stockage du navigateur est plein : supprimez les notes contenant de grandes images ou utilisez l'application de bureau",
+  "toast.browserImageTooLarge":
+    "Dans le navigateur, les images collées ne doivent pas dépasser 1,5 Mo ; utilisez l'application de bureau pour les plus grandes",
   "toast.imageFailed": "Impossible d'insérer l'image : {message}",
   "toast.externalUpdated": "Rechargé depuis le disque",
   "toast.desktopOnly": "L'ouverture de dossiers est disponible dans l'application de bureau",
@@ -304,9 +312,11 @@ export const fr: Record<string, string> = {
   "service.dav.save": "Enregistrer la connexion",
   "service.dav.saved": "Configuration WebDAV enregistrée",
   "service.dav.syncNow": "Synchroniser maintenant",
-  "service.dav.syncReport": "Synchronisation terminée · {uploads} envoyés / {downloads} reçus / {conflicts} conflits",
+  "service.dav.syncReport":
+    "Synchronisation terminée · {uploads} envoyés / {downloads} reçus / {conflicts} conflits",
   "service.dav.syncFailed": "Échec de la synchronisation : {message}",
-  "service.dav.note": "Les modifications hors ligne sont stockées localement et fusionnées par ETag au retour en ligne ; les conflits conservent des copies .conflict.",
+  "service.dav.note":
+    "Les modifications hors ligne sont stockées localement et fusionnées par ETag au retour en ligne ; les conflits conservent des copies .conflict.",
 
   // Updates
   "update.checking": "Recherche de mises à jour…",
@@ -348,15 +358,20 @@ export const fr: Record<string, string> = {
   // Export
   "cmd.export": "Exporter le document actuel",
   "tpl.meeting": "Compte rendu",
-  "tpl.meetingBody": "# Compte rendu\n\n- **Date** :\n- **Participants** :\n\n## Ordre du jour\n\n1. \n\n## Discussions\n\n\n## Actions à mener\n\n- [ ] ",
+  "tpl.meetingBody":
+    "# Compte rendu\n\n- **Date** :\n- **Participants** :\n\n## Ordre du jour\n\n1. \n\n## Discussions\n\n\n## Actions à mener\n\n- [ ] ",
   "tpl.weekly": "Rapport hebdomadaire",
-  "tpl.weeklyBody": "# Rapport hebdomadaire\n\n## Terminé cette semaine\n\n- \n\n## En cours\n\n- \n\n## Semaine prochaine\n\n- \n\n## Risques et demandes\n\n- ",
+  "tpl.weeklyBody":
+    "# Rapport hebdomadaire\n\n## Terminé cette semaine\n\n- \n\n## En cours\n\n- \n\n## Semaine prochaine\n\n- \n\n## Risques et demandes\n\n- ",
   "tpl.reading": "Notes de lecture",
-  "tpl.readingBody": "# Notes de lecture\n\n- **Livre** :\n- **Auteur** :\n\n## Idées clés\n\n1. \n\n## Citations\n\n> \n\n## Mes réflexions\n\n",
+  "tpl.readingBody":
+    "# Notes de lecture\n\n- **Livre** :\n- **Auteur** :\n\n## Idées clés\n\n1. \n\n## Citations\n\n> \n\n## Mes réflexions\n\n",
   "tpl.blog": "Article de blog",
-  "tpl.blogBody": "# Titre\n\n> Résumé en une phrase.\n\n## Accroche\n\n\n## Corps\n\n### Section\n\n\n## Conclusion\n\n",
+  "tpl.blogBody":
+    "# Titre\n\n> Résumé en une phrase.\n\n## Accroche\n\n\n## Corps\n\n### Section\n\n\n## Conclusion\n\n",
   "tpl.journal": "Journal",
-  "tpl.journalBody": "# Journal\n\n- **Date** :\n- **Humeur** :\n\n## Ce que j'ai fait aujourd'hui\n\n\n## Ce que j'ai appris\n\n\n## Demain\n\n- [ ] ",
+  "tpl.journalBody":
+    "# Journal\n\n- **Date** :\n- **Humeur** :\n\n## Ce que j'ai fait aujourd'hui\n\n\n## Ce que j'ai appris\n\n\n## Demain\n\n- [ ] ",
   "tpl.dialogTitle": "Nouveau depuis un modèle",
   "tpl.use": "Utiliser le modèle",
   "tpl.saveCurrent": "Enregistrer le document actuel comme modèle",
@@ -410,7 +425,8 @@ export const fr: Record<string, string> = {
   "export.scope.none": "Sélectionnez d'abord du texte",
   "export.note.save": "Vous choisissez l'emplacement dans la boîte d'enregistrement du système.",
   "export.fileSuffix.selection": " (extrait)",
-  "export.note.pdf": "Le PDF passe par la boîte d'impression du système — choisissez \u201cEnregistrer au format PDF\u201d (macOS) ou \u201cMicrosoft Print to PDF\u201d (Windows).",
+  "export.note.pdf":
+    "Le PDF passe par la boîte d'impression du système — choisissez \u201cEnregistrer au format PDF\u201d (macOS) ou \u201cMicrosoft Print to PDF\u201d (Windows).",
   "export.cancel": "Annuler",
   "export.confirm": "Exporter",
   "export.busy": "Export en cours…",
@@ -419,7 +435,8 @@ export const fr: Record<string, string> = {
   "export.noDoc": "aucun document n'est ouvert",
   "drawer.importDocs": "Importer des fichiers Markdown (⌘⇧O)",
   "cmd.importDocs": "Importer des fichiers Markdown",
-  "toast.imported": "{count} document(s) importé(s){skipped:, {skipped} fichier(s) non-Markdown ignoré(s)}",
+  "toast.imported":
+    "{count} document(s) importé(s){skipped:, {skipped} fichier(s) non-Markdown ignoré(s)}",
   "toast.importFailed": "Échec de l'import : {message}",
   "toast.importBadFile": "les fichiers sélectionnés ne sont pas du Markdown valide",
   "toast.pasteConverted": "Contenu collé converti en Markdown",
@@ -438,14 +455,17 @@ export const fr: Record<string, string> = {
   "settings.fontSize": "Taille du texte courant",
   "settings.fontSizeHint": "Les titres et les blocs de code s'adaptent à cette taille.",
   "settings.lineWidth": "Largeur de la colonne de texte",
-  "settings.lineWidthHint": "Plus étroite, la lecture est plus facile ; plus large, elle affiche plus de texte à l'écran.",
+  "settings.lineWidthHint":
+    "Plus étroite, la lecture est plus facile ; plus large, elle affiche plus de texte à l'écran.",
   "settings.theme": "Thème",
   "settings.theme.light": "Clair",
   "settings.theme.dark": "Sombre",
   "settings.theme.system": "Système",
-  "settings.themeHint": "Avec le mode Système, changer l'apparence de votre système modifie immédiatement l'application.",
+  "settings.themeHint":
+    "Avec le mode Système, changer l'apparence de votre système modifie immédiatement l'application.",
   "settings.themePack": "Thèmes",
-  "settings.themePackHint": "Un thème recolore toute l’application ; vos styles personnalisés ci-dessous restent prioritaires.",
+  "settings.themePackHint":
+    "Un thème recolore toute l’application ; vos styles personnalisés ci-dessous restent prioritaires.",
   "theme.default": "Par défaut",
   "theme.defaultHint": "Feuille de style intégrée",
   "theme.builtinTag": "Intégré",
@@ -455,33 +475,41 @@ export const fr: Record<string, string> = {
   "theme.imported": "« {name} » importé",
   "theme.importFailed": "Ce fichier n’est pas un thème valide",
   "theme.removed": "Thème supprimé",
-  "theme.modeMismatch": "Ce thème ne couvre pas le mode clair/sombre actuel ; les couleurs intégrées sont utilisées.",
+  "theme.modeMismatch":
+    "Ce thème ne couvre pas le mode clair/sombre actuel ; les couleurs intégrées sont utilisées.",
   "settings.autosave": "Enregistrement automatique",
-  "settings.autosaveHint": "Écrit sur le disque après ce délai d'inactivité. Fermer la fenêtre ou appuyer sur ⌘S enregistre immédiatement.",
+  "settings.autosaveHint":
+    "Écrit sur le disque après ce délai d'inactivité. Fermer la fenêtre ou appuyer sur ⌘S enregistre immédiatement.",
   "settings.typewriter": "Mode machine à écrire (centrer la ligne actuelle)",
   "settings.typewriterHint": "Maintient la ligne en cours de saisie centrée verticalement",
   "settings.focusLines": "Paragraphe ciblé (atténuer le reste)",
   "settings.focusLinesHint": "Garde le paragraphe actuel net et atténue les autres",
   "settings.headingNumbers": "Numéroter les titres",
-  "settings.headingNumbersHint": "Affiche la numérotation 1 / 1.1 uniquement dans l'interface ; la source Markdown reste inchangée",
+  "settings.headingNumbersHint":
+    "Affiche la numérotation 1 / 1.1 uniquement dans l'interface ; la source Markdown reste inchangée",
   "settings.maxImageEdge": "Taille maximale des images",
   "settings.maxImageEdgeOff": "Aucun redimensionnement",
-  "settings.maxImageEdgeHint": "Réduit proportionnellement les grandes images collées ; tout à gauche conserve l'original",
+  "settings.maxImageEdgeHint":
+    "Réduit proportionnellement les grandes images collées ; tout à gauche conserve l'original",
   "settings.imageBase": "Chemin de base des images à l'export",
   "settings.imageBasePlaceholder": "/images",
-  "settings.imageBaseHint": "Ajoute un préfixe aux chemins d'images relatifs dans l'export HTML ; laissez vide pour les conserver tels quels",
+  "settings.imageBaseHint":
+    "Ajoute un préfixe aux chemins d'images relatifs dans l'export HTML ; laissez vide pour les conserver tels quels",
   "settings.plantUmlServer": "Serveur PlantUML",
   "settings.plantUmlServerPlaceholder": "Laisser vide pour le serveur public",
-  "settings.plantUmlServerHint": "Utilisé pour rendre les blocs de code PlantUML. Vide = serveur public ; une URL auto-hébergée fonctionne aussi. Hors ligne, le code source est affiché.",
+  "settings.plantUmlServerHint":
+    "Utilisé pour rendre les blocs de code PlantUML. Vide = serveur public ; une URL auto-hébergée fonctionne aussi. Hors ligne, le code source est affiché.",
   "settings.customCss": "Styles personnalisés (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
-  "settings.customCssHint": "S'applique à l'interface de l'éditeur ; les @import distants et les URL d'images sont supprimés",
+  "settings.customCssHint":
+    "S'applique à l'interface de l'éditeur ; les @import distants et les URL d'images sont supprimés",
   "settings.px": "{value} px",
   "settings.seconds": "{value} s",
   "settings.reset": "Réinitialiser",
   "settings.done": "Terminé",
   "settings.imageHost.enable": "Activer l'hébergeur d'images",
-  "settings.imageHost.hint": "Les images collées sont envoyées sur un hôte distant au lieu du dossier local",
+  "settings.imageHost.hint":
+    "Les images collées sont envoyées sur un hôte distant au lieu du dossier local",
   "settings.imageHost.provider": "Type de service",
   "settings.imageHost.kind.post": "POST personnalisé",
   "settings.imageHost.kind.s3": "Compatible S3",
@@ -489,11 +517,14 @@ export const fr: Record<string, string> = {
   "settings.imageHost.bucket": "Bucket / préfixe de chemin",
   "settings.imageHost.bucketPlaceholder": "ex. pics (facultatif)",
   "settings.imageHost.urlTemplate": "Modèle d'URL publique",
-  "settings.imageHost.urlTemplateHint": "Utilisez {host}, {bucket} et {name} ; vide = généré automatiquement",
+  "settings.imageHost.urlTemplateHint":
+    "Utilisez {host}, {bucket} et {name} ; vide = généré automatiquement",
   "settings.imageHost.headers": "En-têtes de requête supplémentaires (JSON)",
   "settings.imageHost.headersHint": "Facultatif ; ignoré si le JSON est invalide",
-  "settings.imageHost.note": "Configurez un hôte ici, puis choisissez-le dans le menu de collage d'image. Aucun service n'est fourni.",
+  "settings.imageHost.note":
+    "Configurez un hôte ici, puis choisissez-le dans le menu de collage d'image. Aucun service n'est fourni.",
   "settings.language": "Langue",
-  "settings.languageHint": "Choisissez la langue de l'interface. Les changements s'appliquent immédiatement.",
+  "settings.languageHint":
+    "Choisissez la langue de l'interface. Les changements s'appliquent immédiatement.",
   "cmd.settings": "Ouvrir les paramètres",
 };

@@ -132,11 +132,7 @@ export function createFileWorkspaceBackend(
    * reservation, so when the title is unchanged the calculation returns it as-is (the caller uses
    * this to decide no rename is needed).
    */
-  const uniquePathIn = async (
-    dir: string,
-    title: string,
-    keep?: string,
-  ): Promise<string> => {
+  const uniquePathIn = async (dir: string, title: string, keep?: string): Promise<string> => {
     const entries = await deps.list(root);
     const taken = new Set(
       entries
