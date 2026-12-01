@@ -248,6 +248,12 @@ describe("Link protocols in exports", () => {
     const bad = htmlOf("![img](data:text/html,<script>x</script>)\n");
     expect(bad).not.toContain("data:text/html");
   });
+
+  it("renders inlined diagram data URIs as images in HTML export", () => {
+    const html = htmlOf("![Diagram](data:image/png;base64,iVBORw0KGgo=)\n");
+    expect(html).toContain('<img src="data:image/png;base64,iVBORw0KGgo="');
+    expect(html).toContain('alt="Diagram"');
+  });
 });
 
 describe("PDF payload", () => {

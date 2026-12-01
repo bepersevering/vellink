@@ -17,6 +17,8 @@ export interface BlockRenderer {
   render(host: HTMLElement, code: string): Promise<void> | void;
   /** Optional synchronous export rendering; null/undefined falls back to plain source. */
   exportHtml?(code: string): string | null | undefined;
+  /** Optional async data URI for export; used to inline diagrams as images. */
+  exportDataUri?(code: string): Promise<string | null>;
 }
 
 interface RendererDescriptor {
@@ -54,6 +56,20 @@ export function renderBlockExport(lang: string | null | undefined, code: string)
   const renderer = findBlockRenderer(lang);
   if (!renderer?.exportHtml) return null;
   return renderer.exportHtml(code) ?? null;
+}
+
+/** Resolve a diagram data URI for export; any renderer failure falls back to source. */
+export async function resolveDiagramDataUri(
+  lang: string,
+  code: string,
+): Promise<string | null> {
+  const renderer = findBlockRenderer(lang);
+  if (!renderer?.exportDataUri) return null;
+  try {
+    return (await renderer.exportDataUri(code)) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /** Mark all placeholders pending again (called when plugin settings change). */

@@ -8,12 +8,14 @@
  * adding one renderer here, not touching four core modules.
  */
 
+import { svgDataUri } from "../export/diagram-images";
 import { globalContributions } from "../plugin/contributions";
 import type { BlockRenderer } from "./block-renderers";
-import { renderMermaidInto } from "./mermaid-view";
+import { renderMermaidInto, renderMermaidSvg } from "./mermaid-view";
 import {
   DEFAULT_PLANTUML_SERVER,
   normalizePlantUmlServer,
+  plantUmlExportDataUri,
   renderPlantUmlInto,
 } from "./plantuml-view";
 
@@ -39,6 +41,7 @@ const mermaidRenderer: BlockRenderer = {
   // The export pipeline is synchronous; keep the readable source (as before).
   exportHtml: (code) =>
     `<pre class="mermaid-source mermaid-source"><code>${escapeHtml(code)}</code></pre>`,
+  exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(code)),
 };
 
 const plantUmlRenderer: BlockRenderer = {
@@ -47,6 +50,7 @@ const plantUmlRenderer: BlockRenderer = {
   render: (host, code) => renderPlantUmlInto(host, code, plantUmlServer),
   exportHtml: (code) =>
     `<pre class="mermaid-source plantuml-source"><code>${escapeHtml(code)}</code></pre>`,
+  exportDataUri: (code) => plantUmlExportDataUri(plantUmlServer, code),
 };
 
 let registered = false;

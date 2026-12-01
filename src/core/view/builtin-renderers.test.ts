@@ -29,6 +29,22 @@ describe("built-in block renderers", () => {
     expect(renderBlockExport("unknown-lang", "plain")).toBeNull();
   });
 
+  it("fetches PlantUML as a PNG data URI for export", async () => {
+    setPlantUmlServer("https://example.com/plantuml");
+    const originalFetch = globalThis.fetch;
+    (globalThis as unknown as { fetch: typeof fetch }).fetch = async (input) => {
+      expect(String(input)).toContain("/png/");
+      return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
+    };
+    try {
+      const uri = await findBlockRenderer("plantuml")!.exportDataUri!("A -> B");
+      expect(uri).toContain("data:image/png;base64,");
+    } finally {
+      (globalThis as unknown as { fetch: typeof fetch }).fetch = originalFetch;
+      setPlantUmlServer("");
+    }
+  });
+
   it("accepts a self-hosted PlantUML server without re-registering renderers", () => {
     setPlantUmlServer("http://localhost:8080/plantuml");
     expect(listBlockRenderers()).toHaveLength(2);

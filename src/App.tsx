@@ -3,6 +3,8 @@ import type { DocumentStore } from "./core/store";
 import type { PluginRuntime, PluginSummary } from "./core/plugin/runtime";
 import { globalContributions } from "./core/plugin/contributions";
 import { setPlantUmlServer } from "./core/view/builtin-renderers";
+import { inlineDiagramBlocks } from "./core/export/diagram-images";
+import { resolveDiagramDataUri } from "./core/view/block-renderers";
 import { createPluginRuntime, persistPluginEnabled } from "./plugins/loader";
 import { createLocalCredentialStore } from "./core/vfs/credentials";
 import { buildOutline, type OutlineEntry } from "./core/outline";
@@ -1068,6 +1070,15 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     });
   }, []);
 
+  /**
+   * Turn diagram fences into inlined image data URIs for HTML / PDF / EPUB export.
+   * Renderer failures (offline server, bad syntax) keep the original source block.
+   */
+  const inlineDiagramsForExport = useCallback(
+    async (source: string) => inlineDiagramBlocks(source, resolveDiagramDataUri),
+    [],
+  );
+
   /* ------------------------------ Export ------------------------------ */
 
   const openExport = useCallback(() => {
@@ -1185,10 +1196,16 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         const requested = scope === "selection" ? clampRange(doc.source, exportSelection) : null;
         const picked = requested ? doc.source.slice(requested.from, requested.to) : null;
         const selected = picked && picked.trim() ? picked : null;
-        const exportSource =
+        const imageReadySource =
           format === "markdown"
             ? (selected ?? doc.source)
             : await inlineImagesForExport(selected ?? doc.source);
+        // Only HTML-family formats benefit: PDF reuses this HTML body, EPUB too.
+        // DOCX/ODT/LaTeX keep code semantics, and Markdown keeps the original fences.
+        const exportSource =
+          format === "html" || format === "pdf" || format === "epub"
+            ? await inlineDiagramsForExport(imageReadySource)
+            : imageReadySource;
         const payload = await buildExport({
           format,
           title: doc.title,

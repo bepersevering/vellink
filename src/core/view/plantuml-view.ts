@@ -10,6 +10,8 @@
  * pending/loading/ready/failed lifecycle and the source fallback.
  */
 
+import { dataUriOf } from "../asset";
+
 /** Default public server; users can point this at a self-hosted PlantUML instance. */
 export const DEFAULT_PLANTUML_SERVER = "https://www.plantuml.com/plantuml";
 
@@ -90,8 +92,22 @@ export async function encodePlantUml(source: string): Promise<string> {
 }
 
 /** Build the diagram URL; the encoded payload only contains URL-safe characters. */
-export function plantUmlImageUrl(server: string, encoded: string): string {
-  return `${normalizePlantUmlServer(server)}/svg/${encoded}`;
+export function plantUmlImageUrl(
+  server: string,
+  encoded: string,
+  format: "svg" | "png" = "svg",
+): string {
+  return `${normalizePlantUmlServer(server)}/${format}/${encoded}`;
+}
+
+/** Fetch a rendered diagram as a PNG data URI (PNG is more portable than SVG in exports). */
+export async function plantUmlExportDataUri(server: string, code: string): Promise<string> {
+  const encoded = await encodePlantUml(code);
+  const response = await fetch(plantUmlImageUrl(server, encoded, "png"));
+  if (!response.ok) throw new Error(`PlantUML server returned ${response.status}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.length === 0) throw new Error("empty diagram response");
+  return dataUriOf(bytes, "image/png");
 }
 
 /** Wait for the image to actually load so a failed fetch can be caught by the generic layer. */
