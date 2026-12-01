@@ -93,6 +93,7 @@ export const id: Record<string, string> = {
   "tabs.close": "Tutup tab",
   "tabs.pin": "Sematkan tab",
   "tabs.unpin": "Lepas sematan tab",
+  "export.contents": "Daftar isi",
   "cmd.revisions": "Riwayat versi",
   "cmd.snapshot": "Simpan snapshot sekarang",
   "toast.revisionSaved": "Snapshot disimpan",

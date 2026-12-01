@@ -142,6 +142,69 @@ describe("HTML footnotes", () => {
   });
 });
 
+describe("Generated contents page (PDF)", () => {
+  const body = (source: string, autoToc = true) => {
+    const { ir } = parseMarkdown({ source });
+    return renderBody(ir, "", { autoToc, tocTitle: "目录" });
+  };
+  const DOC = "# 一\n\n正文\n\n## 一甲\n\n更多\n\n### 一甲一\n\n结束\n";
+
+  it("lists every heading with a working anchor and its own page", () => {
+    const html = body(DOC);
+    expect(html).toContain('<nav class="toc toc-page">');
+    expect(html).toContain('<div class="toc-title">目录</div>');
+    expect(html).toContain(">一甲<");
+    expect(html).toContain(">一甲一<");
+    // Anchors must match the heading ids
+    const anchor = /<a href="#([^"]+)">一甲</.exec(html)?.[1];
+    expect(anchor).toBeTruthy();
+    expect(html).toContain(`id="${anchor}"`);
+  });
+
+  it("is off unless asked for", () => {
+    expect(body(DOC, false)).not.toContain("toc-page");
+  });
+
+  it("skips documents with a single heading", () => {
+    expect(body("# 只有一个标题\n\n正文\n")).not.toContain("toc-page");
+  });
+
+  it("does not duplicate a hand-written [TOC]", () => {
+    const html = body("[TOC]\n\n# 甲\n\n## 乙\n\n正文\n");
+    expect(html).toContain('<nav class="toc">');
+    expect(html).not.toContain("toc-page");
+  });
+
+  it("puts the contents page before the body and before the footnotes", () => {
+    const html = body(DOC + "\n注[^1]\n\n[^1]: 说明\n");
+    expect(html.indexOf("toc-page")).toBeLessThan(html.indexOf("正文"));
+    expect(html.indexOf("toc-page")).toBeLessThan(html.indexOf("footnotes"));
+  });
+});
+
+describe("PDF export", () => {
+  it("carries the contents page through buildExport", async () => {
+    const payload = await buildExport({
+      format: "pdf",
+      title: "文档",
+      source: "# 甲\n\n正文\n\n## 乙\n\n更多\n",
+      tocTitle: "目录",
+    });
+    expect(String(payload.contents)).toContain('<nav class="toc toc-page">');
+  });
+
+  it("leaves HTML exports without one", async () => {
+    const payload = await buildExport({
+      format: "html",
+      title: "文档",
+      source: "# 甲\n\n正文\n\n## 乙\n\n更多\n",
+      tocTitle: "目录",
+    });
+    // The stylesheet always defines .toc-page; what matters is that no <nav> uses it
+    expect(String(payload.contents)).not.toContain('<nav class="toc toc-page">');
+  });
+});
+
 describe("HTML export", () => {
   it("is a complete standalone document: doctype, charset, inline styles", () => {
     const html = htmlOf(SAMPLE);

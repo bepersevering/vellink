@@ -93,6 +93,7 @@ export const zhCN: Record<string, string> = {
   "tabs.close": "关闭标签页",
   "tabs.pin": "固定标签页",
   "tabs.unpin": "取消固定",
+  "export.contents": "目录",
   "cmd.revisions": "版本历史",
   "cmd.snapshot": "立即存档",
   "toast.revisionSaved": "已保存快照",

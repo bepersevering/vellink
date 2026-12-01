@@ -271,9 +271,24 @@ function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor
 }
 
 /** Render just the body fragment (the print sheet injects it straight into the DOM; no <html> shell needed). */
+export interface BodyOptions {
+  /**
+   * Insert a generated contents page before the body (PDF only).
+   *
+   * Word/ODT readers get real navigation from their own outline, but a printed PDF loses
+   * the sidebar — hence a contents page. It is deliberately opt-in: HTML readers have the
+   * document's own `[TOC]` if the author wanted one, and silently adding a page would
+   * change layouts nobody asked to change.
+   */
+  autoToc?: boolean;
+  /** Heading for that page, already localised by the caller. */
+  tocTitle?: string;
+}
+
 export function renderBody(
   ir: DocumentIR | readonly BlockNode[],
   imageBase = "",
+  options: BodyOptions = {},
 ): string {
   const blocks: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   // [TOC] needs every heading in the document: scan first, then add anchors to heading nodes for in-page links
@@ -289,12 +304,25 @@ export function renderBody(
   const body = defs.length
     ? withFootnoteNumbers(numbers, () => renderBlocks(blocks, toc, imageBase))
     : renderBlocks(blocks, toc, imageBase);
-  if (!defs.length) return body;
+
+  // A single heading is not a table of contents, it is a title
+  const wantsToc =
+    options.autoToc && toc.length >= 2 && !blocks.some((block) => block.type === "toc");
+  const tocPage = wantsToc
+    ? `<nav class="toc toc-page"><div class="toc-title">${escapeHtml(options.tocTitle ?? "Contents")}</div><ul>${toc
+        .map(
+          (h) =>
+            `<li class="toc-l${Math.min(6, Math.max(1, h.depth))}"><a href="#${escapeHtml(h.anchor)}">${escapeHtml(h.text)}</a></li>`,
+        )
+        .join("")}</ul></nav>\n`
+    : "";
+
+  if (!defs.length) return tocPage + body;
   // The <ol> supplies the number; printing the label here too would read "1. 1. …"
   const items = defs
     .map((d) => `<li id="fn-${escapeHtml(d.label)}">${escapeHtml(d.text)}</li>`)
     .join("\n");
-  return `${body}\n<section class="footnotes"><ol>${items}</ol></section>`;
+  return `${tocPage}${body}\n<section class="footnotes"><ol>${items}</ol></section>`;
 }
 
 /** Plain text of inline nodes (used for heading anchors and TOC labels). */
@@ -427,6 +455,12 @@ __R__ .toc ul { margin: 0; padding-left: 20px; }
 __R__ .toc li { margin-bottom: 4px; }
 __R__ .toc .toc-l2 { padding-left: 14px; }
 __R__ .toc .toc-l3 { padding-left: 28px; }
+/* Generated contents page (PDF): its own page, no bullet clutter */
+__R__ .toc-page { break-after: page; page-break-after: always; margin-bottom: 28px; }
+__R__ .toc-page .toc-title { font-size: 1.4em; font-weight: 600; margin-bottom: 18px; }
+__R__ .toc-page ul { list-style: none; padding-left: 0; }
+__R__ .toc-page li { margin-bottom: 7px; }
+__R__ .toc-page a { color: inherit; text-decoration: none; }
 
 __R__ .math-block {
   margin: 24px 0;

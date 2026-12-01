@@ -93,6 +93,7 @@ export const ja: Record<string, string> = {
   "tabs.close": "タブを閉じる",
   "tabs.pin": "タブをピン留め",
   "tabs.unpin": "ピン留めを解除",
+  "export.contents": "目次",
   "cmd.revisions": "バージョン履歴",
   "cmd.snapshot": "今すぐスナップショット",
   "toast.revisionSaved": "スナップショットを保存しました",

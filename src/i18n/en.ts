@@ -93,6 +93,7 @@ export const en: Record<string, string> = {
   "tabs.close": "Close tab",
   "tabs.pin": "Pin tab",
   "tabs.unpin": "Unpin tab",
+  "export.contents": "Contents",
   "cmd.revisions": "Version history",
   "cmd.snapshot": "Save a snapshot now",
   "toast.revisionSaved": "Snapshot saved",

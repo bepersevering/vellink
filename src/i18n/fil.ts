@@ -93,6 +93,7 @@ export const fil: Record<string, string> = {
   "tabs.close": "Isara ang tab",
   "tabs.pin": "I-pin ang tab",
   "tabs.unpin": "Alisin ang pin",
+  "export.contents": "Nilalaman",
   "cmd.revisions": "Kasaysayan ng bersyon",
   "cmd.snapshot": "I-save ang snapshot ngayon",
   "toast.revisionSaved": "Na-save ang snapshot",

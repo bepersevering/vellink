@@ -64,6 +64,11 @@ export interface ExportRequest {
   customCss?: string;
   /** Base directory for relative image paths. */
   imageBase?: string;
+  /**
+   * Localised heading for the generated contents page. Providing it switches the PDF
+   * export to "contents page first"; HTML/EPUB leave it undefined.
+   */
+  tocTitle?: string;
 }
 
 export interface ExportPayload {
@@ -196,7 +201,8 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
   } else if (request.format === "mediawiki") {
     contents = renderMediaWiki(ir);
   } else {
-    contents = renderBody(ir);
+    // PDF: a printed copy has no sidebar, so give it a contents page (with working anchors)
+    contents = renderBody(ir, "", { autoToc: Boolean(request.tocTitle), tocTitle: request.tocTitle });
   }
 
   return {

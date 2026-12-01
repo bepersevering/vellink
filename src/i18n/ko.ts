@@ -93,6 +93,7 @@ export const ko: Record<string, string> = {
   "tabs.close": "탭 닫기",
   "tabs.pin": "탭 고정",
   "tabs.unpin": "고정 해제",
+  "export.contents": "목차",
   "cmd.revisions": "버전 기록",
   "cmd.snapshot": "지금 스냅샷 저장",
   "toast.revisionSaved": "스냅샷을 저장했습니다",

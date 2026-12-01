@@ -93,6 +93,7 @@ export const it: Record<string, string> = {
   "tabs.close": "Chiudi scheda",
   "tabs.pin": "Fissa scheda",
   "tabs.unpin": "Sblocca scheda",
+  "export.contents": "Indice",
   "cmd.revisions": "Cronologia versioni",
   "cmd.snapshot": "Salva snapshot ora",
   "toast.revisionSaved": "Snapshot salvato",

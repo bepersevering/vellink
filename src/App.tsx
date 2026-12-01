@@ -1382,6 +1382,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           lang: locale,
           customCss: settings.customCss,
           imageBase: settings.imageBase,
+          tocTitle: t("export.contents"),
         });
 
         if (format === "pdf") {

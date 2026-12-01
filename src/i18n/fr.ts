@@ -93,6 +93,7 @@ export const fr: Record<string, string> = {
   "tabs.close": "Fermer l’onglet",
   "tabs.pin": "Épingler l’onglet",
   "tabs.unpin": "Désépingler l’onglet",
+  "export.contents": "Sommaire",
   "cmd.revisions": "Historique des versions",
   "cmd.snapshot": "Enregistrer un instantané",
   "toast.revisionSaved": "Instantané enregistré",

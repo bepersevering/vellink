@@ -93,6 +93,7 @@ export const vi: Record<string, string> = {
   "tabs.close": "Đóng thẻ",
   "tabs.pin": "Ghim thẻ",
   "tabs.unpin": "Bỏ ghim thẻ",
+  "export.contents": "Mục lục",
   "cmd.revisions": "Lịch sử phiên bản",
   "cmd.snapshot": "Lưu ảnh chụp ngay",
   "toast.revisionSaved": "Đã lưu ảnh chụp",

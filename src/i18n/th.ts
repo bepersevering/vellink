@@ -93,6 +93,7 @@ export const th: Record<string, string> = {
   "tabs.close": "ปิดแท็บ",
   "tabs.pin": "ปักหมุดแท็บ",
   "tabs.unpin": "เลิกปักหมุด",
+  "export.contents": "สารบัญ",
   "cmd.revisions": "ประวัติเวอร์ชัน",
   "cmd.snapshot": "บันทึกภาพรวมตอนนี้",
   "toast.revisionSaved": "บันทึกภาพรวมแล้ว",

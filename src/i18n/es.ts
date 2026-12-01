@@ -93,6 +93,7 @@ export const es: Record<string, string> = {
   "tabs.close": "Cerrar pestaña",
   "tabs.pin": "Fijar pestaña",
   "tabs.unpin": "Desfijar pestaña",
+  "export.contents": "Índice",
   "cmd.revisions": "Historial de versiones",
   "cmd.snapshot": "Guardar instantánea",
   "toast.revisionSaved": "Instantánea guardada",
