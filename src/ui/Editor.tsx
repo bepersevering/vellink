@@ -35,6 +35,8 @@ import { columnAlign, inTable, tableCommand, type TableAction, type TableAlign }
 import { codeBlockAt, setCodeBlockLang } from "../core/view/code-lang-edit";
 import { TableToolbar } from "./TableToolbar";
 import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
+import { ImageLightbox } from "./ImageLightbox";
+import { collectImages, findImageIndex, type GalleryImage } from "../core/lightbox";
 import { t } from "../i18n";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
@@ -235,6 +237,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   }, []);
   /** 鼠标悬停的代码块位置（优先于光标，方便直接点另一个块的语言）。 */
   const hoverCodePosRef = useRef<number | null>(null);
+  /** 图片预览（G9）：打开时冻结当时的图片列表与下标。 */
+  const [lightbox, setLightbox] = useState<{ images: GalleryImage[]; index: number } | null>(null);
   const sourceEditorRef = useRef<SourceEditorHandle>(null);
   const viewRef = useRef<EditorView | null>(null);
   const bridgeRef = useRef<ViewBridge | null>(null);
@@ -1007,7 +1011,22 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       event.preventDefault();
       editPropsRef.current?.();
     };
+    // 点击图片打开全屏预览（G9）。capture 阶段拦下，PM 的 click 处理不会把事件吃掉。
+    const onImageClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const img = target?.closest?.("img");
+      if (!img || !host.contains(img)) return;
+      const src = img.getAttribute("src") ?? "";
+      if (!src) return;
+      const images = collectImages(view.state.doc);
+      const index = findImageIndex(images, src);
+      if (index < 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      setLightbox({ images, index });
+    };
     host.addEventListener("click", onCardClick);
+    host.addEventListener("click", onImageClick, true);
     host.addEventListener("compositionstart", onCompositionStart);
     host.addEventListener("compositionend", onCompositionEnd);
 
@@ -1078,6 +1097,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     return () => {
       unsubscribe();
       host.removeEventListener("click", onCardClick);
+      host.removeEventListener("click", onImageClick, true);
       host.removeEventListener("compositionstart", onCompositionStart);
       host.removeEventListener("compositionend", onCompositionEnd);
       host.removeEventListener("mousemove", onCodeHover);
@@ -1111,6 +1131,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       view.state.tr.setSelection(TextSelection.create(view.state.doc, pos)),
     );
   }, [mode]);
+
+  // 换文档或切视图时收起预览：它捕获的是上一份文档的图片列表
+  useEffect(() => {
+    setLightbox(null);
+  }, [store, mode]);
 
   // 状态栏：真实字数 / 行数 / 双视图光标位置
   useEffect(() => {
@@ -1177,6 +1202,14 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         onPick={pickCodeLang}
         onClose={() => setCodeMenu(false)}
       />
+      {lightbox && (
+        <ImageLightbox
+          images={lightbox.images}
+          index={Math.min(lightbox.index, lightbox.images.length - 1)}
+          onIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : prev))}
+          onClose={() => setLightbox(null)}
+        />
+      )}
       <div className="editor" id="editor">
         <div
           ref={wrapRef}

@@ -28,7 +28,9 @@ export type IconName =
   | "down"
   | "up"
   | "dwn"
-  | "trash";
+  | "trash"
+  | "minus"
+  | "fit";
 
 export function Icon({
   name,
@@ -141,6 +143,12 @@ export function IconSprite() {
       </symbol>
       <symbol id="i-dwn" viewBox="0 0 24 24">
         <path d="M12 3v11M7 10l5 5 5-5M4 20h16" />
+      </symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24">
+        <path d="M5 12h14" />
+      </symbol>
+      <symbol id="i-fit" viewBox="0 0 24 24">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3" />
       </symbol>
     </svg>
   );
