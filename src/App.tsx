@@ -60,6 +60,7 @@ import type { Revision } from "./core/revisions";
 import { RevisionDialog } from "./ui/RevisionDialog";
 import { TemplateDialog } from "./ui/TemplateDialog";
 import { PropertyDialog } from "./ui/PropertyDialog";
+import { buildTagTree, collectTags, docsWithTag, type TagNode } from "./core/tags";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -237,6 +238,17 @@ export default function App() {
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [propsOpen, setPropsOpen] = useState(false);
+  /** 标签筛选：null 表示不过滤文件树。 */
+  const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [tagIndex, setTagIndex] = useState<{ tree: TagNode[]; perDoc: Map<string, string[]> }>({
+    tree: [],
+    perDoc: new Map(),
+  });
+  /** 标签筛选命中的文档 id（含子标签）；null 表示不筛选。 */
+  const tagMatchedIds = useMemo(
+    () => (tagFilter ? docsWithTag(tagIndex.perDoc, tagFilter) : null),
+    [tagFilter, tagIndex],
+  );
   const [templateOpen, setTemplateOpen] = useState(false);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() => loadCustomTemplates());
   /** Non-null while an AI selection op is in flight; shows a status chip. */
@@ -546,6 +558,23 @@ export default function App() {
     const timer = window.setTimeout(() => setOutline(buildOutline(activeSource)), 200);
     return () => window.clearTimeout(timer);
   }, [activeSource]);
+
+  // 标签索引：遍历工作区每篇文档的源码，防抖后再算（打字时不做全库扫描）
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      const workspace = workspaceRef.current;
+      if (!workspace) return;
+      const perDoc = new Map<string, string[]>();
+      for (const summary of docs) {
+        const source = workspace.get(summary.id)?.source ?? "";
+        const tags = collectTags(source);
+        if (tags.length) perDoc.set(summary.id, tags);
+      }
+      setTagIndex({ tree: buildTagTree([...perDoc.values()]), perDoc });
+    }, 400);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- docs carries the change signal
+  }, [docs]);
 
   /* ------------------------------ Plugins ------------------------------ */
 
@@ -1697,7 +1726,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
 
       <div className="body">
         <FileDrawer
-          docs={docs.map((doc) => ({
+          docs={(tagMatchedIds ? docs.filter((doc) => tagMatchedIds.has(doc.id)) : docs).map((doc) => ({
             id: doc.id,
             uid: doc.uid,
             title: doc.title,
@@ -1717,6 +1746,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onDeleteFolder={(dir) => void deleteFolder(dir)}
           onOpenFolder={() => void switchFolder()}
           onRevealFolder={() => void revealFolder()}
+          tags={tagIndex.tree}
+          activeTag={tagFilter}
+          onPickTag={setTagFilter}
         />
 
         <Editor

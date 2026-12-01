@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
 import { buildFileTree, type TreeNode } from "../core/file-tree";
+import type { TagNode } from "../core/tags";
 
 export interface FileItem {
   id: string;
@@ -33,6 +34,11 @@ interface Props {
   onMoveDoc?: (id: string, targetDir: string) => void;
   /** 删除整个文件夹（移入回收站）；仅桌面树模式有值。 */
   onDeleteFolder?: (dir: string) => void;
+  /** 层级标签树（按文档数排序）。 */
+  tags?: TagNode[];
+  /** 当前生效的标签筛选；null 表示不筛选。 */
+  activeTag?: string | null;
+  onPickTag?: (tag: string | null) => void;
 }
 
 function folderName(path: string): string {
@@ -63,7 +69,12 @@ export function FileDrawer({
   onNewInFolder,
   onMoveDoc,
   onDeleteFolder,
+  tags = [],
+  activeTag = null,
+  onPickTag,
 }: Props) {
+  /** 左抽屉两种视图：文件树 / 标签面板。 */
+  const [view, setView] = useState<"files" | "tags">("files");
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
   /** 两步确认中的文件夹（rel 路径）：与文档删除同一套防误触机制。 */
   const [pendingDirDelete, setPendingDirDelete] = useState<string | null>(null);
@@ -177,6 +188,37 @@ export function FileDrawer({
           <Icon name="plus" />
         </button>
       </div>
+      <div className="drawer-seg" role="tablist">
+        <button
+          className={`seg ${view === "files" ? "on" : ""}`}
+          role="tab"
+          aria-selected={view === "files"}
+          onClick={() => setView("files")}
+        >
+          {t("tags.files")}
+        </button>
+        <button
+          className={`seg ${view === "tags" ? "on" : ""}`}
+          role="tab"
+          aria-selected={view === "tags"}
+          onClick={() => setView("tags")}
+        >
+          {t("tags.tab")}
+        </button>
+      </div>
+      {activeTag && view === "files" && (
+        <div className="tag-filter">
+          <span className="tag-filter-name">#{activeTag}</span>
+          <button
+            className="icon-btn"
+            title={t("tags.clearFilter")}
+            aria-label={t("tags.clearFilter")}
+            onClick={() => onPickTag?.(null)}
+          >
+            <Icon name="close" />
+          </button>
+        </div>
+      )}
       {workspaceDir && (
         <div className="workspace-bar">
           <button
@@ -197,6 +239,9 @@ export function FileDrawer({
           </button>
         </div>
       )}
+      {view === "tags" ? (
+        <div className="tree tag-tree">{renderTags()}</div>
+      ) : (
       <div
         className={`tree ${overId === ":root:" ? "drop-root" : ""}`}
         onDragOver={(e) => {
@@ -216,8 +261,50 @@ export function FileDrawer({
         {workspaceDir ? renderTree() : renderFlat()}
         {docs.length === 0 && <div className="tree-empty">{t("drawer.empty")}</div>}
       </div>
+      )}
     </aside>
   );
+
+  /** 标签面板：层级缩进 + 计数；点击即筛选文件树。 */
+  function renderTags() {
+    if (tags.length === 0) return <div className="tree-empty">{t("tags.empty")}</div>;
+    return (
+      <>
+        <button
+          className={`tag-row ${activeTag === null ? "on" : ""}`}
+          onClick={() => {
+            onPickTag?.(null);
+            setView("files");
+          }}
+        >
+          <span className="tag-name">{t("tags.all")}</span>
+        </button>
+        {tags.map((node) => renderTagNode(node))}
+      </>
+    );
+  }
+
+  function renderTagNode(node: TagNode) {
+    return (
+      <div key={node.tag}>
+        <button
+          className={`tag-row ${activeTag === node.tag ? "on" : ""}`}
+          style={{ paddingLeft: `${10 + node.depth * 14}px` }}
+          title={`#${node.tag}`}
+          onClick={() => {
+            const next = activeTag === node.tag ? null : node.tag;
+            onPickTag?.(next);
+            if (next) setView("files");
+          }}
+        >
+          <span className="tag-hash">#</span>
+          <span className="tag-name">{node.name}</span>
+          <span className="tag-count">{node.count}</span>
+        </button>
+        {node.children.map((child) => renderTagNode(child))}
+      </div>
+    );
+  }
 
   /** 桌面树模式：按工作区目录分层的真实文件夹树。 */
   function renderTree() {

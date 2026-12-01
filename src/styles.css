@@ -2631,3 +2631,167 @@ body[data-t="dark"] .find-hit-on {
   stroke-width: 1.8;
   stroke-linecap: round;
 }
+
+/* ------------------------------- Tags (G1) ------------------------------- */
+.drawer-seg {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-seg .seg {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  color: var(--text-sub);
+  background: var(--bg-sub);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.drawer-seg .seg.on {
+  color: var(--text);
+  background: var(--bg);
+  border-color: var(--border);
+  font-weight: 600;
+}
+.tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 10px 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent);
+  font-size: 12px;
+}
+.tag-filter-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.tag-row:hover {
+  background: var(--bg-sub);
+  color: var(--text);
+}
+.tag-row.on {
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+.tag-hash {
+  color: var(--text-sub);
+  font-size: 12px;
+}
+.tag-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-count {
+  font-size: 11px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------- Tags (G1) ------------------------------- */
+.drawer-seg {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-seg .seg {
+  flex: 1;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: var(--font-ui);
+  color: var(--text-sub);
+  background: var(--bg-sub);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.drawer-seg .seg.on {
+  color: var(--text);
+  background: var(--bg);
+  border-color: var(--border);
+  font-weight: 600;
+}
+.tag-filter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 10px 4px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--violet) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--violet) 40%, transparent);
+  font-size: 12px;
+}
+.tag-filter-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+}
+.tag-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 5px 10px;
+  border: 0;
+  background: none;
+  color: var(--text-mid);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.tag-row:hover {
+  background: var(--bg-sub);
+  color: var(--text);
+}
+.tag-row.on {
+  background: color-mix(in srgb, var(--violet) 14%, transparent);
+  color: var(--text);
+  font-weight: 600;
+}
+.tag-hash {
+  color: var(--text-sub);
+  font-size: 12px;
+}
+.tag-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-count {
+  font-size: 11px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
