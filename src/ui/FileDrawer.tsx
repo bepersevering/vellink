@@ -94,6 +94,15 @@ export function FileDrawer({
     }
   });
 
+  /**
+   * 文件树结构。必须在组件顶层无条件调用：renderTree 只在桌面端（workspaceDir
+   * 非空）才被调用，若把 useMemo 放在里面，桌面端首帧（workspaceDir 尚未解析，
+   * 走 renderFlat）与第二帧的 Hook 数量不一致，触发 React error #310 直接崩掉
+   * 整个窗口（浏览器版 workspaceDir 恒为 null，永远不会走到这条路径，故只在
+   * 桌面安装版复现）。
+   */
+  const fileTree = useMemo(() => buildFileTree(docs, workspaceDir), [docs, workspaceDir]);
+
   const toggleDir = (rel: string) => {
     setCollapsedDirs((prev) => {
       const next = new Set(prev);
@@ -312,9 +321,9 @@ export function FileDrawer({
     );
   }
 
-  /** 桌面树模式：按工作区目录分层的真实文件夹树。 */
+  /** 桌面树模式：按工作区目录分层的真实文件夹树（树结构已在组件顶层 useMemo）。 */
   function renderTree() {
-    const tree = useMemo(() => buildFileTree(docs, workspaceDir), [docs, workspaceDir]);
+    const tree = fileTree;
     const hasFolders = tree.some((node) => node.type === "folder");
     return (
       <>
