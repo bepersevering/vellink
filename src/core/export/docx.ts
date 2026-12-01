@@ -21,6 +21,10 @@ function esc(s: string): string {
 
 interface Ctx {
   images: { id: string; data: Uint8Array; ext: string }[];
+  /** Footnotes in reference order; the index + 1 is the Word footnote id. */
+  footnotes: string[];
+  /** label → body text, collected before the walk so a reference can be defined later. */
+  footnoteDefs: Map<string, string>;
 }
 
 function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
@@ -52,9 +56,17 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "link":
         out += inline(n.children, ctx);
         break;
-      case "footnoteRef":
-        out += `<w:r><w:vertAlign w:val="superscript"/><w:t>[${esc(n.label)}]</w:t></w:r>`;
+      case "footnoteRef": {
+        const body = ctx.footnoteDefs.get(n.label);
+        if (body === undefined) {
+          // Undefined label: keep the marker visible rather than silently dropping it
+          out += `<w:r><w:vertAlign w:val="superscript"/><w:t>[${esc(n.label)}]</w:t></w:r>`;
+          break;
+        }
+        const id = ctx.footnotes.push(body);
+        out += `<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteReference w:id="${id}"/></w:r>`;
         break;
+      }
       case "wikiLink":
         out += `<w:r><w:t>[[${esc(n.target)}]]</w:t></w:r>`;
         break;
@@ -150,6 +162,40 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
   return out;
 }
 
+/** Footnote definitions, including ones nested inside quotes or lists. */
+function collectFootnoteDefs(nodes: readonly BlockNode[], into: Map<string, string>): void {
+  for (const node of nodes) {
+    if (node.type === "footnoteDef") {
+      into.set(node.label, node.text);
+    } else if (node.type === "blockquote") {
+      collectFootnoteDefs(node.children, into);
+    } else if (node.type === "list") {
+      for (const item of node.children) collectFootnoteDefs(item.children, into);
+    }
+  }
+}
+
+/** Multi-line footnote bodies become runs separated by <w:br/>, not literal newlines. */
+function footnoteRuns(text: string): string {
+  return text
+    .split("\n")
+    .map((line, index) => `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${esc(line)}</w:t></w:r>`)
+    .join("");
+}
+
+function footnotesXml(bodies: readonly string[]): string {
+  const separator = (id: number, type: string, tag: string) =>
+    `<w:footnote w:type="${type}" w:id="${id}"><w:p><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:${tag}/></w:r></w:p></w:footnote>`;
+  const items = bodies
+    .map(
+      (text, index) =>
+        `<w:footnote w:id="${index + 1}"><w:p><w:pPr><w:pStyle w:val="FootnoteText"/></w:pPr><w:r><w:rPr><w:rStyle w:val="FootnoteReference"/></w:rPr><w:footnoteRef/></w:r><w:r><w:t xml:space="preserve"> </w:t></w:r>${footnoteRuns(text)}</w:p></w:footnote>`,
+    )
+    .join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">${separator(-1, "separator", "separator")}${separator(0, "continuationSeparator", "continuationSeparator")}${items}</w:footnotes>`;
+}
+
 const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
 <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
@@ -160,6 +206,7 @@ const CONTENT_TYPES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Default Extension="webp" ContentType="image/webp"/>
 <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
 <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/word/footnotes.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml"/>
 </Types>`;
 
 const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -170,6 +217,8 @@ const ROOT_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
 <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+<w:style w:type="paragraph" w:styleId="FootnoteText"><w:name w:val="footnote text"/><w:basedOn w:val="Normal"/><w:rPr><w:sz w:val="18"/></w:rPr></w:style>
+<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>
 ${[1, 2, 3, 4, 5, 6]
   .map(
     (n) =>
@@ -181,15 +230,22 @@ ${[1, 2, 3, 4, 5, 6]
 /** Generate the DOCX binary. */
 export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise<Uint8Array> {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
-  const ctx: Ctx = { images: [] };
+  const footnoteDefs = new Map<string, string>();
+  collectFootnoteDefs(nodes, footnoteDefs);
+  const ctx: Ctx = { images: [], footnotes: [], footnoteDefs };
   const body = blocks(nodes, ctx);
 
-  const rels = ctx.images
-    .map(
-      (img) =>
-        `<Relationship Id="${img.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${img.id.slice(3)}.${img.ext}"/>`,
-    )
-    .join("");
+  const rels =
+    ctx.images
+      .map(
+        (img) =>
+          `<Relationship Id="${img.id}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${img.id.slice(3)}.${img.ext}"/>`,
+      )
+      .join("") +
+    // Non-numeric id so it can never collide with the image rIds above
+    (ctx.footnotes.length
+      ? `<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>`
+      : "");
   const document = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
 <w:body>${body}<w:sectPr/></w:body></w:document>`;
@@ -204,6 +260,11 @@ export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise
       name: `word/media/image${img.id.slice(3)}.${img.ext}`,
       data: img.data,
     })),
+    // Only emit the part when something actually references it: an empty footnotes
+    // document is legal but pointless, and Word flags unlinked parts on repair.
+    ...(ctx.footnotes.length
+      ? [textEntry("word/footnotes.xml", footnotesXml(ctx.footnotes))]
+      : []),
   ];
   return createZip(entries);
 }

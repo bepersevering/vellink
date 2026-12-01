@@ -105,6 +105,21 @@ describe("ODT export with formulas", () => {
     expect(content.length).toBeGreaterThan(0);
   });
 
+  it("脚注写成 ODF 原生脚注，引用处带序号", async () => {
+    const files = await odtOf("正文[^a] 与[^b]。\n\n[^a]: 甲\n[^b]: 乙\n");
+    const content = files.get("content.xml")!;
+    expect(content).toContain('text:note-class="footnote"');
+    expect(content).toContain("<text:note-citation>1</text:note-citation>");
+    expect(content).toContain("<text:note-citation>2</text:note-citation>");
+    expect(content).toContain("<text:note-body><text:p>甲</text:p></text:note-body>");
+    expect(content).not.toContain("[a]");
+  });
+
+  it("未定义的脚注标签退化成方括号文本", async () => {
+    const files = await odtOf("正文[^ghost]");
+    expect(files.get("content.xml")).toContain("[ghost]");
+  });
+
   it("keeps documents without formulas free of Object entries", async () => {
     const files = await odtOf("# 只有标题\n\n正文");
     expect([...files.keys()].some((name) => name.startsWith("Object "))).toBe(false);

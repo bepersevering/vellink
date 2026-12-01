@@ -74,6 +74,26 @@ function safeImageUrl(raw: string): string {
 
 /* ------------------------------ Inline ------------------------------ */
 
+/**
+ * Footnote label → display number for the *current* render pass.
+ *
+ * The marker should read "1", "2" … like the list at the bottom, not repeat the author's
+ * label (`[^note]` would otherwise print the word "note"). Threading a map through every
+ * renderInline call site would mean touching seven signatures for one lookup, so the pass
+ * installs it here instead — safe because rendering is synchronous and non-reentrant.
+ */
+let footnoteNumbers: Map<string, number> | null = null;
+
+function withFootnoteNumbers<T>(numbers: Map<string, number>, run: () => T): T {
+  const previous = footnoteNumbers;
+  footnoteNumbers = numbers;
+  try {
+    return run();
+  } finally {
+    footnoteNumbers = previous;
+  }
+}
+
 function renderInline(nodes: readonly InlineNode[], imageBase = ""): string {
   let out = "";
   for (const node of nodes) out += renderInlineNode(node, imageBase);
@@ -113,8 +133,10 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
     }
     case "inlineMath":
       return mathHtml(node.value, false);
-    case "footnoteRef":
-      return `<sup class="fn-ref"><a href="#fn-${escapeHtml(node.label)}">${escapeHtml(node.label)}</a></sup>`;
+    case "footnoteRef": {
+      const number = footnoteNumbers?.get(node.label);
+      return `<sup class="fn-ref"><a href="#fn-${escapeHtml(node.label)}">${number ?? escapeHtml(node.label)}</a></sup>`;
+    }
     default:
       return "";
   }
@@ -258,16 +280,19 @@ export function renderBody(
   const toc = blocks
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
     .map((h) => ({ depth: h.depth, text: inlinePlain(h.children), anchor: headingAnchor(inlinePlain(h.children)) }));
-  const body = renderBlocks(blocks, toc, imageBase);
   const defs = blocks.filter(
     (b): b is Extract<BlockNode, { type: "footnoteDef" }> => b.type === "footnoteDef",
   );
+  // Number by definition order: the <ol> below numbers itself the same way, so markers and
+  // list entries always agree even when the author used words instead of digits.
+  const numbers = new Map(defs.map((def, index) => [def.label, index + 1]));
+  const body = defs.length
+    ? withFootnoteNumbers(numbers, () => renderBlocks(blocks, toc, imageBase))
+    : renderBlocks(blocks, toc, imageBase);
   if (!defs.length) return body;
+  // The <ol> supplies the number; printing the label here too would read "1. 1. …"
   const items = defs
-    .map(
-      (d) =>
-        `<li id="fn-${escapeHtml(d.label)}">${escapeHtml(d.label)}. ${escapeHtml(d.text)}</li>`,
-    )
+    .map((d) => `<li id="fn-${escapeHtml(d.label)}">${escapeHtml(d.text)}</li>`)
     .join("\n");
   return `${body}\n<section class="footnotes"><ol>${items}</ol></section>`;
 }

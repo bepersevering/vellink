@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildExport, clampRange, fileNameFor } from "./index";
-import { docCss, escapeHtml, safeUrl, renderHtmlDocument } from "./html";
+import { docCss, escapeHtml, safeUrl, renderBody, renderHtmlDocument } from "./html";
 import { parseMarkdown } from "../parser/markdown";
 import { registerBuiltinBlockRenderers } from "../view/builtin-renderers";
 
@@ -122,6 +122,23 @@ describe("Markdown export", () => {
       range: { from: 4, to: 6 },
     });
     expect(payload.contents).toBe(source);
+  });
+});
+
+describe("HTML footnotes", () => {
+  const html = (source: string) => {
+    const { ir } = parseMarkdown({ source });
+    return renderBody(ir);
+  };
+
+  it("numbers markers by definition order and does not repeat the label", () => {
+    const out = html("正文[^note] 与[^2]。\n\n[^note]: 甲\n[^2]: 乙\n");
+    // Marker reads "1", not the word "note"
+    expect(out).toContain('<sup class="fn-ref"><a href="#fn-note">1</a></sup>');
+    expect(out).toContain('<sup class="fn-ref"><a href="#fn-2">2</a></sup>');
+    // The <ol> supplies the number, so the entry must not start with "1. "
+    expect(out).toContain('<li id="fn-note">甲</li>');
+    expect(out).not.toContain("1. 甲");
   });
 });
 

@@ -124,6 +124,39 @@ describe("DOCX 生成", () => {
     expect(xml).toContain('<m:jc m:val="center"/>');
   });
 
+  it("脚注写成 Word 原生脚注：引用 + footnotes.xml", async () => {
+    const files = await docxOf("正文[^1] 与[^note]。\n\n[^1]: 第一条\n[^note]: 第二条\n");
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain("<w:footnoteReference w:id=\"1\"/>");
+    expect(xml).toContain("<w:footnoteReference w:id=\"2\"/>");
+    expect(xml).not.toContain("[1]");
+
+    const notes = files.get("word/footnotes.xml");
+    expect(notes).toBeTruthy();
+    const notesXml = decode(notes!);
+    expect(notesXml).toContain('<w:footnote w:id="1">');
+    expect(notesXml).toContain("第一条");
+    expect(notesXml).toContain("第二条");
+    // Separator entries are required, otherwise Word shows no divider line
+    expect(notesXml).toContain('w:type="separator"');
+
+    expect(decode(files.get("word/_rels/document.xml.rels")!)).toContain("footnotes.xml");
+    expect(decode(files.get("[Content_Types].xml")!)).toContain("footnotes+xml");
+  });
+
+  it("没有脚注时不产出空的 footnotes 部件", async () => {
+    const files = await docxOf("只有正文");
+    expect(files.has("word/footnotes.xml")).toBe(false);
+    expect(decode(files.get("word/_rels/document.xml.rels")!)).not.toContain("footnotes.xml");
+  });
+
+  it("未定义的脚注标签保留可见标记", async () => {
+    const files = await docxOf("正文[^ghost]");
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain("[ghost]");
+    expect(files.has("word/footnotes.xml")).toBe(false);
+  });
+
   it("特殊字符被转义，不会破坏 XML", async () => {
     const files = await docxOf("正文 <tag> & \"引号\"");
     const xml = decode(files.get("word/document.xml")!);

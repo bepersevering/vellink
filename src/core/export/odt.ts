@@ -22,6 +22,23 @@ function esc(s: string): string {
 /** Formulas live as separate OLE-ish subdocuments; this collects them while walking. */
 interface Ctx {
   formulas: string[];
+  /** label → body, collected before the walk (definitions usually sit at the end). */
+  footnoteDefs: Map<string, string>;
+  /** How many footnotes have been emitted, used for `text:note-citation`. */
+  footnoteCount: number;
+}
+
+/** Definitions may be nested inside quotes or lists. */
+function collectFootnoteDefs(nodes: readonly BlockNode[], into: Map<string, string>): void {
+  for (const node of nodes) {
+    if (node.type === "footnoteDef") {
+      into.set(node.label, node.text);
+    } else if (node.type === "blockquote") {
+      collectFootnoteDefs(node.children, into);
+    } else if (node.type === "list") {
+      for (const item of node.children) collectFootnoteDefs(item.children, into);
+    }
+  }
 }
 
 /**
@@ -57,9 +74,21 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "wikiLink":
         out += `[[${esc(n.target)}]]`;
         break;
-      case "footnoteRef":
-        out += esc(`[${n.label}]`);
+      case "footnoteRef": {
+        const body = ctx.footnoteDefs.get(n.label);
+        if (body === undefined) {
+          out += esc(`[${n.label}]`);
+          break;
+        }
+        ctx.footnoteCount += 1;
+        const number = ctx.footnoteCount;
+        const paragraphs = body
+          .split("\n")
+          .map((line) => `<text:p>${esc(line)}</text:p>`)
+          .join("");
+        out += `<text:note text:id="ftn${number}" text:note-class="footnote"><text:note-citation>${number}</text:note-citation><text:note-body>${paragraphs}</text:note-body></text:note>`;
         break;
+      }
       case "inlineMath": {
         const content = latexToOdfMath(n.value);
         if (!content) {
@@ -165,7 +194,9 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8"?>
 /** Generate the ODT binary. */
 export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<Uint8Array> {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
-  const ctx: Ctx = { formulas: [] };
+  const footnoteDefs = new Map<string, string>();
+  collectFootnoteDefs(nodes, footnoteDefs);
+  const ctx: Ctx = { formulas: [], footnoteDefs, footnoteCount: 0 };
   const body = blocks(nodes, ctx);
   const content = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
