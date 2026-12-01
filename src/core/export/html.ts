@@ -16,6 +16,7 @@ import katex from "katex";
 import { highlightHtml } from "../view/code-highlight";
 import { headingAnchor } from "../ext-syntax";
 import { sanitizeCss } from "../custom-css";
+import { renderBlockExport } from "../view/block-renderers";
 import { resolveImageBase } from "./image-base";
 
 /** Math rendering: MathML output is pure markup with no font dependencies, so the exported single file is truly self-contained. */
@@ -145,13 +146,15 @@ function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor
       return `<h${level} id="${escapeHtml(anchor)}">${renderInline(node.children, imageBase)}</h${level}>`;
     }
     case "code": {
-      // Diagram sources stay readable in the export (the WYSIWYG view already renders them).
-      // Inlining the rendered image needs async work, which conflicts with the current
-      // synchronous export pipeline shared by HTML / print / EPUB — see gap list A2.9 / F1.
+      // Mermaid source stays readable in the export; plugin renderers may supply their own
+      // synchronous exportHtml hook. Inlining live images needs async work, which conflicts
+      // with the synchronous pipeline shared by HTML / print / EPUB — see gap list A2.9.
       const diagramLang = (node.lang ?? "").toLowerCase();
-      if (diagramLang === "mermaid" || diagramLang === "plantuml") {
-        return `<pre class="mermaid-source ${diagramLang}-source"><code>${escapeHtml(node.value)}</code></pre>`;
+      if (diagramLang === "mermaid") {
+        return `<pre class="mermaid-source mermaid-source"><code>${escapeHtml(node.value)}</code></pre>`;
       }
+      const pluginHtml = renderBlockExport(node.lang, node.value);
+      if (pluginHtml !== null) return pluginHtml;
       const lang = node.lang ? ` class="language-${escapeHtml(node.lang)}"` : "";
       // Highlighting only adds spans, without changing semantics; highlightHtml already escapes all text
       // Even without a language tag, use the generic keyword set so code blocks aren't monochrome

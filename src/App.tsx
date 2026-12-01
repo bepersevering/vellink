@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DocumentStore } from "./core/store";
 import type { PluginRuntime, PluginSummary } from "./core/plugin/runtime";
+import { globalContributions } from "./core/plugin/contributions";
+import { setPlantUmlServer } from "./core/view/builtin-renderers";
 import { createPluginRuntime, persistPluginEnabled } from "./plugins/loader";
 import { createLocalCredentialStore } from "./core/vfs/credentials";
 import { buildOutline, type OutlineEntry } from "./core/outline";
@@ -156,6 +158,12 @@ export default function App() {
   });
   const [settings, setSettings] = useState<Settings>(() => loadSettings());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Bumped when a built-in renderer's settings change so the editor refreshes its diagrams. */
+  const [rendererVersion, setRendererVersion] = useState(0);
+  useEffect(() => {
+    setPlantUmlServer(settings.plantUmlServer);
+    setRendererVersion((version) => version + 1);
+  }, [settings.plantUmlServer]);
   /** Whether the OS is in dark mode: only consulted when the theme follows the system. */
   const [systemDark, setSystemDark] = useState(
     () => window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false,
@@ -540,6 +548,7 @@ export default function App() {
   useEffect(() => {
     let disposed = false;
     void createPluginRuntime({
+      contributions: globalContributions,
       getStore: () => activeStoreRef.current,
       notify: showToast,
       credentialStore: createLocalCredentialStore(),
@@ -1682,7 +1691,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onStats={handleStats}
           typewriter={settings.typewriter}
           focusLines={settings.focusLines}
-          plantUmlServer={settings.plantUmlServer}
+          settingsVersion={rendererVersion}
           onNotify={showToast}
           onImages={(files) => void handleImages(files)}
         />

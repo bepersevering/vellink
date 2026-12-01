@@ -258,16 +258,11 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
       w.emit("\n");
       break;
 
-    case "mermaidBlock": {
+    case "extensionBlock": {
       w.prefix(prefix);
-      w.emit("```mermaid\n");
-      w.emit(String(node.attrs.code ?? ""));
-      w.emit("\n```\n");
-      break;
-    }
-    case "plantumlBlock": {
-      w.prefix(prefix);
-      w.emit("```plantuml\n");
+      w.emit("```");
+      w.emit(String(node.attrs.lang ?? ""));
+      w.emit("\n");
       w.emit(String(node.attrs.code ?? ""));
       w.emit("\n```\n");
       break;

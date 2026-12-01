@@ -15,6 +15,7 @@
 import { type Node as PMNode } from "prosemirror-model";
 import type { BlockNode, DocumentIR, InlineNode, SourceSpan } from "../ir/types";
 import { T, M, vellinkSchema } from "./schema";
+import { findBlockRenderer } from "./block-renderers";
 
 /** An anchor between a PM text node and its corresponding source fragment. */
 export interface TextAnchor {
@@ -119,15 +120,9 @@ function blockToPM(
       // An empty paragraph needs an empty text placeholder, otherwise PM positions collapse
       return T.paragraph.create(null, inlineToPM(node.children, spans));
     case "code": {
-      // Mermaid fences become a dedicated atom; the source is still a plain code block
-      if ((node.lang ?? "").toLowerCase() === "mermaid") {
-        const m = vellinkSchema.nodes.mermaidBlock.create({ code: node.value });
-        spans.set(m, node.span);
-        return m;
-      }
-      // PlantUML fences become their own atom; the source is still a plain code block
-      if ((node.lang ?? "").toLowerCase() === "plantuml") {
-        const p = vellinkSchema.nodes.plantumlBlock.create({ code: node.value });
+      // Any language with a registered renderer (built-in or plugin) becomes a generic atom
+      if (findBlockRenderer(node.lang)) {
+        const p = vellinkSchema.nodes.extensionBlock.create({ lang: node.lang ?? "", code: node.value });
         spans.set(p, node.span);
         return p;
       }

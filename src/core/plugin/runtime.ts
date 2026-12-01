@@ -130,6 +130,8 @@ export interface PluginRuntimeOptions {
   storage?: PluginStorage;
   credentialStore?: CredentialStore;
   fetch?: typeof fetch;
+  /** Shared with view/export layers in the App; tests keep isolated instances. */
+  contributions?: ContributionRegistry;
 }
 
 export class PluginRuntime {
@@ -143,7 +145,7 @@ export class PluginRuntime {
   private readonly credentialStore: CredentialStore;
   private readonly fetchImpl: typeof fetch;
   private notificationCount = 0;
-  readonly contributions = new ContributionRegistry();
+  readonly contributions: ContributionRegistry;
 
   constructor(options: PluginRuntimeOptions = {}) {
     this.appVersion = options.appVersion ?? "0.1.0";
@@ -156,6 +158,7 @@ export class PluginRuntime {
       userNotify(message);
     };
     this.storage = options.storage ?? createMemoryStorage();
+    this.contributions = options.contributions ?? new ContributionRegistry();
     this.credentialStore = options.credentialStore ?? {
       async get() {
         return undefined;

@@ -9,6 +9,7 @@ export const CONTRIBUTION_KINDS = [
   "providers",
 ] as const;
 
+
 export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];
 
 export interface Contribution<T = unknown> {
@@ -64,3 +65,12 @@ export class ContributionRegistry {
     this.buckets.clear();
   }
 }
+
+/**
+ * App-wide registry shared with the view/export layers.
+ *
+ * Tests still construct isolated registries by passing one into PluginRuntime;
+ * the App passes this instance so core view code can resolve plugin renderers
+ * without importing plugin implementations.
+ */
+export const globalContributions = new ContributionRegistry();

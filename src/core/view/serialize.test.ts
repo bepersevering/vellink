@@ -8,6 +8,9 @@ import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { buildPMView } from "./mapping";
 import { serializePM } from "./serialize";
+import { registerBuiltinBlockRenderers } from "./builtin-renderers";
+
+registerBuiltinBlockRenderers();
 
 /** 语义指纹：结构与内容，不含 id/span。 */
 type FP = unknown;

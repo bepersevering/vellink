@@ -1,15 +1,13 @@
 /**
- * PlantUML rendering in the WYSIWYG view.
+ * PlantUML encoding + rendering primitive (built-in block renderer).
  *
  * PlantUML itself needs a Java renderer that cannot be bundled into the webview, so diagrams are
- * fetched from a configurable PlantUML server (default: the public one; self-hosted intranet
- * servers work too). The text is encoded exactly as the PlantUML server expects: UTF-8 → raw
- * deflate → PlantUML's base64 alphabet (digits first). A synchronous `~h` hex fallback keeps
- * diagrams working on runtimes without CompressionStream.
+ * fetched from a configurable server (default: the public one; self-hosted intranet servers work
+ * too). Text is encoded as PlantUML expects: UTF-8 → raw deflate → PlantUML's base64 alphabet
+ * (digits first). A synchronous `~h` hex fallback covers runtimes without CompressionStream.
  *
- * Same atom contract as Mermaid: PM never manages the DOM inside the placeholder, so filling it
- * with an `<img>` doesn't count as an external document change. Rendered placeholders are skipped
- * via `data-plantuml-state`, making this idempotent.
+ * This module contains no DOM state machine: the generic extension-block layer owns the
+ * pending/loading/ready/failed lifecycle and the source fallback.
  */
 
 /** Default public server; users can point this at a self-hosted PlantUML instance. */
@@ -17,13 +15,6 @@ export const DEFAULT_PLANTUML_SERVER = "https://www.plantuml.com/plantuml";
 
 /** PlantUML's base64 variant: digits first, then upper/lower case, `-` and `_`. */
 const PLANTUML_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
-
-const PENDING = "pending";
-const LOADING = "loading";
-const READY = "ready";
-const FAILED = "failed";
-
-let rendering = false;
 
 /**
  * Validate a user-configured server URL.
@@ -103,7 +94,7 @@ export function plantUmlImageUrl(server: string, encoded: string): string {
   return `${normalizePlantUmlServer(server)}/svg/${encoded}`;
 }
 
-/** Wait for the image to actually load so a failed fetch can fall back to source text. */
+/** Wait for the image to actually load so a failed fetch can be caught by the generic layer. */
 function preloadImage(host: HTMLElement, src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     // globalThis.Image is the browser constructor; the document fallback also covers
@@ -120,39 +111,20 @@ function preloadImage(host: HTMLElement, src: string): Promise<void> {
   });
 }
 
-/** Render all unprocessed PlantUML placeholders in a container. */
-export async function renderPlantUML(host: HTMLElement, server: string): Promise<void> {
-  if (rendering) return;
-  const nodes = Array.from(
-    host.querySelectorAll<HTMLElement>(`div[data-plantuml][data-plantuml-state="${PENDING}"]`),
-  );
-  if (!nodes.length) return;
-  rendering = true;
-  try {
-    const base = normalizePlantUmlServer(server);
-    for (const el of nodes) {
-      const code = el.getAttribute("data-plantuml") ?? "";
-      el.setAttribute("data-plantuml-state", LOADING);
-      try {
-        // Don't wait on a socket timeout while the machine is offline: show source immediately
-        if (typeof navigator !== "undefined" && navigator.onLine === false) {
-          throw new Error("offline");
-        }
-        const src = plantUmlImageUrl(base, await encodePlantUml(code));
-        await preloadImage(el, src);
-        const img = el.ownerDocument.createElement("img");
-        img.src = src;
-        img.alt = "PlantUML";
-        el.replaceChildren(img);
-        el.setAttribute("data-plantuml-state", READY);
-      } catch {
-        // Unreachable server / invalid syntax: keep the readable source, never block writing
-        el.textContent = code || "PlantUML";
-        el.classList.add("plantuml-error");
-        el.setAttribute("data-plantuml-state", FAILED);
-      }
-    }
-  } finally {
-    rendering = false;
+/** Fill one extension placeholder with the diagram image; throws on offline / load failure. */
+export async function renderPlantUmlInto(
+  host: HTMLElement,
+  code: string,
+  server: string,
+): Promise<void> {
+  // Don't wait on a socket timeout while the machine is offline
+  if (typeof navigator !== "undefined" && navigator.onLine === false) {
+    throw new Error("offline");
   }
+  const src = plantUmlImageUrl(server, await encodePlantUml(code));
+  await preloadImage(host, src);
+  const img = host.ownerDocument.createElement("img");
+  img.src = src;
+  img.alt = "PlantUML";
+  host.replaceChildren(img);
 }

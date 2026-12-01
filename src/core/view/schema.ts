@@ -47,46 +47,30 @@ export const vellinkSchema = new Schema({
       parseDOM: [{ tag: "pre" }],
       toDOM: (node) => ["pre", node.attrs.lang ? { "data-lang": node.attrs.lang } : {}, ["code", 0]],
     },
-    // Mermaid 图表是 atom：PM 不管理内部 DOM，渲染由视图层异步填充
-    mermaidBlock: {
+    // Generic extension block: the fence language decides which plugin renderer fills it.
+    // The core owns the atom; plugins only supply rendering behaviour.
+    extensionBlock: {
       group: "block",
       atom: true,
-      attrs: { code: {} },
+      attrs: { lang: {}, code: {} },
       parseDOM: [
         {
-          tag: "div[data-mermaid]",
-          getAttrs: (dom) => ({ code: (dom as HTMLElement).getAttribute("data-mermaid") ?? "" }),
+          tag: "div[data-extension-block]",
+          getAttrs: (dom) => ({
+            lang: (dom as HTMLElement).getAttribute("data-extension-block") ?? "",
+            code: (dom as HTMLElement).getAttribute("data-extension-code") ?? "",
+          }),
         },
       ],
       toDOM: (node) => [
         "div",
         {
-          class: "vellink-mermaid",
-          "data-mermaid": String(node.attrs.code ?? ""),
-          "data-mermaid-state": "pending",
+          class: "vellink-extension-block",
+          "data-extension-block": String(node.attrs.lang ?? ""),
+          "data-extension-code": String(node.attrs.code ?? ""),
+          "data-extension-state": "pending",
         },
-        `Mermaid: ${String(node.attrs.code ?? "").slice(0, 60)}`,
-      ],
-    },
-    // PlantUML 与 Mermaid 一样是 atom：源码存在 attrs 里，图由视图层异步填充
-    plantumlBlock: {
-      group: "block",
-      atom: true,
-      attrs: { code: {} },
-      parseDOM: [
-        {
-          tag: "div[data-plantuml]",
-          getAttrs: (dom) => ({ code: (dom as HTMLElement).getAttribute("data-plantuml") ?? "" }),
-        },
-      ],
-      toDOM: (node) => [
-        "div",
-        {
-          class: "vellink-plantuml",
-          "data-plantuml": String(node.attrs.code ?? ""),
-          "data-plantuml-state": "pending",
-        },
-        `PlantUML: ${String(node.attrs.code ?? "").slice(0, 60)}`,
+        `${String(node.attrs.lang ?? "")}: ${String(node.attrs.code ?? "").slice(0, 60)}`,
       ],
     },
     horizontalRule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] },

@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { buildExport, clampRange, fileNameFor } from "./index";
 import { docCss, escapeHtml, safeUrl, renderHtmlDocument } from "./html";
 import { parseMarkdown } from "../parser/markdown";
+import { registerBuiltinBlockRenderers } from "../view/builtin-renderers";
+
+registerBuiltinBlockRenderers();
 
 const SAMPLE = `# Title
 

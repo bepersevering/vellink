@@ -7,7 +7,7 @@ import {
   encodePlantUmlHex,
   normalizePlantUmlServer,
   plantUmlImageUrl,
-  renderPlantUML,
+  renderPlantUmlInto,
 } from "./plantuml-view";
 
 const ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
@@ -53,14 +53,10 @@ describe("PlantUML encoding", () => {
   });
 });
 
-describe("PlantUML placeholder rendering", () => {
-  const CODE = "@startuml\nAlice -> Bob: hello\n@enduml";
-
+describe("PlantUML image rendering primitive", () => {
   /** linkedom's Image doesn't fire load events, so stub the global one to control success/failure. */
-  function setupHost(fail: boolean) {
-    const { document } = parseHTML(
-      `<div id="host"><div data-plantuml="${CODE}" data-plantuml-state="pending"></div></div>`,
-    );
+  function setupHost(fail: boolean): HTMLElement {
+    const { document } = parseHTML('<div id="host"></div>');
     class FakeImage {
       onload: (() => void) | null = null;
       onerror: (() => void) | null = null;
@@ -72,21 +68,17 @@ describe("PlantUML placeholder rendering", () => {
     return document.getElementById("host") as unknown as HTMLElement;
   }
 
-  it("fills a pending placeholder with the rendered image", async () => {
+  it("fills a placeholder with the diagram image", async () => {
     const host = setupHost(false);
-    await renderPlantUML(host, DEFAULT_PLANTUML_SERVER);
-    const el = host.querySelector("div[data-plantuml]")!;
-    expect(el.getAttribute("data-plantuml-state")).toBe("ready");
-    expect(el.querySelector("img")?.getAttribute("src")).toContain("/svg/");
+    await renderPlantUmlInto(host, "@startuml\nA -> B\n@enduml", DEFAULT_PLANTUML_SERVER);
+    expect(host.querySelector("img")?.getAttribute("src")).toContain("/svg/");
   });
 
-  it("falls back to readable source when the diagram server fails", async () => {
+  it("throws when the diagram server fails, so the generic layer can show source", async () => {
     const host = setupHost(true);
-    await renderPlantUML(host, DEFAULT_PLANTUML_SERVER);
-    const el = host.querySelector("div[data-plantuml]")!;
-    expect(el.getAttribute("data-plantuml-state")).toBe("failed");
-    expect(el.classList.contains("plantuml-error")).toBe(true);
-    expect(el.textContent).toBe(CODE);
+    await expect(
+      renderPlantUmlInto(host, "@startuml\nA -> B\n@enduml", DEFAULT_PLANTUML_SERVER),
+    ).rejects.toThrow();
   });
 });
 
