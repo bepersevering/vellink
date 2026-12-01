@@ -20,6 +20,7 @@ import { buildPMTextMap, locateInPM } from "../core/find-pm";
 import { isImageType } from "../core/asset";
 import { renderMath } from "../core/view/math-view";
 import { renderExtSyntax } from "../core/view/ext-view";
+import { renderFrontmatter } from "../core/view/frontmatter-view";
 import { renderExtensionBlocks, resetExtensionBlocks } from "../core/view/block-renderers";
 import { registerBuiltinBlockRenderers } from "../core/view/builtin-renderers";
 import { clipboardHtml, htmlToMarkdown } from "../core/paste-html";
@@ -79,6 +80,18 @@ export interface EditorHandle {
   closeFind(): void;
 }
 
+/**
+ * 文档属性卡片：把 frontmatter 摘要画进 atom 占位 DOM（与公式/图表同一套「渲染器只改 DOM」策略）。
+ * t() 在调用时读取当前语言，所以切换语言后下一次渲染即生效。
+ */
+function renderFrontmatterCards(host: HTMLElement): void {
+  renderFrontmatter(host, {
+    title: (count) => t("props.cardTitle", { count }),
+    empty: t("props.cardEmpty"),
+    hint: t("props.clickToEdit"),
+  });
+}
+
 interface Props {
   /** 当前文档的撤销权威，由 Workspace 持有，切换文档时整体替换。 */
   store: DocumentStore | null;
@@ -93,6 +106,8 @@ interface Props {
   onStats?: (stats: DocStats) => void;
   /** 替换结果之类的轻提示，交给 App 的 toast。 */
   onNotify?: (message: string) => void;
+  /** 打开文档属性面板（点击 frontmatter 卡片）。 */
+  onEditProperties?: () => void;
   /** 粘进来 / 拖进来的图片，由 App 决定落盘方式，再回调本组件插入。 */
   onImages?: (files: File[]) => void;
   /** 打字机模式：当前行保持在窗口垂直中央。 */
@@ -178,6 +193,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onImages,
     typewriter,
     focusLines,
+    onEditProperties,
     settingsVersion,
   },
   ref,
@@ -195,6 +211,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   /** 输入法组合中：暂缓一切序列化与事务提交。 */
   const composingRef = useRef(false);
   const cursorRef = useRef({ pm: 1, source: 0 });
+  const editPropsRef = useRef(onEditProperties);
+  editPropsRef.current = onEditProperties;
   const modeRef = useRef(mode);
   modeRef.current = mode;
   useEffect(() => {
@@ -813,6 +831,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         // 公式和代码高亮只改 DOM、不改 PM 文档；无条件调用保证外部回灌
         // （fromSourceRef 分支之前）和首次挂载也能着色。两个函数都幂等。
         renderMath(host);
+        renderFrontmatterCards(host);
         void renderExtensionBlocks(host);
         if (bridgeRef.current)
           renderExtSyntax(host, bridgeRef.current.source);
@@ -825,6 +844,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     });
     viewRef.current = view;
     renderMath(host);
+    renderFrontmatterCards(host);
     void renderExtensionBlocks(host);
     renderExtSyntax(host, bridge.source);
 
@@ -845,6 +865,13 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         if (v) commitPM(v.state, true);
       }, 0);
     };
+    const onCardClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!target?.closest(".vellink-frontmatter")) return;
+      event.preventDefault();
+      editPropsRef.current?.();
+    };
+    host.addEventListener("click", onCardClick);
     host.addEventListener("compositionstart", onCompositionStart);
     host.addEventListener("compositionend", onCompositionEnd);
 
@@ -872,6 +899,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
     return () => {
       unsubscribe();
+      host.removeEventListener("click", onCardClick);
       host.removeEventListener("compositionstart", onCompositionStart);
       host.removeEventListener("compositionend", onCompositionEnd);
       view.destroy();

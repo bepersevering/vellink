@@ -560,12 +560,57 @@ body.number-headings .doc-body h6::before { content: ""; }
   font-size: 12px;
   color: var(--text-mid);
 }
-.doc-body .vellink-frontmatter::before,
 .doc-body .vellink-toc::before {
-  content: attr(data-frontmatter) attr(data-toc);
+  content: attr(data-toc);
   display: block;
   font-weight: 600;
   margin-bottom: 6px;
+}
+
+/* Frontmatter card: the YAML itself is never printed; the view fills it with key/value chips. */
+.doc-body .vellink-frontmatter {
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.doc-body .vellink-frontmatter:hover {
+  border-color: var(--violet);
+  background: color-mix(in srgb, var(--violet) 6%, var(--bg-sub));
+}
+.doc-body .vellink-frontmatter .fm-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.doc-body .vellink-frontmatter .fm-title {
+  font-weight: 600;
+}
+.doc-body .vellink-frontmatter .fm-hint {
+  font-size: 11px;
+  color: var(--text-sub);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.doc-body .vellink-frontmatter:hover .fm-hint {
+  opacity: 1;
+}
+.doc-body .vellink-frontmatter .fm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.doc-body .vellink-frontmatter .fm-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-body .vellink-frontmatter .fm-empty {
+  color: var(--text-sub);
 }
 .doc-body hr {
   border: 0;
@@ -2453,4 +2498,136 @@ body[data-t="dark"] .find-hit-on {
 
 .tree-row.doc-row.over {
   outline: none;
+}
+
+
+/* ---------------------------- Properties dialog (G2) ---------------------------- */
+.prop-dialog {
+  width: min(720px, 92vw);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+}
+.prop-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+.prop-row {
+  display: grid;
+  grid-template-columns: minmax(120px, 1fr) 116px minmax(160px, 1.6fr) 32px;
+  gap: 8px;
+  align-items: center;
+}
+.prop-key,
+.prop-input,
+.prop-type {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  padding: 6px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 0;
+}
+.prop-key:focus,
+.prop-input:focus,
+.prop-type:focus {
+  outline: none;
+  border-color: var(--violet);
+}
+.prop-key[readonly] {
+  color: var(--text-sub);
+  background: var(--bg-sub);
+}
+.prop-value {
+  min-width: 0;
+}
+.prop-value .prop-input {
+  width: 100%;
+}
+.prop-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-mid);
+  cursor: pointer;
+}
+.prop-raw {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-sub);
+  max-height: 96px;
+  overflow: auto;
+  padding: 6px 9px;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  background: var(--bg-sub);
+}
+.prop-raw code {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.prop-del {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-sub);
+  cursor: pointer;
+}
+.prop-del:hover {
+  border-color: var(--border);
+  color: #d9534f;
+}
+.prop-del svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.prop-empty,
+.prop-note {
+  font-size: 12px;
+  color: var(--text-sub);
+  margin: 0;
+}
+.prop-error {
+  font-size: 12px;
+  color: #d9534f;
+  margin: 0;
+}
+.prop-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+.prop-spacer {
+  flex: 1;
+}
+.prop-foot .service-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.prop-foot .service-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }

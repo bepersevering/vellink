@@ -27,7 +27,8 @@ export type IconName =
   | "external"
   | "down"
   | "up"
-  | "dwn";
+  | "dwn"
+  | "trash";
 
 export function Icon({
   name,
@@ -134,6 +135,9 @@ export function IconSprite() {
       </symbol>
       <symbol id="i-up" viewBox="0 0 24 24">
         <path d="M12 21V10M7 14l5-5 5 5M4 4h16" />
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M4 7h16M10 4h4M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13M10 11v6M14 11v6" />
       </symbol>
       <symbol id="i-dwn" viewBox="0 0 24 24">
         <path d="M12 3v11M7 10l5 5 5-5M4 20h16" />

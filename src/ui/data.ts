@@ -182,6 +182,14 @@ export const commands: CommandItem[] = [
     action: "toggle-theme",
   },
   {
+    id: "c-properties",
+    label: "cmd.properties",
+    icon: "edit",
+    hint: "⌘⇧P",
+    group: "group.recent",
+    action: "properties",
+  },
+  {
     id: "c-revisions",
     label: "cmd.revisions",
     icon: "cloud",

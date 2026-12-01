@@ -59,6 +59,7 @@ import { createRevisionStore, type RevisionStore } from "./core/revision-store";
 import type { Revision } from "./core/revisions";
 import { RevisionDialog } from "./ui/RevisionDialog";
 import { TemplateDialog } from "./ui/TemplateDialog";
+import { PropertyDialog } from "./ui/PropertyDialog";
 import { printCurrentWindow, saveExportFile } from "./core/export/save";
 import { docCss } from "./core/export/html";
 import {
@@ -235,6 +236,7 @@ export default function App() {
   const seenCharsRef = useRef<Map<string, number>>(new Map());
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
   const [revisionOpen, setRevisionOpen] = useState(false);
+  const [propsOpen, setPropsOpen] = useState(false);
   const [templateOpen, setTemplateOpen] = useState(false);
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() => loadCustomTemplates());
   /** Non-null while an AI selection op is in flight; shows a status chip. */
@@ -1111,6 +1113,20 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
     [showToast],
   );
 
+  /** 属性面板保存：整篇替换源码，走编辑器句柄 = 一步撤销 + 两个视图同步 + 自动保存。 */
+  const saveProperties = useCallback(
+    (nextSource: string) => {
+      const ok = editorRef.current?.replaceAll(nextSource);
+      if (!ok) {
+        showToast(t("toast.propsFailed"));
+        return;
+      }
+      setPropsOpen(false);
+      showToast(t("toast.propsSaved"));
+    },
+    [showToast],
+  );
+
   /** AI selection ops (continue / polish / translate) through the ai-chat plugin's provider. */
   const runAIEdit = async (kind: "continue" | "polish" | "translate") => {
     const editor = editorRef.current;
@@ -1439,6 +1455,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       } else if (key === "t" && e.shiftKey) {
         e.preventDefault();
         setTableOpen(true);
+      } else if (key === "p" && e.shiftKey) {
+        e.preventDefault();
+        setPropsOpen(true);
       } else if (key === ",") {
         // Platform convention: ⌘, opens Preferences
         e.preventDefault();
@@ -1590,6 +1609,9 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
       case "toggle-theme":
         toggleTheme();
         break;
+      case "properties":
+        setPropsOpen(true);
+        break;
       case "revisions":
         setRevisionOpen(true);
         break;
@@ -1711,6 +1733,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           settingsVersion={rendererVersion}
           onNotify={showToast}
           onImages={(files) => void handleImages(files)}
+          onEditProperties={() => setPropsOpen(true)}
         />
 
         <SideDrawer
@@ -1776,6 +1799,13 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
         onSaveCustom={saveCurrentAsTemplate}
         onDeleteCustom={deleteTemplate}
         onClose={() => setTemplateOpen(false)}
+      />
+
+      <PropertyDialog
+        open={propsOpen}
+        source={activeDoc?.source ?? ""}
+        onSave={saveProperties}
+        onClose={() => setPropsOpen(false)}
       />
 
       <RevisionDialog
