@@ -151,6 +151,16 @@ describe("HTML export", () => {
     expect(html).not.toContain("< 2;");
   });
 
+  it("keeps Mermaid and PlantUML sources readable instead of half-rendered diagrams", () => {
+    const html = htmlOf(
+      "```mermaid\ngraph TD; A-->B;\n```\n\n```plantuml\n@startuml\nA -> B\n@enduml\n```\n",
+    );
+    expect(html).toContain('class="mermaid-source mermaid-source"');
+    expect(html).toContain('class="mermaid-source plantuml-source"');
+    expect(html).toContain("@startuml");
+    expect(html).not.toContain("<svg");
+  });
+
   it("gives task lists disabled checkboxes and doesn't wrap plain list items in <p>", () => {
     const html = htmlOf(SAMPLE);
     expect(html).toContain('<li class="task"><input type="checkbox" disabled checked> Beta</li>');

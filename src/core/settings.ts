@@ -39,6 +39,8 @@ export interface Settings {
   imageHost: ImageHostSettings;
   /** Daily writing goal in characters; 0 disables the feature and the status bar widget. */
   dailyGoal: number;
+  /** PlantUML server base URL; empty means the public server (see plantuml-view). */
+  plantUmlServer: string;
 }
 
 export const LIMITS = {
@@ -63,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   imageBase: "",
   imageHost: { ...DEFAULT_IMAGE_HOST },
   dailyGoal: LIMITS.dailyGoal.default,
+  plantUmlServer: "",
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -120,6 +123,7 @@ export function normalizeSettings(raw: unknown): Settings {
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
     imageHost: normalizeImageHost(input.imageHost),
     dailyGoal: clampNumber(input.dailyGoal, LIMITS.dailyGoal.min, LIMITS.dailyGoal.max, DEFAULT_SETTINGS.dailyGoal),
+    plantUmlServer: typeof input.plantUmlServer === "string" ? input.plantUmlServer.slice(0, 500) : "",
   };
 }
 

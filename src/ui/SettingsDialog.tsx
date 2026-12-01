@@ -251,6 +251,21 @@ export function SettingsDialog({ open, settings, onChange, onClose }: Props) {
 
         <section className="set-row">
           <div className="set-head">
+            <span className="set-label">{t("settings.plantUmlServer")}</span>
+          </div>
+          <input
+            className="set-text"
+            type="url"
+            value={settings.plantUmlServer}
+            onChange={(e) => patch({ plantUmlServer: e.target.value })}
+            placeholder={t("settings.plantUmlServerPlaceholder")}
+            aria-label={t("settings.plantUmlServer")}
+          />
+          <p className="set-hint">{t("settings.plantUmlServerHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
             <span className="set-label">{t("settings.customCss")}</span>
           </div>
           <textarea

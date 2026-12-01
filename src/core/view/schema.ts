@@ -68,6 +68,27 @@ export const vellinkSchema = new Schema({
         `Mermaid: ${String(node.attrs.code ?? "").slice(0, 60)}`,
       ],
     },
+    // PlantUML 与 Mermaid 一样是 atom：源码存在 attrs 里，图由视图层异步填充
+    plantumlBlock: {
+      group: "block",
+      atom: true,
+      attrs: { code: {} },
+      parseDOM: [
+        {
+          tag: "div[data-plantuml]",
+          getAttrs: (dom) => ({ code: (dom as HTMLElement).getAttribute("data-plantuml") ?? "" }),
+        },
+      ],
+      toDOM: (node) => [
+        "div",
+        {
+          class: "vellink-plantuml",
+          "data-plantuml": String(node.attrs.code ?? ""),
+          "data-plantuml-state": "pending",
+        },
+        `PlantUML: ${String(node.attrs.code ?? "").slice(0, 60)}`,
+      ],
+    },
     horizontalRule: { group: "block", parseDOM: [{ tag: "hr" }], toDOM: () => ["hr"] },
     table: {
       content: "tableRow+",

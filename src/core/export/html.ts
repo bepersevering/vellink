@@ -145,11 +145,12 @@ function renderBlock(node: BlockNode, toc: { depth: number; text: string; anchor
       return `<h${level} id="${escapeHtml(anchor)}">${renderInline(node.children, imageBase)}</h${level}>`;
     }
     case "code": {
-      // Mermaid is diagram source; keep readable source in the export (the WYSIWYG view already
-      // renders it as an image). Inline SVG needs async rendering, which conflicts with the
-      // current synchronous export pipeline — see gap list A2.9.
-      if ((node.lang ?? "").toLowerCase() === "mermaid") {
-        return `<pre class="mermaid-source"><code>${escapeHtml(node.value)}</code></pre>`;
+      // Diagram sources stay readable in the export (the WYSIWYG view already renders them).
+      // Inlining the rendered image needs async work, which conflicts with the current
+      // synchronous export pipeline shared by HTML / print / EPUB — see gap list A2.9 / F1.
+      const diagramLang = (node.lang ?? "").toLowerCase();
+      if (diagramLang === "mermaid" || diagramLang === "plantuml") {
+        return `<pre class="mermaid-source ${diagramLang}-source"><code>${escapeHtml(node.value)}</code></pre>`;
       }
       const lang = node.lang ? ` class="language-${escapeHtml(node.lang)}"` : "";
       // Highlighting only adds spans, without changing semantics; highlightHtml already escapes all text

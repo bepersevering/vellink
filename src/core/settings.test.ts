@@ -60,6 +60,14 @@ describe("settings bounds", () => {
   it("rounds to integers: sliders should only produce integer values", () => {
     expect(normalizeSettings({ fontSize: 16.7 }).fontSize).toBe(17);
   });
+
+  it("PlantUML server accepts a string and truncates hand-corrupted values", () => {
+    expect(normalizeSettings({ plantUmlServer: "http://localhost:8080/plantuml" }).plantUmlServer).toBe(
+      "http://localhost:8080/plantuml",
+    );
+    expect(normalizeSettings({ plantUmlServer: 42 }).plantUmlServer).toBe("");
+    expect(normalizeSettings({ plantUmlServer: "x".repeat(900) }).plantUmlServer).toHaveLength(500);
+  });
 });
 
 describe("settings read/write", () => {

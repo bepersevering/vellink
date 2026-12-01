@@ -21,6 +21,7 @@ import { isImageType } from "../core/asset";
 import { renderMath } from "../core/view/math-view";
 import { renderExtSyntax } from "../core/view/ext-view";
 import { renderMermaid } from "../core/view/mermaid-view";
+import { DEFAULT_PLANTUML_SERVER, renderPlantUML } from "../core/view/plantuml-view";
 import { clipboardHtml, htmlToMarkdown } from "../core/paste-html";
 import { createHighlightPlugin } from "../core/view/highlight-plugin";
 import { createAutoPairPlugin } from "../core/view/auto-pair";
@@ -93,6 +94,8 @@ interface Props {
   typewriter?: boolean;
   /** 聚焦段落：当前段落清晰，其余淡化。 */
   focusLines?: boolean;
+  /** PlantUML 图服务器地址（设置面板可配，支持自建服务器）。 */
+  plantUmlServer?: string;
 }
 
 /* ------------------------------ 查找高亮（PM 侧） ------------------------------ */
@@ -170,6 +173,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onImages,
     typewriter,
     focusLines,
+    plantUmlServer,
   },
   ref,
 ) {
@@ -188,6 +192,19 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const cursorRef = useRef({ pm: 1, source: 0 });
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  /** 服务器地址变化时不必重建 PM view：渲染钩子读 ref 的最新值。 */
+  const plantUmlServerRef = useRef(plantUmlServer ?? DEFAULT_PLANTUML_SERVER);
+  plantUmlServerRef.current = plantUmlServer ?? DEFAULT_PLANTUML_SERVER;
+  useEffect(() => {
+    // Server switched: drop previous results and re-fetch with the new base URL
+    const host = hostRef.current;
+    if (!host) return;
+    for (const el of host.querySelectorAll<HTMLElement>("div[data-plantuml]")) {
+      el.classList.remove("plantuml-error");
+      el.setAttribute("data-plantuml-state", "pending");
+    }
+    void renderPlantUML(host, plantUmlServerRef.current);
+  }, [plantUmlServer]);
 
   const initialSource = store?.getDocument().source ?? "";
   const [source, setSource] = useState(initialSource);
@@ -793,6 +810,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         // （fromSourceRef 分支之前）和首次挂载也能着色。两个函数都幂等。
         renderMath(host);
         void renderMermaid(host);
+        void renderPlantUML(host, plantUmlServerRef.current);
         if (bridgeRef.current)
           renderExtSyntax(host, bridgeRef.current.source);
         // 源码输入 / 撤销回灌引发的事务不再反向提交，避免循环
@@ -805,6 +823,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     viewRef.current = view;
     renderMath(host);
     void renderMermaid(host);
+    void renderPlantUML(host, plantUmlServerRef.current);
     renderExtSyntax(host, bridge.source);
 
     // 外部写入（插件命令、工作区恢复）→ 回灌两个视图

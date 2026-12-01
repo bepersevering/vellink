@@ -125,6 +125,12 @@ function blockToPM(
         spans.set(m, node.span);
         return m;
       }
+      // PlantUML fences become their own atom; the source is still a plain code block
+      if ((node.lang ?? "").toLowerCase() === "plantuml") {
+        const p = vellinkSchema.nodes.plantumlBlock.create({ code: node.value });
+        spans.set(p, node.span);
+        return p;
+      }
       const t = vellinkSchema.text(node.value);
       // value has the fences stripped; look up the exact content start in source (robust to format variants)
       const contentStart = node.value

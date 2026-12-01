@@ -265,6 +265,13 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
       w.emit("\n```\n");
       break;
     }
+    case "plantumlBlock": {
+      w.prefix(prefix);
+      w.emit("```plantuml\n");
+      w.emit(String(node.attrs.code ?? ""));
+      w.emit("\n```\n");
+      break;
+    }
     case "codeBlock": {
       w.prefix(prefix);
       const value = node.textContent;

@@ -1682,6 +1682,7 @@ async function shrinkImage(file: File, maxEdge: number): Promise<Uint8Array> {
           onStats={handleStats}
           typewriter={settings.typewriter}
           focusLines={settings.focusLines}
+          plantUmlServer={settings.plantUmlServer}
           onNotify={showToast}
           onImages={(files) => void handleImages(files)}
         />

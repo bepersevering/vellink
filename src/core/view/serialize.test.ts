@@ -311,6 +311,16 @@ describe("Mermaid 往返", () => {
   });
 });
 
+describe("PlantUML 往返", () => {
+  it("plantuml 代码块往返后仍是 plantuml 围栏，源码不丢", () => {
+    const src = "```plantuml\n@startuml\nAlice -> Bob: hello\n@enduml\n```\n";
+    const { markdown, ir1, ir2 } = roundtrip(src);
+    expect(markdown).toContain("```plantuml");
+    expect(markdown).toContain("Alice -> Bob: hello");
+    expect(fp(ir2)).toEqual(fp(ir1));
+  });
+});
+
 describe("图片尺寸往返", () => {
   it("=WxH 与 title 往返后保留", () => {
     const src = '![图](shot.png =300x200 "说明")\n';

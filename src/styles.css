@@ -2423,6 +2423,34 @@ body[data-t="dark"] .find-hit-on {
   background: var(--danger-soft, rgba(220, 38, 38, 0.1));
   color: var(--danger, #dc2626);
 }
+/* PlantUML: same atom contract as Mermaid, image served by a configurable server */
+.doc-body .vellink-plantuml {
+  margin: 24px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--bg-sub);
+  overflow-x: auto;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--text-sub);
+}
+.doc-body .vellink-plantuml[data-plantuml-state="ready"] {
+  background: #fff;
+  color: #222;
+  border-color: #e8e8e4;
+}
+.doc-body .vellink-plantuml.plantuml-error {
+  color: #b00020;
+  white-space: pre-wrap;
+}
+.doc-body .vellink-plantuml img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
 .tree-row.doc-row.over {
   outline: none;
 }
