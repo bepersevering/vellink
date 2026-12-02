@@ -26,18 +26,22 @@ export function useThemeSettings(app: AppModel) {
     setUserPacks,
     activePack,
     autosaveRef,
+    runtimeConfig,
   } = app;
 
   // Both flags live on the injected run context: the editor keeps the same plugin instance
   // and reads the current value when a rule fires or a diagram is rendered.
+  // Depend on the stable config object, never on `app`: useAppModel returns a fresh object
+  // each render, so `[app, ...]` made this effect fire every frame and bump rendererVersion
+  // forever — the editor reset every diagram to `pending` before it could become `ready`.
   useEffect(() => {
-    app.runtimeConfig.plantUmlServer = normalizePlantUmlServer(settings.plantUmlServer);
+    runtimeConfig.plantUmlServer = normalizePlantUmlServer(settings.plantUmlServer);
     setRendererVersion((version) => version + 1);
-  }, [app, settings.plantUmlServer]);
+  }, [runtimeConfig, settings.plantUmlServer, setRendererVersion]);
 
   useEffect(() => {
-    app.runtimeConfig.smartPunctuation = settings.smartPunctuation;
-  }, [app, settings.smartPunctuation]);
+    runtimeConfig.smartPunctuation = settings.smartPunctuation;
+  }, [runtimeConfig, settings.smartPunctuation]);
 
   const importThemePack = useCallback((pack: ThemePack) => {
     setUserPacks((previous) => {

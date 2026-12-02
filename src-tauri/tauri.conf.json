@@ -52,8 +52,9 @@
         "languages": ["English", "SimpChinese"]
       },
       "webviewInstallMode": {
-        "type": "offlineInstaller"
-      }
+        "type": "downloadBootstrapper"
+      },
+      "minimumWebview2Version": "110.0.1531.0"
     }
   },
   "plugins": {

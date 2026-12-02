@@ -19,7 +19,33 @@ export async function renderMermaidSvg(code: string): Promise<string> {
     `vellink-mermaid-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     code,
   );
-  return svg;
+  // Mermaid emits inline `max-width: <natural>px` plus width="100%" with no height. The app's
+  // global `svg { width: 17px; height: 17px }` icon rule then shrinks it to 17×17 (inline style
+  // beats any stylesheet), so the diagram looks broken. Strip the inline constraint and give
+  // the root an explicit aspect ratio; the host CSS owns the final width from here on.
+  return normalizeSvg(svg);
+}
+
+/** Make a Mermaid SVG render at container width without fighting the app's icon SVG rule. */
+export function normalizeSvg(svg: string): string {
+  const viewBox = /viewBox\s*=\s*"([^"]+)"/i.exec(svg)?.[1];
+  const parts =
+    viewBox
+      ?.trim()
+      .split(/[\s,]+/)
+      .map(Number) ?? [];
+  const valid = parts.length === 4 && parts.every(Number.isFinite) && parts[2] > 0 && parts[3] > 0;
+  return svg
+    .replace(/<svg\b([^>]*)>/i, (_match, attrs: string) => {
+      const stripped = attrs
+        .replace(/\sstyle\s*=\s*"[^"]*"/gi, "")
+        .replace(/\swidth\s*=\s*"[^"]*"/gi, "")
+        .replace(/\sheight\s*=\s*"[^"]*"/gi, "");
+      // viewBox is "min-x min-y width height" → aspect = width / height (never height / width).
+      const ratio = valid ? parts[2] / parts[3] : 1;
+      return `<svg${stripped} width="100%" height="auto" style="aspect-ratio:${ratio.toFixed(4)};display:block;max-width:100%">`;
+    })
+    .trim();
 }
 
 /** Render a Mermaid diagram into one extension placeholder; throws on syntax errors. */

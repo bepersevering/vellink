@@ -2499,6 +2499,17 @@ body[data-t="dark"] .find-hit-on {
   height: auto;
   margin: 0 auto;
 }
+/* The app's global `svg { width:17px; height:17px }` targets icon buttons; diagram SVGs
+   must opt out or Mermaid and PlantUML diagrams shrink to an unreadable 17px square. */
+.doc-body .vellink-extension-block svg {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  display: block;
+  fill: initial;
+  stroke: initial;
+  stroke-width: initial;
+}
 
 .tree-row.doc-row.over {
   outline: none;
