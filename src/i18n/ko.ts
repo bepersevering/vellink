@@ -541,4 +541,7 @@ export const ko: Record<string, string> = {
   "settings.diagnostics": "진단",
   "settings.diagnosticsHint": "이 세션의 카운터와 최근 이벤트를 JSON 으로 복사할 수 있습니다",
   "settings.diagnosticsOpen": "진단 열기",
+  "diag.stallRenderer": "렌더러 무한루프 자가검사",
+  "diag.stallPass": "샌드박스가 중지했고 UI는 계속 반응합니다",
+  "diag.stallFail": "렌더러 검사 실패",
 };

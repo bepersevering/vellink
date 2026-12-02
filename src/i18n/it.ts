@@ -548,4 +548,7 @@ export const it: Record<string, string> = {
   "settings.diagnostics": "Diagnostica",
   "settings.diagnosticsHint": "Contatori e ultimi eventi di questa sessione, copiabili come JSON",
   "settings.diagnosticsOpen": "Apri diagnostica",
+  "diag.stallRenderer": "Blocca un renderer",
+  "diag.stallPass": "Sandbox interrotta; interfaccia ancora reattiva",
+  "diag.stallFail": "Controllo renderer fallito",
 };

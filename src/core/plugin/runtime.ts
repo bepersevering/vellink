@@ -20,6 +20,17 @@ import {
 } from "./manifest";
 import type { Credential, CredentialStore } from "../vfs/credentials";
 import { ContributionRegistry, type Contribution, type ContributionKind } from "./contributions";
+import {
+  BreakerSet,
+  PluginTimeoutError,
+  auditBreaker,
+  auditPermission,
+  withDeadline,
+} from "./guard";
+
+/** Async plugin work that never settles must not pin a command or activation forever. */
+const DEFAULT_ACTIVATE_TIMEOUT_MS = 5_000;
+const DEFAULT_COMMAND_TIMEOUT_MS = 5_000;
 
 export interface PluginModule {
   /** 插件激活；返回值忽略，所有注册请放进 context.subscriptions。 */
@@ -144,6 +155,9 @@ export interface PluginRuntimeOptions {
   fetch?: typeof fetch;
   /** Shared with view/export layers in the App; tests keep isolated instances. */
   contributions?: ContributionRegistry;
+  /** Injectable for tests and self-checks; production keeps the 5s defaults. */
+  activateTimeoutMs?: number;
+  commandTimeoutMs?: number;
 }
 
 export class PluginRuntime {
@@ -158,6 +172,10 @@ export class PluginRuntime {
   private readonly fetchImpl: typeof fetch;
   private notificationCount = 0;
   readonly contributions: ContributionRegistry;
+  private readonly activateTimeoutMs: number;
+  private readonly commandTimeoutMs: number;
+  /** Exposed for diagnostics/tests: per-command breakers survive between calls. */
+  readonly breakers = new BreakerSet(3, 30_000);
 
   constructor(options: PluginRuntimeOptions = {}) {
     this.appVersion = options.appVersion ?? "0.1.0";
@@ -171,6 +189,8 @@ export class PluginRuntime {
     };
     this.storage = options.storage ?? createMemoryStorage();
     this.contributions = options.contributions ?? new ContributionRegistry();
+    this.activateTimeoutMs = options.activateTimeoutMs ?? DEFAULT_ACTIVATE_TIMEOUT_MS;
+    this.commandTimeoutMs = options.commandTimeoutMs ?? DEFAULT_COMMAND_TIMEOUT_MS;
     this.credentialStore = options.credentialStore ?? {
       async get() {
         return undefined;
@@ -302,7 +322,9 @@ export class PluginRuntime {
 
     const before = record.runtimeDisposers.length;
     try {
-      await record.module.activate?.(record.context);
+      await withDeadline(record.manifest.id, "activate", this.activateTimeoutMs, () =>
+        record.module.activate?.(record.context),
+      );
       record.active = true;
       record.error = undefined;
       void reason; // 预留给 onView/onLanguage 的条件激活日志
@@ -322,7 +344,9 @@ export class PluginRuntime {
     if (!record?.active) return;
     record.active = false;
     try {
-      await record.module.deactivate?.();
+      await withDeadline(record.manifest.id, "deactivate", this.activateTimeoutMs, () =>
+        record.module.deactivate?.(),
+      );
     } catch (error) {
       this.failed(record.manifest.id, "deactivation threw", error);
       this.notify(`插件 ${record.manifest.name} 停用异常：${messageOf(error)}`);
@@ -359,7 +383,36 @@ export class PluginRuntime {
    */
   async runCommand(id: string): Promise<{ ok: boolean; notified: boolean }> {
     const before = this.notificationCount;
-    const ok = await this.commandRegistry.run(id);
+    const breaker = this.breakers.get(`command:${id}`);
+    if (!breaker.allow()) {
+      auditBreaker(`command:${id}`, breaker.state, "call blocked while circuit open");
+      this.failed(id, "command blocked", new Error("circuit open"));
+      return { ok: false, notified: this.notificationCount > before };
+    }
+    let ok = false;
+    try {
+      ok = await withDeadline(id, "command", this.commandTimeoutMs, () =>
+        this.commandRegistry.run(id),
+      );
+      // A `false` result is a normal refusal, not a failure that should trip the breaker.
+      breaker.recordSuccess();
+    } catch (error) {
+      breaker.recordFailure();
+      auditBreaker(`command:${id}`, breaker.state, messageOf(error));
+      // `id` is a command id; attribute the failure to its owning plugin so the per-plugin
+      // diagnostic counter stays useful when several commands come from the same plugin.
+      const owner =
+        this.records.get(id)?.manifest.id ??
+        [...this.records.keys()].find((pluginId) => id.startsWith(`${pluginId}.`)) ??
+        id;
+      this.failed(
+        owner,
+        error instanceof PluginTimeoutError ? "command timed out" : "command threw",
+        error,
+      );
+      if (error instanceof PluginTimeoutError)
+        this.notify(`插件 ${id} 执行超时，已熔断：${error.message}`);
+    }
     return { ok, notified: this.notificationCount > before };
   }
 
@@ -433,6 +486,7 @@ export class PluginRuntime {
   }
 
   private require(record: PluginRecord, permission: PluginPermission): void {
+    auditPermission(record.manifest.id, permission);
     if (!(record.manifest.permissions ?? []).includes(permission))
       throw new Error(`Plugin ${record.manifest.id} lacks permission: ${permission}`);
   }

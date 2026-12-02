@@ -541,4 +541,7 @@ export const vi: Record<string, string> = {
   "settings.diagnostics": "Chẩn đoán",
   "settings.diagnosticsHint": "Bộ đếm và sự kiện gần nhất của phiên này, sao chép được dạng JSON",
   "settings.diagnosticsOpen": "Mở chẩn đoán",
+  "diag.stallRenderer": "Thử render bị kẹt",
+  "diag.stallPass": "Hộp cát đã dừng, giao diện vẫn phản hồi",
+  "diag.stallFail": "Kiểm tra render thất bại",
 };

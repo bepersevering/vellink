@@ -542,4 +542,7 @@ export const en: Record<string, string> = {
   "settings.diagnostics": "Diagnostics",
   "settings.diagnosticsHint": "Counters and the last events of this session, copyable as JSON",
   "settings.diagnosticsOpen": "Open diagnostics",
+  "diag.stallRenderer": "Stall a renderer",
+  "diag.stallPass": "Sandbox stopped it; UI stayed responsive",
+  "diag.stallFail": "Renderer check failed",
 };

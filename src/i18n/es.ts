@@ -552,4 +552,7 @@ export const es: Record<string, string> = {
   "settings.diagnostics": "Diagnóstico",
   "settings.diagnosticsHint": "Contadores y últimos eventos de esta sesión, copiables como JSON",
   "settings.diagnosticsOpen": "Abrir diagnóstico",
+  "diag.stallRenderer": "Bloquear un renderizador",
+  "diag.stallPass": "El entorno aislado lo detuvo; la interfaz sigue respondiendo",
+  "diag.stallFail": "Falló la comprobación",
 };

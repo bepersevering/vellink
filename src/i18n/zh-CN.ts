@@ -530,4 +530,7 @@ export const zhCN: Record<string, string> = {
   "settings.diagnostics": "诊断",
   "settings.diagnosticsHint": "本次会话的计数器与最近事件，可复制为 JSON",
   "settings.diagnosticsOpen": "打开诊断面板",
+  "diag.stallRenderer": "渲染器死循环自检",
+  "diag.stallPass": "沙箱已终止，界面仍可操作",
+  "diag.stallFail": "渲染器自检失败",
 };

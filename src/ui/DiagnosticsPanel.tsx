@@ -17,6 +17,8 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { copyText } from "../core/copy-source";
+import { globalContributions } from "../core/plugin/contributions";
+import { renderExtensionBlocks } from "../core/view/block-renderers";
 import {
   CRASH_ANY,
   OPEN_DIAGNOSTICS_EVENT,
@@ -30,6 +32,56 @@ import { t } from "../i18n";
 const REFRESH_MS = 1000;
 
 /** Arm a slot, then close the panel so the crash is visible instead of covered by the dialog. */
+
+/**
+ * Self-check for A8: register a renderer whose `render` loops forever, run it through the same
+ * pipeline as a real code block, and confirm the UI is still responsive afterwards. The renderer
+ * is sandboxed in a Worker, so `terminate()` ends the loop and the placeholder falls back to
+ * readable source. Everything is recorded in the diagnostics counters this panel displays.
+ */
+function StallRendererButton() {
+  const [result, setResult] = useState("");
+  const run = async () => {
+    diagnostics.count("diag.selfcheck");
+    diagnostics.count("diag.selfcheck.renderer");
+    const lang = "fault-loop";
+    const dispose = globalContributions.register("faultprobe", "blockRenderers", lang, {
+      lang,
+      render() {
+        while (true) {
+          /* intentionally never finishes: the Worker must be terminated */
+        }
+      },
+    });
+    const host = document.createElement("div");
+    const node = document.createElement("div");
+    node.setAttribute("data-extension-block", lang);
+    node.setAttribute("data-extension-code", "self-check");
+    node.setAttribute("data-extension-state", "pending");
+    node.setAttribute("data-extension-state", "pending");
+    host.appendChild(node);
+    try {
+      await renderExtensionBlocks(host);
+      const stopped = node.getAttribute("data-extension-state") === "failed";
+      diagnostics.count(stopped ? "diag.selfcheck.rendererPass" : "diag.selfcheck.rendererFail");
+      setResult(stopped ? t("diag.stallPass") : t("diag.stallFail"));
+    } catch {
+      diagnostics.count("diag.selfcheck.rendererFail");
+      setResult(t("diag.stallFail"));
+    } finally {
+      dispose();
+    }
+  };
+  return (
+    <>
+      <button className="diag-btn" onClick={() => void run()}>
+        {t("diag.stallRenderer")}
+      </button>
+      {result && <span className="diag-empty">{result}</span>}
+    </>
+  );
+}
+
 function ArmButton({ slot, label, onArm }: { slot: string; label: string; onArm: () => void }) {
   return (
     <button
@@ -186,6 +238,7 @@ function DiagnosticsPanel({ onClose }: PanelProps) {
               <ArmButton slot="editor" label={t("diag.crashEditor")} onArm={onClose} />
               <ArmButton slot={CRASH_ANY} label={t("diag.crashPlugin")} onArm={onClose} />
               <ArmButton slot="root" label={t("diag.crashRoot")} onArm={onClose} />
+              <StallRendererButton />
             </div>
           </section>
         </div>

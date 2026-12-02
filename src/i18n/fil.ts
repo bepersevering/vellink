@@ -550,4 +550,7 @@ export const fil: Record<string, string> = {
   "settings.diagnosticsHint":
     "Mga counter at huling pangyayari ng session na ito, makokopya bilang JSON",
   "settings.diagnosticsOpen": "Buksan ang diagnostics",
+  "diag.stallRenderer": "Subukan ang renderer",
+  "diag.stallPass": "Pinigilan ito ng sandbox; tumutugon pa rin ang UI",
+  "diag.stallFail": "Nabigo ang pagsusuri",
 };

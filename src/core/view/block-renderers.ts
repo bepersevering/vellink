@@ -7,7 +7,15 @@
  * view layer. All plugin-specific code, settings and strings stay inside the plugin.
  */
 
-import { globalContributions } from "../plugin/contributions";
+import { globalContributions, type Contribution } from "../plugin/contributions";
+import { BreakerSet, auditBreaker, withDeadline } from "../plugin/guard";
+import { canSandbox, replay, sandboxRender, sandboxValue } from "../plugin/worker-sandbox";
+
+/** Renderers get two seconds; commands get five (see plugin/runtime.ts). */
+const RENDER_TIMEOUT_MS = 2_000;
+const EXPORT_TIMEOUT_MS = 5_000;
+/** Third-party renderers are sandboxed; first-party built-ins keep their real DOM. */
+const breakers = new BreakerSet(3, 30_000);
 
 export interface BlockRenderer {
   /** Fence language, e.g. "plantuml". Compared case-insensitively. */
@@ -29,7 +37,9 @@ interface RendererDescriptor {
 let rendering = false;
 
 /** Resolve a renderer by fence language; manifest descriptors without `render` are skipped. */
-export function findBlockRenderer(lang: string | null | undefined): BlockRenderer | null {
+export function findBlockRendererEntry(
+  lang: string | null | undefined,
+): Contribution<BlockRenderer | RendererDescriptor> | null {
   if (!lang) return null;
   const wanted = lang.toLowerCase();
   for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>(
@@ -38,9 +48,13 @@ export function findBlockRenderer(lang: string | null | undefined): BlockRendere
     const value = entry.value as Partial<BlockRenderer> & RendererDescriptor;
     const candidate = value.lang ?? value.type;
     if (candidate?.toLowerCase() !== wanted || typeof value.render !== "function") continue;
-    return value as BlockRenderer;
+    return entry as Contribution<BlockRenderer | RendererDescriptor>;
   }
   return null;
+}
+
+export function findBlockRenderer(lang: string | null | undefined): BlockRenderer | null {
+  return (findBlockRendererEntry(lang)?.value as BlockRenderer | undefined) ?? null;
 }
 
 /** All active renderers (used by the editor to fill every placeholder after a settings change). */
@@ -59,16 +73,51 @@ export function listBlockRenderers(): BlockRenderer[] {
 export function renderBlockExport(lang: string | null | undefined, code: string): string | null {
   const renderer = findBlockRenderer(lang);
   if (!renderer?.exportHtml) return null;
-  return renderer.exportHtml(code) ?? null;
+  // The HTML renderer is synchronous by contract, so a deadline cannot be applied here. The
+  // breaker still stops a renderer that keeps throwing; the async paths use real timeouts.
+  const breaker = breakers.get(`export:${lang}`);
+  if (!breaker.allow()) {
+    auditBreaker(`export:${lang}`, breaker.state, "call blocked while circuit open");
+    return null;
+  }
+  try {
+    const html = renderer.exportHtml(code) ?? null;
+    breaker.recordSuccess();
+    return html;
+  } catch (error) {
+    breaker.recordFailure();
+    auditBreaker(`export:${lang}`, breaker.state, String(error));
+    return null;
+  }
 }
 
 /** Resolve a diagram data URI for export; any renderer failure falls back to source. */
 export async function resolveDiagramDataUri(lang: string, code: string): Promise<string | null> {
-  const renderer = findBlockRenderer(lang);
+  const entry = findBlockRendererEntry(lang);
+  const renderer = entry?.value as BlockRenderer | undefined;
   if (!renderer?.exportDataUri) return null;
+  const breaker = breakers.get(`dataUri:${lang}`);
+  if (!breaker.allow()) {
+    auditBreaker(`dataUri:${lang}`, breaker.state, "call blocked while circuit open");
+    return null;
+  }
   try {
-    return (await renderer.exportDataUri(code)) ?? null;
-  } catch {
+    const value =
+      entry!.pluginId === "builtin" || !canSandbox()
+        ? await withDeadline("builtin", "exportDataUri", EXPORT_TIMEOUT_MS, () =>
+            renderer.exportDataUri!(code),
+          )
+        : await sandboxValue({
+            pluginId: entry!.pluginId,
+            source: renderer.exportDataUri.toString(),
+            code,
+            ms: EXPORT_TIMEOUT_MS,
+          });
+    breaker.recordSuccess();
+    return value ?? null;
+  } catch (error) {
+    breaker.recordFailure();
+    auditBreaker(`dataUri:${lang}`, breaker.state, String(error));
     return null;
   }
 }
@@ -93,8 +142,17 @@ export async function renderExtensionBlocks(host: HTMLElement): Promise<void> {
     for (const el of nodes) {
       const lang = el.getAttribute("data-extension-block") ?? "";
       const code = el.getAttribute("data-extension-code") ?? "";
-      const renderer = findBlockRenderer(lang);
+      const entry = findBlockRendererEntry(lang);
+      const renderer = entry?.value as BlockRenderer | undefined;
       if (!renderer) {
+        el.textContent = code;
+        el.classList.add("extension-error");
+        el.setAttribute("data-extension-state", "failed");
+        continue;
+      }
+      const breaker = breakers.get(`render:${lang}`);
+      if (!breaker.allow()) {
+        auditBreaker(`render:${lang}`, breaker.state, "call blocked while circuit open");
         el.textContent = code;
         el.classList.add("extension-error");
         el.setAttribute("data-extension-state", "failed");
@@ -102,9 +160,26 @@ export async function renderExtensionBlocks(host: HTMLElement): Promise<void> {
       }
       el.setAttribute("data-extension-state", "loading");
       try {
-        await renderer.render(el, code);
+        if (entry!.pluginId === "builtin" || !canSandbox()) {
+          await withDeadline("builtin", "render", RENDER_TIMEOUT_MS, () =>
+            renderer.render(el, code),
+          );
+        } else {
+          // A synchronous infinite loop in this worker is stopped by terminate(); on the main
+          // thread no timer could ever interrupt it.
+          const captured = await sandboxRender({
+            pluginId: entry!.pluginId,
+            source: renderer.render.toString(),
+            code,
+            ms: RENDER_TIMEOUT_MS,
+          });
+          replay(el, captured, code);
+        }
+        breaker.recordSuccess();
         el.setAttribute("data-extension-state", "ready");
-      } catch {
+      } catch (error) {
+        breaker.recordFailure();
+        auditBreaker(`render:${lang}`, breaker.state, String(error));
         el.textContent = code;
         el.classList.add("extension-error");
         el.setAttribute("data-extension-state", "failed");

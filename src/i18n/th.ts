@@ -532,4 +532,7 @@ export const th: Record<string, string> = {
   "settings.diagnostics": "การวินิจฉัย",
   "settings.diagnosticsHint": "ตัวนับและเหตุการณ์ล่าสุดของเซสชันนี้ คัดลอกเป็น JSON ได้",
   "settings.diagnosticsOpen": "เปิดการวินิจฉัย",
+  "diag.stallRenderer": "ทดสอบตัวเรนเดอร์ค้าง",
+  "diag.stallPass": "แซนด์บ็อกซ์หยุดแล้ว UI ยังตอบสนอง",
+  "diag.stallFail": "การทดสอบล้มเหลว",
 };

@@ -544,4 +544,7 @@ export const ja: Record<string, string> = {
   "settings.diagnosticsHint":
     "このセッションのカウンターと直近のイベント。JSON としてコピーできます",
   "settings.diagnosticsOpen": "診断を開く",
+  "diag.stallRenderer": "レンダラー停止自己診断",
+  "diag.stallPass": "サンドボックスが停止し、UI は応答しています",
+  "diag.stallFail": "レンダラー診断に失敗",
 };

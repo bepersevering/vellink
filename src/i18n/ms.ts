@@ -543,4 +543,7 @@ export const ms: Record<string, string> = {
   "settings.diagnosticsHint":
     "Pembilang dan peristiwa terkini sesi ini, boleh disalin sebagai JSON",
   "settings.diagnosticsOpen": "Buka diagnostik",
+  "diag.stallRenderer": "Uji renderer tergantung",
+  "diag.stallPass": "Sandbox dihentikan; UI masih responsif",
+  "diag.stallFail": "Pemeriksaan gagal",
 };

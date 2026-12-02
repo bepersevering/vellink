@@ -553,4 +553,7 @@ export const fr: Record<string, string> = {
   "settings.diagnosticsHint":
     "Compteurs et derniers événements de cette session, copiables en JSON",
   "settings.diagnosticsOpen": "Ouvrir les diagnostics",
+  "diag.stallRenderer": "Bloquer un rendu",
+  "diag.stallPass": "Bac à sable arrêté, l’interface reste réactive",
+  "diag.stallFail": "Échec du contrôle du rendu",
 };

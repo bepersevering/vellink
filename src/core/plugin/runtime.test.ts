@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { diagnostics } from "../diagnostics";
 import { createRegistry } from "../command/registry";
 import { EventBus } from "../event/bus";
 import { parseMarkdown } from "../parser/markdown";
@@ -243,5 +244,62 @@ describe("PluginRuntime lifecycle and isolation", () => {
     expect(registry.get("demo.report")).toBeUndefined();
     expect(runtime.list()).toHaveLength(0);
     expect(runtime.listContributions("commands")).toHaveLength(0);
+  });
+});
+
+describe("plugin guardrails (A8)", () => {
+  it("times out a never-settling command, then opens the breaker", async () => {
+    const { runtime } = (() => {
+      const registry = createRegistry();
+      const runtime = new PluginRuntime({
+        commandRegistry: registry,
+        commandTimeoutMs: 25,
+        notify: () => undefined,
+      });
+      return { runtime };
+    })();
+    const mf = manifest({
+      id: "stall",
+      name: "Stall",
+      contributes: { commands: [{ command: "stall.go", title: "Go" }] },
+    });
+    runtime.install(mf, { commands: { go: () => new Promise(() => undefined) } });
+
+    const before = diagnostics.snapshot().counters["plugin.errors:stall"] ?? 0;
+    for (let i = 0; i < 3; i += 1) expect((await runtime.runCommand("stall.go")).ok).toBe(false);
+    expect((diagnostics.snapshot().counters["plugin.errors:stall"] ?? 0) - before).toBe(3);
+
+    const opened = diagnostics.snapshot().counters["plugin.breaker.open"] ?? 0;
+    expect((await runtime.runCommand("stall.go")).ok).toBe(false);
+    expect(diagnostics.snapshot().counters["plugin.breaker.open"] ?? 0).toBe(opened + 1);
+  });
+
+  it("audits every permission check, successful or denied", async () => {
+    const registry = createRegistry();
+    const runtime = new PluginRuntime({ commandRegistry: registry, notify: () => undefined });
+    const mf = manifest({
+      id: "audited",
+      permissions: ["storage", "documents:read"],
+      contributes: { commands: [{ command: "audited.use", title: "Use" }] },
+    });
+    runtime.install(mf, {
+      commands: {
+        use: (ctx) => {
+          ctx.storage.get("k");
+          try {
+            ctx.credentials.get("svc", "acct");
+          } catch {
+            /* denied on purpose */
+          }
+          return true;
+        },
+      },
+    });
+
+    const before = diagnostics.snapshot().counters["plugin.audit:storage"] ?? 0;
+    const beforeDenied = diagnostics.snapshot().counters["plugin.audit:credentials"] ?? 0;
+    expect((await runtime.runCommand("audited.use")).ok).toBe(true);
+    expect(diagnostics.snapshot().counters["plugin.audit:storage"]).toBe(before + 1);
+    expect(diagnostics.snapshot().counters["plugin.audit:credentials"]).toBe(beforeDenied + 1);
   });
 });
