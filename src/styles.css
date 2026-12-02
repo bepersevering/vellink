@@ -4006,3 +4006,8 @@ body[data-t="dark"] .find-hit-on {
 .plugin-setting label small { color: var(--text-hint); font-size: 10px; }
 .plugin-setting input[type="text"], .plugin-setting input[type="number"], .plugin-setting select { max-width: 180px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text); }
 .plugin-setting .set-hint { grid-column: 1 / -1; margin: 0; }
+
+/* G14: periodic-note variables in the template dialog */
+.template-vars { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; margin-bottom: 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+.template-vars code { font-family: var(--font-mono, monospace); word-break: break-all; color: var(--accent); font-size: 11px; }
+.template-vars small { color: var(--text-hint); }

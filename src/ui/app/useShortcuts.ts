@@ -10,6 +10,8 @@ import { t } from "../../i18n";
 import { openSingleFile, switchToFolderRoot } from "../../core/workspace-env";
 import type { CommandItem } from "../data";
 import { rememberRecent, type AppModel } from "./model";
+import { usePeriodic } from "./usePeriodic";
+import type { Period } from "../../core/periodic";
 import type { useWorkspace } from "./useWorkspace";
 import type { useLibrary } from "./useLibrary";
 import type { useTabs } from "./useTabs";
@@ -27,6 +29,9 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   const { openNoteHit } = domains.tabs;
   const { openExport } = domains.exportFlow;
   const { copySource, runAIEdit, snapshotNow } = domains.library;
+  const createPeriodic = usePeriodic(createDoc, (title) =>
+    app.docs.some((doc) => doc.title === title),
+  );
   const {
     locale,
     mode,
@@ -173,6 +178,18 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         rememberRecent({ path, kind: kind === "file" ? "file" : "folder" });
         window.location.reload();
       })();
+      return;
+    }
+    if (cmd.action.startsWith("periodic:")) {
+      const period = cmd.action.slice("periodic:".length) as Period;
+      void createPeriodic(period).then((title) => {
+        const workspace = app.workspaceRef.current;
+        const doc = app.docs.find((d) => d.title === title);
+        if (doc && workspace?.get(doc.id)) {
+          workspace.setActive(doc.id);
+          showToast(t("toast.periodicOpened", { title }));
+        }
+      });
       return;
     }
     switch (cmd.action) {

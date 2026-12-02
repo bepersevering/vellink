@@ -8,7 +8,18 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { t } from "../i18n";
 import { builtinTemplates, type CustomTemplate, type DocTemplate } from "../core/templates";
+import { resolvedTemplate } from "./app/usePeriodic";
 import { Icon } from "./Icon";
+
+/** Shown verbatim in the dialog: the registry in core/periodic.ts resolves these. */
+function labels(): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (let day = 0; day < 7; day += 1) out[`weekday.${day}`] = t(`weekday.${day}`);
+  return out;
+}
+
+const TEMPLATE_VARIABLES =
+  "{{date}} {{time}} {{datetime}} {{year}} {{month}} {{monthName}} {{day}} {{weekday}} {{week}} {{quarter}} {{yesterday}} {{tomorrow}} {{title}}";
 
 interface Props {
   open: boolean;
@@ -167,9 +178,19 @@ export function TemplateDialog({
             )}
           </ul>
           <div className="template-preview">
+            <div className="template-vars">
+              <strong>{t("tpl.variables")}</strong>
+              <code>{TEMPLATE_VARIABLES}</code>
+              <small>{t("tpl.variablesHint")}</small>
+            </div>
             {selected ? (
               <>
-                <pre className="template-source">{previewLines.join("\n")}</pre>
+                <pre className="template-source">
+                  {resolvedTemplate(previewLines.join("\n"), selected.name, labels()).slice(
+                    0,
+                    2000,
+                  )}
+                </pre>
                 <button
                   className="service-btn primary template-use"
                   onClick={() => onPick(selected)}
