@@ -116,7 +116,9 @@ export function useAppModel() {
    * rewritten on every slider tick.
    */
   const [userPacks, setUserPacks] = useState<ThemePack[]>(() => loadThemePacks());
-  const themePacks = useMemo(() => allThemePacks(userPacks), [userPacks]);
+  /** Theme packs supplied by installed, enabled plugins; owned by the plugin hook, not storage. */
+  const [pluginPacks, setPluginPacks] = useState<ThemePack[]>([]);
+  const themePacks = useMemo(() => allThemePacks(userPacks, pluginPacks), [userPacks, pluginPacks]);
   /** The pack in effect; a deleted id falls back to the built-in stylesheet. */
   const activePack = effectivePack(themePacks, settings.themePack);
   /**
@@ -294,6 +296,8 @@ export function useAppModel() {
     theme,
     userPacks,
     setUserPacks,
+    pluginPacks,
+    setPluginPacks,
     themePacks,
     activePack,
     leftOpen,

@@ -85,6 +85,45 @@ describe("validateManifest", () => {
     ).toThrow(/unknown provider type/);
   });
 
+  it("validates theme contributions through the theme pack normalizer", () => {
+    const result = validateManifest({
+      ...minimal(),
+      contributes: {
+        themes: [
+          {
+            id: "demo.paper",
+            name: "Paper",
+            vars: { light: { "--bg": "#fff" }, dark: { "--bg": "#000" } },
+          },
+        ],
+      },
+    });
+    expect(result.contributes?.themes?.[0].pack.vars).toEqual({
+      light: { "--bg": "#fff" },
+      dark: { "--bg": "#000" },
+    });
+    expect(() =>
+      validateManifest({
+        ...minimal(),
+        contributes: { themes: [{ id: "other.paper", name: "Paper", vars: { "--bg": "#fff" } }] },
+      }),
+    ).toThrow(/plugin namespace/);
+    expect(() =>
+      validateManifest({
+        ...minimal(),
+        contributes: { themes: [{ id: "demo.empty", name: "Paper" }] },
+      }),
+    ).toThrow(/safe theme variable/);
+    expect(() =>
+      validateManifest({
+        ...minimal(),
+        contributes: {
+          themes: [{ id: "demo.paper", name: "Paper", vars: { "--bg": "url(http://x)" } }],
+        },
+      }),
+    ).toThrow(/safe theme variable/);
+  });
+
   it("validates engines range syntax", () => {
     expect(() => validateManifest({ ...minimal(), engines: { vellink: "totally-wrong" } })).toThrow(
       /unrecognized version range/,

@@ -76,9 +76,21 @@ export function removeThemePack(packs: readonly ThemePack[], id: string): ThemeP
   return packs.filter((pack) => pack.id !== id);
 }
 
-/** Built-ins first, then imports in install order (newest first, as stored). */
-export function allThemePacks(user: readonly ThemePack[]): ThemePack[] {
-  return [...builtinThemePacks(), ...user.filter((pack) => !pack.builtin)];
+/**
+ * Built-ins first, then plugin-contributed packs, then imports in install order (newest first).
+ *
+ * Plugin packs are data owned by the plugin: they are never persisted here, so disabling the
+ * plugin removes them from the picker without a migration or a stale copy in localStorage.
+ */
+export function allThemePacks(
+  user: readonly ThemePack[],
+  pluginPacks: readonly ThemePack[] = [],
+): ThemePack[] {
+  return [
+    ...builtinThemePacks(),
+    ...pluginPacks.filter((pack) => !pack.builtin),
+    ...user.filter((pack) => !pack.builtin),
+  ];
 }
 
 /**

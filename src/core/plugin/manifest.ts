@@ -3,9 +3,11 @@
  *
  * Design principles:
  * 1. Validation happens at install time; a bad manifest must never crash the host (errors include the field path).
- * 2. Command/view ids must start with the plugin id namespace, so plugins can't collide with each other.
+ * 2. Command/view/theme ids must start with the plugin id namespace, so plugins can't collide with each other.
  * 3. Permissions are an explicit allowlist and the runtime actually gates APIs — not a paper declaration.
  */
+
+import { themePackFromContribution, type ThemePack } from "../theme-pack";
 
 export const PLUGIN_PERMISSIONS = [
   "storage",
@@ -35,6 +37,12 @@ export interface ManifestView {
   icon?: string;
 }
 
+/** A theme pack is validated and normalised once, at install time; the runtime stores the result. */
+export interface ManifestTheme {
+  id: string;
+  pack: ThemePack;
+}
+
 export interface ManifestContributes {
   commands?: ManifestCommand[];
   menus?: Array<{ location: "commandPalette" | "editorContext"; commands: string[] }>;
@@ -42,6 +50,7 @@ export interface ManifestContributes {
   blockRenderers?: Array<{ type: string; label?: string }>;
   syntax?: Array<{ id: string; extensions?: string[] }>;
   providers?: Array<{ kind: "storage" | "vfs" | "ai" | "vector"; id: string }>;
+  themes?: ManifestTheme[];
 }
 
 export interface PluginManifest {
@@ -351,6 +360,27 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
         throw new PluginManifestError(`${path}.kind`, "unknown provider type");
       const id = ns(entry.id as string | undefined, `${path}.id`);
       return { kind, id };
+    });
+  }
+
+  if (raw.themes !== undefined) {
+    if (!Array.isArray(raw.themes))
+      throw new PluginManifestError("contributes.themes", "must be an array");
+    result.themes = raw.themes.map((entry, index) => {
+      const path = `contributes.themes[${index}]`;
+      if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
+      const id = ns(entry.id as string | undefined, `${path}.id`);
+      if (entry.vars !== undefined && !isRecord(entry.vars))
+        throw new PluginManifestError(`${path}.vars`, "must be an object");
+      if (entry.css !== undefined && typeof entry.css !== "string")
+        throw new PluginManifestError(`${path}.css`, "must be a string");
+      const pack = themePackFromContribution(entry);
+      if (!pack || pack.id !== id)
+        throw new PluginManifestError(
+          path,
+          "needs a name and at least one safe theme variable or css declaration",
+        );
+      return { id, pack };
     });
   }
 

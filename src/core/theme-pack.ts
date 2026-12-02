@@ -214,6 +214,35 @@ export function normalizeThemePack(raw: unknown): ThemePack | null {
   return packFrom(source, id, false);
 }
 
+/**
+ * Build a pack from a plugin's `contributes.themes` declaration.
+ *
+ * The declaration is untrusted JSON from a manifest, so it goes through exactly the same
+ * variable allowlist and CSS sanitiser as an imported file. Unlike `parseThemePack`, the id is
+ * supplied by the plugin (namespaced by the manifest validator) so that disabling a plugin can
+ * remove precisely its packs from the picker and any stored selection is restored on re-enable.
+ */
+export function themePackFromContribution(raw: unknown): ThemePack | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const source = raw as Record<string, unknown>;
+  const id = text(source.id, 120);
+  const name = text(source.name, 80);
+  if (!id || !name) return null;
+  const vars = readVars(source.vars, source.base);
+  const css = sanitizeCss(text(source.css, MAX_CSS));
+  if (!Object.keys(vars.light).length && !Object.keys(vars.dark).length && !css) return null;
+  return {
+    id,
+    name,
+    author: text(source.author, 80),
+    description: text(source.description, 300),
+    version: text(source.version, 20, "1.0.0") || "1.0.0",
+    vars,
+    css,
+    builtin: false,
+  };
+}
+
 /** Serialise for export: a version marker plus the fields the importer reads. */
 export function serializeThemePack(pack: ThemePack): string {
   const light = Object.keys(pack.vars.light).length ? pack.vars.light : null;

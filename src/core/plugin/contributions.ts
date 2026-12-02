@@ -1,4 +1,4 @@
-/** Unified registry for the six contribution kinds: commands, menus, views, block renderers, syntax and providers. */
+/** Unified registry: commands, menus, views, block renderers, syntax, providers and theme packs. */
 
 export const CONTRIBUTION_KINDS = [
   "commands",
@@ -7,6 +7,7 @@ export const CONTRIBUTION_KINDS = [
   "blockRenderers",
   "syntax",
   "providers",
+  "themes",
 ] as const;
 
 export type ContributionKind = (typeof CONTRIBUTION_KINDS)[number];

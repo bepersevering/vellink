@@ -8,13 +8,32 @@
 import { useEffect, useMemo } from "react";
 import { t } from "../i18n";
 import { globalContributions } from "../core/plugin/contributions";
+import type { PluginRuntime } from "../core/plugin/runtime";
+import type { ThemePack } from "../core/theme-pack";
 import { createPluginRuntime, persistPluginEnabled } from "./loader";
 import { createLocalCredentialStore } from "../core/vfs/credentials";
 import { commands as commandItems, type PluginInfo } from "../ui/data";
 import { loadRecents, type AppModel } from "../ui/app/model";
 
+/**
+ * A theme contribution stays registered while a plugin is disabled (so a selection can return
+ * when it is enabled again), but only enabled plugins are allowed to change the screen.
+ */
+export function enabledPluginThemes(runtime: PluginRuntime): ThemePack[] {
+  const enabled = new Set(
+    runtime
+      .list()
+      .filter((plugin) => plugin.enabled)
+      .map((plugin) => plugin.id),
+  );
+  return runtime
+    .listContributions<ThemePack>("themes")
+    .filter((contribution) => enabled.has(contribution.pluginId))
+    .map((contribution) => contribution.value);
+}
+
 export function usePlugins(app: AppModel) {
-  const { pluginSummaries, setPluginSummaries, setPluginErrors } = app;
+  const { pluginSummaries, setPluginSummaries, setPluginErrors, setPluginPacks } = app;
   const { locale, activeStoreRef, runtimeRef, setRuntimeReady, showToast } = app;
 
   /* ------------------------------ Plugins ------------------------------ */
@@ -33,6 +52,7 @@ export function usePlugins(app: AppModel) {
       runtimeRef.current = runtime;
       setRuntimeReady(runtime);
       setPluginSummaries(runtime.list());
+      setPluginPacks(enabledPluginThemes(runtime));
       setPluginErrors(errors.map((error) => `${error.path}: ${error.message}`));
     });
     return () => {
@@ -94,6 +114,7 @@ export function usePlugins(app: AppModel) {
     await runtime.setEnabled(id, next);
     persistPluginEnabled(id, next);
     setPluginSummaries(runtime.list());
+    setPluginPacks(enabledPluginThemes(runtime));
     showToast(t(next ? "toast.pluginEnabled" : "toast.pluginDisabled", { name: plugin.name }));
   };
 

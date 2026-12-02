@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseThemePack, type ThemePack } from "./theme-pack";
+import { builtinThemePacks, parseThemePack, type ThemePack } from "./theme-pack";
 import {
   allThemePacks,
   effectivePack,
@@ -110,6 +110,17 @@ describe("resolving the active pack", () => {
     const all = allThemePacks([pack("Mine")]);
     expect(all[0].id.startsWith("builtin:")).toBe(true);
     expect(all[all.length - 1].name).toBe("Mine");
+  });
+
+  it("places plugin-contributed packs between built-ins and imports", () => {
+    const pluginPack: ThemePack = { ...pack("Plugin"), id: "theme-x.paper" };
+    const all = allThemePacks([pack("Mine")], [pluginPack]);
+    expect(all.map((item) => item.name)).toEqual([
+      ...builtinThemePacks().map((item) => item.name),
+      "Plugin",
+      "Mine",
+    ]);
+    expect(effectivePack(all, "theme-x.paper")?.name).toBe("Plugin");
   });
 
   it("falls back to the built-in stylesheet when the stored id is gone", () => {

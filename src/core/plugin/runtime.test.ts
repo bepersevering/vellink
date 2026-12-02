@@ -4,6 +4,7 @@ import { createRegistry } from "../command/registry";
 import { EventBus } from "../event/bus";
 import { parseMarkdown } from "../parser/markdown";
 import { DocumentStore } from "../store";
+import type { ThemePack } from "../theme-pack";
 import { validateManifest, type PluginManifest } from "./manifest";
 import { createMemoryStorage, PluginRuntime, type PluginModule } from "./runtime";
 
@@ -91,7 +92,7 @@ describe("PluginRuntime installation and activation", () => {
     expect(activated).toBe(true);
   });
 
-  it("all six contribution kinds are registered and can be cleaned up by owner", () => {
+  it("all seven contribution kinds are registered and can be cleaned up by owner", () => {
     const { runtime } = setup();
     runtime.install(
       manifest({
@@ -102,6 +103,13 @@ describe("PluginRuntime installation and activation", () => {
           blockRenderers: [{ type: "callout" }],
           syntax: [{ id: "demo.lang" }],
           providers: [{ kind: "ai", id: "demo.ai" }],
+          themes: [
+            {
+              id: "demo.paper",
+              name: "Paper",
+              vars: { light: { "--bg": "#fff" }, dark: { "--bg": "#000" } },
+            },
+          ],
         },
       }),
       moduleWith(),
@@ -112,6 +120,36 @@ describe("PluginRuntime installation and activation", () => {
     expect(runtime.listContributions("blockRenderers")).toHaveLength(1);
     expect(runtime.listContributions("syntax")).toHaveLength(1);
     expect(runtime.listContributions("providers")).toHaveLength(1);
+    expect(runtime.listContributions("themes")[0]).toMatchObject({
+      id: "demo.paper",
+      pluginId: "demo",
+      value: { id: "demo.paper", name: "Paper" },
+    });
+  });
+
+  it("theme contributions are normalised at install and removed on uninstall", async () => {
+    const { runtime } = setup();
+    runtime.install(
+      manifest({
+        contributes: {
+          themes: [
+            {
+              id: "demo.paper",
+              name: "Paper",
+              base: "light",
+              // Unsafe values are dropped at validation time, built-ins are not overwritten
+              vars: { light: { "--bg": "#fff", "--nope": "x", "--text": "url(http://x)" } },
+            },
+          ],
+        },
+      }),
+      moduleWith(),
+    );
+    const pack = runtime.contribution<ThemePack>("themes", "demo.paper")?.value;
+    expect(pack?.vars.light).toEqual({ "--bg": "#fff" });
+    expect(pack?.vars.dark).toEqual({});
+    await runtime.uninstall("demo");
+    expect(runtime.listContributions("themes")).toHaveLength(0);
   });
 
   it("incompatible versions, duplicate installs and missing command implementations are rejected at install time", () => {

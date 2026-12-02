@@ -290,6 +290,13 @@ export class PluginRuntime {
         record.installDisposers.push(
           this.contributions.register(manifest.id, "providers", provider.id, provider),
         );
+      // Theme packs are install-time data, not activation-time state: a disabled theme plugin
+      // keeps its packs registered so a stored selection can come back, and the UI filters by
+      // plugin.enabled when deciding which packs are pickable.
+      for (const theme of contributes?.themes ?? [])
+        record.installDisposers.push(
+          this.contributions.register(manifest.id, "themes", theme.id, theme.pack),
+        );
     } catch (error) {
       this.failed(manifest.id, "install failed", error);
       this.rollback(record.installDisposers);
