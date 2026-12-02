@@ -61,6 +61,29 @@ check(
 );
 check(/uploadUpdaterJson:\s*true/.test(workflow), "workflow uploads latest.json");
 check(/releaseDraft:\s*false/.test(workflow), "releases are not drafts (latest.json is readable)");
+
+// 4b. Offline channel: a parallel ~130 MB installer for air-gapped machines must not
+// produce updater artifacts (otherwise it would overwrite latest.json's NSIS URL).
+check(existsSync(resolve(root, "src-tauri/tauri.offline.json")), "tauri.offline.json exists");
+if (existsSync(resolve(root, "src-tauri/tauri.offline.json"))) {
+  const offline = JSON.parse(read("src-tauri/tauri.offline.json"));
+  check(
+    offline.bundle?.windows?.webviewInstallMode?.type === "offlineInstaller",
+    "offline config embeds WebView2 runtime",
+  );
+  check(
+    offline.bundle?.createUpdaterArtifacts === false,
+    "offline config disables updater artifacts (latest.json stays on the online build)",
+  );
+}
+check(
+  /--config src-tauri\/tauri\.offline\.json/.test(workflow),
+  "workflow builds the offline installer with the offline config",
+);
+check(
+  /gh release upload/.test(workflow) && /-offline\.exe/.test(workflow),
+  "workflow attaches the renamed offline installer to the release",
+);
 check(/max-parallel:\s*1/.test(workflow), "platform builds are serialised (single latest.json)");
 check(
   /TAURI_SIGNING_PRIVATE_KEY/.test(workflow) && /TAURI_SIGNING_PRIVATE_KEY_PASSWORD/.test(workflow),

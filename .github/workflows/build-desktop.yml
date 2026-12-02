@@ -163,3 +163,34 @@ jobs:
           # Windows uses the NSIS setup.exe as the update artifact (passive install is quieter)
           updaterJsonPreferNsis: true
           uploadWorkflowArtifacts: true
+
+      # Air-gapped / intranet channel: a second NSIS build with the WebView2 runtime embedded
+      # (~127 MB). Runs after tauri-action so the online installer uploaded above is untouched.
+      # tauri.offline.json disables createUpdaterArtifacts, so latest.json and the updater's
+      # NSIS URL keep pointing at the small online build.
+      - name: Build offline Windows installer
+        if: matrix.platform == 'windows-latest'
+        shell: bash
+        run: |
+          npm run tauri build -- --bundles nsis --config src-tauri/tauri.offline.json
+          VERSION=$(node -p "require('./package.json').version")
+          SRC="src-tauri/target/release/bundle/nsis/Vellink_${VERSION}_x64-setup.exe"
+          DST="src-tauri/target/release/bundle/nsis/Vellink_${VERSION}_x64-setup-offline.exe"
+          mv "$SRC" "$DST"
+          echo "OFFLINE_INSTALLER=$DST" >> "$GITHUB_ENV"
+
+      - name: Upload offline installer as workflow artifact
+        if: matrix.platform == 'windows-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-offline
+          path: ${{ env.OFFLINE_INSTALLER }}
+          if-no-files-found: error
+
+      - name: Attach offline installer to release
+        if: matrix.platform == 'windows-latest' && startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REF_NAME: ${{ github.ref_name }}
+        run: gh release upload "$REF_NAME" "$OFFLINE_INSTALLER" --clobber
