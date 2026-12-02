@@ -11,6 +11,7 @@
  * share the same layout rather than being two versions of the document.
  */
 
+import { fontStack, MONO_STACK, type FontFamilyId } from "../fonts";
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import katex from "katex";
 import { highlightHtml } from "../view/code-highlight";
@@ -38,14 +39,11 @@ function mathHtml(value: string, displayMode: boolean): string {
   }
 }
 
-// Keep these three stacks identical to styles.css `--font-*` so exported HTML looks like the
-// editor. All prefer the platform's own UI / mono font; no web fonts are shipped or referenced.
-const FONT_STACK =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif';
-const FONT_DOC = FONT_STACK;
-const FONT_UI = FONT_STACK;
-const FONT_MONO =
-  'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace';
+// Stacks come from the single source in core/fonts, so the editor and its exports cannot drift.
+// All prefer the platform's own UI / mono font; no web fonts are shipped or referenced.
+const FONT_DOC = fontStack("system");
+const FONT_UI = FONT_DOC;
+const FONT_MONO = MONO_STACK;
 
 /* ------------------------------ URL ------------------------------ */
 
@@ -344,10 +342,14 @@ function inlinePlain(nodes: readonly InlineNode[]): string {
  * print panel — the same layout rules apply in both places, so "exported look" and
  * "printed look" never diverge.
  */
-export function docCss(root: string, options: { dark?: boolean } = {}): string {
+export function docCss(
+  root: string,
+  options: { dark?: boolean; fontFamily?: FontFamilyId } = {},
+): string {
   const dark = options.dark !== false;
+  const bodyFont = options.fontFamily ? fontStack(options.fontFamily) : FONT_DOC;
   return `__R__ {
-  font-family: ${FONT_DOC};
+  font-family: ${bodyFont};
   font-size: 16px;
   line-height: 1.9;
   color: #373734;
@@ -360,7 +362,7 @@ export function docCss(root: string, options: { dark?: boolean } = {}): string {
 }
 __R__ p { margin: 0 0 20px; }
 __R__ h1, __R__ h2, __R__ h3, __R__ h4, __R__ h5, __R__ h6 {
-  font-family: ${FONT_DOC};
+  font-family: ${bodyFont};
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1.35;
@@ -532,6 +534,8 @@ export interface HtmlDocumentOptions {
   lang?: string;
   /** Whether to include OS dark/light styles (yes for standalone files, no for the print panel). */
   dark?: boolean;
+  /** Body font preset; defaults to the system stack when omitted. */
+  fontFamily?: FontFamilyId;
   /** User custom CSS, sanitized and inlined at the end of the document. */
   extraCss?: string;
   /** Root for relative image paths, for static-blog scenarios. */
@@ -552,7 +556,7 @@ export function renderHtmlDocument(ir: DocumentIR, options: HtmlDocumentOptions)
 <meta name="generator" content="Vellink">
 <title>${title}</title>
 <style>
-${docCss("body", { dark: options.dark !== false })}
+${docCss("body", { dark: options.dark !== false, fontFamily: options.fontFamily })}
 ${
   options.extraCss
     ? `

@@ -16,6 +16,7 @@ import {
 } from "../core/settings";
 import { listLocales, setLocale, t, useLocale } from "../i18n";
 import { normalizeImageHost } from "../core/image-host";
+import { FONT_PRESETS } from "../core/fonts";
 import { requestDiagnostics } from "../core/diagnostics";
 import type { ResolvedTheme, ThemePack } from "../core/theme-pack";
 import { Icon } from "./Icon";
@@ -120,6 +121,34 @@ export function SettingsDialog({
             aria-label={t("settings.fontSize")}
           />
           <p className="set-hint">{t("settings.fontSizeHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.fontFamily")}</span>
+          </div>
+          <div className="font-picker" role="radiogroup" aria-label={t("settings.fontFamily")}>
+            {FONT_PRESETS.map((preset) => (
+              <button
+                key={preset.id}
+                role="radio"
+                aria-checked={settings.fontFamily === preset.id}
+                className={`font-card ${settings.fontFamily === preset.id ? "on" : ""}`}
+                onClick={() => patch({ fontFamily: preset.id })}
+              >
+                <span className="font-sample" style={{ fontFamily: preset.stack }}>
+                  Ag 文字 123
+                </span>
+                <span className="font-name">{t(preset.label)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="set-hint">
+            {t(
+              FONT_PRESETS.find((p) => p.id === settings.fontFamily)?.hint ??
+                "settings.font.systemHint",
+            )}
+          </p>
         </section>
 
         <section className="set-row">

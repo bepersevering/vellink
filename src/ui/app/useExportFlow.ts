@@ -81,6 +81,7 @@ export function useExportFlow(
           selectionSuffix: t("export.fileSuffix.selection"),
           lang: locale,
           customCss: settings.customCss,
+          fontFamily: settings.fontFamily,
           imageBase: settings.imageBase,
           tocTitle: t("export.contents"),
         });

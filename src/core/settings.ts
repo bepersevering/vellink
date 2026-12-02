@@ -10,6 +10,7 @@
  * hand-corrupted values back into the valid range, so what you read is always a usable Settings.
  */
 
+import { DEFAULT_FONT_FAMILY, fontStack, normalizeFontFamily, type FontFamilyId } from "./fonts";
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
 import { createStore } from "./persist";
 
@@ -18,6 +19,8 @@ export type ThemeMode = "light" | "dark" | "system";
 export interface Settings {
   /** Body font size, in px. */
   fontSize: number;
+  /** Body font family preset; resolves to an OS-native stack (see core/fonts). */
+  fontFamily: FontFamilyId;
   /** Body column width, in px. */
   lineWidth: number;
   /** Theme: fixed light / fixed dark / follow system. */
@@ -59,6 +62,7 @@ export const LIMITS = {
 
 export const DEFAULT_SETTINGS: Settings = {
   fontSize: LIMITS.fontSize.default,
+  fontFamily: DEFAULT_FONT_FAMILY,
   lineWidth: LIMITS.lineWidth.default,
   // Follow the system by default: a writing app shouldn't show a glaring white board on a dark desktop
   theme: "system",
@@ -114,6 +118,7 @@ export function normalizeSettings(raw: unknown): Settings {
       LIMITS.fontSize.max,
       DEFAULT_SETTINGS.fontSize,
     ),
+    fontFamily: normalizeFontFamily(input.fontFamily),
     lineWidth: clampNumber(
       input.lineWidth,
       LIMITS.lineWidth.min,
@@ -178,6 +183,7 @@ export function applySettings(
 ): void {
   if (!root) return;
   root.style.setProperty("--doc-font", `${settings.fontSize}px`);
+  root.style.setProperty("--font-doc", fontStack(settings.fontFamily));
   root.style.setProperty("--doc-width", `${settings.lineWidth}px`);
 }
 
@@ -196,6 +202,7 @@ export function resolveTheme(mode: ThemeMode, systemDark: boolean): "light" | "d
 export function isDefaultSettings(settings: Settings): boolean {
   return (
     settings.fontSize === DEFAULT_SETTINGS.fontSize &&
+    settings.fontFamily === DEFAULT_SETTINGS.fontFamily &&
     settings.lineWidth === DEFAULT_SETTINGS.lineWidth &&
     settings.theme === DEFAULT_SETTINGS.theme &&
     settings.autosaveMs === DEFAULT_SETTINGS.autosaveMs &&

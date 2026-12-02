@@ -616,4 +616,16 @@ export const vi: Record<string, string> = {
   "menu.format": "Format",
   "menu.view": "View",
   "menu.tools": "Tools",
+  "settings.fontFamily": "Body font",
+  "settings.font.system": "System default",
+  "settings.font.systemHint":
+    "Follows your platform: Segoe UI + Microsoft YaHei on Windows, San Francisco + PingFang on macOS.",
+  "settings.font.serif": "Serif",
+  "settings.font.serifHint": "Classic book feel; Songti on macOS, Noto Serif on Linux.",
+  "settings.font.mono": "Monospace",
+  "settings.font.monoHint":
+    "Fixed-width characters; good for code-heavy notes and Chinese alignment.",
+  "settings.font.rounded": "Rounded",
+  "settings.font.roundedHint":
+    "Soft, friendly shapes; useful on touch screens and high-DPI displays.",
 };

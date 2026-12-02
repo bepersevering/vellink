@@ -13,6 +13,7 @@
  * printing) is up to the caller.
  */
 
+import type { FontFamilyId } from "../fonts";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { renderBody, renderHtmlDocument } from "./html";
@@ -55,6 +56,8 @@ export interface ExportRequest {
   lang?: string;
   /** User-defined CSS, inlined when exporting HTML. */
   customCss?: string;
+  /** Body font preset (core/fonts); keeps exported HTML identical to the editor. */
+  fontFamily?: FontFamilyId;
   /** Base directory for relative image paths. */
   imageBase?: string;
   /**
@@ -179,7 +182,11 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
   if (request.format === "markdown") {
     contents = normalizeMarkdown(source);
   } else if (request.format === "html") {
-    contents = renderHtmlDocument(ir, { title, lang: request.lang });
+    contents = renderHtmlDocument(ir, {
+      title,
+      lang: request.lang,
+      fontFamily: request.fontFamily,
+    });
   } else if (request.format === "docx") {
     contents = await renderDocx(ir);
   } else if (request.format === "epub") {
