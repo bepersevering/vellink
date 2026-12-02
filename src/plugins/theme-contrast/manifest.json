@@ -1,0 +1,64 @@
+{
+  "id": "theme-contrast",
+  "name": "高对比 Contrast",
+  "version": "1.0.0",
+  "description": "纯黑白底、强边框与高饱和强调色，适合投屏和弱视阅读。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "contributes": {
+    "themes": [
+      {
+        "id": "theme-contrast.contrast",
+        "name": "高对比 Contrast",
+        "author": "Vellink",
+        "description": "极致黑白反差，标题带实线、边框加粗。",
+        "version": "1.0.0",
+        "vars": {
+          "light": {
+            "--bg": "#ffffff",
+            "--bg-sub": "#f2f2f2",
+            "--bg-hover": "#e8e8e8",
+            "--bg-active": "#dcdcdc",
+            "--text": "#000000",
+            "--text-sub": "#333333",
+            "--text-hint": "#666666",
+            "--border": "#111111",
+            "--border-strong": "#000000",
+            "--accent": "#0033a0",
+            "--accent-soft": "#e6edff",
+            "--accent-text": "#00236e",
+            "--green": "#007a33",
+            "--amber": "#8a5a00",
+            "--violet": "#5b2a86",
+            "--red": "#b3001b",
+            "--doc-text": "#000000",
+            "--doc-pre-text": "#111111"
+          },
+          "dark": {
+            "--bg": "#000000",
+            "--bg-sub": "#101010",
+            "--bg-hover": "#1c1c1c",
+            "--bg-active": "#2a2a2a",
+            "--text": "#ffffff",
+            "--text-sub": "#d6d6d6",
+            "--text-hint": "#a3a3a3",
+            "--border": "#666666",
+            "--border-strong": "#aaaaaa",
+            "--accent": "#66b3ff",
+            "--accent-soft": "#102a40",
+            "--accent-text": "#99ccff",
+            "--green": "#4ce08a",
+            "--amber": "#ffc266",
+            "--violet": "#c99cff",
+            "--red": "#ff6b7a",
+            "--doc-text": "#ffffff",
+            "--doc-pre-text": "#eeeeee"
+          }
+        },
+        "css": "html[data-t] .doc-body h1, html[data-t] .doc-body h2 { border-bottom: 2px solid var(--border-strong); padding-bottom: 0.3em; } html[data-t] .doc-body blockquote { border-left-width: 6px; }"
+      }
+    ]
+  }
+}

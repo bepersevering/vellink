@@ -1,0 +1,64 @@
+{
+  "id": "theme-mist",
+  "name": "晨雾 Mist",
+  "version": "1.0.0",
+  "description": "冷灰蓝底、行距舒展，适合长时间连续阅读。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "contributes": {
+    "themes": [
+      {
+        "id": "theme-mist.mist",
+        "name": "晨雾 Mist",
+        "author": "Vellink",
+        "description": "雾面灰蓝、低饱和强调色，正文行距更宽。",
+        "version": "1.0.0",
+        "vars": {
+          "light": {
+            "--bg": "#f7f9fa",
+            "--bg-sub": "#eef2f4",
+            "--bg-hover": "#e2e9ed",
+            "--bg-active": "#d6e0e5",
+            "--text": "#1f2931",
+            "--text-sub": "#5d6b74",
+            "--text-hint": "#8d9aa3",
+            "--border": "#dfe7eb",
+            "--border-strong": "#c3d0d7",
+            "--accent": "#2f6d8c",
+            "--accent-soft": "#e2f0f5",
+            "--accent-text": "#25566f",
+            "--green": "#3d7f68",
+            "--amber": "#9a7333",
+            "--violet": "#6b5a96",
+            "--red": "#ad4b57",
+            "--doc-text": "#232e36",
+            "--doc-pre-text": "#3a4852"
+          },
+          "dark": {
+            "--bg": "#141a1e",
+            "--bg-sub": "#1b2328",
+            "--bg-hover": "#243039",
+            "--bg-active": "#2d3a44",
+            "--text": "#dce7ed",
+            "--text-sub": "#9fb2bd",
+            "--text-hint": "#748891",
+            "--border": "#2a363d",
+            "--border-strong": "#3b4c56",
+            "--accent": "#7cc7e8",
+            "--accent-soft": "#1b3644",
+            "--accent-text": "#a4dcf5",
+            "--green": "#6cc4a5",
+            "--amber": "#d7b072",
+            "--violet": "#a795d9",
+            "--red": "#e58693",
+            "--doc-text": "#dce7ed",
+            "--doc-pre-text": "#b5c6cf"
+          }
+        },
+        "css": "html[data-t] .doc-body p { line-height: 1.9; }"
+      }
+    ]
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "id": "theme-terminal",
+  "name": "终端 Terminal",
+  "version": "1.0.0",
+  "description": "磷光绿终端风，正文用等宽字体，代码块去圆角。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "contributes": {
+    "themes": [
+      {
+        "id": "theme-terminal.terminal",
+        "name": "终端 Terminal",
+        "author": "Vellink",
+        "description": "浅色为纸带终端，深色为磷光屏；正文等宽。",
+        "version": "1.0.0",
+        "vars": {
+          "light": {
+            "--bg": "#f4f6e9",
+            "--bg-sub": "#e9eddb",
+            "--bg-hover": "#dbe2c8",
+            "--bg-active": "#ccd6b6",
+            "--text": "#17301c",
+            "--text-sub": "#45624b",
+            "--text-hint": "#718873",
+            "--border": "#cfd9bb",
+            "--border-strong": "#a9bc90",
+            "--accent": "#0a6b3d",
+            "--accent-soft": "#dcebd4",
+            "--accent-text": "#075230",
+            "--green": "#167a3a",
+            "--amber": "#7d650f",
+            "--violet": "#5c4a86",
+            "--red": "#a52f35",
+            "--font-doc": "\"SFMono-Regular\", Consolas, monospace",
+            "--doc-text": "#18321d",
+            "--doc-pre-text": "#27452a"
+          },
+          "dark": {
+            "--bg": "#0b0f0b",
+            "--bg-sub": "#111811",
+            "--bg-hover": "#182418",
+            "--bg-active": "#213321",
+            "--text": "#c8f7c5",
+            "--text-sub": "#8fc58c",
+            "--text-hint": "#5f915e",
+            "--border": "#223522",
+            "--border-strong": "#3c5c3b",
+            "--accent": "#6ef29a",
+            "--accent-soft": "#14321d",
+            "--accent-text": "#9affbb",
+            "--green": "#6ef29a",
+            "--amber": "#f0d67a",
+            "--violet": "#b79cf5",
+            "--red": "#ff7b7b",
+            "--font-doc": "\"SFMono-Regular\", Consolas, monospace",
+            "--doc-text": "#cdf9ca",
+            "--doc-pre-text": "#a8dba6"
+          }
+        },
+        "css": "html[data-t] .doc-body pre { border-radius: 0; } html[data-t] .doc-body code { border-radius: 2px; }"
+      }
+    ]
+  }
+}

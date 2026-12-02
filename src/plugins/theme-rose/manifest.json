@@ -1,0 +1,64 @@
+{
+  "id": "theme-rose",
+  "name": "玫瑰 Rose",
+  "version": "1.0.0",
+  "description": "暖粉纸面与莓紫强调色，引用块带圆角卡片。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "contributes": {
+    "themes": [
+      {
+        "id": "theme-rose.rose",
+        "name": "玫瑰 Rose",
+        "author": "Vellink",
+        "description": "浅色暖粉、深色梅红，引用块呈现卡片样式。",
+        "version": "1.0.0",
+        "vars": {
+          "light": {
+            "--bg": "#fdf7f8",
+            "--bg-sub": "#f8eef0",
+            "--bg-hover": "#f2dfe4",
+            "--bg-active": "#ead0d8",
+            "--text": "#33232a",
+            "--text-sub": "#745a63",
+            "--text-hint": "#a48d95",
+            "--border": "#f0dde2",
+            "--border-strong": "#dcbdc7",
+            "--accent": "#b0345c",
+            "--accent-soft": "#fbe6ed",
+            "--accent-text": "#8c2346",
+            "--green": "#3d8065",
+            "--amber": "#9a7135",
+            "--violet": "#74529a",
+            "--red": "#b52f4d",
+            "--doc-text": "#38262d",
+            "--doc-pre-text": "#503b42"
+          },
+          "dark": {
+            "--bg": "#1b1418",
+            "--bg-sub": "#241b20",
+            "--bg-hover": "#30232a",
+            "--bg-active": "#3c2b34",
+            "--text": "#f2e3e8",
+            "--text-sub": "#bda2ac",
+            "--text-hint": "#8f7881",
+            "--border": "#38282f",
+            "--border-strong": "#503843",
+            "--accent": "#f28cab",
+            "--accent-soft": "#3d2130",
+            "--accent-text": "#ffb3c9",
+            "--green": "#7cc9a8",
+            "--amber": "#e0b978",
+            "--violet": "#b99ade",
+            "--red": "#f2768f",
+            "--doc-text": "#f0e2e7",
+            "--doc-pre-text": "#cbb5bd"
+          }
+        },
+        "css": "html[data-t] .doc-body blockquote { border-radius: 10px; padding: 10px 16px; }"
+      }
+    ]
+  }
+}
