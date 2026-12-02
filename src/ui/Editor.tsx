@@ -13,6 +13,7 @@ import { expandReplacement, findMatches } from "../core/find";
 import { buildPMTextMap, locateInPM } from "../core/find-pm";
 import { isImageType } from "../core/asset";
 import { diagnostics } from "../core/diagnostics";
+import { lineAt, TextStats } from "../core/text/stats";
 import { renderMath } from "../core/view/math-view";
 import { renderExtSyntax } from "../core/view/ext-view";
 import { renderFrontmatter } from "../core/view/frontmatter-view";
@@ -54,8 +55,8 @@ export interface DocStats {
   chars: number;
   pm: number;
   source: number;
-  /** 当前源码全文，供状态栏估算阅读时长。 */
-  sourceText: string;
+  /** 阅读时间（分钟），由增量统计器维护，无需把全文再扫一遍。 */
+  reading: number;
 }
 
 /** 暴露给 App 的编辑入口——撤销权威在 DocumentStore，定位走 source map。 */
@@ -1155,16 +1156,17 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     setLightbox(null);
   }, [store, mode]);
 
-  // 状态栏：真实字数 / 行数 / 双视图光标位置
+  // 状态栏：字数与阅读时长随源码增量维护；行号用 lineAt，不再复制/切分整篇源码。
+  const textStatsRef = useRef(new TextStats());
   useEffect(() => {
     if (!onStats) return;
-    const line = source.slice(0, cursor.source).split("\n").length;
+    const counts = textStatsRef.current.update(source);
     onStats({
-      line,
-      chars: source.replace(/\s/g, "").length,
+      line: lineAt(source, cursor.source),
+      chars: counts.chars,
       pm: cursor.pm,
       source: cursor.source,
-      sourceText: source,
+      reading: counts.reading,
     });
   }, [source, cursor, onStats]);
 

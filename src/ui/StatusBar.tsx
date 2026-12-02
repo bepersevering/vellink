@@ -2,7 +2,6 @@ import { Icon, type IconName } from "./Icon";
 import { t, getLocale } from "../i18n";
 import type { DocStats } from "./Editor";
 import type { SaveState } from "../core/workspace-storage";
-import { readingMinutes } from "../core/reading-time";
 import type { GoalProgress } from "../core/goals";
 
 interface Props {
@@ -103,9 +102,7 @@ export function StatusBar({
           chars: stats.chars.toLocaleString(),
         })}
       </div>
-      <div title={t("status.readingHint")}>
-        {t("status.reading", { minutes: readingMinutes(stats.sourceText) })}
-      </div>
+      <div title={t("status.readingHint")}>{t("status.reading", { minutes: stats.reading })}</div>
       <div title={t("status.pmSource", { pm: stats.pm, source: stats.source })}>
         UTF-8　Markdown　PM {stats.pm} ⇄ src {stats.source}
       </div>

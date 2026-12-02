@@ -102,7 +102,7 @@ export function useAppModel() {
     chars: 0,
     pm: 1,
     source: 0,
-    sourceText: "",
+    reading: 1,
   });
   /** Latest stats for callbacks that must not be rebuilt on every keystroke (tab sessions). */
   const statsRef = useRef(stats);
