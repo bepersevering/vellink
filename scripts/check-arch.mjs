@@ -17,6 +17,7 @@
  *   no-dead-imports every relative import resolves (a rename that missed a file)
  *   no-test-leaks   app code never imports a `.test.ts`
  *   fan-in          no module becomes a second centre of gravity (allowlist for the legit hubs)
+ *   root-size       the composition root stays a composition root (A4: App.tsx <= 400 lines)
  *
  * Usage: node scripts/check-arch.mjs [--verbose]
  */
@@ -230,6 +231,19 @@ function checkFanIn() {
   return { violations, ranked };
 }
 
+/* --------------------------- composition root size --------------------------- */
+
+/**
+ * A4's acceptance criterion, enforced rather than remembered: once the root grows past four
+ * hundred lines it is quietly accumulating state that belongs in a domain hook again. The
+ * generic 1400-line ratchet cannot catch that, so this rule is deliberately stricter.
+ */
+function checkRootSize() {
+  const file = join(ROOT, "src/App.tsx");
+  const lines = readFileSync(file, "utf8").split("\n").length;
+  return lines > 400 ? [`src/App.tsx is ${lines} lines (limit 400)`] : [];
+}
+
 /* ------------------------------------ report ------------------------------------ */
 
 const checks = [
@@ -238,6 +252,7 @@ const checks = [
   ["no-dead-imports", checkDeadImports()],
   ["no-test-leaks", checkTestLeaks()],
   ["fan-in", checkFanIn().violations],
+  ["root-size", checkRootSize()],
 ];
 
 const edgeCount = [...edges.values()].reduce((sum, set) => sum + set.size, 0);

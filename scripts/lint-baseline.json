@@ -1,5 +1,3 @@
 {
-  "max-file-lines": {
-    "src/App.tsx": 2151
-  }
+  "max-file-lines": {}
 }
