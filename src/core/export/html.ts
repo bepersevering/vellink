@@ -18,6 +18,10 @@ import { headingAnchor } from "../ext-syntax";
 import { sanitizeCss } from "../custom-css";
 import { renderBlockExport } from "../view/block-renderers";
 import { resolveImageBase } from "./image-base";
+import { htmlText } from "../text/escape";
+
+/** Historical name kept for existing callers; the implementation lives in core/text/escape. */
+export { htmlText as escapeHtml };
 
 /** Math rendering: MathML output is pure markup with no font dependencies, so the exported single file is truly self-contained. */
 function mathHtml(value: string, displayMode: boolean): string {
@@ -30,7 +34,7 @@ function mathHtml(value: string, displayMode: boolean): string {
     });
   } catch {
     // Fall back to readable source for extreme invalid input; never let a formula break the whole export
-    return `<code>${escapeHtml(value)}</code>`;
+    return `<code>${htmlText(value)}</code>`;
   }
 }
 
@@ -38,15 +42,6 @@ const FONT_DOC = 'Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", 
 const FONT_UI =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
 const FONT_MONO = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
-
-/** HTML text escaping. Attribute values go through here too (double quotes are escaped, safe inside " "). */
-export function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
 
 /* ------------------------------ URL ------------------------------ */
 
@@ -106,35 +101,35 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       // text node consisting only of newlines is a Markdown hard break ("  \n") and must become
       // <br>, otherwise the two lines merge into one
       if (node.value.trim() === "" && node.value.includes("\n")) return "<br>";
-      return escapeHtml(node.value);
+      return htmlText(node.value);
     }
     case "emphasis":
       return `<em>${renderInline(node.children, imageBase)}</em>`;
     case "strong":
       return `<strong>${renderInline(node.children, imageBase)}</strong>`;
     case "inlineCode":
-      return `<code>${escapeHtml(node.value)}</code>`;
+      return `<code>${htmlText(node.value)}</code>`;
     case "link": {
-      const title = node.title ? ` title="${escapeHtml(node.title)}"` : "";
-      return `<a href="${escapeHtml(safeUrl(node.url))}"${title} rel="noopener">${renderInline(node.children, imageBase)}</a>`;
+      const title = node.title ? ` title="${htmlText(node.title)}"` : "";
+      return `<a href="${htmlText(safeUrl(node.url))}"${title} rel="noopener">${renderInline(node.children, imageBase)}</a>`;
     }
     case "wikiLink":
       // A wiki link points to another note in the workspace, which may not travel with the
       // export: keep the readable text plus an underline, don't emit a link that would 404
-      return `<span class="wl">${escapeHtml(node.target)}</span>`;
+      return `<span class="wl">${htmlText(node.target)}</span>`;
     case "image": {
-      const title = node.title ? ` title="${escapeHtml(node.title)}"` : "";
+      const title = node.title ? ` title="${htmlText(node.title)}"` : "";
       const size =
         node.width && node.height
           ? ` width="${Number(node.width)}" height="${Number(node.height)}"`
           : "";
-      return `<img src="${escapeHtml(safeImageUrl(resolveImageBase(node.url, imageBase)))}" alt="${escapeHtml(node.alt)}"${title}${size} loading="lazy">`;
+      return `<img src="${htmlText(safeImageUrl(resolveImageBase(node.url, imageBase)))}" alt="${htmlText(node.alt)}"${title}${size} loading="lazy">`;
     }
     case "inlineMath":
       return mathHtml(node.value, false);
     case "footnoteRef": {
       const number = footnoteNumbers?.get(node.label);
-      return `<sup class="fn-ref"><a href="#fn-${escapeHtml(node.label)}">${number ?? escapeHtml(node.label)}</a></sup>`;
+      return `<sup class="fn-ref"><a href="#fn-${htmlText(node.label)}">${number ?? htmlText(node.label)}</a></sup>`;
     }
     default:
       return "";
@@ -168,7 +163,7 @@ function renderBlock(
     case "heading": {
       const level = Math.min(6, Math.max(1, node.depth));
       const anchor = headingAnchor(inlinePlain(node.children));
-      return `<h${level} id="${escapeHtml(anchor)}">${renderInline(node.children, imageBase)}</h${level}>`;
+      return `<h${level} id="${htmlText(anchor)}">${renderInline(node.children, imageBase)}</h${level}>`;
     }
     case "code": {
       // Mermaid source stays readable in the export; plugin renderers may supply their own
@@ -176,11 +171,11 @@ function renderBlock(
       // with the synchronous pipeline shared by HTML / print / EPUB — see gap list A2.9.
       const diagramLang = (node.lang ?? "").toLowerCase();
       if (diagramLang === "mermaid") {
-        return `<pre class="mermaid-source mermaid-source"><code>${escapeHtml(node.value)}</code></pre>`;
+        return `<pre class="mermaid-source mermaid-source"><code>${htmlText(node.value)}</code></pre>`;
       }
       const pluginHtml = renderBlockExport(node.lang, node.value);
       if (pluginHtml !== null) return pluginHtml;
-      const lang = node.lang ? ` class="language-${escapeHtml(node.lang)}"` : "";
+      const lang = node.lang ? ` class="language-${htmlText(node.lang)}"` : "";
       // Highlighting only adds spans, without changing semantics; highlightHtml already escapes all text
       // Even without a language tag, use the generic keyword set so code blocks aren't monochrome
       const body = highlightHtml(node.value, node.lang ?? "");
@@ -198,7 +193,7 @@ function renderBlock(
           const colon = line.indexOf(":");
           const key = colon === -1 ? line : line.slice(0, colon).trim();
           const value = colon === -1 ? "" : line.slice(colon + 1).trim();
-          return `<dt>${escapeHtml(key)}</dt><dd>${escapeHtml(value)}</dd>`;
+          return `<dt>${htmlText(key)}</dt><dd>${htmlText(value)}</dd>`;
         })
         .join("");
       return `<dl class="frontmatter">${rows}</dl>`;
@@ -210,7 +205,7 @@ function renderBlock(
       const items = toc
         .map(
           (h) =>
-            `<li class="toc-l${h.depth}"><a href="#${escapeHtml(headingAnchor(h.text))}">${escapeHtml(h.text)}</a></li>`,
+            `<li class="toc-l${h.depth}"><a href="#${htmlText(headingAnchor(h.text))}">${htmlText(h.text)}</a></li>`,
         )
         .join("\n");
       return `<nav class="toc"><ul>${items}</ul></nav>`;
@@ -309,10 +304,10 @@ export function renderBody(
   const wantsToc =
     options.autoToc && toc.length >= 2 && !blocks.some((block) => block.type === "toc");
   const tocPage = wantsToc
-    ? `<nav class="toc toc-page"><div class="toc-title">${escapeHtml(options.tocTitle ?? "Contents")}</div><ul>${toc
+    ? `<nav class="toc toc-page"><div class="toc-title">${htmlText(options.tocTitle ?? "Contents")}</div><ul>${toc
         .map(
           (h) =>
-            `<li class="toc-l${Math.min(6, Math.max(1, h.depth))}"><a href="#${escapeHtml(h.anchor)}">${escapeHtml(h.text)}</a></li>`,
+            `<li class="toc-l${Math.min(6, Math.max(1, h.depth))}"><a href="#${htmlText(h.anchor)}">${htmlText(h.text)}</a></li>`,
         )
         .join("")}</ul></nav>\n`
     : "";
@@ -320,7 +315,7 @@ export function renderBody(
   if (!defs.length) return tocPage + body;
   // The <ol> supplies the number; printing the label here too would read "1. 1. …"
   const items = defs
-    .map((d) => `<li id="fn-${escapeHtml(d.label)}">${escapeHtml(d.text)}</li>`)
+    .map((d) => `<li id="fn-${htmlText(d.label)}">${htmlText(d.text)}</li>`)
     .join("\n");
   return `${tocPage}${body}\n<section class="footnotes"><ol>${items}</ol></section>`;
 }
@@ -543,8 +538,8 @@ export interface HtmlDocumentOptions {
  * Generate a standalone HTML file you can send directly to someone: no external links, no scripts, no remote fonts.
  */
 export function renderHtmlDocument(ir: DocumentIR, options: HtmlDocumentOptions): string {
-  const title = escapeHtml(options.title || "Untitled");
-  const lang = escapeHtml(options.lang || "zh-CN");
+  const title = htmlText(options.title || "Untitled");
+  const lang = htmlText(options.lang || "zh-CN");
   return `<!doctype html>
 <html lang="${lang}">
 <head>

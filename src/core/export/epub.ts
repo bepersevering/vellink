@@ -10,14 +10,7 @@
 import type { BlockNode, DocumentIR } from "../ir/types";
 import { renderBody } from "./html";
 import { createZip, textEntry } from "./zip";
-
-function escapeXml(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+import { xmlAttr } from "../text/escape";
 
 const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -30,8 +23,8 @@ function opf(title: string, lang: string): string {
 <package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="bookid">urn:uuid:vellink-${id}</dc:identifier>
-<dc:title>${escapeXml(title)}</dc:title>
-<dc:language>${escapeXml(lang || "zh-CN")}</dc:language>
+<dc:title>${xmlAttr(title)}</dc:title>
+<dc:language>${xmlAttr(lang || "zh-CN")}</dc:language>
 <meta property="dcterms:modified">${new Date().toISOString().slice(0, 19)}Z</meta>
 </metadata>
 <manifest>
@@ -45,8 +38,8 @@ function opf(title: string, lang: string): string {
 
 function xhtml(title: string, lang: string, body: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${escapeXml(lang || "zh-CN")}" lang="${escapeXml(lang || "zh-CN")}">
-<head><title>${escapeXml(title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="${xmlAttr(lang || "zh-CN")}" lang="${xmlAttr(lang || "zh-CN")}">
+<head><title>${xmlAttr(title)}</title><link rel="stylesheet" type="text/css" href="style.css"/></head>
 <body>${body}</body>
 </html>`;
 }
@@ -58,7 +51,7 @@ function nav(ir: DocumentIR | readonly BlockNode[]): string {
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
     .map((h) => {
       const text = h.children.map((c) => ("value" in c ? String(c.value) : "")).join("");
-      return `<li><a href="document.xhtml#h${h.depth}-${escapeXml(text)}">${escapeXml(text)}</a></li>`;
+      return `<li><a href="document.xhtml#h${h.depth}-${xmlAttr(text)}">${xmlAttr(text)}</a></li>`;
     })
     .join("\n");
   return `<?xml version="1.0" encoding="UTF-8"?>

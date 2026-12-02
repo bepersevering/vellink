@@ -18,10 +18,7 @@
 
 import katex from "katex";
 import { childElements, localName, parseXml, textOf, type XmlElement } from "./xml-parse";
-
-function esc(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
+import { xmlText } from "../text/escape";
 
 /** N-ary operators that Word renders with limits above/below rather than as superscripts. */
 const NARY = new Set(["∑", "∏", "∐", "∫", "∬", "∭", "∮", "∯", "⋃", "⋂", "⋁", "⋀", "⨁", "⨂"]);
@@ -30,7 +27,7 @@ const NARY = new Set(["∑", "∏", "∐", "∫", "∬", "∭", "∮", "∯", "�
 function run(text: string, upright: boolean): string {
   if (!text) return "";
   const rPr = upright ? `<m:rPr><m:sty m:val="p"/></m:rPr>` : "";
-  return `<m:r>${rPr}<m:t xml:space="preserve">${esc(text)}</m:t></m:r>`;
+  return `<m:r>${rPr}<m:t xml:space="preserve">${xmlText(text)}</m:t></m:r>`;
 }
 
 /** MathML semantics: the presentation child, not the TeX annotation. */
@@ -114,7 +111,7 @@ function convert(node: XmlElement): string {
       if (name === "mover" && kids.length === 2) {
         const accent = textOf(kids[1]).trim();
         if (ACCENTS[accent]) {
-          return `<m:acc><m:accPr><m:chr m:val="${esc(ACCENTS[accent])}"/></m:accPr>${wrap("e", kids[0])}</m:acc>`;
+          return `<m:acc><m:accPr><m:chr m:val="${xmlText(ACCENTS[accent])}"/></m:accPr>${wrap("e", kids[0])}</m:acc>`;
         }
       }
       let body = wrap("e", kids[0]);
@@ -161,7 +158,7 @@ function wrap(tag: string, node: XmlElement): string {
 }
 
 function nary(chr: string, sub: XmlElement | null, sup: XmlElement | null): string {
-  const pr = `<m:naryPr><m:chr m:val="${esc(chr)}"/><m:limLoc m:val="undOvr"/>${
+  const pr = `<m:naryPr><m:chr m:val="${xmlText(chr)}"/><m:limLoc m:val="undOvr"/>${
     sub ? "" : `<m:subHide m:val="1"/>`
   }${sup ? "" : `<m:supHide m:val="1"/>`}</m:naryPr>`;
   return `<m:nary>${pr}${sub ? wrap("sub", sub) : "<m:sub/>"}${sup ? wrap("sup", sup) : "<m:sup/>"}<m:e/></m:nary>`;

@@ -17,12 +17,9 @@
 
 import katex from "katex";
 import { childElements, localName, parseXml, type XmlElement } from "./xml-parse";
+import { xmlText } from "../text/escape";
 
 const MATHML_NS = "http://www.w3.org/1998/Math/MathML";
-
-function esc(text: string): string {
-  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
 
 /** Elements ODF knows about; anything else is unwrapped into its children. */
 const KNOWN = new Set([
@@ -56,7 +53,7 @@ const KNOWN = new Set([
 function attributes(node: XmlElement): string {
   if (localName(node.name) === "mspace") {
     const width = node.attrs.width;
-    if (width) return ` math:width="${esc(width)}"`;
+    if (width) return ` math:width="${xmlText(width)}"`;
   }
   return "";
 }
@@ -64,7 +61,7 @@ function attributes(node: XmlElement): string {
 function convertChildren(node: XmlElement): string {
   // Text nodes matter: <math:mi>x</math:mi> carries the character, not an element
   return node.children
-    .map((child) => (typeof child === "string" ? esc(child) : toNode(child)))
+    .map((child) => (typeof child === "string" ? xmlText(child) : toNode(child)))
     .join("");
 }
 

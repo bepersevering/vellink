@@ -11,14 +11,7 @@ import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { createZip, textEntry } from "./zip";
 import { latexToOdfMath } from "./odf-math";
 import { fitWidth, imageSize, pxToCm } from "./image-size";
-
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+import { xmlAttr } from "../text/escape";
 
 /** Formulas live as separate OLE-ish subdocuments; this collects them while walking. */
 interface Ctx {
@@ -60,7 +53,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += esc(n.value);
+        out += xmlAttr(n.value);
         break;
       case "strong":
         out += `<text:span text:style-name="Bold">${inline(n.children, ctx)}</text:span>`;
@@ -69,25 +62,25 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         out += `<text:span text:style-name="Italic">${inline(n.children, ctx)}</text:span>`;
         break;
       case "inlineCode":
-        out += `<text:span text:style-name="Code">${esc(n.value)}</text:span>`;
+        out += `<text:span text:style-name="Code">${xmlAttr(n.value)}</text:span>`;
         break;
       case "link":
-        out += `<text:a xlink:href="${esc(n.url)}">${inline(n.children, ctx)}</text:a>`;
+        out += `<text:a xlink:href="${xmlAttr(n.url)}">${inline(n.children, ctx)}</text:a>`;
         break;
       case "wikiLink":
-        out += `[[${esc(n.target)}]]`;
+        out += `[[${xmlAttr(n.target)}]]`;
         break;
       case "footnoteRef": {
         const body = ctx.footnoteDefs.get(n.label);
         if (body === undefined) {
-          out += esc(`[${n.label}]`);
+          out += xmlAttr(`[${n.label}]`);
           break;
         }
         ctx.footnoteCount += 1;
         const number = ctx.footnoteCount;
         const paragraphs = body
           .split("\n")
-          .map((line) => `<text:p>${esc(line)}</text:p>`)
+          .map((line) => `<text:p>${xmlAttr(line)}</text:p>`)
           .join("");
         out += `<text:note text:id="ftn${number}" text:note-class="footnote"><text:note-citation>${number}</text:note-citation><text:note-body>${paragraphs}</text:note-body></text:note>`;
         break;
@@ -95,7 +88,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "inlineMath": {
         const content = latexToOdfMath(n.value);
         if (!content) {
-          out += esc(`$${n.value}$`);
+          out += xmlAttr(`$${n.value}$`);
           break;
         }
         out += formulaFrame(ctx.formulas.push(content) - 1, n.value, false);
@@ -106,7 +99,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         if (!match) {
           // Remote or relative images are not embedded: an ODT that silently points at the
           // author's disk is worse than a visible placeholder.
-          out += `[${esc(n.alt || n.url)}]`;
+          out += `[${xmlAttr(n.alt || n.url)}]`;
           break;
         }
         const bin = Uint8Array.from(atob(match[2]), (c) => c.charCodeAt(0));
@@ -141,7 +134,7 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
         out += `<text:p>${inline(node.children, ctx)}</text:p>`;
         break;
       case "code":
-        out += `<text:p text:style-name="Code">${esc(node.value.replace(/\n/g, " ⏎ "))}</text:p>`;
+        out += `<text:p text:style-name="Code">${xmlAttr(node.value.replace(/\n/g, " ⏎ "))}</text:p>`;
         break;
       case "blockquote":
         out += `<text:p text:style-name="Quote">${blocks(node.children, ctx).replace(/<text:p>|<\/text:p>/g, "")}</text:p>`;
@@ -179,7 +172,7 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
         if (content) {
           out += `<text:p text:style-name="FormulaBlock">${formulaFrame(ctx.formulas.push(content) - 1, node.value, true)}</text:p>`;
         } else {
-          out += `<text:p text:style-name="Code">${esc(node.value)}</text:p>`;
+          out += `<text:p text:style-name="Code">${xmlAttr(node.value)}</text:p>`;
         }
         break;
       }

@@ -8,6 +8,7 @@
  * The card is rebuilt only when its YAML changes, so typing elsewhere does not disturb it.
  */
 
+import { htmlText } from "../text/escape";
 import { parseFrontmatter, propertyDisplay, type PropertyEntry } from "../frontmatter";
 
 export interface FrontmatterLabels {
@@ -26,14 +27,6 @@ function chipFor(entry: PropertyEntry): string {
   return `${entry.key}: ${trimmed}`;
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 /** Fill every frontmatter card under `host`. Idempotent: unchanged cards are skipped. */
 export function renderFrontmatter(host: HTMLElement, labels: FrontmatterLabels): void {
   for (const el of host.querySelectorAll<HTMLElement>("div[data-frontmatter]")) {
@@ -45,13 +38,13 @@ export function renderFrontmatter(host: HTMLElement, labels: FrontmatterLabels):
     const chips = entries.map(chipFor);
     const body = chips.length
       ? `<span class="fm-chips">${chips
-          .map((chip) => `<span class="fm-chip">${escapeHtml(chip)}</span>`)
+          .map((chip) => `<span class="fm-chip">${htmlText(chip)}</span>`)
           .join("")}</span>`
-      : `<span class="fm-empty">${escapeHtml(labels.empty)}</span>`;
+      : `<span class="fm-empty">${htmlText(labels.empty)}</span>`;
 
     el.innerHTML =
-      `<span class="fm-head"><span class="fm-title">${escapeHtml(labels.title(entries.length))}</span>` +
-      `<span class="fm-hint">${escapeHtml(labels.hint)}</span></span>` +
+      `<span class="fm-head"><span class="fm-title">${htmlText(labels.title(entries.length))}</span>` +
+      `<span class="fm-hint">${htmlText(labels.hint)}</span></span>` +
       `<span class="fm-body">${body}</span>`;
     el.setAttribute("role", "button");
     el.setAttribute("tabindex", "0");

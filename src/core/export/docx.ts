@@ -10,18 +10,10 @@ import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import { createZip, textEntry, type ZipEntry } from "./zip";
 import { latexToOmml } from "./omml";
 import { fitWidth, imageSize, pxToEmu } from "./image-size";
+import { ooxmlText } from "../text/escape";
 
 /** Widest a picture may get: 6 inches, i.e. the text column of a Letter page with 1" margins. */
 const MAX_IMAGE_EMU = pxToEmu(6 * 96);
-
-function esc(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
-}
 
 interface Ctx {
   images: { id: string; data: Uint8Array; ext: string }[];
@@ -36,7 +28,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += `<w:r><w:t xml:space="preserve">${esc(n.value)}</w:t></w:r>`;
+        out += `<w:r><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
         break;
       case "strong":
       case "emphasis": {
@@ -55,7 +47,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         break;
       }
       case "inlineCode":
-        out += `<w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${esc(n.value)}</w:t></w:r>`;
+        out += `<w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
         break;
       case "link":
         out += inline(n.children, ctx);
@@ -64,7 +56,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         const body = ctx.footnoteDefs.get(n.label);
         if (body === undefined) {
           // Undefined label: keep the marker visible rather than silently dropping it
-          out += `<w:r><w:vertAlign w:val="superscript"/><w:t>[${esc(n.label)}]</w:t></w:r>`;
+          out += `<w:r><w:vertAlign w:val="superscript"/><w:t>[${ooxmlText(n.label)}]</w:t></w:r>`;
           break;
         }
         const id = ctx.footnotes.push(body);
@@ -72,7 +64,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         break;
       }
       case "wikiLink":
-        out += `<w:r><w:t>[[${esc(n.target)}]]</w:t></w:r>`;
+        out += `<w:r><w:t>[[${ooxmlText(n.target)}]]</w:t></w:r>`;
         break;
       case "inlineMath":
         // Native Word equation (OMML), not "$…$" text: the formula stays selectable and editable
@@ -119,7 +111,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
 }
 
 function paragraph(text: string, style?: string): string {
-  return `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}<w:r><w:t xml:space="preserve">${esc(text)}</w:t></w:r></w:p>`;
+  return `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ""}<w:r><w:t xml:space="preserve">${ooxmlText(text)}</w:t></w:r></w:p>`;
 }
 
 function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
@@ -136,7 +128,7 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
         break;
       case "code":
         for (const line of node.value.split("\n")) {
-          out += `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${esc(line)}</w:t></w:r></w:p>`;
+          out += `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${ooxmlText(line)}</w:t></w:r></w:p>`;
         }
         break;
       case "blockquote":
@@ -209,7 +201,7 @@ function footnoteRuns(text: string): string {
     .split("\n")
     .map(
       (line, index) =>
-        `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${esc(line)}</w:t></w:r>`,
+        `${index ? "<w:r><w:br/></w:r>" : ""}<w:r><w:t xml:space="preserve">${ooxmlText(line)}</w:t></w:r>`,
     )
     .join("");
 }

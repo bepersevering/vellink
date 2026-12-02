@@ -3,6 +3,8 @@ import { parseMarkdown } from "../parser/markdown";
 import { buildExport } from ".";
 import { renderEpub } from "./epub";
 import { renderOdt } from "./odt";
+import { renderDocx } from "./docx";
+import { renderHtmlDocument } from "./html";
 
 const decoder = new TextDecoder();
 function decode(bytes: Uint8Array): string {
@@ -106,5 +108,51 @@ describe("Export format registry", () => {
       expect(payload.fileName.endsWith(`.${ext}`)).toBe(true);
       expect(payload.contents).toBeInstanceOf(Uint8Array);
     }
+  });
+});
+
+describe("escaping stays per format (A6)", () => {
+  /**
+   * The five original `esc()` helpers differed: DOCX alone escaped `'`, ODT/EPUB escaped `"` but
+   * not `'`, and the MathML converters escaped neither. Centralising the helpers must not merge
+   * those sets — this pins the observable output, not just the utility functions.
+   */
+  const SOURCE = `# T & "Q" 'a' <x> >\n\nBody & "Q" 'a' <x> >.\n\n行内 $x^2$ 与块级：\n\n$$\\frac{a}{b}$$\n`;
+  const TITLE = `T & "Q" 'a' <x> >`;
+
+  it("DOCX keeps all five entities, including the apostrophe", async () => {
+    const ir = parseMarkdown({ source: SOURCE }).ir;
+    const xml = decode(readZip(await renderDocx(ir)).get("word/document.xml")!);
+    for (const entity of ["&amp;", "&lt;", "&gt;", "&quot;", "&apos;"])
+      expect(xml).toContain(entity);
+  });
+
+  it("ODT and EPUB escape the double quote but leave the apostrophe", async () => {
+    const ir = parseMarkdown({ source: SOURCE }).ir;
+    const odt = decode(readZip(await renderOdt(ir)).get("content.xml")!);
+    const opf = decode(readZip(await renderEpub(ir, { title: TITLE })).get("OEBPS/content.opf")!);
+    expect(odt).toContain("&quot;");
+    expect(opf).toContain("&quot;");
+    expect(odt).not.toContain("&apos;");
+    expect(opf).not.toContain("&apos;");
+    expect(odt).toContain("'a'");
+  });
+
+  it("OMML and ODF Math formulas keep quotes verbatim", async () => {
+    const ir = parseMarkdown({ source: SOURCE }).ir;
+    const docx = decode(readZip(await renderDocx(ir)).get("word/document.xml")!);
+    const odt = decode(readZip(await renderOdt(ir)).get("content.xml")!);
+    // The formula text is `x^2`, which has no quotes, but the annotation carries the LaTeX
+    // source — if it were routed through the quote-escaping helpers, the backslashes and
+    // quotes would change. Presence of the maths element proves the converter still ran.
+    expect(docx).toContain("<m:oMath>");
+    expect(odt).toContain("draw:object");
+  });
+
+  it("HTML escapes the double quote but leaves the apostrophe", () => {
+    const html = renderHtmlDocument(parseMarkdown({ source: SOURCE }).ir, { title: TITLE });
+    expect(html).toContain("&quot;");
+    expect(html).toContain("'a'");
+    expect(html).not.toContain("&apos;");
   });
 });

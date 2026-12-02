@@ -8,6 +8,7 @@
  * adding one renderer here, not touching four core modules.
  */
 
+import { htmlText } from "../text/escape";
 import { svgDataUri } from "../asset";
 import { globalContributions } from "../plugin/contributions";
 import type { BlockRenderer } from "./block-renderers";
@@ -26,21 +27,13 @@ export function setPlantUmlServer(value: string): void {
   plantUmlServer = normalizePlantUmlServer(value);
 }
 
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
 const mermaidRenderer: BlockRenderer = {
   lang: "mermaid",
   label: "Mermaid",
   render: (host, code) => renderMermaidInto(host, code),
   // The export pipeline is synchronous; keep the readable source (as before).
   exportHtml: (code) =>
-    `<pre class="mermaid-source mermaid-source"><code>${escapeHtml(code)}</code></pre>`,
+    `<pre class="mermaid-source mermaid-source"><code>${htmlText(code)}</code></pre>`,
   exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(code)),
 };
 
@@ -49,7 +42,7 @@ const plantUmlRenderer: BlockRenderer = {
   label: "PlantUML",
   render: (host, code) => renderPlantUmlInto(host, code, plantUmlServer),
   exportHtml: (code) =>
-    `<pre class="mermaid-source plantuml-source"><code>${escapeHtml(code)}</code></pre>`,
+    `<pre class="mermaid-source plantuml-source"><code>${htmlText(code)}</code></pre>`,
   exportDataUri: (code) => plantUmlExportDataUri(plantUmlServer, code),
 };
 
