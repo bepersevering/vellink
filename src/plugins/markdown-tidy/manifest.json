@@ -1,0 +1,19 @@
+{
+  "id": "markdown-tidy",
+  "name": "排版清理 Markdown Tidy",
+  "version": "1.0.0",
+  "description": "清理行尾空格与多余空行，保留围栏代码块原文，整篇一次撤销。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "permissions": ["documents:read", "documents:write"],
+  "contributes": {
+    "commands": [
+      { "command": "markdown-tidy.clean", "title": "排版清理 · 整理当前文档" }
+    ],
+    "menus": [
+      { "location": "commandPalette", "commands": ["markdown-tidy.clean"] }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "id": "quick-insert",
+  "name": "快捷插入 Quick Insert",
+  "version": "1.0.0",
+  "description": "一键插入今日标题、日期时间、待办清单、表格与代码块。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "permissions": ["documents:read", "documents:write"],
+  "contributes": {
+    "commands": [
+      { "command": "quick-insert.today", "title": "快捷插入 · 今日标题" },
+      { "command": "quick-insert.datetime", "title": "快捷插入 · 当前日期时间" },
+      { "command": "quick-insert.tasks", "title": "快捷插入 · 待办清单" },
+      { "command": "quick-insert.table", "title": "快捷插入 · 表格" },
+      { "command": "quick-insert.code", "title": "快捷插入 · 代码块" }
+    ],
+    "menus": [
+      {
+        "location": "commandPalette",
+        "commands": [
+          "quick-insert.today",
+          "quick-insert.datetime",
+          "quick-insert.tasks",
+          "quick-insert.table",
+          "quick-insert.code"
+        ]
+      }
+    ]
+  }
+}

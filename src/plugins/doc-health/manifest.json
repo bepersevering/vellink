@@ -1,0 +1,20 @@
+{
+  "id": "doc-health",
+  "name": "文档体检 Doc Health",
+  "version": "1.0.0",
+  "description": "统计字数、标题、待办、链接与图片，找出重复标题和超长行。",
+  "author": "Vellink",
+  "license": "MIT",
+  "entry": "index.ts",
+  "engines": { "vellink": "^0.1.0" },
+  "activationEvents": ["onStartup"],
+  "permissions": ["documents:read"],
+  "contributes": {
+    "commands": [
+      { "command": "doc-health.check", "title": "文档体检 · 统计与重复标题" }
+    ],
+    "menus": [
+      { "location": "commandPalette", "commands": ["doc-health.check"] }
+    ]
+  }
+}
