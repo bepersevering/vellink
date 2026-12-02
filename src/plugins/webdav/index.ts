@@ -8,6 +8,15 @@ import { SyncEngine } from "../../core/sync/engine";
 import { LocalVfs } from "../../core/vfs/local";
 import { WebDavProvider } from "../../core/vfs/webdav";
 import type { VfsProvider } from "../../core/vfs/types";
+import { normalizePath } from "../../core/vfs/types";
+import {
+  planLibrarySync,
+  resolveConflict,
+  type ConflictChoice,
+  type LibraryAction,
+  type LibraryDoc,
+  type LibraryPlan,
+} from "../../core/sync/library";
 
 export interface WebDavConfig {
   baseUrl: string;
@@ -23,6 +32,13 @@ export interface WebDavService {
   provider(): VfsProvider | undefined;
   sync(): Promise<{ actions: Array<{ type: string; path: string }>; pending: number }>;
   remoteFiles(): Promise<Array<{ path: string; etag?: string }>>;
+  /** G16: library-level planning and application with explicit conflict resolution. */
+  planLibrary(docs: readonly LibraryDoc[]): Promise<LibraryPlan>;
+  applyPlan(
+    plan: LibraryPlan,
+    docs: readonly LibraryDoc[],
+    choices: Record<string, ConflictChoice>,
+  ): Promise<LibraryPlan>;
 }
 
 const SERVICE = "vellink:webdav";
@@ -94,6 +110,59 @@ function createService(ctx: PluginContext): WebDavService {
         actions: report.actions.map((action) => ({ type: action.type, path: action.path })),
         pending: report.pending,
       };
+    },
+    async planLibrary(docs) {
+      const listing = provider ? await provider.list("/") : { entries: [] };
+      return planLibrarySync(
+        docs,
+        listing.entries
+          .filter((entry) => !entry.isDirectory)
+          .map((entry) => ({
+            path: entry.path,
+            ...(entry.etag ? { etag: entry.etag } : {}),
+          })),
+      );
+    },
+    async applyPlan(plan, docs, choices) {
+      if (!provider) throw new Error("尚未配置 WebDAV 连接");
+      const byPath = new Map(docs.map((doc) => [normalizePath(doc.path), doc]));
+      const applied: LibraryAction[] = [];
+      for (const action of plan.actions) {
+        const path = normalizePath(action.path);
+        if (action.type === "conflict") {
+          const resolution = resolveConflict(action, choices[path] ?? "local");
+          if (resolution.type === "upload") {
+            const doc = byPath.get(path);
+            if (doc) await provider.write(path, doc.content);
+            applied.push({ ...action, type: "upload", reason: "conflict resolved: local" });
+          } else if (resolution.type === "download") {
+            const remote = await provider.read(path);
+            await local.write(path, remote.content);
+            applied.push({ ...action, type: "download", reason: "conflict resolved: remote" });
+          } else if (resolution.copyPath) {
+            const doc = byPath.get(path);
+            if (doc) await provider.write(resolution.copyPath, doc.content);
+            applied.push({ ...action, copyPath: resolution.copyPath });
+          }
+          continue;
+        }
+        if (action.type === "upload") {
+          const doc = byPath.get(path);
+          if (!doc) continue;
+          await provider.write(path, doc.content);
+          applied.push(action);
+        } else if (action.type === "download") {
+          const remote = await provider.read(path);
+          await local.write(path, remote.content);
+          applied.push(action);
+        } else if (action.type === "delete") {
+          await provider.delete(path);
+          applied.push(action);
+        } else {
+          applied.push(action);
+        }
+      }
+      return { actions: applied, counts: plan.counts };
     },
     async remoteFiles() {
       if (!provider) return [];

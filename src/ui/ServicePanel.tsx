@@ -9,6 +9,8 @@ import { DEEPSEEK_DEFAULTS } from "../core/ai/provider";
 import { t } from "../i18n";
 import type { PromptTemplate } from "../core/ai/prompts";
 import type { LibraryMatch } from "../core/ai/library-index";
+import { SyncDialog } from "./SyncDialog";
+import { useSyncFlow } from "./app/useSyncFlow";
 
 interface AIConfig {
   baseUrl: string;
@@ -53,9 +55,16 @@ interface Props {
   /** Library snapshots for cross-document semantic search. */
   getLibraryDocs?: () => Array<{ id: string; title: string; source: string }>;
   onOpenMatch?: (docId: string, offset: number, length: number) => void;
+  onDocsChanged?: () => void;
 }
 
-export function ServicePanel({ runtime, notify, getLibraryDocs, onOpenMatch }: Props) {
+export function ServicePanel({
+  runtime,
+  notify,
+  getLibraryDocs,
+  onOpenMatch,
+  onDocsChanged,
+}: Props) {
   const [ai, setAI] = useState<AIService | null>(null);
   const [dav, setDav] = useState<WebDavService | null>(null);
   const [aiHasKey, setAiHasKey] = useState(false);
@@ -75,6 +84,12 @@ export function ServicePanel({ runtime, notify, getLibraryDocs, onOpenMatch }: P
   const [summary, setSummary] = useState("");
   const [libraryQuery, setLibraryQuery] = useState("");
   const [libraryMatches, setLibraryMatches] = useState<LibraryMatch[]>([]);
+
+  const sync = useSyncFlow(
+    runtime,
+    () => getLibraryDocs?.() ?? [],
+    () => onDocsChanged?.(),
+  );
 
   useEffect(() => {
     if (!runtime) {
@@ -405,6 +420,9 @@ export function ServicePanel({ runtime, notify, getLibraryDocs, onOpenMatch }: P
               />
             </div>
             <div className="service-actions">
+              <button className="service-btn" onClick={sync.openSync} disabled={!dav.configured()}>
+                {t("service.sync.open")}
+              </button>
               <button className="service-btn" onClick={saveDav} disabled={busy}>
                 {t("service.dav.save")}
               </button>
@@ -420,6 +438,14 @@ export function ServicePanel({ runtime, notify, getLibraryDocs, onOpenMatch }: P
           </>
         )}
       </section>
+      <SyncDialog
+        open={sync.syncOpen}
+        service={sync.syncService}
+        docs={sync.syncDocs}
+        onClose={sync.closeSync}
+        onNotify={notify}
+        onRefresh={sync.syncRefresh}
+      />
     </div>
   );
 }

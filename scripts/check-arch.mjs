@@ -151,7 +151,9 @@ const FAN_IN_ALLOWED = new Map([
   // ends up here. Legitimate, but the ceiling is the point — 43 modules today, and moving the
   // `Change` type into core/ir would drop it by a dozen.
   ["src/core/parser/markdown.ts", 60],
-  ["src/i18n/index.ts", 40],
+  // Every host-rendered dialog and panel imports the translation leaf directly; G15/G16 added
+  // the AI and sync surfaces, so the ceiling tracks the number of UI surfaces rather than modules.
+  ["src/i18n/index.ts", 45],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
   // The persistence port is a legitimate hub: every module that stores anything imports it,

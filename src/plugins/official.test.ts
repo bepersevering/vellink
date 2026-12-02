@@ -123,6 +123,21 @@ describe("Official plugin contract", () => {
     expect((await service.askLibrary("IR", 2)).length).toBeGreaterThan(0);
   });
 
+  it("plans library-wide WebDAV sync without applying changes", async () => {
+    const { runtime } = setup();
+    await runtime.activate("webdav");
+    const service = runtime.contribution("providers", "webdav.provider")?.value as {
+      configured(): boolean;
+      planLibrary(
+        docs: readonly { path: `/${string}`; content: string }[],
+      ): Promise<{ counts: Record<string, number> }>;
+    };
+    expect(service.configured()).toBe(false);
+    // Unconfigured provider yields an empty plan instead of throwing.
+    const plan = await service.planLibrary([{ path: "/a.md", content: "# A" }]);
+    expect(plan.counts.upload).toBe(1);
+  });
+
   it("writes answers back through DocumentStore and restores the document on undo", async () => {
     const { runtime, registry, store } = setup();
     await runtime.activate("ai-chat");
