@@ -569,4 +569,9 @@ export const zhCN: Record<string, string> = {
   "weekday.4": "Thursday",
   "weekday.5": "Friday",
   "weekday.6": "Saturday",
+  "service.ai.prompt": "Prompt template",
+  "service.ai.promptDefault": "Default prompt",
+  "service.ai.summarize": "Summarise document",
+  "service.ai.libraryQuery": "Search all notes…",
+  "service.ai.searchLibrary": "Search library",
 };

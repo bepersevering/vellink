@@ -91,6 +91,38 @@ describe("Official plugin contract", () => {
     expect((await credentials.get("vellink:webdav", "alice"))?.secret).toBe("app-password");
   });
 
+  it("exposes G15 prompt, summary, library and completion methods on the provider", async () => {
+    const { runtime } = setup();
+    await runtime.activate("ai-chat");
+    const service = runtime.contribution("providers", "ai-chat.provider")?.value as {
+      listPrompts(): Array<{ id: string; title: string }>;
+      upsertPrompt(p: {
+        id: string;
+        title: string;
+        system: string;
+        user: string;
+      }): Array<{ id: string }>;
+      indexLibrary(docs: Array<{ id: string; title: string; source: string }>): Promise<number>;
+      askLibrary(q: string, k?: number): Promise<Array<{ title: string; score: number }>>;
+      summarize(): Promise<string>;
+      inlineComplete(p: string, onDelta: (d: string) => void): Promise<string>;
+    };
+    expect(typeof service.summarize).toBe("function");
+    expect(typeof service.inlineComplete).toBe("function");
+    expect(service.listPrompts().length).toBeGreaterThanOrEqual(5);
+    expect(
+      service
+        .upsertPrompt({ id: "custom.x", title: "X", system: "s", user: "{{text}}" })
+        .some((p) => p.id === "custom.x"),
+    ).toBe(true);
+    expect(
+      await service.indexLibrary([
+        { id: "d1", title: "Architecture", source: "# Architecture\n\nIR and parser." },
+      ]),
+    ).toBe(1);
+    expect((await service.askLibrary("IR", 2)).length).toBeGreaterThan(0);
+  });
+
   it("writes answers back through DocumentStore and restores the document on undo", async () => {
     const { runtime, registry, store } = setup();
     await runtime.activate("ai-chat");

@@ -5,10 +5,21 @@
  * 回答写回走 ctx.documents.apply，与编辑器共用唯一撤销栈。
  */
 import type { PluginContext, PluginModule } from "../../core/plugin/runtime";
-import { chunkDocument } from "../../core/ai/chunk";
 import { OpenAICompatProvider, type AIProvider, type ChatMessage } from "../../core/ai/provider";
 import { MemoryVectorStore, hashEmbed, indexChunks, type VectorStore } from "../../core/ai/vector";
 import { parseMarkdown } from "../../core/parser/markdown";
+import {
+  BUILTIN_PROMPTS,
+  allPrompts,
+  loadPrompts,
+  renderPrompt,
+  savePrompts,
+  upsertPrompt,
+  type PromptTemplate,
+} from "../../core/ai/prompts";
+import { planSummary, reduceInput } from "../../core/ai/summarize";
+import { LibraryIndex, type LibraryDoc, type LibraryMatch } from "../../core/ai/library-index";
+import { chunkDocument } from "../../core/ai/chunk";
 
 export interface AIConfig {
   baseUrl: string;
@@ -49,6 +60,17 @@ export interface AIService {
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
   ): Promise<string>;
+  /** G15: custom prompt templates, map/reduce summary, library retrieval and inline completion. */
+  listPrompts(): PromptTemplate[];
+  upsertPrompt(prompt: PromptTemplate): PromptTemplate[];
+  summarize(signal?: AbortSignal): Promise<string>;
+  indexLibrary(docs: readonly LibraryDoc[]): Promise<number>;
+  askLibrary(question: string, topK?: number): Promise<LibraryMatch[]>;
+  inlineComplete(
+    prefix: string,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<string>;
 }
 
 const SERVICE = "vellink:ai";
@@ -56,6 +78,8 @@ const CONFIG_KEY = "config";
 
 function createService(ctx: PluginContext): AIService {
   const store: VectorStore = new MemoryVectorStore();
+  const library = new LibraryIndex();
+  let prompts = loadPrompts();
   let provider: AIProvider | undefined;
   let indexedVersion = -1;
 
@@ -88,6 +112,12 @@ function createService(ctx: PluginContext): AIService {
     await indexChunks(store, chunks, hashEmbed);
     indexedVersion = doc.version;
     return chunks.length;
+  };
+
+  const requireProvider = async () => {
+    if (!provider) await rebuildProvider();
+    if (!provider) throw new Error("尚未配置 AI 模型与 Key");
+    return provider;
   };
 
   return {
@@ -194,6 +224,80 @@ function createService(ctx: PluginContext): AIService {
         [
           { role: "system", content: system },
           { role: "user", content: user },
+        ],
+        { temperature: 0.4, onDelta, signal },
+      );
+    },
+    listPrompts: () => allPrompts(prompts),
+    upsertPrompt(prompt) {
+      prompts = upsertPrompt(prompts, prompt);
+      savePrompts(prompts);
+      return allPrompts(prompts);
+    },
+    async summarize(signal) {
+      const model = await requireProvider();
+      const doc = ctx.documents.getDocument();
+      const calls = planSummary(chunkDocument(doc));
+      if (calls.length === 0) return "";
+      const template = BUILTIN_PROMPTS.find((p) => p.id === "builtin.summary")!;
+      const partials: string[] = [];
+      for (const call of calls) {
+        const prompt = renderPrompt(template, [{ name: "text", value: call.text }]);
+        partials.push(
+          (
+            await model.chat(
+              [
+                { role: "system", content: prompt.system },
+                { role: "user", content: prompt.user },
+              ],
+              { temperature: 0.2, signal },
+            )
+          ).trim(),
+        );
+      }
+      if (partials.length === 1) return partials[0];
+      const reduced = renderPrompt(template, [{ name: "text", value: reduceInput(partials) }]);
+      return model.chat(
+        [
+          {
+            role: "system",
+            content: `${reduced.system} Merge the partial summaries into one coherent summary.`,
+          },
+          { role: "user", content: reduced.user },
+        ],
+        { temperature: 0.2, signal },
+      );
+    },
+    async indexLibrary(docs) {
+      for (const doc of docs) {
+        const parsed = parseMarkdown({ source: doc.source ?? "" }).ir;
+        await library.upsert({
+          id: doc.id,
+          title: doc.title,
+          chunks: chunkDocument(parsed),
+        });
+      }
+      return library.documentCount;
+    },
+    async askLibrary(question, topK = 8) {
+      if (library.documentCount === 0) {
+        const doc = ctx.documents.getDocument();
+        await library.upsert({
+          id: "current",
+          title: "Current document",
+          chunks: chunkDocument(doc),
+        });
+      }
+      return library.search(question, topK);
+    },
+    async inlineComplete(prefix, onDelta, signal) {
+      const model = await requireProvider();
+      const template = BUILTIN_PROMPTS.find((p) => p.id === "builtin.continue")!;
+      const prompt = renderPrompt(template, [{ name: "text", value: prefix }]);
+      return model.chatStream(
+        [
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user },
         ],
         { temperature: 0.4, onDelta, signal },
       );

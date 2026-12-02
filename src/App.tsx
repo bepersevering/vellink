@@ -165,18 +165,17 @@ export default function App() {
   } = library;
   const { importThemePack, deleteThemePack } = themeActions;
   const { runCommand } = shortcuts;
-
+  const aiLinks = { getLibraryDocs, onOpenMatch: openNoteHit };
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
-  const chrome = windowChrome(isDesktop(), navigator.userAgent);
-  const saveState = saveStateOf(app, activeId);
+
   return (
     <div className={`app ${printSheet ? "has-print-sheet" : ""}`}>
       <IconSprite />
       <TitleBar
         mode={mode}
         theme={theme}
-        chrome={chrome}
+        chrome={windowChrome(isDesktop(), navigator.userAgent)}
         leftOpen={mode === "manage" && leftOpen}
         rightOpen={mode === "manage" && rightOpen}
         docName={docTitle}
@@ -279,13 +278,14 @@ export default function App() {
           onUninstallPlugin={(id) => void uninstallPlugin(id)}
           onRunCommand={(id) => void runtimeReady?.runCommand(id)}
           viewsVersion={viewsVersion}
+          {...aiLinks}
         />
       </div>
 
       <StatusBar
         pluginCount={pluginList.filter((p) => p.enabled).length}
         stats={stats}
-        saveState={saveState}
+        saveState={saveStateOf(app, activeId)}
         savedAt={savedAt}
         docCount={docs.length}
         dirtyCount={docs.filter((doc) => doc.dirty).length}

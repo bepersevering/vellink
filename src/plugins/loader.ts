@@ -10,6 +10,7 @@ import { validateManifest } from "../core/plugin/manifest";
 import { readPluginEnabled } from "../core/plugin/enabled";
 import { PluginRuntime, type PluginModule } from "../core/plugin/runtime";
 import type { RuntimeConfig } from "../core/runtime-config";
+import { restoreInstalledPlugins } from "./install";
 
 type ManifestModule = { default?: unknown };
 type EntryModule = { default?: PluginModule } & PluginModule;
@@ -63,7 +64,6 @@ async function loadRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
   }
 
   // User-installed bundles live in storage; one broken bundle is reported, not fatal.
-  const { restoreInstalledPlugins } = await import("./install");
   await restoreInstalledPlugins(runtime, errors);
 
   await runtime.activateStartup();

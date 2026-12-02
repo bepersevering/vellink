@@ -34,6 +34,8 @@ interface Props {
   onUninstallPlugin: (id: string) => void;
   onRunCommand: (id: string) => void;
   viewsVersion: number;
+  getLibraryDocs?: () => Array<{ id: string; title: string; source: string }>;
+  onOpenMatch?: (docId: string, offset: number, length: number) => void;
 }
 
 const TABS: { id: PanelTab; labelKey: string }[] = [
@@ -63,6 +65,8 @@ export function SideDrawer({
   onUninstallPlugin,
   onRunCommand,
   viewsVersion,
+  getLibraryDocs,
+  onOpenMatch,
 }: Props) {
   return (
     <aside
@@ -149,7 +153,12 @@ export function SideDrawer({
 
       <div className={`panel ${tab === "ai" ? "on" : ""}`}>
         <ErrorBoundary name="plugin:services" title={t("tab.ai")} variant="block">
-          <ServicePanel runtime={runtime} notify={notify} />
+          <ServicePanel
+            runtime={runtime}
+            notify={notify}
+            getLibraryDocs={getLibraryDocs}
+            onOpenMatch={onOpenMatch}
+          />
         </ErrorBoundary>
       </div>
 

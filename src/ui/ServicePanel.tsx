@@ -7,6 +7,8 @@ import { useEffect, useRef, useState } from "react";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import { DEEPSEEK_DEFAULTS } from "../core/ai/provider";
 import { t } from "../i18n";
+import type { PromptTemplate } from "../core/ai/prompts";
+import type { LibraryMatch } from "../core/ai/library-index";
 
 interface AIConfig {
   baseUrl: string;
@@ -30,6 +32,10 @@ interface AIService {
     answer: string;
     sources: Array<{ headings: string[]; score: number }>;
   }): void;
+  listPrompts?(): PromptTemplate[];
+  summarize?(signal?: AbortSignal): Promise<string>;
+  indexLibrary?(docs: readonly { id: string; title: string; source: string }[]): Promise<number>;
+  askLibrary?(question: string, topK?: number): Promise<LibraryMatch[]>;
 }
 interface WebDavService {
   configured(): boolean;
@@ -44,9 +50,12 @@ interface WebDavService {
 interface Props {
   runtime: PluginRuntime | null;
   notify: (message: string) => void;
+  /** Library snapshots for cross-document semantic search. */
+  getLibraryDocs?: () => Array<{ id: string; title: string; source: string }>;
+  onOpenMatch?: (docId: string, offset: number, length: number) => void;
 }
 
-export function ServicePanel({ runtime, notify }: Props) {
+export function ServicePanel({ runtime, notify, getLibraryDocs, onOpenMatch }: Props) {
   const [ai, setAI] = useState<AIService | null>(null);
   const [dav, setDav] = useState<WebDavService | null>(null);
   const [aiHasKey, setAiHasKey] = useState(false);
@@ -62,6 +71,10 @@ export function ServicePanel({ runtime, notify }: Props) {
   const [davAccount, setDavAccount] = useState("");
   const [davPath, setDavPath] = useState("");
   const [davSecret, setDavSecret] = useState("");
+  const [promptId, setPromptId] = useState("");
+  const [summary, setSummary] = useState("");
+  const [libraryQuery, setLibraryQuery] = useState("");
+  const [libraryMatches, setLibraryMatches] = useState<LibraryMatch[]>([]);
 
   useEffect(() => {
     if (!runtime) {
@@ -252,6 +265,94 @@ export function ServicePanel({ runtime, notify }: Props) {
                 </button>
               )}
             </div>
+            {(ai.listPrompts?.().length ?? 0) > 0 && (
+              <div className="service-fields">
+                <select
+                  value={promptId}
+                  onChange={(e) => setPromptId(e.target.value)}
+                  aria-label={t("service.ai.prompt")}
+                >
+                  <option value="">{t("service.ai.promptDefault")}</option>
+                  {ai
+                    .listPrompts?.()
+                    .filter((p) => !p.builtin)
+                    .map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                </select>
+              </div>
+            )}
+            <div className="service-actions">
+              <button
+                className="service-btn"
+                disabled={busy || !aiHasKey}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    setSummary((await ai.summarize?.()) ?? "");
+                  } catch (error) {
+                    notify(
+                      t("service.askFailed", {
+                        message: error instanceof Error ? error.message : String(error),
+                      }),
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {t("service.ai.summarize")}
+              </button>
+            </div>
+            {summary && <div className="service-answer">{summary}</div>}
+
+            <div className="service-fields">
+              <input
+                value={libraryQuery}
+                onChange={(e) => setLibraryQuery(e.target.value)}
+                aria-label={t("service.ai.libraryQuery")}
+                placeholder={t("service.ai.libraryQuery")}
+              />
+              <button
+                className="service-btn"
+                disabled={busy || !aiHasKey || !libraryQuery.trim()}
+                onClick={async () => {
+                  setBusy(true);
+                  try {
+                    const docs = getLibraryDocs?.() ?? [];
+                    await ai.indexLibrary?.(docs);
+                    setLibraryMatches((await ai.askLibrary?.(libraryQuery.trim(), 6)) ?? []);
+                  } catch (error) {
+                    notify(
+                      t("service.askFailed", {
+                        message: error instanceof Error ? error.message : String(error),
+                      }),
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                {t("service.ai.searchLibrary")}
+              </button>
+            </div>
+            {libraryMatches.length > 0 && (
+              <div className="service-answer">
+                {libraryMatches.map((match, index) => (
+                  <button
+                    key={`${match.docId}-${match.chunkId}-${index}`}
+                    className="library-match"
+                    onClick={() => onOpenMatch?.(match.docId, match.start, match.text.length)}
+                  >
+                    <strong>{match.title}</strong> · {match.score.toFixed(2)}
+                    <span>{match.text.slice(0, 120)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {answer && (
               <div className="service-answer">
                 <div className="service-label">{t("service.ai.answer")}</div>
