@@ -78,7 +78,7 @@ export async function renderEpub(
     textEntry("OEBPS/document.xhtml", xhtml(title, lang, body)),
     textEntry(
       "OEBPS/style.css",
-      "body{font-family:serif;line-height:1.8}pre{white-space:pre-wrap}",
+      "body{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8}pre{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}",
     ),
   ]);
 }

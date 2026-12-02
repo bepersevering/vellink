@@ -17,9 +17,9 @@
   --violet: #8a6fc9;
   --red: #c9605a;
   --shadow: 0 8px 32px rgba(30, 30, 40, 0.13), 0 2px 8px rgba(30, 30, 40, 0.06);
-  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-  --font-doc: Georgia, "Songti SC", "Noto Serif SC", serif;
-  --font-mono: "SF Mono", Menlo, Consolas, monospace;
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-doc: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
   /* Writing area typography: overridden on <html> by the settings panel (applySettings in core/settings.ts) */
   --doc-font: 16px;
   --doc-width: 720px;
@@ -648,6 +648,27 @@ body.number-headings .doc-body h6::before { content: ""; }
   font-weight: 500;
   color: var(--text-sub);
 }
+/* First Markdown row is the header. ProseMirror keeps all rows as td (one `0` hole), so style
+   the first row here instead of emitting th — that would break position mapping / editing. */
+.doc-body table tbody tr:first-child td {
+  background: var(--bg-sub);
+  font-weight: 600;
+  color: var(--text);
+}
+/* Column alignment from the IR is carried as --col-align-N on <table>; keep rules in sync with
+   normalizeSvg-style cap so an extremely wide table still degrades to left instead of breaking. */
+.doc-body table td:nth-child(1) { text-align: var(--col-align-1, left); }
+.doc-body table td:nth-child(2) { text-align: var(--col-align-2, left); }
+.doc-body table td:nth-child(3) { text-align: var(--col-align-3, left); }
+.doc-body table td:nth-child(4) { text-align: var(--col-align-4, left); }
+.doc-body table td:nth-child(5) { text-align: var(--col-align-5, left); }
+.doc-body table td:nth-child(6) { text-align: var(--col-align-6, left); }
+.doc-body table td:nth-child(7) { text-align: var(--col-align-7, left); }
+.doc-body table td:nth-child(8) { text-align: var(--col-align-8, left); }
+.doc-body table td:nth-child(9) { text-align: var(--col-align-9, left); }
+.doc-body table td:nth-child(10) { text-align: var(--col-align-10, left); }
+.doc-body table td:nth-child(11) { text-align: var(--col-align-11, left); }
+.doc-body table td:nth-child(12) { text-align: var(--col-align-12, left); }
 /* Real editor mount point: ProseMirror takes over the .pm-host DOM */
 .pm-host {
   outline: none;

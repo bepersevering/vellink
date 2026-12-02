@@ -104,7 +104,17 @@ export const vellinkSchema = new Schema({
       // 对齐信息必须从 IR 带进来，否则 WYSIWYG 编辑后序列化会丢失 align
       attrs: { align: { default: null } },
       parseDOM: [{ tag: "table" }],
-      toDOM: () => ["table", ["tbody", 0]],
+      // ProseMirror needs a single `0` hole here to map positions for editing, so rows must
+      // stay as children. Carry per-column alignment as CSS variables instead: the stylesheet
+      // maps nth-child → the right variable, and the first row gets header styling.
+      toDOM: (node) => {
+        const align = (node.attrs.align ?? []) as Array<"left" | "center" | "right" | null>;
+        // CSS custom properties only take effect through `style`, never as plain attributes.
+        const style = align
+          .map((value, index) => `--col-align-${index + 1}:${value ?? "left"}`)
+          .join(";");
+        return ["table", style ? { style } : {}, ["tbody", 0]];
+      },
     },
     tableRow: {
       content: "tableCell+",

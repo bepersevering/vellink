@@ -6,9 +6,9 @@
  *    without a second parsing pipeline;
  * 2. Exported files are meant to be sent to others — a single file, inlined styles, zero external dependencies.
  *
- * The styles deliberately mirror `.doc-body` font size / line height / spacing (serif body,
- * 1.9 line height, 20px paragraph gaps), so "opened after export" and "in the editor" share
- * the same layout rather than being two versions of the document.
+ * The styles deliberately mirror `.doc-body` font size / line height / spacing (system UI font
+ * body, 1.9 line height, 20px paragraph gaps), so "opened after export" and "in the editor"
+ * share the same layout rather than being two versions of the document.
  */
 
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
@@ -38,10 +38,14 @@ function mathHtml(value: string, displayMode: boolean): string {
   }
 }
 
-const FONT_DOC = 'Georgia, "Songti SC", "Noto Serif SC", "Source Han Serif SC", serif';
-const FONT_UI =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif';
-const FONT_MONO = '"SF Mono", ui-monospace, Menlo, Consolas, monospace';
+// Keep these three stacks identical to styles.css `--font-*` so exported HTML looks like the
+// editor. All prefer the platform's own UI / mono font; no web fonts are shipped or referenced.
+const FONT_STACK =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif';
+const FONT_DOC = FONT_STACK;
+const FONT_UI = FONT_STACK;
+const FONT_MONO =
+  'ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace';
 
 /* ------------------------------ URL ------------------------------ */
 
