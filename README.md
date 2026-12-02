@@ -19,7 +19,7 @@ Vellink's answer: **a unified document model (IR) as the kernel, with everything
 - **Dual modes**: Focus mode hides the UI completely; Manage mode unfolds the file tree, outline, plugin panel, AI assistant and backlink panel
 - **WYSIWYG + source dual view**: both views share cursor position and undo stack via a unified document IR
 - **Unified document IR**: an AST with bidirectional source maps — the common foundation for the editor, AI rewriting, plugins and collaboration
-- **Plugin-first**: six contribution points (commands, menus, view panels, block renderers, syntax, providers); plugins are written in TypeScript
+- **Plugin-first**: seven contribution points (commands, menus, view panels, block renderers, syntax, providers, theme packs); plugins are written in TypeScript
 - **Your files stay yours**: the desktop app reads and writes a regular folder of `.md` files — nothing is locked in a database; the file name follows the first heading, deletions move to `.vellink-trash`, and a filesystem watcher reloads external edits the moment they land
 - **Local-first sync**: the VFS abstraction unifies local and remote storage; WebDAV is the first storage plugin, and other backends can plug into the same interface. Offline edits are preserved as conflict copies rather than silently overwritten
 - **AI assistant**: structure-aware chunking and lexical vector retrieval for the active document, streamed answers with selection-based continue / polish / translate, swappable AI providers (DeepSeek / Ollama / any OpenAI-compatible endpoint)
@@ -74,7 +74,7 @@ L1  Platform kernel   IR · commands · event bus · transactions
 L0  Host              Tauri 2 (Rust) · filesystem · atomic writes · OS dialogs
 ```
 
-Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + six contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
+Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + seven contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
 
 ## Plugin Development
 
@@ -95,7 +95,7 @@ A plugin is an ESM module with a `manifest.json` that declares what it contribut
 }
 ```
 
-Six contribution points are declared: commands, menus, views, block renderers, syntax and providers. Commands, block renderers and providers have live consumers today; menu / view / syntax rendering is declared but not yet wired into the host UI (tracked in the gap plan).
+Seven contribution points are declared: commands, menus, views, block renderers, syntax, providers and theme packs. Commands, block renderers, providers and theme packs have live consumers today; menu / view / syntax rendering is declared but not yet wired into the host UI (tracked in the gap plan). Four theme plugins and three everyday document plugins ship in the box ([notes](./M6.46-内置插件包说明.md), Chinese).
 
 ## Roadmap
 
@@ -104,7 +104,7 @@ Six contribution points are declared: commands, menus, views, block renderers, s
 | M0 | Foundation: scaffold + IR types + commands/transactions | Done (13 tests) |
 | M1 | Kernel: incremental parsing + source maps + dual-view sync | Incremental parsing & source maps done ([report](./M1-技术验证报告.md), Chinese); cursor-sync validation passed, WYSIWYG stays ([report](./M2-光标同步验证报告.md), Chinese) |
 | M2 | UI: minimal writing shell + drawers + dual modes | React shell done: focus/manage modes, drawers, four-tab panel, command palette (⌘P), light/dark theme. ProseMirror + CodeMirror 6 live dual-view sync (⌘1 source / ⌘2 WYSIWYG), undo unified in DocumentStore (⌘Z / ⌘⇧Z), IME composition never pollutes content or undo history. ([notes](./M2-反向序列化说明.md), Chinese) |
-| M3 | Plugin runtime: manifest + loading + contribution points | Strict manifest validation + dynamic ESM loading + six contribution-point registries; lifecycle / permission gating / private storage / failure rollback implemented, with a `word-count` sample plugin wired into UI. ([notes](./M3-插件运行时说明.md), Chinese) |
+| M3 | Plugin runtime: manifest + loading + contribution points | Strict manifest validation + dynamic ESM loading + seven contribution-point registries; lifecycle / permission gating / private storage / failure rollback implemented, with a `word-count` sample plugin and seven bundled theme / utility plugins wired into UI. ([notes](./M3-插件运行时说明.md), Chinese) |
 | M4 | Official plugins: WebDAV + DeepSeek Q&A | VFS abstraction + WebDAV provider + ETag offline sync (conflicts preserved as copies); IR semantic chunking + vector retrieval + OpenAI-compatible AIProvider; both official plugins and config panel wired in. ([notes](./M4-官方插件说明.md), Chinese) |
 | M4.5 | Workspace: real documents, autosave, live outline | Document list with create / switch / two-step delete, a separate undo stack per document, title derived from the first heading, debounced autosave with reload recovery, outline built from the IR and clickable in both views, ⌘N / ⌘S wired, and a ProseMirror base keymap (Enter / Backspace / Mod-B / Mod-I). ([notes](./M4.5-文档工作区说明.md), Chinese) |
 | M4.6 | Local Markdown files: Tauri fs backend | Open or switch a workspace folder; one document = one real `.md` file; atomic write (temp file + rename), BOM/CRLF normalisation on read, recursive listing that skips `node_modules` / hidden dirs, deletion to `.vellink-trash`, folder picker + reveal in file manager, and a 4s poll that reloads externally edited files while never overwriting unsaved local edits. ([notes](./M4.6-本地文件后端说明.md), Chinese) |
