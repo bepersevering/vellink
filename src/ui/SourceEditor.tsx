@@ -99,7 +99,7 @@ const vellinkTheme = EditorView.theme({
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: "var(--font-mono)",
-    // Follow the configured body font size, but render code slightly smaller than the serif body
+    // Follow the configured body font size, but render code slightly smaller than body text
     fontSize: "calc(var(--doc-font, 16px) * 0.8125)",
     lineHeight: "1.75",
   },

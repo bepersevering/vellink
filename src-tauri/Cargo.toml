@@ -20,3 +20,12 @@ tauri-plugin-dialog = "2.8.4"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 notify = "9.0.0"
+
+# Tauri's recommended size profile: strip debug symbols (15 MB → 10 MB on macOS), link-time
+# optimisation and one codegen unit remove unused code from the final binary. Combined with the
+# downloadBootstrapper WebView2 mode, the Windows NSIS installer stays well under 50 MB.
+[profile.release]
+strip = true
+lto = true
+codegen-units = 1
+panic = "abort"

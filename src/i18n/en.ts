@@ -611,4 +611,10 @@ export const en: Record<string, string> = {
   "graph.depth1": "1 hop",
   "graph.depth2": "2 hops",
   "graph.hideUnresolved": "Hide unresolved",
+  "menu.bar": "Application menu",
+  "menu.file": "File",
+  "menu.edit": "Edit",
+  "menu.format": "Format",
+  "menu.view": "View",
+  "menu.tools": "Tools",
 };

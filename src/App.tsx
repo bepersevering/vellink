@@ -186,6 +186,7 @@ export default function App() {
         onToggleRight={() => setRightOpen((v) => !v)}
         onOpenPalette={() => setPaletteOpen(true)}
         onOpenSettings={() => setSettingsOpen(true)}
+        onRunCommand={runCommand}
       />
 
       <div className="body">

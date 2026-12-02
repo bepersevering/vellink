@@ -1,6 +1,8 @@
 import { Icon } from "./Icon";
 import { t } from "../i18n";
 import { WindowControls } from "./WindowControls";
+import { MenuBar } from "./MenuBar";
+import type { CommandItem } from "./data";
 import type { WindowChrome } from "../core/desktop/platform";
 
 export type AppMode = "focus" | "manage";
@@ -20,6 +22,7 @@ interface Props {
   onToggleRight: () => void;
   onOpenPalette: () => void;
   onOpenSettings: () => void;
+  onRunCommand: (cmd: CommandItem) => void;
 }
 
 export function TitleBar({
@@ -35,6 +38,7 @@ export function TitleBar({
   onToggleRight,
   onOpenPalette,
   onOpenSettings,
+  onRunCommand,
 }: Props) {
   return (
     // data-tauri-drag-region makes the bar draggable and, with the
@@ -46,6 +50,8 @@ export function TitleBar({
         <span className="dot y" />
         <span className="dot g" />
       </div>
+
+      <MenuBar onRun={onRunCommand} />
 
       <div className="tb-center" data-tauri-drag-region>
         <span className="saved" title={t("titlebar.saved")} data-tauri-drag-region />
