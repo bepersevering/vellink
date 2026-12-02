@@ -248,6 +248,25 @@ describe("built-in packs", () => {
     expect(findThemePack(packs, "builtin:none")).toBeNull();
   });
 
+  it("ships the two refined themes with full design tokens in both modes", () => {
+    for (const id of ["builtin:pearl", "builtin:studio"]) {
+      const pack = findThemePack(packs, id);
+      expect(pack, id).not.toBeNull();
+      for (const mode of ["light", "dark"] as const) {
+        for (const token of [
+          "--radius-sm",
+          "--radius-md",
+          "--radius-lg",
+          "--shadow-sm",
+          "--shadow-lg",
+          "--surface-blur",
+        ]) {
+          expect(pack!.vars[mode][token], `${id} ${mode} ${token}`).toBeTruthy();
+        }
+      }
+    }
+  });
+
   it("hands out copies, so one caller cannot edit the table", () => {
     const first = builtinThemePacks();
     first[0].vars.light["--bg"] = "#ff0000";
