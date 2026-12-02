@@ -1,7 +1,7 @@
 /**
  * Filesystem workspace backend: one document = one real .md file.
  *
- * The only difference from the localStorage backend is the id: here it is the file's absolute
+ * The only difference from the browser storage backend is the id: here it is the file's absolute
  * path, so "open folder → edit → ⌘S" lands on the same file on disk, visible to git, other
  * editors and sync drives at the same time.
  *

@@ -1,7 +1,7 @@
 /**
  * Daily writing-goal tracking.
  *
- * Pure logic only — persistence lives in the App (localStorage) and the UI reads a snapshot.
+ * Pure logic only — persistence lives in the App (browser storage) and the UI reads a snapshot.
  *
  * Model: a daily log maps "YYYY-MM-DD" → characters **written** that day. Only positive
  * deltas count (deleting text is not negative progress), and each document's contribution

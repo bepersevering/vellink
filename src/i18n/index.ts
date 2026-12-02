@@ -1,7 +1,7 @@
 /**
  * Minimal zero-dependency i18n.
  * Locale packs are flat key-value dictionaries; values may contain {name}
- * placeholders resolved by t(). The active locale is persisted in localStorage
+ * placeholders resolved by t(). The active locale is persisted via the storage port
  * and defaults to the browser language. React components subscribe via
  * useLocale() and re-render on switch.
  */
@@ -56,24 +56,27 @@ const LOCALES: ReadonlyArray<{ id: Locale; label: string }> = [
   { id: "fil", label: "Filipino" },
 ];
 
-const STORAGE_KEY = "vellink-locale";
+/**
+ * Translations stay a leaf: instead of importing the persistence port (which would make every
+ * locale pack depend on the app's storage layer), the composition root injects a two-method
+ * seam. Tests and non-browser hosts simply do not inject it and get browser/default detection.
+ */
+export interface LocalePersistence {
+  get(): string | null;
+  set(value: string): void;
+}
 
-/** localStorage may be absent (node test environment / Worker): all access is guarded. */
+let persistence: LocalePersistence | null = null;
+
+/** Install locale persistence, then re-read the saved choice (modules initialise before this). */
+export function setLocalePersistence(next: LocalePersistence): void {
+  persistence = next;
+  current = detectLocale();
+}
+
 const storage = {
-  get(): string | null {
-    try {
-      return globalThis.localStorage?.getItem(STORAGE_KEY) ?? null;
-    } catch {
-      return null;
-    }
-  },
-  set(value: string): void {
-    try {
-      globalThis.localStorage?.setItem(STORAGE_KEY, value);
-    } catch {
-      /* ignore */
-    }
-  },
+  get: () => persistence?.get() ?? null,
+  set: (value: string) => persistence?.set(value),
 };
 
 function isLocale(value: string | null): value is Locale {

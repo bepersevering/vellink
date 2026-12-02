@@ -122,33 +122,13 @@ function strip(text) {
 /* ---------------------------------- rules ---------------------------------- */
 
 /**
- * Allowed to touch `localStorage` directly.
+ * Allowed to touch `localStorage` directly: exactly one module, the persistence port.
  *
- * A9 lands before A3 (the persistence port), so the honest thing today is a ratchet: the list
- * cannot grow, and emptying it is exactly what A3 means by "done".
+ * A9 put a ratchet here with twenty entries; A3 collapsed it to `persist.ts`. The ratchet is
+ * still useful — a new "quick" `window.localStorage` call is a layering regression and turns
+ * this check red. Tests may use Storage stubs (skipTests), but app code may not.
  */
-const STORAGE_ALLOWED = new Set([
-  "src/core/settings.ts",
-  "src/core/revision-store.ts",
-  "src/core/workspace-storage.ts",
-  "src/core/theme-pack-store.ts",
-  "src/core/workspace.ts",
-  "src/core/workspace-fs.ts",
-  "src/core/workspace-env.ts",
-  "src/core/seed.ts",
-  "src/core/templates.ts",
-  "src/core/goals.ts",
-  "src/core/tabs.ts",
-  "src/core/asset.ts",
-  "src/core/image-host.ts",
-  "src/core/vfs/credentials.ts",
-  "src/plugins/loader.ts",
-  "src/i18n/index.ts",
-  "src/App.tsx",
-  "src/ui/ExportDialog.tsx",
-  "src/ui/FileDrawer.tsx",
-  "src/ui/useUpdater.ts",
-]);
+const STORAGE_ALLOWED = new Set(["src/core/persist.ts"]);
 
 /** Console is a tool interface, not an app interface. Diagnostics (A2) will own the rest. */
 const CONSOLE_ALLOWED = new Set(["src/core/log.ts", "scripts/"]);

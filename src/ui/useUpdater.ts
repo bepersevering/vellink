@@ -5,6 +5,7 @@
  * idle → checking → available → downloading → installing → ready。
  * 手动检查失败会留下 error 让用户看到原因；后台静默检查失败就当没发生。
  */
+import { storage } from "../core/persist";
 import { log } from "../core/log";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isDesktop } from "../core/desktop/bridge";
@@ -42,30 +43,19 @@ export interface UpdaterController {
 }
 
 function readNumber(key: string): number | null {
-  try {
-    const raw = globalThis.localStorage?.getItem(key);
-    if (!raw) return null;
-    const value = Number.parseInt(raw, 10);
-    return Number.isFinite(value) ? value : null;
-  } catch {
-    return null;
-  }
+  const raw = storage.get(key);
+  if (!raw) return null;
+  const value = Number.parseInt(raw, 10);
+  return Number.isFinite(value) ? value : null;
 }
 
 function readString(key: string): string | null {
-  try {
-    return globalThis.localStorage?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
+  return storage.get(key);
 }
 
 function write(key: string, value: string): void {
-  try {
-    globalThis.localStorage?.setItem(key, value);
-  } catch {
-    /* 隐私模式 / 配额满：记不住就算了，下次再查 */
-  }
+  // 隐私模式 / 配额满：端口退化到会话内，记不住就算了，下次再查
+  storage.set(key, value);
 }
 
 function errorMessage(error: unknown): string {

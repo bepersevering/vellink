@@ -243,7 +243,7 @@ export class Workspace {
    * 批量导入文档：源码由文件提供，不走 `newDocumentSource`。
    *
    * `saved: true` 表示内容已经落盘（桌面端先写文件再建文档），不标脏；
-   * 否则留脏让现有自动保存流程写盘（浏览器端写 localStorage）。
+   * 否则留脏让现有自动保存流程写盘（浏览器端写 browser storage）。
    * 一次通知即可，避免多个文件导致多次重渲染和多次自动保存排队。
    */
   importDocs(

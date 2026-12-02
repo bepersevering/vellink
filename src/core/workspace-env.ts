@@ -2,14 +2,15 @@
  * Decide where documents live at startup.
  *
  * Desktop: read/write a real local folder (default `~/Documents/Vellink`, switchable).
- * Browser: fall back to localStorage — same features, but data stays in the browser.
+ * Browser: fall back to browser storage — same features, but data stays in the browser.
  *
- * The choice is persisted in localStorage and reused on next launch; switching folders writes
+ * The choice is persisted through the storage port and reused on next launch; switching folders writes
  * the new value then reloads, so the workspace, undo stack and plugins are all rebuilt for the
  * new folder and there's no half-switched state.
  */
 
 import { log } from "./log";
+import { storage } from "./persist";
 import { desktopFs, isDesktop } from "./desktop/bridge";
 import {
   createFileWorkspaceBackend,
@@ -33,39 +34,24 @@ export interface WorkspaceEnv {
 const ROOT_KEY = "vellink:workspace-root";
 const FILE_KEY = "vellink:workspace-file";
 
-function safeGet(key: string): string | null {
-  try {
-    return globalThis.localStorage?.getItem(key) ?? null;
-  } catch {
-    return null;
-  }
-}
-
 export function storedRoot(): string | null {
-  const value = safeGet(ROOT_KEY);
+  const value = storage.get(ROOT_KEY);
   return value && value.trim().length > 0 ? value : null;
 }
 
 export function persistRoot(root: string): void {
-  try {
-    globalThis.localStorage?.setItem(ROOT_KEY, root);
-  } catch {
-    // Private mode may block writes: the current session still works, but the folder must be picked again next time
-  }
+  // Private mode degrades to a session-only value; the folder must be picked again next launch.
+  storage.set(ROOT_KEY, root);
 }
 
 /** Single-file mode: the workspace shows exactly this document (empty string clears the mode). */
 export function persistWorkspaceFile(path: string): void {
-  try {
-    if (path) globalThis.localStorage?.setItem(FILE_KEY, path);
-    else globalThis.localStorage?.removeItem(FILE_KEY);
-  } catch {
-    /* in-memory only */
-  }
+  if (path) storage.set(FILE_KEY, path);
+  else storage.remove(FILE_KEY);
 }
 
 export function storedWorkspaceFile(): string | null {
-  const value = safeGet(FILE_KEY);
+  const value = storage.get(FILE_KEY);
   return value && value.trim().length > 0 ? value : null;
 }
 
@@ -94,7 +80,7 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
       backend: createLocalWorkspaceBackend(),
       files: null,
       root: null,
-      // Empty localStorage in the browser means first use; seed two documents as well
+      // Empty browser storage means first use; seed two documents as well
       fresh: true,
       singleFile: null,
     };

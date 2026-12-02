@@ -1,4 +1,5 @@
 import { log } from "./core/log";
+import { storage as persist } from "./core/persist";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DocumentStore } from "./core/store";
 import type { PluginRuntime, PluginSummary } from "./core/plugin/runtime";
@@ -146,11 +147,7 @@ export interface RecentEntry {
 const TABS_KEY = "vellink:tabs:v1";
 
 function readStoredTabs(): string | null {
-  try {
-    return window.localStorage.getItem(TABS_KEY);
-  } catch {
-    return null;
-  }
+  return persist.get(TABS_KEY);
 }
 
 const RECENTS_KEY = "vellink:recents:v1";
@@ -158,7 +155,7 @@ const RECENTS_LIMIT = 8;
 
 function loadRecents(): RecentEntry[] {
   try {
-    const raw = JSON.parse(window.localStorage.getItem(RECENTS_KEY) ?? "[]");
+    const raw = JSON.parse(persist.get(RECENTS_KEY) ?? "[]");
     if (!Array.isArray(raw)) return [];
     return raw
       .filter(
@@ -177,11 +174,8 @@ function rememberRecent(entry: { path: string; kind: "file" | "folder" }): void 
     { ...entry, name, at: Date.now() },
     ...loadRecents().filter((e) => e.path !== entry.path),
   ].slice(0, RECENTS_LIMIT);
-  try {
-    window.localStorage.setItem(RECENTS_KEY, JSON.stringify(next));
-  } catch {
-    /* in-memory only */
-  }
+  // Private mode / quota: the port keeps recents for this session only.
+  persist.set(RECENTS_KEY, JSON.stringify(next));
 }
 
 export default function App() {
@@ -291,7 +285,7 @@ export default function App() {
   const [outline, setOutline] = useState<OutlineEntry[]>([]);
   const [saveStates, setSaveStates] = useState<Record<string, SaveState>>({});
   const [savedAt, setSavedAt] = useState<number | null>(null);
-  /** Where documents live: a local folder or browser localStorage. */
+  /** Where documents live: a local folder or browser storage. */
   const [storage, setStorage] = useState<{
     kind: "files" | "browser";
     root: string | null;
@@ -306,10 +300,10 @@ export default function App() {
   const filesRef = useRef<FileWorkspaceBackend | null>(null);
   const autosaveRef = useRef<Autosave | null>(null);
   const revisionStoreRef = useRef<RevisionStore | null>(null);
-  /** Daily writing-goal log (date → chars written), persisted in localStorage. */
+  /** Daily writing-goal log (date → chars written), persisted through the storage port. */
   const [dailyLog, setDailyLog] = useState<DailyLog>(() => {
     try {
-      return normalizeLog(JSON.parse(window.localStorage.getItem("vellink:daily-log:v1") ?? "[]"));
+      return normalizeLog(JSON.parse(persist.get("vellink:daily-log:v1") ?? "[]"));
     } catch {
       return {};
     }
@@ -380,11 +374,7 @@ export default function App() {
     const key = dayKey(new Date());
     setDailyLog((log) => {
       const next = pruneLog(recordProgress(log, previous, charCount, key), new Date());
-      try {
-        window.localStorage.setItem("vellink:daily-log:v1", JSON.stringify(next));
-      } catch {
-        /* in-memory only is fine */
-      }
+      persist.set("vellink:daily-log:v1", JSON.stringify(next));
       return next;
     });
   }, []);
@@ -398,7 +388,7 @@ export default function App() {
     let unsubscribe = () => undefined as void;
 
     void (async () => {
-      // Desktop reads/writes a local folder; the browser falls back to localStorage; all backends expose the same methods
+      // Desktop reads/writes a local folder; the browser falls back to browser storage; all backends expose the same methods
       const env = await resolveWorkspaceEnv();
       if (cancelled) return;
 
@@ -560,11 +550,8 @@ export default function App() {
   // Tab strip persistence: order, pins and the active document survive a restart.
   useEffect(() => {
     if (!ready) return;
-    try {
-      window.localStorage.setItem(TABS_KEY, serializeTabs(tabs, activeId));
-    } catch {
-      /* private mode / quota — the session still works, it just will not restore */
-    }
+    // Private mode / quota: the session still works, it just will not restore.
+    persist.set(TABS_KEY, serializeTabs(tabs, activeId));
   }, [tabs, activeId, ready]);
 
   // Disk changes: filesystem events first; 30-second polling is a fallback (network drives / lost events)
@@ -953,7 +940,7 @@ export default function App() {
    *
    * On desktop, write each file into the current workspace folder (via newPath to avoid
    * name clashes), then add it to the workspace as already saved. In the browser there
-   * are no real files, so autosave persists to localStorage. Picked files already contain
+   * are no real files, so autosave persists to browser storage. Picked files already contain
    * full Markdown, so don't wrap them in the newDocumentSource title template.
    */
   const importDocs = useCallback(async () => {

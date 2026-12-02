@@ -1,7 +1,7 @@
 /**
  * Revision persistence.
  *
- * Stored in localStorage, independent of the workspace folder: revision
+ * Stored through the persistence port, independent of the workspace folder: revision
  * history follows the app, not a particular document directory, so switching
  * folders doesn't silently drop history. Desktop and browser share the same
  * store — revisions are a local safety net, not a sync concern.
@@ -10,18 +10,11 @@
  * the whole history.
  */
 import { appendRevision, createRevision, shouldSnapshot, type Revision } from "./revisions";
+import { resolveBackend } from "./persist";
 
 const KEY = "vellink:revisions:v1";
 /** Keep history bounded across all documents, not just per document. */
 const GLOBAL_LIMIT = 300;
-
-function safeStorage(): Storage | null {
-  try {
-    return globalThis.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
 
 function isRevision(value: unknown): value is Revision {
   if (!value || typeof value !== "object") return false;
@@ -47,15 +40,13 @@ export interface RevisionStore {
   clear(): void;
 }
 
-/** In-memory / localStorage-backed store with a memory fallback. */
+/** Backend-backed store; an unavailable backend silently degrades to a session-only one. */
 export function createRevisionStore(storageArg?: Storage | null): RevisionStore {
-  const storage = storageArg === undefined ? safeStorage() : storageArg;
-  let memory: Revision[] = [];
+  const storage = resolveBackend(storageArg);
 
   const read = (): Revision[] => {
-    if (!storage) return memory;
     try {
-      const raw = storage.getItem(KEY);
+      const raw = storage.get(KEY);
       if (!raw) return [];
       const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed)) return [];
@@ -67,15 +58,9 @@ export function createRevisionStore(storageArg?: Storage | null): RevisionStore 
 
   const write = (revisions: Revision[]) => {
     const trimmed = revisions.slice(0, GLOBAL_LIMIT);
-    if (storage) {
-      try {
-        storage.setItem(KEY, JSON.stringify(trimmed));
-        return;
-      } catch {
-        // Quota or private mode: fall back to memory for this session
-      }
-    }
-    memory = trimmed;
+    // The backend owns the privacy-mode fallback (shadow map / memory backend), so there is
+    // no second, private "memory" array here that could disagree with what was persisted.
+    storage.set(KEY, JSON.stringify(trimmed));
   };
 
   return {

@@ -13,7 +13,7 @@ export const IMAGE_TYPES: Readonly<Record<string, string>> = {
   "image/webp": "webp",
 };
 
-/** 一张图最多 20MB：再大的截图会让 IPC 和 localStorage 都很难受。 */
+/** 一张图最多 20MB：再大的截图会让 IPC 和 browser storage 都很难受。 */
 export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 export const ASSET_DIR = ".vellink-assets";

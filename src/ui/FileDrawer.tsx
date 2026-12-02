@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { storage } from "../core/persist";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
 import { buildFileTree, type TreeNode } from "../core/file-tree";
@@ -82,10 +83,10 @@ export function FileDrawer({
   const dragIdRef = useRef<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
-  /** 折叠的文件夹（rel 路径集合），localStorage 持久化。 */
+  /** 折叠的文件夹（rel 路径集合），经持久化端口保存。 */
   const [collapsedDirs, setCollapsedDirs] = useState<Set<string>>(() => {
     try {
-      const raw = JSON.parse(window.localStorage.getItem("vellink-tree-collapsed:v1") ?? "[]");
+      const raw = JSON.parse(storage.get("vellink-tree-collapsed:v1") ?? "[]");
       return new Set(
         Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [],
       );
@@ -108,11 +109,8 @@ export function FileDrawer({
       const next = new Set(prev);
       if (next.has(rel)) next.delete(rel);
       else next.add(rel);
-      try {
-        window.localStorage.setItem("vellink-tree-collapsed:v1", JSON.stringify([...next]));
-      } catch {
-        /* private mode: in-memory only */
-      }
+      // Private mode / quota: the port keeps this session's tree state in memory.
+      storage.set("vellink-tree-collapsed:v1", JSON.stringify([...next]));
       return next;
     });
   };

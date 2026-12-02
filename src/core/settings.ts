@@ -11,6 +11,7 @@
  */
 
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
+import { createStore } from "./persist";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -81,14 +82,20 @@ const STORAGE_KEY = "vellink-settings:v1";
 /** Before the settings panel existed, the theme was stored separately; migration respects the user's original choice. */
 const LEGACY_THEME_KEY = "vellink-theme";
 
-/** Get a Storage safe to write to; access throws in private mode. */
-function safeStorage(storage?: Storage | null): Storage | null {
-  if (storage !== undefined) return storage;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
+/** One typed store per call, so tests can inject their own backend without global state. */
+function settingsStore(storage?: Storage | null) {
+  return createStore<Settings>({
+    key: STORAGE_KEY,
+    backend: storage,
+    fallback: { ...DEFAULT_SETTINGS },
+    normalize: normalizeSettings,
+    // Users who explicitly picked a theme before the settings panel existed keep that choice.
+    legacy: {
+      key: LEGACY_THEME_KEY,
+      parse: (raw) =>
+        raw === "light" || raw === "dark" ? { ...DEFAULT_SETTINGS, theme: raw } : undefined,
+    },
+  });
 }
 
 function clampNumber(value: unknown, min: number, max: number, fallback: number): number {
@@ -150,29 +157,12 @@ export function normalizeSettings(raw: unknown): Settings {
  * `vellink-theme` into the same explicit choice — don't change their UI just because "the default is follow system".
  */
 export function loadSettings(storage?: Storage | null): Settings {
-  const store = safeStorage(storage);
-  if (!store) return { ...DEFAULT_SETTINGS };
-  try {
-    const raw = store.getItem(STORAGE_KEY);
-    if (raw) return normalizeSettings(JSON.parse(raw));
-    const legacy = store.getItem(LEGACY_THEME_KEY);
-    if (legacy === "light" || legacy === "dark") {
-      return { ...DEFAULT_SETTINGS, theme: legacy };
-    }
-  } catch {
-    /* Bad data is treated as nothing stored */
-  }
-  return { ...DEFAULT_SETTINGS };
+  return settingsStore(storage).get();
 }
 
 export function saveSettings(settings: Settings, storage?: Storage | null): void {
-  const store = safeStorage(storage);
-  if (!store) return;
-  try {
-    store.setItem(STORAGE_KEY, JSON.stringify(normalizeSettings(settings)));
-  } catch {
-    /* If it can't be saved, keep it in memory only; this session is unaffected */
-  }
+  // Validate before writing, not just on read: a bad value must never reach storage.
+  settingsStore(storage).set(normalizeSettings(settings));
 }
 
 /**

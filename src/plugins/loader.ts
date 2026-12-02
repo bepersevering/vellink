@@ -6,6 +6,7 @@
  * 运行时（core/plugin/runtime.ts）不用改。
  */
 
+import { storage } from "../core/persist";
 import { validateManifest } from "../core/plugin/manifest";
 import {
   PluginRuntime,
@@ -22,19 +23,12 @@ const entryModules = import.meta.glob<EntryModule>("./*/index.ts");
 const enabledKey = (id: string) => `vellink:plugin:${id}:enabled`;
 
 function readEnabled(id: string): boolean {
-  try {
-    return window.localStorage.getItem(enabledKey(id)) !== "0";
-  } catch {
-    return true;
-  }
+  return storage.get(enabledKey(id)) !== "0";
 }
 
 export function persistPluginEnabled(id: string, enabled: boolean): void {
-  try {
-    window.localStorage.setItem(enabledKey(id), enabled ? "1" : "0");
-  } catch {
-    // 无存储权限时仅影响本次会话
-  }
+  // 无存储权限时端口退化为会话内存储，只影响本次会话
+  storage.set(enabledKey(id), enabled ? "1" : "0");
 }
 
 export interface PluginLoadResult {

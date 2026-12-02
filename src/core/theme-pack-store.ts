@@ -1,5 +1,5 @@
 /**
- * Installed (user-imported) theme packs, persisted in localStorage.
+ * Installed (user-imported) theme packs, persisted through the storage port.
  *
  * Kept out of `Settings` on purpose: settings are a small, frequently written object, while a
  * pack carries up to 40 KB of CSS. Mixing them would rewrite the whole theme payload on every
@@ -10,25 +10,16 @@
  */
 
 import { builtinThemePacks, normalizeThemePack, type ThemePack } from "./theme-pack";
+import { resolveBackend } from "./persist";
 
 /** Enough for a hobbyist's collection; beyond this the settings grid stops being usable. */
 const MAX_PACKS = 24;
 const STORAGE_KEY = "vellink-themes:v1";
 
-function safeStorage(storage?: Storage | null): Storage | null {
-  if (storage !== undefined) return storage;
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 export function loadThemePacks(storage?: Storage | null): ThemePack[] {
-  const store = safeStorage(storage);
-  if (!store) return [];
+  const store = resolveBackend(storage);
   try {
-    const raw = store.getItem(STORAGE_KEY);
+    const raw = store.get(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -49,8 +40,7 @@ export function loadThemePacks(storage?: Storage | null): ThemePack[] {
 }
 
 export function saveThemePacks(packs: readonly ThemePack[], storage?: Storage | null): boolean {
-  const store = safeStorage(storage);
-  if (!store) return false;
+  const store = resolveBackend(storage);
   try {
     const payload = packs
       .filter((pack) => !pack.builtin)
@@ -64,7 +54,7 @@ export function saveThemePacks(packs: readonly ThemePack[], storage?: Storage | 
         vars: pack.vars,
         css: pack.css,
       }));
-    store.setItem(STORAGE_KEY, JSON.stringify(payload));
+    store.set(STORAGE_KEY, JSON.stringify(payload));
     return true;
   } catch {
     return false;

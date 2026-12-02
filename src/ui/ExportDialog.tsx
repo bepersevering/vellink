@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ExportFormat } from "../core/export";
 import { t } from "../i18n";
 import { Icon } from "./Icon";
+import { storage } from "../core/persist";
 
 export type ExportScope = "all" | "selection";
 
@@ -41,7 +42,7 @@ const FORMATS: ReadonlyArray<{
 
 function initialFormat(): ExportFormat {
   try {
-    const saved = localStorage.getItem(FORMAT_STORAGE_KEY);
+    const saved = storage.get(FORMAT_STORAGE_KEY);
     if (
       saved === "markdown" ||
       saved === "html" ||
@@ -54,7 +55,7 @@ function initialFormat(): ExportFormat {
     )
       return saved;
   } catch {
-    /* localStorage may be unavailable in private mode */
+    /* corrupt value: use the default */
   }
   return "html";
 }
@@ -103,11 +104,8 @@ export function ExportDialog({ open, title, selection, busy, onClose, onExport }
 
   const pick = (next: ExportFormat) => {
     setFormat(next);
-    try {
-      localStorage.setItem(FORMAT_STORAGE_KEY, next);
-    } catch {
-      /* If it can't be saved, keep it in memory only */
-    }
+    // Private mode / quota: the port keeps the choice for this session only.
+    storage.set(FORMAT_STORAGE_KEY, next);
   };
 
   return (

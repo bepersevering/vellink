@@ -76,7 +76,7 @@ publish  →  把结论写成文章，接受反馈
 /**
  * 首次启动写入的两篇文档。
  *
- * `idFor` 让文件后端把 id 绑成磁盘路径；不传时用内存 id（浏览器 localStorage 后端）。
+ * `idFor` 让文件后端把 id 绑成磁盘路径；不传时用内存 id（浏览器 browser storage 后端）。
  */
 export function seedDocuments(
   now: number,

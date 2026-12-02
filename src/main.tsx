@@ -4,6 +4,8 @@ import App from "./App";
 import { isDesktop } from "./core/desktop/bridge";
 import { windowChrome } from "./core/desktop/platform";
 import { attachLogSink, installGlobalCapture } from "./core/diagnostics";
+import { storage } from "./core/persist";
+import { setLocalePersistence } from "./i18n";
 import { setVerboseLogging } from "./core/log";
 import { DiagnosticsHost } from "./ui/DiagnosticsPanel";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
@@ -42,6 +44,10 @@ if (isDesktop()) {
  */
 installGlobalCapture(window);
 attachLogSink();
+setLocalePersistence({
+  get: () => storage.get("vellink-locale"),
+  set: (value) => storage.set("vellink-locale", value),
+});
 setVerboseLogging(import.meta.env.DEV);
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

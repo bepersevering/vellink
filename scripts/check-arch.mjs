@@ -152,6 +152,9 @@ const FAN_IN_ALLOWED = new Map([
   ["src/i18n/index.ts", 40],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
+  // The persistence port is a legitimate hub: every module that stores anything imports it,
+  // which is the point. It is a leaf (no imports from ui/plugins/App), so the fan-in is cheap.
+  ["src/core/persist.ts", 40],
 ]);
 const FAN_IN_LIMIT = 20;
 

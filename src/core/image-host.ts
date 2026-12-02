@@ -9,7 +9,7 @@
  *
  * Credentials never live in Settings: the caller resolves them from a
  * CredentialStore (see core/vfs/credentials) and passes them at upload time.
- * That keeps secrets out of localStorage-backed settings snapshots.
+ * That keeps secrets out of browser storage-backed settings snapshots.
  */
 
 export type ImageHostKind = "s3" | "post";

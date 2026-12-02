@@ -1,7 +1,8 @@
+import { storage } from "../persist";
 /**
  * 凭据抽象 — 插件永不接触明文密码，只拿到 service/account 句柄。
  *
- * 浏览器预览用 localStorage（开发便利）；Tauri 打包后换成 keychain adapter：
+ * 浏览器预览用浏览器存储（开发便利）；Tauri 打包后换成 keychain adapter：
  *   CredentialStore 的实现由宿主注入，调用方代码不变。
  */
 
@@ -33,30 +34,24 @@ export function createMemoryCredentialStore(): CredentialStore {
   };
 }
 
-/** 开发态持久化实现；Tauri 版应替换为 OS keychain，不要把 token 写进 localStorage。 */
+/** 开发态持久化实现；Tauri 版应替换为 OS keychain，不要把 token 写进浏览器存储。 */
 export function createLocalCredentialStore(): CredentialStore {
   return {
     async get(service, account) {
+      const raw = storage.get(keyOf(service, account));
+      if (!raw) return undefined;
       try {
-        const raw = window.localStorage.getItem(keyOf(service, account));
-        return raw ? (JSON.parse(raw) as Credential) : undefined;
+        return JSON.parse(raw) as Credential;
       } catch {
         return undefined;
       }
     },
     async set(service, account, credential) {
-      try {
-        window.localStorage.setItem(keyOf(service, account), JSON.stringify(credential));
-      } catch {
-        // 隐私模式下仅保留本次会话
-      }
+      // The port owns the private-mode fallback; this session still works.
+      storage.set(keyOf(service, account), JSON.stringify(credential));
     },
     async delete(service, account) {
-      try {
-        window.localStorage.removeItem(keyOf(service, account));
-      } catch {
-        // ignore
-      }
+      storage.remove(keyOf(service, account));
     },
   };
 }

@@ -144,7 +144,7 @@ export function parseTabs(raw: string | null): PersistedTabs {
 }
 
 /**
- * Serialise for localStorage. Capped by the caller's list length — ids of vanished
+ * Serialise for browser storage. Capped by the caller's list length — ids of vanished
  * documents are filtered on the next `reconcileTabs`, so no cleanup is needed here.
  */
 export function serializeTabs(state: TabsState, activeId: string | null): string {

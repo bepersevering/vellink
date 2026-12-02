@@ -3,10 +3,11 @@
  *
  * Built-in templates are fully translated UI strings (bodies included — they become document
  * content), assembled here via `t()`. Custom templates are user-saved snippets persisted in
- * localStorage; the App owns persistence, this module defines the shapes and normalization.
+ * browser storage; the App owns persistence, this module defines the shapes and normalization.
  */
 
 import { t } from "../i18n";
+import { resolveBackend } from "./persist";
 
 export interface DocTemplate {
   /** Stable id: builtin:<name> for the shipped set, custom-<id> for user-saved ones. */
@@ -68,20 +69,18 @@ export function normalizeCustomTemplates(raw: unknown): CustomTemplate[] {
 }
 
 export function loadCustomTemplates(storage?: Storage | null): CustomTemplate[] {
-  const store = storage ?? safeLocal();
-  if (!store) return [];
+  const store = resolveBackend(storage);
   try {
-    return normalizeCustomTemplates(JSON.parse(store.getItem(CUSTOM_KEY) ?? "[]"));
+    return normalizeCustomTemplates(JSON.parse(store.get(CUSTOM_KEY) ?? "[]"));
   } catch {
     return [];
   }
 }
 
 export function saveCustomTemplates(list: CustomTemplate[], storage?: Storage | null): void {
-  const store = storage ?? safeLocal();
-  if (!store) return;
+  const store = resolveBackend(storage);
   try {
-    store.setItem(CUSTOM_KEY, JSON.stringify(normalizeCustomTemplates(list)));
+    store.set(CUSTOM_KEY, JSON.stringify(normalizeCustomTemplates(list)));
   } catch {
     /* in-memory only is fine */
   }
@@ -102,12 +101,4 @@ export function addCustomTemplate(
     createdAt: now,
   };
   return [...list, entry].slice(-MAX_CUSTOM_TEMPLATES);
-}
-
-function safeLocal(): Storage | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
 }

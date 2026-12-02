@@ -5,10 +5,11 @@
  * 整存整取换来的是任何时刻断电都有一份完整快照，且后端只需实现三个方法，
  * 后续换 Tauri 文件系统 / WebDAV 时不用改上层。
  *
- * 浏览器侧用 localStorage：桌面版接入 Tauri fs 后，这里换成目录读写即可。
+ * 浏览器侧走统一持久化端口：桌面版接入 Tauri fs 后，这里换成目录读写即可。
  */
 
 import type { WorkspaceDoc } from "./workspace";
+import { resolveBackend } from "./persist";
 import { diagnostics } from "./diagnostics";
 
 export interface WorkspaceBackend {
@@ -30,16 +31,6 @@ interface IndexEntry {
   updatedAt: number;
 }
 
-function safeStorage(): Storage | null {
-  try {
-    const storage = globalThis.localStorage;
-    if (!storage) return null;
-    return storage;
-  } catch {
-    return null;
-  }
-}
-
 function parseIndex(raw: string | null): IndexEntry[] | null {
   if (!raw) return null;
   try {
@@ -56,23 +47,22 @@ function parseIndex(raw: string | null): IndexEntry[] | null {
   }
 }
 
-/** localStorage 后端；不可用时退化为内存，功能不崩但重启即失。 */
+/** 浏览器存储后端；不可用时退化为内存，功能不崩但重启即失。 */
 export function createLocalWorkspaceBackend(storageArg?: Storage | null): WorkspaceBackend {
-  const storage = storageArg === undefined ? safeStorage() : storageArg;
-  if (!storage) return createMemoryWorkspaceBackend();
+  const storage = resolveBackend(storageArg);
 
-  const readIndex = (): IndexEntry[] => parseIndex(storage.getItem(INDEX_KEY)) ?? [];
+  const readIndex = (): IndexEntry[] => parseIndex(storage.get(INDEX_KEY)) ?? [];
   const writeIndex = (entries: IndexEntry[]) => {
-    storage.setItem(INDEX_KEY, JSON.stringify(entries));
+    storage.set(INDEX_KEY, JSON.stringify(entries));
   };
 
   return {
     async load() {
-      const index = parseIndex(storage.getItem(INDEX_KEY));
+      const index = parseIndex(storage.get(INDEX_KEY));
       if (!index) return null;
       const docs: WorkspaceDoc[] = [];
       for (const entry of index) {
-        const raw = storage.getItem(DOC_PREFIX + entry.id);
+        const raw = storage.get(DOC_PREFIX + entry.id);
         if (!raw) continue;
         try {
           const stored = JSON.parse(raw) as Partial<WorkspaceDoc>;
@@ -94,7 +84,7 @@ export function createLocalWorkspaceBackend(storageArg?: Storage | null): Worksp
     },
 
     async save(doc) {
-      storage.setItem(
+      storage.set(
         DOC_PREFIX + doc.id,
         JSON.stringify({
           id: doc.id,
@@ -120,7 +110,7 @@ export function createLocalWorkspaceBackend(storageArg?: Storage | null): Worksp
     },
 
     async remove(id) {
-      storage.removeItem(DOC_PREFIX + id);
+      storage.remove(DOC_PREFIX + id);
       writeIndex(readIndex().filter((entry) => entry.id !== id));
     },
 
