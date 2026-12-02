@@ -39,6 +39,10 @@ jobs:
       - name: Unit tests
         run: npm test
 
+      # A10: tests may use node: built-ins, app code may not — both halves are type checked.
+      - name: Type check tests
+        run: npm run typecheck:test
+
       - name: Type check and frontend build
         run: npm run build
 

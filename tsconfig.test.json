@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Real-disk integration tests and the PlantUML byte-level test use node: built-ins.
+    "types": ["node"]
+  },
+  "include": ["src"],
+  "exclude": []
+}

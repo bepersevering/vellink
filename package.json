@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "typecheck:app": "tsc --noEmit -p tsconfig.json",
+    "typecheck:test": "tsc --noEmit -p tsconfig.test.json",
+    "build": "npm run typecheck:app && vite build",
     "preview": "vite preview",
     "tauri": "tauri",
     "test": "vitest run",

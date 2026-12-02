@@ -12,8 +12,8 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
-    // Only tests touch node: built-ins (real-disk integration tests); app code does not depend on Node
-    "types": ["node"],
+    // A10: app code has no Node capabilities. Tests get their own config with `types: ["node"]`.
+    "types": [],
 
     "strict": true,
     "noUnusedLocals": true,
@@ -24,5 +24,6 @@
       "@core/*": ["./src/core/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
 }
