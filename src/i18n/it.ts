@@ -635,4 +635,47 @@ export const it: Record<string, string> = {
   "settings.font.rounded": "Rounded",
   "settings.font.roundedHint":
     "Soft, friendly shapes; useful on touch screens and high-DPI displays.",
+  "guide.title": "How it works / help",
+  "guide.ai.what": "What it does",
+  "guide.ai.whatBody":
+    "Sends your question and relevant parts of your notes to a model you configure, then writes the answer back into the current document. Nothing else is trained or modified.",
+  "guide.ai.setup": "First-time setup",
+  "guide.ai.setupBody":
+    "Fill in a base URL compatible with the chat API, a model id, and an API key from that provider, then click Save connection. The key lives in the system credential store, not plain settings. Leaving it empty keeps the saved key.",
+  "guide.ai.use": "Three ways to use it",
+  "guide.ai.useBody":
+    "Ask a question here. Select text in the editor and use Continue, Polish or Translate from the command palette. Use Summarise document for long notes, or Search library to find notes by meaning instead of keywords.",
+  "guide.ai.extend": "How to extend it",
+  "guide.ai.extendBody":
+    "Add your own prompt templates in Settings using {{text}} slots, or point the base URL at a self-hosted compatible endpoint. AI is an official plugin contributing one provider service; other plugins reuse it without depending on its code.",
+  "guide.ai.privacy": "Privacy",
+  "guide.ai.privacyBody":
+    "Nothing is sent until you press a button that calls the model. Network access goes only to the base URL you configured. You can change the provider or clear the key at any time.",
+  "guide.dav.what": "What it does",
+  "guide.dav.whatBody":
+    "Copies your notes between this device and any WebDAV server. Use it to keep a laptop and desktop in sync, or to keep a remote backup of your Markdown folder.",
+  "guide.dav.setup": "First-time setup",
+  "guide.dav.setupBody":
+    "Enter the server URL, your account, and an optional remote root folder. Use an app password instead of your main password when the server supports it.",
+  "guide.dav.use": "How to sync safely",
+  "guide.dav.useBody":
+    "Click Library sync, then Build plan. Review the upload, download and unchanged counts before applying. Sync now is the older single-file quick sync; prefer the library flow for a whole folder.",
+  "guide.dav.conflict": "When both sides changed",
+  "guide.dav.conflictBody":
+    "A file edited on both sides is never silently overwritten. The plan marks it as a conflict; choose Keep local, Use remote, or Keep both. The last option writes a dated copy beside the original.",
+  "guide.dav.alternatives": "No WebDAV server?",
+  "guide.dav.alternativesBody":
+    "You can use plain local Markdown files with no cloud at all, or point the app at a compatible WebDAV service you already own. Sync is optional and stays off until configured.",
+  "guide.plugin.what": "What plugins can do",
+  "guide.plugin.whatBody":
+    "Plugins add commands, panels, theme packs, settings forms and block renderers. The built-in list below is ready to use; each can be enabled or disabled independently.",
+  "guide.plugin.install": "Installing one",
+  "guide.plugin.installBody":
+    "Click the dashed install button and choose a ZIP bundle with a manifest.json and an ESM entry file. Every requested permission is shown before anything runs. Confirm only if you trust the source.",
+  "guide.plugin.extend": "Writing one",
+  "guide.plugin.extendBody":
+    "A plugin is a folder with a manifest and a default-exported module. Declare contributions in the manifest, implement commands or views in the module, then zip both files. Commands land in the palette and can be triggered by menus.",
+  "guide.plugin.safety": "Safety",
+  "guide.plugin.safetyBody":
+    "Permissions are enforced by the host, not just declared. Renderers run in a worker with a two-second limit; failing plugins are circuit-broken and their panel shows readable source instead of breaking the app. Uninstall cleans up all contributions and private storage.",
 };

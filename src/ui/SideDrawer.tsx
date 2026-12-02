@@ -11,6 +11,7 @@ import type { LinkOccurrence, LinkIndex } from "../core/links";
 import type { DocSummary } from "../core/workspace";
 import { GraphView } from "./GraphView";
 import { PluginViews } from "./PluginViews";
+import { ServiceGuide } from "./ServiceGuide";
 
 export type PanelTab = "outline" | "plugins" | "ai" | "graph";
 
@@ -115,6 +116,7 @@ export function SideDrawer({
       </div>
 
       <div className={`panel ${tab === "plugins" ? "on" : ""}`}>
+        <ServiceGuide kind="plugin" />
         {pluginErrors.map((error) => (
           <div key={error} className="plugin-error" title={error}>
             ⚠ {error}

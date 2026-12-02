@@ -11,6 +11,7 @@ import type { PromptTemplate } from "../core/ai/prompts";
 import type { LibraryMatch } from "../core/ai/library-index";
 import { SyncDialog } from "./SyncDialog";
 import { useSyncFlow } from "./app/useSyncFlow";
+import { ServiceGuide } from "./ServiceGuide";
 
 interface AIConfig {
   baseUrl: string;
@@ -228,7 +229,10 @@ export function ServicePanel({
   return (
     <div className="service-panel">
       <section className="service-block">
-        <div className="service-title">{t("service.ai.title")}</div>
+        <div className="service-title">
+          {t("service.ai.title")}
+          <ServiceGuide kind="ai" />
+        </div>
         {!ai ? (
           <div className="service-empty">{t("service.ai.notInstalled")}</div>
         ) : (
@@ -387,7 +391,10 @@ export function ServicePanel({
       </section>
 
       <section className="service-block">
-        <div className="service-title">{t("service.dav.title")}</div>
+        <div className="service-title">
+          {t("service.dav.title")}
+          <ServiceGuide kind="dav" />
+        </div>
         {!dav ? (
           <div className="service-empty">{t("service.dav.notInstalled")}</div>
         ) : (

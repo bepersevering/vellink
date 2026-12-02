@@ -4099,3 +4099,23 @@ body[data-t="dark"] .find-hit-on {
 .font-card.on { border-color: var(--accent); background: var(--accent-soft); }
 .font-sample { display: block; width: 100%; overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
 .font-name { font-size: 11px; color: var(--text-hint); }
+
+/* Contextual help for hosted services: plain text, opened next to the control it explains. */
+.guide { margin-left: auto; }
+.guide-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-hint); font-size: 11px; cursor: pointer; }
+.guide-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.guide-toggle svg { width: 12px; height: 12px; }
+.guide-body { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-sub); }
+.guide-item { padding: 6px 0; }
+.guide-item strong { display: block; font-size: 12px; color: var(--text); }
+.guide-item p { margin-top: 3px; font-size: 11px; line-height: 1.6; color: var(--text-sub); }
+
+/* Contextual help for hosted services: plain text, opened next to the control it explains. */
+.guide { margin-left: auto; }
+.guide-toggle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: transparent; color: var(--text-hint); font-size: 11px; cursor: pointer; }
+.guide-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.guide-toggle svg { width: 12px; height: 12px; }
+.guide-body { margin: 8px 0 12px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-sub); }
+.guide-item { padding: 6px 0; }
+.guide-item strong { display: block; font-size: 12px; color: var(--text); }
+.guide-item p { margin-top: 3px; font-size: 11px; line-height: 1.6; color: var(--text-sub); }
