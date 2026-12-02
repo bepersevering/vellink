@@ -15,6 +15,7 @@
 import { type Node as PMNode } from "prosemirror-model";
 import type { BlockNode, DocumentIR, InlineNode, SourceSpan } from "../ir/types";
 import { T, M, vellinkSchema } from "./schema";
+import { defaultRuntimeConfig, type RuntimeConfig } from "../runtime-config";
 import { findBlockRenderer } from "./block-renderers";
 
 /** An anchor between a PM text node and its corresponding source fragment. */
@@ -109,6 +110,7 @@ function blockToPM(
   node: BlockNode,
   spans: WeakMap<PMNode, SourceSpan>,
   source: string,
+  config: RuntimeConfig,
 ): PMNode | null {
   switch (node.type) {
     case "heading":
@@ -118,7 +120,7 @@ function blockToPM(
       return T.paragraph.create(null, inlineToPM(node.children, spans));
     case "code": {
       // Any language with a registered renderer (built-in or plugin) becomes a generic atom
-      if (findBlockRenderer(node.lang)) {
+      if (findBlockRenderer(node.lang, config)) {
         const p = vellinkSchema.nodes.extensionBlock.create({
           lang: node.lang ?? "",
           code: node.value,
@@ -136,14 +138,16 @@ function blockToPM(
       return T.codeBlock.create({ lang: node.lang ?? null }, [t]);
     }
     case "blockquote": {
-      const blocks = node.children.map((c) => blockToPM(c, spans, source)!).filter(Boolean);
+      const blocks = node.children.map((c) => blockToPM(c, spans, source, config)!).filter(Boolean);
       // PM's blockquote requires block+ : a `> ` line with no content still needs a paragraph,
       // otherwise the node has no textblock and the caret can never get inside it.
       return T.blockquote.create(null, blocks.length ? blocks : [T.paragraph.create(null, [])]);
     }
     case "list": {
       const items = node.children.map((item) => {
-        const blocks = item.children.map((c) => blockToPM(c, spans, source)!).filter(Boolean);
+        const blocks = item.children
+          .map((c) => blockToPM(c, spans, source, config)!)
+          .filter(Boolean);
         // PM listItem requires its first child to be a paragraph
         if (blocks.length && blocks[0].type !== T.paragraph)
           blocks.unshift(T.paragraph.create(null, []));
@@ -185,10 +189,10 @@ function blockToPM(
  * Note: a code node's value has its fences stripped in markdown.ts, while its source span still
  * includes them, so we look up the content start in the source text here to keep mapping exact.
  */
-export function buildPMView(ir: DocumentIR): PMView {
+export function buildPMView(ir: DocumentIR, config: RuntimeConfig = defaultRuntimeConfig): PMView {
   const spans = new WeakMap<PMNode, SourceSpan>();
   const blocks = ir.children
-    .map((b) => blockToPM(b, spans, ir.source))
+    .map((b) => blockToPM(b, spans, ir.source, config))
     .filter((n): n is PMNode => n !== null);
   const doc = blocks.length
     ? T.doc.create(null, blocks)

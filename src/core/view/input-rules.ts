@@ -22,6 +22,7 @@ import {
   textblockTypeInputRule,
   wrappingInputRule,
 } from "prosemirror-inputrules";
+import type { RuntimeConfig } from "../runtime-config";
 import { vellinkSchema as S } from "./schema";
 
 /* --------------------------------- blocks --------------------------------- */
@@ -64,17 +65,12 @@ const taskItemRule = new InputRule(/^\[([ xX])\]\s$/, (state, match, start, end)
 
 /**
  * Smart punctuation is opt-in: CJK writers often want the straight ASCII quote they typed,
- * and `--` may be part of prose or code. The flag is module state so the settings panel can
- * flip it without rebuilding the editor (and therefore without losing the caret).
+ * and `--` may be part of prose or code. The flag lives on the injected RuntimeConfig, so the
+ * settings panel can flip it without rebuilding the editor (and therefore without losing the
+ * caret) while two editors with different configs stay independent.
  */
-let smartPunctuationEnabled = false;
-
-export function setSmartPunctuation(enabled: boolean): void {
-  smartPunctuationEnabled = enabled;
-}
-
-export function isSmartPunctuationEnabled(): boolean {
-  return smartPunctuationEnabled;
+function smartEnabled(config: RuntimeConfig): boolean {
+  return config.smartPunctuation;
 }
 
 /**
@@ -83,16 +79,20 @@ export function isSmartPunctuationEnabled(): boolean {
  * The guard excludes a preceding dash or space, so the `---` divider line stays intact and a
  * standalone `--` is left alone (it is far more likely to be deliberate than a dash).
  */
-const emDashRule = new InputRule(/([^\s-])--$/, (state, _match, start, end) => {
-  if (!smartPunctuationEnabled) return null;
-  return state.tr.replaceWith(start + 1, end, state.schema.text("—"));
-});
+function emDashRule(config: RuntimeConfig): InputRule {
+  return new InputRule(/([^\s-])--$/, (state, _match, start, end) => {
+    if (!smartEnabled(config)) return null;
+    return state.tr.replaceWith(start + 1, end, state.schema.text("—"));
+  });
+}
 
 /** `...` → `…`. */
-const ellipsisRule = new InputRule(/\.\.\.$/, (state, _match, start, end) => {
-  if (!smartPunctuationEnabled) return null;
-  return state.tr.replaceWith(start, end, state.schema.text("…"));
-});
+function ellipsisRule(config: RuntimeConfig): InputRule {
+  return new InputRule(/\.\.\.$/, (state, _match, start, end) => {
+    if (!smartEnabled(config)) return null;
+    return state.tr.replaceWith(start, end, state.schema.text("…"));
+  });
+}
 
 /**
  * Straight quote → curly quote.
@@ -103,13 +103,13 @@ const ellipsisRule = new InputRule(/\.\.\.$/, (state, _match, start, end) => {
  * closing bracket) forces a closing form, which keeps `it's` an apostrophe while CJK text
  * still opens.
  */
-function quoteRule(straight: '"' | "'"): InputRule {
+function quoteRule(straight: '"' | "'", config: RuntimeConfig): InputRule {
   const [open, close] = straight === '"' ? ["“", "”"] : ["‘", "’"];
   const countOf = (text: string, char: string) => text.split(char).length - 1;
   return new InputRule(
     new RegExp(`${straight === '"' ? '"' : "'"}$`),
     (state, _match, start, end) => {
-      if (!smartPunctuationEnabled) return null;
+      if (!smartEnabled(config)) return null;
       const $pos = state.doc.resolve(start);
       const offset = $pos.parentOffset;
       const before = offset > 0 ? $pos.parent.textBetween(offset - 1, offset) : "";
@@ -122,7 +122,9 @@ function quoteRule(straight: '"' | "'"): InputRule {
   );
 }
 
-const smartQuotes = [quoteRule('"'), quoteRule("'")];
+function smartQuoteRules(config: RuntimeConfig): InputRule[] {
+  return [quoteRule('"', config), quoteRule("'", config)];
+}
 
 /* --------------------------------- inline --------------------------------- */
 
@@ -162,23 +164,25 @@ const emUnderscoreRule = markRule(/(?:^|[^_\w])_([^_\n]+)_$/, S.marks.em, 1);
 const codeRule = markRule(/(?:^|[^`])`([^`\n]+)`$/, S.marks.code, 1);
 
 /** Rules in firing order: block syntax first, inline marks last. */
-export const markdownInputRules: readonly InputRule[] = [
-  headingRule,
-  emDashRule,
-  ellipsisRule,
-  ...smartQuotes,
-  blockquoteRule,
-  orderedListRule,
-  bulletListRule,
-  taskItemRule,
-  strongRule,
-  emStarRule,
-  emUnderscoreRule,
-  codeRule,
-];
+export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] {
+  return [
+    headingRule,
+    emDashRule(config),
+    ellipsisRule(config),
+    ...smartQuoteRules(config),
+    blockquoteRule,
+    orderedListRule,
+    bulletListRule,
+    taskItemRule,
+    strongRule,
+    emStarRule,
+    emUnderscoreRule,
+    codeRule,
+  ];
+}
 
-export function createMarkdownInputRules(): Plugin {
-  return inputRules({ rules: markdownInputRules });
+export function createMarkdownInputRules(config: RuntimeConfig): Plugin {
+  return inputRules({ rules: markdownInputRules(config) });
 }
 
 /* ------------------------------- on Enter -------------------------------- */

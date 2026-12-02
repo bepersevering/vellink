@@ -8,7 +8,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { EditorState, Selection, TextSelection, type Transaction } from "prosemirror-state";
 import type { EditorView } from "prosemirror-view";
+import { createRegistry } from "../command/registry";
+import { EventBus } from "../event/bus";
 import { parseMarkdown } from "../parser/markdown";
+import { ContributionRegistry } from "../plugin/contributions";
+import { createRuntimeConfig, type RuntimeConfig } from "../runtime-config";
+import { createMemoryCredentialStore } from "../vfs/credentials";
 import { buildPMView } from "./mapping";
 import { serializePM } from "./serialize";
 import { vellinkSchema as S } from "./schema";
@@ -19,13 +24,24 @@ import {
   enterAsHorizontalRule,
   enterChain,
   exitEmptyBlockquote,
-  setSmartPunctuation,
   splitTaskItem,
 } from "./input-rules";
 import { exitEmptyListItem } from "./list-type";
 import { undoInputRule } from "prosemirror-inputrules";
 
-const inputRulePlugin = createMarkdownInputRules();
+function config(): RuntimeConfig {
+  return createRuntimeConfig({
+    commandRegistry: createRegistry(),
+    eventBus: new EventBus(),
+    contributions: new ContributionRegistry(),
+    getStore: () => null,
+    notify: () => undefined,
+    credentialStore: createMemoryCredentialStore(),
+  });
+}
+
+const runtimeConfig = config();
+const inputRulePlugin = createMarkdownInputRules(runtimeConfig);
 
 /** A one-paragraph document with the caret at its start. */
 function blankEditor() {
@@ -255,7 +271,9 @@ describe("guards", () => {
 });
 
 describe("smart punctuation", () => {
-  afterEach(() => setSmartPunctuation(false));
+  afterEach(() => {
+    runtimeConfig.smartPunctuation = false;
+  });
 
   it("leaves markers alone while the switch is off", () => {
     const ed = blankEditor().type('a--b...c "x"');
@@ -263,26 +281,26 @@ describe("smart punctuation", () => {
   });
 
   it("converts -- to an em dash and ... to an ellipsis when enabled", () => {
-    setSmartPunctuation(true);
+    runtimeConfig.smartPunctuation = true;
     const ed = blankEditor().type("结束--等等...");
     expect(ed.state.doc.firstChild!.textContent).toBe("结束—等等…");
   });
 
   it("never turns a divider line into a dash", () => {
-    setSmartPunctuation(true);
+    runtimeConfig.smartPunctuation = true;
     const ed = blankEditor().type("---");
     expect(ed.state.doc.firstChild!.textContent).toBe("---");
   });
 
   it("turns straight quotes into an opening and a closing quote", () => {
-    setSmartPunctuation(true);
+    runtimeConfig.smartPunctuation = true;
     const ed = blankEditor().type('他说"你好"，然后走了');
     const text = ed.state.doc.firstChild!.textContent;
     expect(text).toBe("他说“你好”，然后走了");
   });
 
   it("uses an apostrophe inside words", () => {
-    setSmartPunctuation(true);
+    runtimeConfig.smartPunctuation = true;
     const ed = blankEditor().type("it's fine");
     expect(ed.state.doc.firstChild!.textContent).toBe("it’s fine");
   });

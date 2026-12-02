@@ -1,6 +1,12 @@
 import { parseHTML } from "linkedom";
 import { describe, expect, it } from "vitest";
-import { registerBuiltinBlockRenderers, setPlantUmlServer } from "./builtin-renderers";
+import { createRegistry } from "../command/registry";
+import { EventBus } from "../event/bus";
+import { ContributionRegistry } from "../plugin/contributions";
+import { createRuntimeConfig, type RuntimeConfig } from "../runtime-config";
+import { createMemoryCredentialStore } from "../vfs/credentials";
+import { DEFAULT_PLANTUML_SERVER } from "./plantuml-view";
+import { registerBuiltinBlockRenderers } from "./builtin-renderers";
 import {
   findBlockRenderer,
   listBlockRenderers,
@@ -9,47 +15,59 @@ import {
   resetExtensionBlocks,
 } from "./block-renderers";
 
-registerBuiltinBlockRenderers();
+function config(): RuntimeConfig {
+  return createRuntimeConfig({
+    commandRegistry: createRegistry(),
+    eventBus: new EventBus(),
+    contributions: new ContributionRegistry(),
+    getStore: () => null,
+    notify: () => undefined,
+    credentialStore: createMemoryCredentialStore(),
+  });
+}
+
+const runtime = config();
+registerBuiltinBlockRenderers(runtime);
 
 describe("built-in block renderers", () => {
   it("registers both diagram languages through the generic contribution point", () => {
-    expect(findBlockRenderer("MERMAID")?.lang).toBe("mermaid");
-    expect(findBlockRenderer("plantuml")?.lang).toBe("plantuml");
+    expect(findBlockRenderer("MERMAID", runtime)?.lang).toBe("mermaid");
+    expect(findBlockRenderer("plantuml", runtime)?.lang).toBe("plantuml");
     expect(
-      listBlockRenderers()
+      listBlockRenderers(runtime)
         .map((renderer) => renderer.lang)
         .sort(),
     ).toEqual(["mermaid", "plantuml"]);
   });
 
   it("keeps readable source in export through the renderer hook", () => {
-    expect(renderBlockExport("mermaid", "graph TD; A-->B;")).toContain("mermaid-source");
-    const plantuml = renderBlockExport("plantuml", "A -> B < C");
+    expect(renderBlockExport("mermaid", "graph TD; A-->B;", runtime)).toContain("mermaid-source");
+    const plantuml = renderBlockExport("plantuml", "A -> B < C", runtime);
     expect(plantuml).toContain("plantuml-source");
     expect(plantuml).toContain("A -&gt; B &lt; C");
-    expect(renderBlockExport("unknown-lang", "plain")).toBeNull();
+    expect(renderBlockExport("unknown-lang", "plain", runtime)).toBeNull();
   });
 
   it("fetches PlantUML as a PNG data URI for export", async () => {
-    setPlantUmlServer("https://example.com/plantuml");
+    runtime.plantUmlServer = "https://example.com/plantuml";
     const originalFetch = globalThis.fetch;
     (globalThis as unknown as { fetch: typeof fetch }).fetch = async (input) => {
       expect(String(input)).toContain("/png/");
       return new Response(new Uint8Array([1, 2, 3]), { status: 200 });
     };
     try {
-      const uri = await findBlockRenderer("plantuml")!.exportDataUri!("A -> B");
+      const uri = await findBlockRenderer("plantuml", runtime)!.exportDataUri!("A -> B");
       expect(uri).toContain("data:image/png;base64,");
     } finally {
       (globalThis as unknown as { fetch: typeof fetch }).fetch = originalFetch;
-      setPlantUmlServer("");
+      runtime.plantUmlServer = DEFAULT_PLANTUML_SERVER;
     }
   });
 
   it("accepts a self-hosted PlantUML server without re-registering renderers", () => {
-    setPlantUmlServer("http://localhost:8080/plantuml");
-    expect(listBlockRenderers()).toHaveLength(2);
-    setPlantUmlServer("");
+    runtime.plantUmlServer = "http://localhost:8080/plantuml";
+    expect(listBlockRenderers(runtime)).toHaveLength(2);
+    runtime.plantUmlServer = DEFAULT_PLANTUML_SERVER;
   });
 
   it("generic layer fills extensions and falls back to source on failure", async () => {
@@ -69,7 +87,7 @@ describe("built-in block renderers", () => {
     }
     (globalThis as unknown as { Image: unknown }).Image = FakeImage;
 
-    await renderExtensionBlocks(host);
+    await renderExtensionBlocks(host, runtime);
     expect(placeholder.getAttribute("data-extension-state")).toBe("ready");
     expect(placeholder.querySelector("img")).not.toBeNull();
 
@@ -82,7 +100,7 @@ describe("built-in block renderers", () => {
     }
     (globalThis as unknown as { Image: unknown }).Image = FailingImage;
     resetExtensionBlocks(host);
-    await renderExtensionBlocks(host);
+    await renderExtensionBlocks(host, runtime);
     expect(placeholder.getAttribute("data-extension-state")).toBe("failed");
     expect(placeholder.classList.contains("extension-error")).toBe(true);
     expect(placeholder.textContent).toBe(CODE);

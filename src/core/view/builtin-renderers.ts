@@ -3,55 +3,57 @@
  *
  * Mermaid and PlantUML are core writing capabilities, not optional integrations — they are
  * always available with zero configuration. But they go through the same `blockRenderers`
- * contribution that plugins use, so the editor schema, serializer, serializer and export
- * pipeline contain no language-specific branches. Adding another built-in language means
- * adding one renderer here, not touching four core modules.
+ * contribution that plugins use, so the editor schema, serializer and export pipeline contain
+ * no language-specific branches. Adding another built-in language means adding one renderer
+ * here, not touching four core modules.
+ *
+ * Renderers are built *from* a RuntimeConfig: the PlantUML address is read at render time, so
+ * changing a setting needs no re-registration, and two editors with different configs resolve
+ * different contributions instead of sharing a module-level variable (A7).
  */
 
 import { htmlText } from "../text/escape";
 import { svgDataUri } from "../asset";
-import { globalContributions } from "../plugin/contributions";
+import { defaultRuntimeConfig, type RuntimeConfig } from "../runtime-config";
+import type { ContributionRegistry } from "../plugin/contributions";
 import type { BlockRenderer } from "./block-renderers";
 import { renderMermaidInto, renderMermaidSvg } from "./mermaid-view";
-import {
-  DEFAULT_PLANTUML_SERVER,
-  normalizePlantUmlServer,
-  plantUmlExportDataUri,
-  renderPlantUmlInto,
-} from "./plantuml-view";
+import { plantUmlExportDataUri, renderPlantUmlInto } from "./plantuml-view";
 
-let plantUmlServer = DEFAULT_PLANTUML_SERVER;
-
-/** Keep the built-in PlantUML renderer in sync with the settings panel. */
-export function setPlantUmlServer(value: string): void {
-  plantUmlServer = normalizePlantUmlServer(value);
+function createRenderers(config: RuntimeConfig): Record<"mermaid" | "plantuml", BlockRenderer> {
+  return {
+    mermaid: {
+      lang: "mermaid",
+      label: "Mermaid",
+      render: (host, code) => renderMermaidInto(host, code),
+      // The export pipeline is synchronous; keep the readable source (as before).
+      exportHtml: (code) =>
+        `<pre class="mermaid-source mermaid-source"><code>${htmlText(code)}</code></pre>`,
+      exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(code)),
+    },
+    plantuml: {
+      lang: "plantuml",
+      label: "PlantUML",
+      render: (host, code) => renderPlantUmlInto(host, code, config.plantUmlServer),
+      exportHtml: (code) =>
+        `<pre class="mermaid-source plantuml-source"><code>${htmlText(code)}</code></pre>`,
+      exportDataUri: (code) => plantUmlExportDataUri(config.plantUmlServer, code),
+    },
+  };
 }
 
-const mermaidRenderer: BlockRenderer = {
-  lang: "mermaid",
-  label: "Mermaid",
-  render: (host, code) => renderMermaidInto(host, code),
-  // The export pipeline is synchronous; keep the readable source (as before).
-  exportHtml: (code) =>
-    `<pre class="mermaid-source mermaid-source"><code>${htmlText(code)}</code></pre>`,
-  exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(code)),
-};
+/** Idempotent per contribution registry: StrictMode double-mount never duplicates contributions. */
+const registered = new WeakSet<ContributionRegistry>();
 
-const plantUmlRenderer: BlockRenderer = {
-  lang: "plantuml",
-  label: "PlantUML",
-  render: (host, code) => renderPlantUmlInto(host, code, plantUmlServer),
-  exportHtml: (code) =>
-    `<pre class="mermaid-source plantuml-source"><code>${htmlText(code)}</code></pre>`,
-  exportDataUri: (code) => plantUmlExportDataUri(plantUmlServer, code),
-};
-
-let registered = false;
-
-/** Idempotent: StrictMode double-mount must not register the same contribution twice. */
-export function registerBuiltinBlockRenderers(): void {
-  if (registered) return;
-  registered = true;
-  globalContributions.register("builtin", "blockRenderers", "builtin.mermaid", mermaidRenderer);
-  globalContributions.register("builtin", "blockRenderers", "builtin.plantuml", plantUmlRenderer);
+export function registerBuiltinBlockRenderers(config: RuntimeConfig = defaultRuntimeConfig): void {
+  if (registered.has(config.contributions)) return;
+  registered.add(config.contributions);
+  const renderers = createRenderers(config);
+  config.contributions.register("builtin", "blockRenderers", "builtin.mermaid", renderers.mermaid);
+  config.contributions.register(
+    "builtin",
+    "blockRenderers",
+    "builtin.plantuml",
+    renderers.plantuml,
+  );
 }

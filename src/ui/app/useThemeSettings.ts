@@ -6,13 +6,12 @@
  */
 
 import { useCallback, useEffect, useLayoutEffect } from "react";
-import { setPlantUmlServer } from "../../core/view/builtin-renderers";
-import { setSmartPunctuation } from "../../core/view/input-rules";
 import { applySettings, saveSettings } from "../../core/settings";
 import { applyCustomCss } from "../../core/custom-css";
 import { themeCssFor, composeStyles } from "../../core/theme-pack";
 import { removeThemePack, saveThemePacks, upsertThemePack } from "../../core/theme-pack-store";
 import type { ThemePack } from "../../core/theme-pack";
+import { normalizePlantUmlServer } from "../../core/view/plantuml-view";
 import type { AppModel } from "./model";
 
 export function useThemeSettings(app: AppModel) {
@@ -29,15 +28,16 @@ export function useThemeSettings(app: AppModel) {
     autosaveRef,
   } = app;
 
+  // Both flags live on the injected run context: the editor keeps the same plugin instance
+  // and reads the current value when a rule fires or a diagram is rendered.
   useEffect(() => {
-    setPlantUmlServer(settings.plantUmlServer);
+    app.runtimeConfig.plantUmlServer = normalizePlantUmlServer(settings.plantUmlServer);
     setRendererVersion((version) => version + 1);
-  }, [settings.plantUmlServer]);
+  }, [app, settings.plantUmlServer]);
 
-  // 智能标点随时可开关：标记写在模块里，切换不需要重建编辑器（不丢光标）
   useEffect(() => {
-    setSmartPunctuation(settings.smartPunctuation);
-  }, [settings.smartPunctuation]);
+    app.runtimeConfig.smartPunctuation = settings.smartPunctuation;
+  }, [app, settings.smartPunctuation]);
 
   const importThemePack = useCallback((pack: ThemePack) => {
     setUserPacks((previous) => {

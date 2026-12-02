@@ -10,7 +10,7 @@ import { diagnostics } from "../diagnostics";
 import type { DocumentIR } from "../ir/types";
 import type { ApplyOptions, Op } from "../transaction/types";
 import type { DocumentStore } from "../store";
-import { commands as globalCommands, type CommandRegistry } from "../command/registry";
+import type { CommandRegistry } from "../command/registry";
 import { bus as globalBus, type AppEvent, type EventBus } from "../event/bus";
 import {
   satisfiesVersion,
@@ -146,7 +146,8 @@ interface PluginRecord {
 
 export interface PluginRuntimeOptions {
   appVersion?: string;
-  commandRegistry?: CommandRegistry;
+  /** Injected by the composition root; there is deliberately no global fallback. */
+  commandRegistry: CommandRegistry;
   eventBus?: EventBus;
   getStore?: () => DocumentStore | null;
   notify?: (message: string) => void;
@@ -177,9 +178,11 @@ export class PluginRuntime {
   /** Exposed for diagnostics/tests: per-command breakers survive between calls. */
   readonly breakers = new BreakerSet(3, 30_000);
 
-  constructor(options: PluginRuntimeOptions = {}) {
+  constructor(options: PluginRuntimeOptions) {
     this.appVersion = options.appVersion ?? "0.1.0";
-    this.commandRegistry = options.commandRegistry ?? globalCommands;
+    if (!options.commandRegistry)
+      throw new Error("PluginRuntime requires an explicit commandRegistry");
+    this.commandRegistry = options.commandRegistry;
     this.eventBus = options.eventBus ?? globalBus;
     this.getStore = options.getStore ?? (() => null);
     const userNotify = options.notify ?? (() => undefined);

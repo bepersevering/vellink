@@ -8,11 +8,8 @@
 
 import { storage } from "../core/persist";
 import { validateManifest } from "../core/plugin/manifest";
-import {
-  PluginRuntime,
-  type PluginModule,
-  type PluginRuntimeOptions,
-} from "../core/plugin/runtime";
+import { PluginRuntime, type PluginModule } from "../core/plugin/runtime";
+import type { RuntimeConfig } from "../core/runtime-config";
 
 type ManifestModule = { default?: unknown };
 type EntryModule = { default?: PluginModule } & PluginModule;
@@ -43,13 +40,20 @@ let sharedRuntime: Promise<PluginLoadResult> | undefined;
  * 应用级单例：React StrictMode 会双挂载，两次并发 import 会产生两个 runtime，
  * 同时向全局命令表注册同一插件命令而撞名。这里把首次创建缓存起来，所有调用方共享。
  */
-export function createPluginRuntime(options: PluginRuntimeOptions = {}): Promise<PluginLoadResult> {
-  if (!sharedRuntime) sharedRuntime = loadRuntime(options);
+export function createPluginRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
+  if (!sharedRuntime) sharedRuntime = loadRuntime(config);
   return sharedRuntime;
 }
 
-async function loadRuntime(options: PluginRuntimeOptions): Promise<PluginLoadResult> {
-  const runtime = new PluginRuntime(options);
+async function loadRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
+  const runtime = new PluginRuntime({
+    commandRegistry: config.commandRegistry,
+    eventBus: config.eventBus,
+    contributions: config.contributions,
+    getStore: config.getStore,
+    notify: config.notify,
+    credentialStore: config.credentialStore,
+  });
   const errors: PluginLoadResult["errors"] = [];
 
   for (const [manifestPath, manifestModule] of Object.entries(manifestModules)) {

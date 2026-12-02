@@ -7,8 +7,9 @@
  * view layer. All plugin-specific code, settings and strings stay inside the plugin.
  */
 
-import { globalContributions, type Contribution } from "../plugin/contributions";
+import type { Contribution } from "../plugin/contributions";
 import { BreakerSet, auditBreaker, withDeadline } from "../plugin/guard";
+import { defaultRuntimeConfig, type RuntimeConfig } from "../runtime-config";
 import { canSandbox, replay, sandboxRender, sandboxValue } from "../plugin/worker-sandbox";
 
 /** Renderers get two seconds; commands get five (see plugin/runtime.ts). */
@@ -39,10 +40,11 @@ let rendering = false;
 /** Resolve a renderer by fence language; manifest descriptors without `render` are skipped. */
 export function findBlockRendererEntry(
   lang: string | null | undefined,
+  config: RuntimeConfig = defaultRuntimeConfig,
 ): Contribution<BlockRenderer | RendererDescriptor> | null {
   if (!lang) return null;
   const wanted = lang.toLowerCase();
-  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>(
+  for (const entry of config.contributions.list<BlockRenderer | RendererDescriptor>(
     "blockRenderers",
   )) {
     const value = entry.value as Partial<BlockRenderer> & RendererDescriptor;
@@ -53,14 +55,17 @@ export function findBlockRendererEntry(
   return null;
 }
 
-export function findBlockRenderer(lang: string | null | undefined): BlockRenderer | null {
-  return (findBlockRendererEntry(lang)?.value as BlockRenderer | undefined) ?? null;
+export function findBlockRenderer(
+  lang: string | null | undefined,
+  config: RuntimeConfig = defaultRuntimeConfig,
+): BlockRenderer | null {
+  return (findBlockRendererEntry(lang, config)?.value as BlockRenderer | undefined) ?? null;
 }
 
 /** All active renderers (used by the editor to fill every placeholder after a settings change). */
-export function listBlockRenderers(): BlockRenderer[] {
+export function listBlockRenderers(config: RuntimeConfig = defaultRuntimeConfig): BlockRenderer[] {
   const out: BlockRenderer[] = [];
-  for (const entry of globalContributions.list<BlockRenderer | RendererDescriptor>(
+  for (const entry of config.contributions.list<BlockRenderer | RendererDescriptor>(
     "blockRenderers",
   )) {
     const value = entry.value as Partial<BlockRenderer>;
@@ -70,8 +75,12 @@ export function listBlockRenderers(): BlockRenderer[] {
 }
 
 /** Render an exported code block through a plugin hook, or return null to keep the default source block. */
-export function renderBlockExport(lang: string | null | undefined, code: string): string | null {
-  const renderer = findBlockRenderer(lang);
+export function renderBlockExport(
+  lang: string | null | undefined,
+  code: string,
+  config: RuntimeConfig = defaultRuntimeConfig,
+): string | null {
+  const renderer = findBlockRenderer(lang, config);
   if (!renderer?.exportHtml) return null;
   // The HTML renderer is synchronous by contract, so a deadline cannot be applied here. The
   // breaker still stops a renderer that keeps throwing; the async paths use real timeouts.
@@ -92,8 +101,12 @@ export function renderBlockExport(lang: string | null | undefined, code: string)
 }
 
 /** Resolve a diagram data URI for export; any renderer failure falls back to source. */
-export async function resolveDiagramDataUri(lang: string, code: string): Promise<string | null> {
-  const entry = findBlockRendererEntry(lang);
+export async function resolveDiagramDataUri(
+  lang: string,
+  code: string,
+  config: RuntimeConfig = defaultRuntimeConfig,
+): Promise<string | null> {
+  const entry = findBlockRendererEntry(lang, config);
   const renderer = entry?.value as BlockRenderer | undefined;
   if (!renderer?.exportDataUri) return null;
   const breaker = breakers.get(`dataUri:${lang}`);
@@ -131,7 +144,10 @@ export function resetExtensionBlocks(host: HTMLElement): void {
 }
 
 /** Fill pending placeholders in a container; failure always leaves readable source behind. */
-export async function renderExtensionBlocks(host: HTMLElement): Promise<void> {
+export async function renderExtensionBlocks(
+  host: HTMLElement,
+  config: RuntimeConfig = defaultRuntimeConfig,
+): Promise<void> {
   if (rendering) return;
   const nodes = Array.from(
     host.querySelectorAll<HTMLElement>('div[data-extension-block][data-extension-state="pending"]'),
@@ -142,7 +158,7 @@ export async function renderExtensionBlocks(host: HTMLElement): Promise<void> {
     for (const el of nodes) {
       const lang = el.getAttribute("data-extension-block") ?? "";
       const code = el.getAttribute("data-extension-code") ?? "";
-      const entry = findBlockRendererEntry(lang);
+      const entry = findBlockRendererEntry(lang, config);
       const renderer = entry?.value as BlockRenderer | undefined;
       if (!renderer) {
         el.textContent = code;

@@ -11,6 +11,11 @@
  */
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import { createRegistry } from "../../core/command/registry";
+import { EventBus } from "../../core/event/bus";
+import { globalContributions } from "../../core/plugin/contributions";
+import { createRuntimeConfig, type RuntimeConfig } from "../../core/runtime-config";
+import { createLocalCredentialStore } from "../../core/vfs/credentials";
 import { loadSettings, resolveTheme, type Settings } from "../../core/settings";
 import { allThemePacks, effectivePack, loadThemePacks } from "../../core/theme-pack-store";
 import type { ThemePack } from "../../core/theme-pack";
@@ -239,6 +244,24 @@ export function useAppModel() {
   }, []);
 
   /**
+   * One explicit run context per app instance. Command registry, event bus, renderer registry,
+   * credential store and the two live editor flags all travel together — no module-level
+   * fallback and no way for a second instance to silently reuse the first one's state.
+   */
+  const runtimeConfigRef = useRef<RuntimeConfig | null>(null);
+  if (!runtimeConfigRef.current) {
+    runtimeConfigRef.current = createRuntimeConfig({
+      commandRegistry: createRegistry(),
+      eventBus: new EventBus(),
+      contributions: globalContributions,
+      getStore: () => activeStoreRef.current,
+      notify: (message) => showToast(message),
+      credentialStore: createLocalCredentialStore(),
+    });
+  }
+  const runtimeConfig = runtimeConfigRef.current;
+
+  /**
    * Daily-goal bookkeeping for one saved document: advance today's number by the positive
    * delta since this document's last save, persist, and refresh the status bar.
    * Only touches refs and setters, so it is stable and safe to capture in the startup effect.
@@ -386,6 +409,7 @@ export function useAppModel() {
     liveWatch,
     setLiveWatch,
     showToast,
+    runtimeConfig,
     recordDailyProgress,
     toggleTheme,
     changeMode,

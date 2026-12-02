@@ -135,8 +135,11 @@ export function useImages(app: AppModel) {
    * Renderer failures (offline server, bad syntax) keep the original source block.
    */
   const inlineDiagramsForExport = useCallback(
-    async (source: string) => inlineDiagramBlocks(source, resolveDiagramDataUri),
-    [],
+    async (source: string) =>
+      inlineDiagramBlocks(source, (lang, code) =>
+        resolveDiagramDataUri(lang, code, app.runtimeConfig),
+      ),
+    [app.runtimeConfig],
   );
 
   return { handleImages, inlineImagesForExport, inlineDiagramsForExport };

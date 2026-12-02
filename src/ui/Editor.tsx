@@ -5,6 +5,7 @@ import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";
 import { liftListItem, sinkListItem } from "prosemirror-schema-list";
 import type { DocumentIR } from "../core/ir/types";
+import { requireRuntimeConfig, type RuntimeConfig } from "../core/runtime-config";
 import type { DocumentStore } from "../core/store";
 import { vellinkSchema } from "../core/view/schema";
 import { ViewBridge } from "../core/view/sync";
@@ -46,9 +47,6 @@ import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
 
 export type EditorMode = "wysiwyg" | "source";
-
-// Built-in diagram languages register once through the shared extension point.
-registerBuiltinBlockRenderers();
 
 /** 传给状态栏的实时统计，也作为双视图已接通的可观测证据。 */
 export interface DocStats {
@@ -106,6 +104,8 @@ function renderFrontmatterCards(host: HTMLElement): void {
 }
 
 interface Props {
+  /** 显式运行上下文：编辑器、渲染器与插件宿主共用同一份配置快照。 */
+  config: RuntimeConfig;
   /** 当前文档的撤销权威，由 Workspace 持有，切换文档时整体替换。 */
   store: DocumentStore | null;
   docId: string;
@@ -196,6 +196,7 @@ interface Hit {
  */
 export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   {
+    config,
     store,
     docId,
     docUid,
@@ -212,6 +213,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   },
   ref,
 ) {
+  const runtime = requireRuntimeConfig(config, "Editor");
+  registerBuiltinBlockRenderers(runtime);
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   /** 光标是否在表格内 + 当前列对齐，用来显示表格工具条。 */
@@ -268,7 +271,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     const host = hostRef.current;
     if (!host) return;
     resetExtensionBlocks(host);
-    void renderExtensionBlocks(host);
+    void renderExtensionBlocks(host, runtime);
   }, [settingsVersion]);
 
   const initialSource = store?.getDocument().source ?? "";
@@ -916,7 +919,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     if (!host || !store) return;
 
     storeRef.current = store;
-    const bridge = new ViewBridge(store.getDocument().source);
+    const bridge = new ViewBridge(store.getDocument().source, runtime);
     bridgeRef.current = bridge;
 
     const state = EditorState.create({
@@ -951,7 +954,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         createAutoPairPlugin(),
         createEmojiPlugin(),
         // 打字即成型：`## ` 变标题、`- ` 变列表、`**粗**` 变粗体等
-        createMarkdownInputRules(),
+        createMarkdownInputRules(runtime),
       ],
     });
     /**
@@ -979,7 +982,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         refreshCodeBar(next, view);
         renderMath(host);
         renderFrontmatterCards(host);
-        void renderExtensionBlocks(host);
+        void renderExtensionBlocks(host, runtime);
         if (bridgeRef.current) renderExtSyntax(host, bridgeRef.current.source);
         if (tr.docChanged && inputAt) {
           diagnostics.observe("input", performance.now() - inputAt);
@@ -997,7 +1000,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     refreshCodeBar(state, view);
     renderMath(host);
     renderFrontmatterCards(host);
-    void renderExtensionBlocks(host);
+    void renderExtensionBlocks(host, runtime);
     renderExtSyntax(host, bridge.source);
 
     // 外部写入（插件命令、工作区恢复）→ 回灌两个视图

@@ -7,11 +7,9 @@
 
 import { useEffect, useMemo } from "react";
 import { t } from "../i18n";
-import { globalContributions } from "../core/plugin/contributions";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import type { ThemePack } from "../core/theme-pack";
 import { createPluginRuntime, persistPluginEnabled } from "./loader";
-import { createLocalCredentialStore } from "../core/vfs/credentials";
 import { commands as commandItems, type PluginInfo } from "../ui/data";
 import { loadRecents, type AppModel } from "../ui/app/model";
 
@@ -34,18 +32,13 @@ export function enabledPluginThemes(runtime: PluginRuntime): ThemePack[] {
 
 export function usePlugins(app: AppModel) {
   const { pluginSummaries, setPluginSummaries, setPluginErrors, setPluginPacks } = app;
-  const { locale, activeStoreRef, runtimeRef, setRuntimeReady, showToast } = app;
+  const { locale, runtimeRef, setRuntimeReady, showToast } = app;
 
   /* ------------------------------ Plugins ------------------------------ */
 
   useEffect(() => {
     let disposed = false;
-    void createPluginRuntime({
-      contributions: globalContributions,
-      getStore: () => activeStoreRef.current,
-      notify: showToast,
-      credentialStore: createLocalCredentialStore(),
-    }).then(({ runtime, errors }) => {
+    void createPluginRuntime(app.runtimeConfig).then(({ runtime, errors }) => {
       // The runtime is an app-level singleton: don't dispose it in StrictMode's first cleanup,
       // or the second mount would get an already-disposed instance.
       if (disposed) return;

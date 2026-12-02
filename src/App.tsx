@@ -233,6 +233,7 @@ export default function App() {
           >
             <FaultProbe slot="editor" />
             <Editor
+              config={app.runtimeConfig}
               key={activeSummary?.uid ?? "empty"}
               ref={editorRef}
               store={active && active.id === activeId ? active.store : null}

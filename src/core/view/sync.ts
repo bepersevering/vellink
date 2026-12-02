@@ -28,6 +28,7 @@ import type { EditorState } from "prosemirror-state";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { diagnostics } from "../diagnostics";
+import { defaultRuntimeConfig, type RuntimeConfig } from "../runtime-config";
 import { buildPMView, pmToSource, sourceToPM, type PMView } from "./mapping";
 import { SerializeCache } from "./serialize";
 import { diffSource } from "./text-diff";
@@ -55,6 +56,7 @@ export interface FromSourceResult {
 }
 
 export class ViewBridge {
+  private readonly config: RuntimeConfig;
   private sourceText: string;
   private documentIR: DocumentIR;
   /** Authoritative mapping between the current PM doc and the current sourceText. */
@@ -64,12 +66,13 @@ export class ViewBridge {
   /** Block-level serialization cache (A1); per-bridge state, never shared across documents. */
   private serializer = new SerializeCache();
 
-  constructor(initialSource: string) {
+  constructor(initialSource: string, config: RuntimeConfig = defaultRuntimeConfig) {
+    this.config = config;
     this.sourceText = initialSource;
     const parsed = parseMarkdown({ source: initialSource });
     this.documentIR = parsed.ir;
     this.fragments = parsed.fragments;
-    this.mapping = buildPMView(this.documentIR);
+    this.mapping = buildPMView(this.documentIR, this.config);
   }
 
   /** Initial PM document (used only once when mounting the EditorView). */
@@ -122,7 +125,7 @@ export class ViewBridge {
     this.sourceText = nextSource;
     this.documentIR = parsed.ir;
     this.fragments = parsed.fragments;
-    this.mapping = buildPMView(this.documentIR);
+    this.mapping = buildPMView(this.documentIR, this.config);
     const safeCaret = Math.max(0, Math.min(caret, nextSource.length));
     const pm = sourceToPM(this.mapping, safeCaret);
     return {
@@ -142,7 +145,7 @@ export class ViewBridge {
   reset(ir: DocumentIR): void {
     this.sourceText = ir.source;
     this.documentIR = ir;
-    this.mapping = buildPMView(ir);
+    this.mapping = buildPMView(ir, this.config);
     // The IR arrives from undo/redo (no parse happened), so there are no fragments that match
     // it: drop them and let the next edit pay for one full parse rather than reuse a stale tree.
     this.fragments = [];
