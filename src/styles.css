@@ -4020,3 +4020,21 @@ body[data-t="dark"] .find-hit-on {
 .sync-choices .btn { font-size: 11px; padding: 4px 10px; }
 .library-match { display: block; width: 100%; text-align: left; padding: 8px; margin-bottom: 6px; border: 1px solid var(--border); border-radius: 6px; background: transparent; color: var(--text); cursor: pointer; font-size: 12px; }
 .library-match span { display: block; color: var(--text-hint); font-size: 11px; margin-top: 3px; }
+
+/* G17: local relationship graph */
+.graph-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 10px 0 4px; }
+.graph-controls .link-section-head { flex: 1 1 100%; font-size: 11px; color: var(--text-hint); }
+.graph-controls .btn { font-size: 11px; padding: 3px 8px; }
+.graph-toggle { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; color: var(--text-hint); cursor: pointer; }
+.graph-local { width: 100%; }
+.graph-local svg { display: block; width: 100%; height: auto; max-height: 240px; }
+.graph-edge { stroke: var(--border); stroke-width: 1; }
+.graph-edge.both { stroke: var(--accent); }
+.graph-node { cursor: pointer; }
+.graph-node circle { fill: var(--bg); stroke: var(--text-hint); stroke-width: 1.5; }
+.graph-node text { fill: var(--text); font-size: 9px; text-anchor: middle; }
+.graph-node.d1 circle { stroke: var(--accent); }
+.graph-node.focus circle { fill: var(--accent); stroke: var(--accent); }
+.graph-node.focus text { fill: var(--accent); }
+.graph-node.unresolved circle { stroke-dasharray: 2 2; opacity: .6; }
+.graph-node:hover circle { stroke-width: 2.5; }

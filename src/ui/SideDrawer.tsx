@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Icon, type IconName } from "./Icon";
 import { ServicePanel } from "./ServicePanel";
 import { ErrorBoundary } from "./ErrorBoundary";
@@ -6,7 +7,9 @@ import { t } from "../i18n";
 import type { PluginRuntime } from "../core/plugin/runtime";
 import type { OutlineEntry } from "../core/outline";
 import type { PluginInfo } from "./data";
-import type { LinkOccurrence } from "../core/links";
+import type { LinkOccurrence, LinkIndex } from "../core/links";
+import type { DocSummary } from "../core/workspace";
+import { GraphView } from "./GraphView";
 import { PluginViews } from "./PluginViews";
 
 export type PanelTab = "outline" | "plugins" | "ai" | "graph";
@@ -18,11 +21,14 @@ interface Props {
   outline: OutlineEntry[];
   onJump: (offset: number) => void;
   /** Real wiki-link data for the graph tab. */
+  linkIndex: LinkIndex;
+  docSummaries: readonly DocSummary[];
   backlinks: LinkOccurrence[];
   outgoing: LinkOccurrence[];
   unresolved: string[];
   /** Open a document by id, optionally at a source offset. */
   onOpenDoc: (id: string, offset?: number) => void;
+  activeDocId: string | null;
   plugins: PluginInfo[];
   pluginErrors?: string[];
   onTogglePlugin: (id: string) => void;
@@ -55,6 +61,9 @@ export function SideDrawer({
   outgoing,
   unresolved,
   onOpenDoc,
+  activeDocId,
+  linkIndex,
+  docSummaries,
   plugins,
   pluginErrors = [],
   onTogglePlugin,
@@ -68,6 +77,8 @@ export function SideDrawer({
   getLibraryDocs,
   onOpenMatch,
 }: Props) {
+  const [graphDepth, setGraphDepth] = useState<1 | 2>(1);
+  const [hideUnresolved, setHideUnresolved] = useState(false);
   return (
     <aside
       className={`drawer right ${collapsed ? "closed" : ""}`}
@@ -163,6 +174,37 @@ export function SideDrawer({
       </div>
 
       <div className={`panel ${tab === "graph" ? "on" : ""}`}>
+        <div className="graph-controls">
+          <span className="link-section-head">{t("graph.localTitle")}</span>
+          <button
+            className={`btn ${graphDepth === 1 ? "primary" : ""}`}
+            onClick={() => setGraphDepth(1)}
+          >
+            {t("graph.depth1")}
+          </button>
+          <button
+            className={`btn ${graphDepth === 2 ? "primary" : ""}`}
+            onClick={() => setGraphDepth(2)}
+          >
+            {t("graph.depth2")}
+          </button>
+          <label className="graph-toggle">
+            <input
+              type="checkbox"
+              checked={hideUnresolved}
+              onChange={(e) => setHideUnresolved(e.target.checked)}
+            />
+            {t("graph.hideUnresolved")}
+          </label>
+        </div>
+        <GraphView
+          index={linkIndex}
+          focusId={activeDocId ?? ""}
+          docs={docSummaries.map((doc) => ({ id: doc.id, title: doc.title }))}
+          depth={graphDepth}
+          hideUnresolved={hideUnresolved}
+          onOpen={onOpenDoc}
+        />
         <div className="link-section">
           <div className="link-section-head">
             {t("graph.backlinks")} <span className="link-count">{backlinks.length}</span>

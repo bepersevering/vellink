@@ -615,4 +615,10 @@ export const es: Record<string, string> = {
   "service.sync.planFailed": "Could not build plan: {message}",
   "service.sync.applyFailed": "Sync failed: {message}",
   "service.sync.open": "Library sync…",
+  "graph.localTitle": "Local graph",
+  "graph.localEmpty": "No linked notes yet",
+  "graph.truncated": "Showing the nearest notes only",
+  "graph.depth1": "1 hop",
+  "graph.depth2": "2 hops",
+  "graph.hideUnresolved": "Hide unresolved",
 };

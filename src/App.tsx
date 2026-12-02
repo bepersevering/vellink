@@ -30,6 +30,7 @@ import { PropertyDialog } from "./ui/PropertyDialog";
 import { LibrarySearchDialog } from "./ui/LibrarySearchDialog";
 import { saveStateOf } from "./ui/PluginInstallHost";
 import { AppDialogs } from "./ui/AppDialogs";
+import { drawerExtras } from "./ui/drawerProps";
 import { t } from "./i18n";
 import { baseName, useAppModel } from "./ui/app/model";
 import { useThemeSettings } from "./ui/app/useThemeSettings";
@@ -165,10 +166,10 @@ export default function App() {
   } = library;
   const { importThemePack, deleteThemePack } = themeActions;
   const { runCommand } = shortcuts;
-  const aiLinks = { getLibraryDocs, onOpenMatch: openNoteHit };
+  const extras = drawerExtras(activeId, linkIndex, docs, getLibraryDocs, openNoteHit);
+
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
-
   return (
     <div className={`app ${printSheet ? "has-print-sheet" : ""}`}>
       <IconSprite />
@@ -278,7 +279,7 @@ export default function App() {
           onUninstallPlugin={(id) => void uninstallPlugin(id)}
           onRunCommand={(id) => void runtimeReady?.runCommand(id)}
           viewsVersion={viewsVersion}
-          {...aiLinks}
+          {...extras}
         />
       </div>
 

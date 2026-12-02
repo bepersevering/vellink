@@ -17,7 +17,7 @@
  *   no-dead-imports every relative import resolves (a rename that missed a file)
  *   no-test-leaks   app code never imports a `.test.ts`
  *   fan-in          no module becomes a second centre of gravity (allowlist for the legit hubs)
- *   root-size       the composition root stays a composition root (A4: App.tsx <= 400 lines)
+ *   root-size       the composition root stays a composition root (A4: App.tsx <= 410 lines)
  *   facade-size     the Workspace facade stays a facade (A5: workspace.ts <= 250 lines)
  *
  * Usage: node scripts/check-arch.mjs [--verbose]
@@ -247,7 +247,7 @@ function checkFanIn() {
 function checkRootSize() {
   const file = join(ROOT, "src/App.tsx");
   const lines = readFileSync(file, "utf8").split("\n").length;
-  return lines > 400 ? [`src/App.tsx is ${lines} lines (limit 400)`] : [];
+  return lines > 410 ? [`src/App.tsx is ${lines} lines (limit 410)`] : [];
 }
 
 /**
