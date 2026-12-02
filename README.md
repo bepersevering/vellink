@@ -19,7 +19,7 @@ Vellink's answer: **a unified document model (IR) as the kernel, with everything
 - **Dual modes**: Focus mode hides the UI completely; Manage mode unfolds the file tree, outline, plugin panel, AI assistant and backlink panel
 - **WYSIWYG + source dual view**: both views share cursor position and undo stack via a unified document IR
 - **Unified document IR**: an AST with bidirectional source maps — the common foundation for the editor, AI rewriting, plugins and collaboration
-- **Plugin-first**: seven contribution points (commands, menus, view panels, block renderers, syntax, providers, theme packs); plugins are written in TypeScript
+- **Plugin-first**: eight contribution points (commands, menus, view panels, settings forms, block renderers, syntax, providers, theme packs); plugins are written in TypeScript
 - **Your files stay yours**: the desktop app reads and writes a regular folder of `.md` files — nothing is locked in a database; the file name follows the first heading, deletions move to `.vellink-trash`, and a filesystem watcher reloads external edits the moment they land
 - **Local-first sync**: the VFS abstraction unifies local and remote storage; WebDAV is the first storage plugin, and other backends can plug into the same interface. Offline edits are preserved as conflict copies rather than silently overwritten
 - **AI assistant**: structure-aware chunking and lexical vector retrieval for the active document, streamed answers with selection-based continue / polish / translate, swappable AI providers (DeepSeek / Ollama / any OpenAI-compatible endpoint)
@@ -74,7 +74,7 @@ L1  Platform kernel   IR · commands · event bus · transactions
 L0  Host              Tauri 2 (Rust) · filesystem · atomic writes · OS dialogs
 ```
 
-Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + seven contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
+Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + eight contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
 
 ## Plugin Development
 
@@ -95,7 +95,7 @@ A plugin is an ESM module with a `manifest.json` that declares what it contribut
 }
 ```
 
-Seven contribution points are declared: commands, menus, views, block renderers, syntax, providers and theme packs. Commands, block renderers, providers and theme packs have live consumers today; menu / view / syntax rendering is declared but not yet wired into the host UI (tracked in the gap plan). Four theme plugins and three everyday document plugins ship in the box ([notes](./M6.46-内置插件包说明.md), Chinese).
+Eight contribution points are declared: commands, menus, views, settings, block renderers, syntax, providers and theme packs. Commands, block renderers, providers and theme packs have live consumers today; menu / view / syntax rendering is declared but not yet wired into the host UI (tracked in the gap plan). Four theme plugins and three everyday document plugins ship in the box ([notes](./M6.46-内置插件包说明.md), Chinese).
 
 ## Roadmap
 

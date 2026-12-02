@@ -7,6 +7,7 @@ import type { PluginRuntime } from "../core/plugin/runtime";
 import type { OutlineEntry } from "../core/outline";
 import type { PluginInfo } from "./data";
 import type { LinkOccurrence } from "../core/links";
+import { PluginViews } from "./PluginViews";
 
 export type PanelTab = "outline" | "plugins" | "ai" | "graph";
 
@@ -27,6 +28,12 @@ interface Props {
   onTogglePlugin: (id: string) => void;
   runtime: PluginRuntime | null;
   notify: (message: string) => void;
+  /** Ids of user-installed bundles (built-ins cannot be uninstalled). */
+  installedIds: readonly string[];
+  onInstallPlugin: () => void;
+  onUninstallPlugin: (id: string) => void;
+  onRunCommand: (id: string) => void;
+  viewsVersion: number;
 }
 
 const TABS: { id: PanelTab; labelKey: string }[] = [
@@ -51,6 +58,11 @@ export function SideDrawer({
   onTogglePlugin,
   runtime,
   notify,
+  installedIds,
+  onInstallPlugin,
+  onUninstallPlugin,
+  onRunCommand,
+  viewsVersion,
 }: Props) {
   return (
     <aside
@@ -118,20 +130,21 @@ export function SideDrawer({
               <div className="plugin-desc">{p.desc}</div>
               <span className="plugin-tag">{p.tag}</span>
             </div>
+            {installedIds.includes(p.id) && (
+              <button
+                className="plugin-uninstall"
+                onClick={() => onUninstallPlugin(p.id)}
+                aria-label={t("plugins.uninstall", { name: p.name })}
+              >
+                <Icon name="trash" /> {t("plugins.uninstallShort")}
+              </button>
+            )}
           </ErrorBoundary>
         ))}
-        <div
-          className="plugin-card"
-          style={{
-            borderStyle: "dashed",
-            textAlign: "center",
-            color: "var(--text-hint)",
-            fontSize: 12,
-            padding: 16,
-          }}
-        >
-          {t("plugins.installHint")}
-        </div>
+        <button className="plugin-install" onClick={onInstallPlugin}>
+          <Icon name="plus" /> {t("plugins.installHint")}
+        </button>
+        <PluginViews runtime={runtime} version={viewsVersion} onRunCommand={onRunCommand} />
       </div>
 
       <div className={`panel ${tab === "ai" ? "on" : ""}`}>

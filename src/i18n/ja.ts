@@ -547,4 +547,24 @@ export const ja: Record<string, string> = {
   "diag.stallRenderer": "レンダラー停止自己診断",
   "diag.stallPass": "サンドボックスが停止し、UI は応答しています",
   "diag.stallFail": "レンダラー診断に失敗",
+  "plugins.installTitle": "Install plugin",
+  "plugins.installHintLong":
+    "Install a signed-free ZIP bundle; review permissions before anything runs.",
+  "plugins.chooseZip": "Choose plugin ZIP",
+  "plugins.permissions": "Permissions",
+  "plugins.noPermissions": "No special permissions requested",
+  "plugins.permissionWarning":
+    "Only install plugins you trust. Permissions are enforced by the host.",
+  "plugins.confirmInstall": "Review and install",
+  "plugins.installing": "Installing…",
+  "plugins.willReplace": "A plugin with this id is already installed and will be replaced.",
+  "plugins.uninstall": "Uninstall {name}",
+  "plugins.uninstallShort": "Uninstall",
+  "plugins.viewLoading": "Waiting for the plugin view…",
+  "settings.pluginSettings": "Plugin settings",
+  "settings.pluginSettingsHint":
+    "Declared by installed plugins and stored in their private storage.",
+  "toast.pluginInstalled": "{name} installed",
+  "toast.pluginUninstalled": "{name} uninstalled",
+  "toast.pluginNotReady": "Plugin runtime is not ready yet",
 };

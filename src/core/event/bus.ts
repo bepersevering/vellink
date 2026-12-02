@@ -27,8 +27,17 @@ export interface PluginUnloadedEvent {
   id: string;
 }
 
+export interface PluginSettingsChangedEvent {
+  type: "plugin:settings-changed";
+  id: string;
+}
+
 export type AppEvent =
-  DocumentChangedEvent | DocumentSavedEvent | PluginLoadedEvent | PluginUnloadedEvent;
+  | DocumentChangedEvent
+  | DocumentSavedEvent
+  | PluginLoadedEvent
+  | PluginUnloadedEvent
+  | PluginSettingsChangedEvent;
 
 type Handler<E extends AppEvent = AppEvent> = (event: E) => void;
 

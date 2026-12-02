@@ -20,6 +20,8 @@ import { requestDiagnostics } from "../core/diagnostics";
 import type { ResolvedTheme, ThemePack } from "../core/theme-pack";
 import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
+import { PluginSettings } from "./PluginSettings";
+import type { PluginSettingField } from "../core/plugin/runtime";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
   { id: "light", label: "settings.theme.light" },
@@ -39,6 +41,8 @@ interface Props {
   onImportThemePack: (pack: ThemePack) => void;
   onRemoveThemePack: (id: string) => void;
   onNotify: (message: string) => void;
+  pluginFields: readonly PluginSettingField[];
+  onPluginSetting: (pluginId: string, key: string, value: boolean | string | number) => void;
 }
 
 export function SettingsDialog({
@@ -51,6 +55,8 @@ export function SettingsDialog({
   onImportThemePack,
   onRemoveThemePack,
   onNotify,
+  pluginFields,
+  onPluginSetting,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const { locale } = useLocale();
@@ -481,6 +487,8 @@ export function SettingsDialog({
           </button>
           <p className="set-hint">{t("settings.diagnosticsHint")}</p>
         </section>
+
+        <PluginSettings fields={pluginFields} onChange={onPluginSetting} />
 
         <footer className="export-actions">
           <button

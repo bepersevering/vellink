@@ -3984,3 +3984,25 @@ body[data-t="dark"] .find-hit-on {
   padding: 10px 16px;
   border-top: 1px solid var(--border);
 }
+
+/* G12: plugin install / settings / views — all text is host-rendered. */
+.plugin-install { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border: 1px dashed var(--border); border-radius: 8px; color: var(--text-hint); background: transparent; font-size: 12px; cursor: pointer; }
+.plugin-install:hover { color: var(--accent); border-color: var(--accent); }
+.plugin-install svg { width: 14px; height: 14px; }
+.plugin-uninstall { display: inline-flex; align-items: center; gap: 4px; margin-top: 6px; padding: 3px 8px; border: 1px solid var(--border); border-radius: 5px; background: transparent; color: var(--text-hint); font-size: 11px; cursor: pointer; }
+.plugin-uninstall:hover { color: var(--danger, #d44); border-color: var(--danger, #d44); }
+.plugin-uninstall svg { width: 12px; height: 12px; }
+.plugin-review { margin-top: 14px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; }
+.plugin-review-name { font-size: 16px; font-weight: 600; }
+.plugin-review-name small { color: var(--text-hint); font-size: 11px; font-weight: 400; }
+.plugin-review-id { font-family: var(--font-mono, monospace); font-size: 11px; color: var(--text-hint); margin: 4px 0 8px; }
+.plugin-permission { display: flex; align-items: center; gap: 6px; padding: 5px 0; font-size: 12px; }
+.plugin-permission svg { width: 13px; height: 13px; color: var(--accent); }
+.plugin-views { margin-top: 12px; }
+.plugin-view { padding: 8px 0; border-top: 1px solid var(--border); }
+.plugin-view-line { font-size: 12px; padding: 3px 0; font-family: var(--font-mono, monospace); }
+.plugin-setting { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.plugin-setting label { display: flex; flex-direction: column; font-size: 13px; }
+.plugin-setting label small { color: var(--text-hint); font-size: 10px; }
+.plugin-setting input[type="text"], .plugin-setting input[type="number"], .plugin-setting select { max-width: 180px; padding: 4px 8px; border: 1px solid var(--border); border-radius: 5px; background: var(--bg); color: var(--text); }
+.plugin-setting .set-hint { grid-column: 1 / -1; margin: 0; }

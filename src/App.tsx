@@ -21,7 +21,6 @@ import { UpdateNotice } from "./ui/UpdateNotice";
 import { CommandPalette } from "./ui/CommandPalette";
 import { ExportDialog } from "./ui/ExportDialog";
 import { TableDialog } from "./ui/TableDialog";
-import { SettingsDialog } from "./ui/SettingsDialog";
 import { IconSprite } from "./ui/Icon";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { FaultProbe } from "./ui/FaultProbe";
@@ -29,6 +28,8 @@ import { RevisionDialog } from "./ui/RevisionDialog";
 import { TemplateDialog } from "./ui/TemplateDialog";
 import { PropertyDialog } from "./ui/PropertyDialog";
 import { LibrarySearchDialog } from "./ui/LibrarySearchDialog";
+import { saveStateOf } from "./ui/PluginInstallHost";
+import { AppDialogs } from "./ui/AppDialogs";
 import { t } from "./i18n";
 import { baseName, useAppModel } from "./ui/app/model";
 import { useThemeSettings } from "./ui/app/useThemeSettings";
@@ -39,7 +40,6 @@ import { useImages } from "./ui/app/useImages";
 import { useExportFlow } from "./ui/app/useExportFlow";
 import { useLibrary } from "./ui/app/useLibrary";
 import { useShortcuts } from "./ui/app/useShortcuts";
-import type { SaveState } from "./core/workspace-storage";
 
 export default function App() {
   // Order matters: later hooks capture actions from earlier ones, all of which are stable.
@@ -131,7 +131,19 @@ export default function App() {
     toggleTabPin,
     moveTabItem,
   } = tabs;
-  const { plugins: pluginList, togglePlugin, paletteCommands } = plugins;
+  const {
+    plugins: pluginList,
+    togglePlugin,
+    paletteCommands,
+    installOpen,
+    setInstallOpen,
+    installedIds,
+    install: installPlugin,
+    remove: uninstallPlugin,
+    settingFields,
+    changeSetting,
+    viewsVersion,
+  } = plugins;
   const { handleImages } = images;
   const { runExport } = exportFlow;
   const {
@@ -157,13 +169,7 @@ export default function App() {
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
   const chrome = windowChrome(isDesktop(), navigator.userAgent);
-  const saveState: SaveState | "dirty" = (() => {
-    if (!activeId) return "idle";
-    const doc = app.workspaceRef.current?.get(activeId);
-    if (app.saveStates[activeId] === "saving") return "saving";
-    if (app.saveStates[activeId] === "error") return "error";
-    return doc && doc.source !== doc.savedSource ? "dirty" : "idle";
-  })();
+  const saveState = saveStateOf(app, activeId);
   return (
     <div className={`app ${printSheet ? "has-print-sheet" : ""}`}>
       <IconSprite />
@@ -268,6 +274,11 @@ export default function App() {
           onTogglePlugin={togglePlugin}
           runtime={runtimeReady}
           notify={showToast}
+          installedIds={installedIds}
+          onInstallPlugin={() => setInstallOpen(true)}
+          onUninstallPlugin={(id) => void uninstallPlugin(id)}
+          onRunCommand={(id) => void runtimeReady?.runCommand(id)}
+          viewsVersion={viewsVersion}
         />
       </div>
 
@@ -355,17 +366,22 @@ export default function App() {
         onClose={() => setExportOpen(false)}
         onExport={(format, scope) => void runExport(format, scope)}
       />
-
-      <SettingsDialog
-        open={settingsOpen}
+      <AppDialogs
+        settingsOpen={settingsOpen}
         settings={settings}
-        onChange={setSettings}
-        onClose={() => setSettingsOpen(false)}
+        onSettings={setSettings}
+        onCloseSettings={() => setSettingsOpen(false)}
         themePacks={themePacks}
-        resolvedTheme={theme}
+        theme={theme}
         onImportThemePack={importThemePack}
-        onRemoveThemePack={deleteThemePack}
+        onDeleteThemePack={deleteThemePack}
         onNotify={showToast}
+        pluginFields={settingFields}
+        onPluginSetting={changeSetting}
+        installOpen={installOpen}
+        installedIds={installedIds}
+        onCloseInstall={() => setInstallOpen(false)}
+        onInstall={installPlugin}
       />
 
       <TableDialog open={tableOpen} onClose={() => setTableOpen(false)} onInsert={insertTable} />

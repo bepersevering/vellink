@@ -37,6 +37,16 @@ export interface ManifestView {
   icon?: string;
 }
 
+/** A host-rendered settings field. The plugin never draws HTML: it declares data, we render it. */
+export interface ManifestSetting {
+  key: string;
+  title: string;
+  type: "boolean" | "string" | "number" | "select";
+  default?: boolean | string | number;
+  options?: Array<{ value: string; label: string }>;
+  hint?: string;
+}
+
 /** A theme pack is validated and normalised once, at install time; the runtime stores the result. */
 export interface ManifestTheme {
   id: string;
@@ -47,6 +57,7 @@ export interface ManifestContributes {
   commands?: ManifestCommand[];
   menus?: Array<{ location: "commandPalette" | "editorContext"; commands: string[] }>;
   views?: ManifestView[];
+  settings?: ManifestSetting[];
   blockRenderers?: Array<{ type: string; label?: string }>;
   syntax?: Array<{ id: string; extensions?: string[] }>;
   providers?: Array<{ kind: "storage" | "vfs" | "ai" | "vector"; id: string }>;
@@ -322,6 +333,56 @@ function validateContributes(raw: unknown, pluginId: string): ManifestContribute
         );
       const icon = readString(entry, "icon", `${path}.icon`, false);
       return { id, title, location, ...(icon ? { icon } : {}) };
+    });
+  }
+
+  if (raw.settings !== undefined) {
+    if (!Array.isArray(raw.settings))
+      throw new PluginManifestError("contributes.settings", "must be an array");
+    result.settings = raw.settings.map((entry, index) => {
+      const path = `contributes.settings[${index}]`;
+      if (!isRecord(entry)) throw new PluginManifestError(path, "must be an object");
+      const key = ns(entry.key as string | undefined, `${path}.key`);
+      const title = readString(entry, "title", `${path}.title`)!;
+      const type = entry.type;
+      if (type !== "boolean" && type !== "string" && type !== "number" && type !== "select")
+        throw new PluginManifestError(`${path}.type`, "must be boolean / string / number / select");
+      const hint = readString(entry, "hint", `${path}.hint`, false);
+      const options: Array<{ value: string; label: string }> = [];
+      if (type === "select") {
+        if (!Array.isArray(entry.options) || entry.options.length === 0)
+          throw new PluginManifestError(`${path}.options`, "select needs at least one option");
+        entry.options.forEach((option, optionIndex) => {
+          const optionPath = `${path}.options[${optionIndex}]`;
+          if (!isRecord(option)) throw new PluginManifestError(optionPath, "must be an object");
+          options.push({
+            value: readString(option, "value", `${optionPath}.value`)!,
+            label: readString(option, "label", `${optionPath}.label`)!,
+          });
+        });
+      }
+      let defaultValue: boolean | string | number | undefined;
+      if (entry.default !== undefined) {
+        const value = entry.default;
+        const ok =
+          type === "boolean"
+            ? typeof value === "boolean"
+            : type === "number"
+              ? typeof value === "number" && Number.isFinite(value)
+              : typeof value === "string";
+        if (!ok) throw new PluginManifestError(`${path}.default`, `must match type ${type}`);
+        defaultValue = value as boolean | string | number;
+        if (type === "select" && !options.some((option) => option.value === defaultValue))
+          throw new PluginManifestError(`${path}.default`, "must be one of the options");
+      }
+      return {
+        key,
+        title,
+        type,
+        ...(defaultValue !== undefined ? { default: defaultValue } : {}),
+        ...(options.length ? { options } : {}),
+        ...(hint ? { hint } : {}),
+      };
     });
   }
 

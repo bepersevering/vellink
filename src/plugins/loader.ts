@@ -6,8 +6,8 @@
  * 运行时（core/plugin/runtime.ts）不用改。
  */
 
-import { storage } from "../core/persist";
 import { validateManifest } from "../core/plugin/manifest";
+import { readPluginEnabled } from "../core/plugin/enabled";
 import { PluginRuntime, type PluginModule } from "../core/plugin/runtime";
 import type { RuntimeConfig } from "../core/runtime-config";
 
@@ -16,17 +16,6 @@ type EntryModule = { default?: PluginModule } & PluginModule;
 
 const manifestModules = import.meta.glob<ManifestModule>("./*/manifest.json", { eager: true });
 const entryModules = import.meta.glob<EntryModule>("./*/index.ts");
-
-const enabledKey = (id: string) => `vellink:plugin:${id}:enabled`;
-
-function readEnabled(id: string): boolean {
-  return storage.get(enabledKey(id)) !== "0";
-}
-
-export function persistPluginEnabled(id: string, enabled: boolean): void {
-  // 无存储权限时端口退化为会话内存储，只影响本次会话
-  storage.set(enabledKey(id), enabled ? "1" : "0");
-}
 
 export interface PluginLoadResult {
   runtime: PluginRuntime;
@@ -64,7 +53,7 @@ async function loadRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
       if (!loadEntry) throw new Error(`插件入口缺失: ${entryPath}`);
       const module = await loadEntry();
       const plugin = module.default ?? module;
-      runtime.install(manifest, plugin, readEnabled(manifest.id));
+      runtime.install(manifest, plugin, readPluginEnabled(manifest.id));
     } catch (error) {
       errors.push({
         path: manifestPath,
@@ -72,6 +61,10 @@ async function loadRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
       });
     }
   }
+
+  // User-installed bundles live in storage; one broken bundle is reported, not fatal.
+  const { restoreInstalledPlugins } = await import("./install");
+  await restoreInstalledPlugins(runtime, errors);
 
   await runtime.activateStartup();
   return { runtime, errors };

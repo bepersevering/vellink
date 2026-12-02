@@ -157,6 +157,9 @@ const FAN_IN_ALLOWED = new Map([
   // The persistence port is a legitimate hub: every module that stores anything imports it,
   // which is the point. It is a leaf (no imports from ui/plugins/App), so the fan-in is cheap.
   ["src/core/persist.ts", 40],
+  // The plugin runtime is the single type hub for every plugin module and host panel; A7 put the
+  // explicit run context there, so fan-in grows with each bundled plugin rather than by accident.
+  ["src/core/plugin/runtime.ts", 30],
 ]);
 const FAN_IN_LIMIT = 20;
 

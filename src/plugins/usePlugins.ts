@@ -5,11 +5,15 @@
  * shared model, and nothing outside its return object should reach into its effects.
  */
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { t } from "../i18n";
-import type { PluginRuntime } from "../core/plugin/runtime";
+import type { PluginPackage } from "../core/plugin/package";
+import type { PluginRuntime, PluginSettingField } from "../core/plugin/runtime";
 import type { ThemePack } from "../core/theme-pack";
-import { createPluginRuntime, persistPluginEnabled } from "./loader";
+import { loadInstalled } from "../core/plugin/installed";
+import { persistPluginEnabled } from "../core/plugin/enabled";
+import { createPluginRuntime } from "./loader";
+import { installPluginPackage, uninstallPlugin } from "./install";
 import { commands as commandItems, type PluginInfo } from "../ui/data";
 import { loadRecents, type AppModel } from "../ui/app/model";
 
@@ -33,6 +37,12 @@ export function enabledPluginThemes(runtime: PluginRuntime): ThemePack[] {
 export function usePlugins(app: AppModel) {
   const { pluginSummaries, setPluginSummaries, setPluginErrors, setPluginPacks } = app;
   const { locale, runtimeRef, setRuntimeReady, showToast } = app;
+  const [installOpen, setInstallOpen] = useState(false);
+  const [installedIds, setInstalledIds] = useState<string[]>(() =>
+    loadInstalled().map((item) => item.id),
+  );
+  const [settingFields, setSettingFields] = useState<PluginSettingField[]>([]);
+  const [viewsVersion, setViewsVersion] = useState(0);
 
   /* ------------------------------ Plugins ------------------------------ */
 
@@ -47,6 +57,8 @@ export function usePlugins(app: AppModel) {
       setPluginSummaries(runtime.list());
       setPluginPacks(enabledPluginThemes(runtime));
       setPluginErrors(errors.map((error) => `${error.path}: ${error.message}`));
+      setSettingFields(runtime.listSettingFields());
+      setViewsVersion((version) => version + 1);
     });
     return () => {
       disposed = true;
@@ -108,8 +120,50 @@ export function usePlugins(app: AppModel) {
     persistPluginEnabled(id, next);
     setPluginSummaries(runtime.list());
     setPluginPacks(enabledPluginThemes(runtime));
+    setViewsVersion((version) => version + 1);
     showToast(t(next ? "toast.pluginEnabled" : "toast.pluginDisabled", { name: plugin.name }));
   };
 
-  return { plugins, paletteCommands, togglePlugin };
+  const install = async (pkg: PluginPackage) => {
+    const runtime = runtimeRef.current;
+    if (!runtime) throw new Error(t("toast.pluginNotReady"));
+    await installPluginPackage(runtime, pkg.archive);
+    setPluginSummaries(runtime.list());
+    setSettingFields(runtime.listSettingFields());
+    setInstalledIds(loadInstalled().map((item) => item.id));
+    setViewsVersion((version) => version + 1);
+  };
+
+  const remove = async (id: string) => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    await uninstallPlugin(runtime, id);
+    setPluginSummaries(runtime.list());
+    setSettingFields(runtime.listSettingFields());
+    setInstalledIds(loadInstalled().map((item) => item.id));
+    setViewsVersion((version) => version + 1);
+    showToast(t("toast.pluginUninstalled", { name: id }));
+  };
+
+  const changeSetting = (pluginId: string, key: string, value: boolean | string | number) => {
+    const runtime = runtimeRef.current;
+    if (!runtime) return;
+    runtime.setSetting(pluginId, key, value);
+    setSettingFields(runtime.listSettingFields());
+    setViewsVersion((version) => version + 1);
+  };
+
+  return {
+    plugins,
+    paletteCommands,
+    togglePlugin,
+    installOpen,
+    setInstallOpen,
+    installedIds,
+    install,
+    remove,
+    settingFields,
+    changeSetting,
+    viewsVersion,
+  };
 }

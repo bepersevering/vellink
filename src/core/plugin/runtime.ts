@@ -15,6 +15,7 @@ import { bus as globalBus, type AppEvent, type EventBus } from "../event/bus";
 import {
   satisfiesVersion,
   type ManifestCommand,
+  type ManifestSetting,
   type PluginManifest,
   type PluginPermission,
 } from "./manifest";
@@ -32,12 +33,23 @@ import {
 const DEFAULT_ACTIVATE_TIMEOUT_MS = 5_000;
 const DEFAULT_COMMAND_TIMEOUT_MS = 5_000;
 
+/** A view renders to plain text; the host owns all markup so a plugin cannot inject DOM. */
+export interface PluginViewContent {
+  title?: string;
+  lines: string[];
+}
+
 export interface PluginModule {
   /** 插件激活；返回值忽略，所有注册请放进 context.subscriptions。 */
   activate?: (context: PluginContext) => void | Promise<void>;
   deactivate?: () => void | Promise<void>;
   /** 声明式命令的实现，key 为去掉插件命名空间后的短名。 */
   commands?: Record<string, (context: PluginContext) => unknown | Promise<unknown>>;
+  /** Declared views, keyed by the short id from the manifest. */
+  views?: Record<
+    string,
+    (context: PluginContext) => PluginViewContent | Promise<PluginViewContent>
+  >;
 }
 
 export interface PluginStorage {
@@ -119,6 +131,21 @@ export interface PluginContext {
   };
 }
 
+/** Host-rendered settings form model: schema from the manifest, current value from plugin storage. */
+export interface PluginSettingField {
+  pluginId: string;
+  pluginName: string;
+  schema: ManifestSetting;
+  value: boolean | string | number;
+}
+
+export interface PluginViewDesc {
+  id: string;
+  pluginId: string;
+  title: string;
+  location: "leftDrawer" | "rightDrawer" | "editor";
+}
+
 export interface PluginSummary {
   id: string;
   name: string;
@@ -129,6 +156,8 @@ export interface PluginSummary {
   error?: string;
   commands: ManifestCommand[];
   views: Array<{ id: string; title: string; location: string }>;
+  /** Declared settings count; the full field model comes from `listSettingFields()`. */
+  settings: number;
 }
 
 interface PluginRecord {
@@ -280,6 +309,10 @@ export class PluginRuntime {
       for (const view of contributes?.views ?? [])
         record.installDisposers.push(
           this.contributions.register(manifest.id, "views", view.id, view),
+        );
+      for (const setting of contributes?.settings ?? [])
+        record.installDisposers.push(
+          this.contributions.register(manifest.id, "settings", setting.key, setting),
         );
       for (const renderer of contributes?.blockRenderers ?? [])
         record.installDisposers.push(
@@ -435,6 +468,83 @@ export class PluginRuntime {
     return record ? this.summarize(record) : undefined;
   }
 
+  /** Declared settings with their current values, safe to call from a settings form. */
+  listSettingFields(): PluginSettingField[] {
+    const out: PluginSettingField[] = [];
+    for (const record of this.records.values()) {
+      for (const schema of record.manifest.contributes?.settings ?? []) {
+        const stored = this.storage.get(record.manifest.id, `setting:${schema.key}`);
+        out.push({
+          pluginId: record.manifest.id,
+          pluginName: record.manifest.name,
+          schema,
+          value: coerceSetting(schema, stored),
+        });
+      }
+    }
+    return out;
+  }
+
+  /** Validate and persist one field. No `storage` permission is needed: the host owns this form. */
+  setSetting(pluginId: string, key: string, value: unknown): boolean {
+    const record = this.records.get(pluginId);
+    const schema = record?.manifest.contributes?.settings?.find((field) => field.key === key);
+    if (!record || !schema) return false;
+    const coerced = coerceSetting(schema, value);
+    this.storage.set(pluginId, `setting:${key}`, coerced);
+    this.eventBus.emit({ type: "plugin:settings-changed", id: pluginId });
+    return true;
+  }
+
+  /** Views from enabled plugins, including a renderer marker for the UI. */
+  listViews(): Array<PluginViewDesc & { renderable: boolean }> {
+    const enabled = new Set(
+      [...this.records.values()].filter((r) => r.enabled && !r.error).map((r) => r.manifest.id),
+    );
+    return this.contributions
+      .list<{ id: string; title: string; location: PluginViewDesc["location"] }>("views")
+      .filter((entry) => enabled.has(entry.pluginId))
+      .map((entry) => ({
+        id: entry.id,
+        pluginId: entry.pluginId,
+        title: entry.value.title,
+        location: entry.value.location,
+        renderable: Boolean(
+          this.records.get(entry.pluginId)?.module.views?.[shortId(entry.pluginId, entry.id)],
+        ),
+      }));
+  }
+
+  /**
+   * Render a declared view. Activation happens on first use (`onView:`), output is plain text,
+   * and execution shares the command deadline/breaker so a stuck renderer cannot pin the UI.
+   */
+  async renderView(viewId: string): Promise<PluginViewContent> {
+    const entry = this.contributions.find<{ id: string; title: string }>("views", viewId);
+    if (!entry) return { lines: [] };
+    const record = this.records.get(entry.pluginId);
+    const render = record?.module.views?.[shortId(entry.pluginId, viewId)];
+    if (!record || !render) return { lines: [] };
+    const breaker = this.breakers.get(`view:${viewId}`);
+    if (!breaker.allow()) return { lines: ["View temporarily unavailable"] };
+    await this.activate(record.manifest.id, `onView:${viewId}`);
+    try {
+      const content = await withDeadline(record.manifest.id, "view", this.commandTimeoutMs, () =>
+        render(record.context),
+      );
+      breaker.recordSuccess();
+      return {
+        ...(content.title ? { title: content.title } : {}),
+        lines: content.lines.map((line) => String(line).slice(0, 2_000)).slice(0, 200),
+      };
+    } catch (error) {
+      breaker.recordFailure();
+      auditBreaker(`view:${viewId}`, breaker.state, messageOf(error));
+      this.failed(record.manifest.id, "view render failed", error);
+      return { lines: [`Render failed: ${messageOf(error)}`] };
+    }
+  }
+
   contribution<T>(kind: ContributionKind, id: string): Contribution<T> | undefined {
     return this.contributions.find<T>(kind, id);
   }
@@ -464,6 +574,7 @@ export class PluginRuntime {
       active: record.active,
       error: record.error,
       commands: record.manifest.contributes?.commands ?? [],
+      settings: record.manifest.contributes?.settings?.length ?? 0,
       views: (record.manifest.contributes?.views ?? []).map((v) => ({
         id: v.id,
         title: v.title,
@@ -621,6 +732,28 @@ export class PluginRuntime {
 
     return context;
   }
+}
+
+/** Short id used by manifest declarations and module implementation maps. */
+function shortId(pluginId: string, id: string): string {
+  return id.startsWith(`${pluginId}.`) ? id.slice(pluginId.length + 1) : id;
+}
+
+/** Stored values are untrusted JSON: coerce to the declared field type or fall back to default. */
+function coerceSetting(schema: ManifestSetting, value: unknown): boolean | string | number {
+  const fallback =
+    schema.default ?? (schema.type === "boolean" ? false : schema.type === "number" ? 0 : "");
+  if (schema.type === "boolean") return typeof value === "boolean" ? value : (fallback as boolean);
+  if (schema.type === "number")
+    return typeof value === "number" && Number.isFinite(value) ? value : (fallback as number);
+  const text = typeof value === "string" ? value : String(fallback);
+  if (
+    schema.type === "select" &&
+    schema.options?.length &&
+    !schema.options.some((o) => o.value === text)
+  )
+    return String(fallback);
+  return text;
 }
 
 function messageOf(error: unknown): string {

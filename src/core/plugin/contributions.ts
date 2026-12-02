@@ -1,9 +1,10 @@
-/** Unified registry: commands, menus, views, block renderers, syntax, providers and theme packs. */
+/** Unified registry: commands, menus, views, settings, renderers, syntax, providers and themes. */
 
 export const CONTRIBUTION_KINDS = [
   "commands",
   "menus",
   "views",
+  "settings",
   "blockRenderers",
   "syntax",
   "providers",
