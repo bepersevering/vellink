@@ -152,6 +152,7 @@ L0  宿主层         Tauri 2 (Rust) · 文件系统 · 原子写 · 系统对�
 | M6.41 | 统一持久化端口 | 二十个模块直连浏览器存储、四份各自的「try/catch + 内存兜底」。现在只有 `core/persist.ts` 知道浏览器 API 存在：三动词后端接口、可注入的浏览器/内存挂载、带显式版本链的 typed store（v1 裸 JSON 保持兼容；v2+ 用 envelope 逐步迁移）。隐私模式以会话级 shadow map 兜住写入，不再各处失忆方式不同。i18n 保持叶子模块，由组合根部注入持久化。lint 白名单从 20 个文件收缩到 1 个，grep 可复核。[说明](./M6.41-持久化端口说明.md) |
 | M6.42 | 导出转义去重 | 五个导出器各有一份三行 `esc()`，但实体集合**并不相同**：只有 DOCX 转撇号，ODT/EPUB 转双引号，MathML 两处只转 XML 三件套。现统一到 `core/text/escape.ts` 的四个具名函数（`xmlText` / `xmlAttr` / `htmlText` / `ooxmlText`），按每个调用点实际产生的文档语境匹配，而不是取一个「差不多」的公共实现。改动前后 21 份解包导出文件逐字节一致（EPUB 时间戳归一化），11 项新测试分别钉住工具函数与各格式的可观察输出。[说明](./M6.42-转义去重说明.md) |
 | M6.43 | 组合根拆分 | `App.tsx` 从 2152 行（42 个 state、18 个 effect）降到 382 行，两者归零。无副作用的共享模型持有 state/ref，九个领域 hook 各自拥有自己的 effect。插件 hook 放在 `plugins/` 而非 `ui/`——架构检查禁止 UI 接线插件（连纯类型导入也不行）。新增 `root-size` 规则把组合根钉在 400 行内，并通过注入实验验证会变红。顺手修掉既有死键 `⌘⇧P`（被 `⌘P` 遮蔽）。[说明](./M6.43-App拆分说明.md) |
+| M6.44 | Workspace 分层门面 | 484 行的全能类变成 176 行门面：一份共享 state + 四个可独立构造的层（`DocumentCollection` / `ActiveSession` / `LibrarySearch` / `ExternalSync`），撤销权威与通知留在门面。公开 API 与类型不变。7 项分层测试 + 原有 32 项全过；`check-arch` 新增 `facade-size`（≤250 行）并注入验证。[说明](./M6.44-Workspace分层说明.md) |
 | M6 | 10 人试用打磨 → 公开发布 | 进行中 |
 
 ## 设计原则

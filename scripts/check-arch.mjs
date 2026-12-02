@@ -18,6 +18,7 @@
  *   no-test-leaks   app code never imports a `.test.ts`
  *   fan-in          no module becomes a second centre of gravity (allowlist for the legit hubs)
  *   root-size       the composition root stays a composition root (A4: App.tsx <= 400 lines)
+ *   facade-size     the Workspace facade stays a facade (A5: workspace.ts <= 250 lines)
  *
  * Usage: node scripts/check-arch.mjs [--verbose]
  */
@@ -244,6 +245,16 @@ function checkRootSize() {
   return lines > 400 ? [`src/App.tsx is ${lines} lines (limit 400)`] : [];
 }
 
+/**
+ * A5's acceptance criterion, enforced: a facade that grows back past 250 lines is accumulating
+ * responsibilities that belong in one of the workspace layers again.
+ */
+function checkFacadeSize() {
+  const file = join(ROOT, "src/core/workspace.ts");
+  const lines = readFileSync(file, "utf8").split("\n").length;
+  return lines > 250 ? [`src/core/workspace.ts is ${lines} lines (limit 250)`] : [];
+}
+
 /* ------------------------------------ report ------------------------------------ */
 
 const checks = [
@@ -253,6 +264,7 @@ const checks = [
   ["no-test-leaks", checkTestLeaks()],
   ["fan-in", checkFanIn().violations],
   ["root-size", checkRootSize()],
+  ["facade-size", checkFacadeSize()],
 ];
 
 const edgeCount = [...edges.values()].reduce((sum, set) => sum + set.size, 0);
