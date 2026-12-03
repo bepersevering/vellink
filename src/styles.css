@@ -1,29 +1,31 @@
 /* Vellink UI styles — fully ported from ui-prototype.html as the design baseline */
 :root {
+  /* Apple-like palette: neutral warm greys, a system-blue accent and soft, layered elevations.
+     Themes may override every token here via the theme-pack whitelist. */
   --bg: #ffffff;
-  --bg-sub: #f7f7f5;
-  --bg-hover: #efefec;
-  --bg-active: #e9e9e5;
-  --text: #2d2d2b;
-  --text-sub: #7a7a75;
-  --text-hint: #a5a5a0;
-  --border: #e8e8e4;
-  --border-strong: #d8d8d2;
-  --accent: #5b6ec9;
-  --accent-soft: #eef0fb;
-  --accent-text: #4554a8;
-  --green: #3f9e77;
-  --amber: #c98a2e;
-  --violet: #8a6fc9;
-  --red: #c9605a;
-  --shadow: 0 8px 32px rgba(30, 30, 40, 0.13), 0 2px 8px rgba(30, 30, 40, 0.06);
+  --bg-sub: #f7f7f7;
+  --bg-hover: #ededed;
+  --bg-active: #e5e5e5;
+  --text: #1d1d1f;
+  --text-sub: #6e6e73;
+  --text-hint: #a1a1a6;
+  --border: #e5e5e5;
+  --border-strong: #d2d2d7;
+  --accent: #007aff;
+  --accent-soft: #e8f2ff;
+  --accent-text: #0062cc;
+  --green: #34c759;
+  --amber: #ff9500;
+  --violet: #af52de;
+  --red: #ff3b30;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 10px rgba(0, 0, 0, 0.05);
   /* Design tokens: themes may override these for a distinct material character. */
-  --radius-sm: 5px;
-  --radius-md: 9px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 3px rgba(30, 30, 40, 0.09), 0 1px 2px rgba(30, 30, 40, 0.05);
-  --shadow-lg: 0 12px 40px rgba(30, 30, 40, 0.16), 0 2px 10px rgba(30, 30, 40, 0.07);
-  --surface-blur: 0px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.18), 0 3px 12px rgba(0, 0, 0, 0.08);
+  --surface-blur: 20px;
   --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
   --font-doc: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", system-ui, sans-serif;
   --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -41,6 +43,30 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* macOS-like overlay scrollbars: thin, translucent, widen subtly on hover. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+*::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border-strong) 80%, transparent);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-hint);
+  border: 2px solid transparent;
+  background-clip: padding-box;
 }
 html,
 body,
@@ -63,44 +89,76 @@ body {
 }
 
 /* ---------- titlebar ---------- */
+/* macOS-style translucent chrome: a hint of the desktop shows through the blur. The
+   fallback stays fully opaque when blur is disabled by a theme or unsupported by the webview. */
 .titlebar {
-  height: 44px;
+  height: 48px;
   flex: none;
   display: flex;
   align-items: center;
-  padding: 0 16px;
+  padding: 0 18px;
   gap: 14px;
   border-bottom: 1px solid var(--border);
-  background: var(--bg-sub);
-  backdrop-filter: blur(var(--surface-blur));
-  -webkit-backdrop-filter: blur(var(--surface-blur));
+  background: color-mix(in srgb, var(--bg-sub) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(var(--surface-blur));
+  -webkit-backdrop-filter: saturate(180%) blur(var(--surface-blur));
   user-select: none;
+}
+@supports not (background: color-mix(in srgb, red 50%, transparent)) {
+  .titlebar {
+    background: var(--bg-sub);
+  }
 }
 
 /* Frameless window controls (E4): only rendered on Windows / Linux desktop builds.
-   Buttons are siblings of the drag region, never inside it, so clicks aren't swallowed. */
+   Buttons are siblings of the drag region, never inside it, so clicks aren't swallowed.
+   Refined to a restrained, macOS-like rhythm: compact hit targets, soft circular hover,
+   hairline glyphs — platform-appropriate (square slots) but with Apple's visual restraint. */
 .window-controls {
   display: flex;
   align-items: center;
-  gap: 0;
-  margin: 0 -16px 0 4px;
+  gap: 2px;
+  margin: 0 -10px 0 8px;
   height: 100%;
 }
 .win-ctl {
-  width: 46px;
-  height: 100%;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   border: 0;
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-sub);
+  color: var(--text-hint);
   cursor: pointer;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.18s,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.win-ctl svg { width: 12px; height: 12px; stroke-width: 1.2; }
-.win-ctl:hover { background: var(--bg-hover); color: var(--text); }
-.win-ctl.close:hover { background: #e81123; color: #fff; }
-body[data-t="dark"] .win-ctl.close:hover { background: #c42b1c; }
+.win-ctl svg {
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.win-ctl:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.win-ctl:active svg {
+  transform: scale(0.86);
+}
+.win-ctl.close:hover {
+  background: #ff5f57;
+  color: #fff;
+}
+body[data-t="dark"] .win-ctl.close:hover {
+  background: #ff5f57;
+}
+.win-ctl:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
 .win-dots {
   display: flex;
   gap: 8px;
@@ -159,25 +217,26 @@ body[data-desktop="other"] .win-dots {
 .mode-switch {
   display: flex;
   background: var(--bg-active);
-  border-radius: 7px;
-  padding: 3px;
+  border-radius: 8px;
+  padding: 2px;
   gap: 2px;
 }
 .mode-btn {
   border: 0;
   background: transparent;
   font-size: 12px;
+  font-weight: 500;
   color: var(--text-sub);
-  padding: 5px 13px;
-  border-radius: 5px;
+  padding: 5px 14px;
+  border-radius: 6px;
   cursor: pointer;
   font-family: var(--font-ui);
-  transition: 0.15s;
+  transition: background 0.18s, color 0.18s, box-shadow 0.18s;
 }
 .mode-btn.on {
   background: var(--bg);
   color: var(--text);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
 }
 .tb-right {
   display: flex;
@@ -192,9 +251,9 @@ body[data-desktop="other"] .win-dots {
   border: 0;
   background: transparent;
   color: var(--text-sub);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: 0.15s;
+  transition: background 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.18s;
 }
 .icon-btn:hover {
   background: var(--bg-hover);
@@ -203,6 +262,10 @@ body[data-desktop="other"] .win-dots {
 .icon-btn.on {
   background: var(--accent-soft);
   color: var(--accent-text);
+}
+.icon-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 svg {
   width: 17px;
@@ -1112,12 +1175,23 @@ body.number-headings .doc-body h6::before { content: ""; }
 .palette-back {
   position: fixed;
   inset: 0;
-  background: rgba(30, 30, 40, 0.28);
+  background: rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
   padding-top: 14vh;
   z-index: 50;
+  animation: veil-in 0.18s ease-out;
+}
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 .palette {
   width: 560px;
@@ -1213,21 +1287,21 @@ body.number-headings .doc-body h6::before { content: ""; }
    on body would shadow them regardless of source order (direct beats inherited). Only the
    element-level dark rules below stay keyed on body. */
 html[data-t="dark"] {
-  --bg: #1e1e20;
-  --bg-sub: #252527;
-  --bg-hover: #303033;
-  --bg-active: #353538;
-  --text: #e6e6e2;
-  --text-sub: #a5a5a0;
-  --text-hint: #787872;
-  --border: #38383b;
-  --border-strong: #48484c;
-  --accent: #8594e8;
-  --accent-soft: #2f3550;
-  --accent-text: #aab6f2;
-  --shadow: 0 8px 32px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 0, 0, 0.25);
-  --doc-text: #d6d6d2;
-  --doc-pre-text: #b9b9c4;
+  --bg: #1c1c1e;
+  --bg-sub: #242426;
+  --bg-hover: #2c2c2e;
+  --bg-active: #343436;
+  --text: #f5f5f7;
+  --text-sub: #a1a1a6;
+  --text-hint: #6e6e73;
+  --border: #38383a;
+  --border-strong: #48484a;
+  --accent: #0a84ff;
+  --accent-soft: #1c2c40;
+  --accent-text: #70b6ff;
+  --shadow: 0 12px 44px rgba(0, 0, 0, 0.5), 0 2px 10px rgba(0, 0, 0, 0.3);
+  --doc-text: #e5e5ea;
+  --doc-pre-text: #c7c7cc;
 }
 body[data-t="dark"] .palette-back {
   background: rgba(0, 0, 0, 0.5);
