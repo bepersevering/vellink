@@ -82,6 +82,9 @@ let footnoteNumbers: Map<string, number> | null = null;
 /** Render-layer formula counter, reset at each renderBody call like footnoteNumbers. */
 let mathCounter = 0;
 let mathNumbering = false;
+/** Locally stored column widths, walked in document order like mathCounter. */
+let tableWidths: ReadonlyArray<readonly number[]> = [];
+let tableCounter = 0;
 
 function withFootnoteNumbers<T>(numbers: Map<string, number>, run: () => T): T {
   const previous = footnoteNumbers;
@@ -251,11 +254,21 @@ function renderBlock(
     case "table": {
       const rows = node.children;
       if (rows.length === 0) return "";
+      const widths = tableWidths[tableCounter++];
       const alignOf = (index: number) => node.align[index] ?? null;
+      const total = widths?.reduce((sum, w) => sum + w, 0) ?? 0;
+      const widthOf = (index: number) =>
+        widths && total > 0 ? Math.round((widths[index] / total) * 1000) / 10 : null;
       const cell = (tag: "th" | "td", index: number, children: readonly InlineNode[]) => {
         const align = alignOf(index);
-        const style = align ? ` style="text-align:${align}"` : "";
-        return `<${tag}${style}>${renderInline(children)}</${tag}>`;
+        const width = widthOf(index);
+        const style = [
+          align ? `text-align:${align}` : "",
+          width !== null && width !== undefined ? `width:${width}%` : "",
+        ]
+          .filter(Boolean)
+          .join(";");
+        return `<${tag}${style ? ` style="${style}"` : ""}>${renderInline(children)}</${tag}>`;
       };
       const head = `<thead><tr>${rows[0].children
         .map((cell_, index) => cell("th", index, cell_.children))
@@ -293,6 +306,8 @@ export interface BodyOptions {
   tocTitle?: string;
   /** Number block formulas (1), (2) … in document order; inline formulas are never numbered. */
   numberMath?: boolean;
+  /** Local-only column widths by table order; exported as percentages, never into Markdown. */
+  tableWidths?: ReadonlyArray<readonly number[]>;
 }
 
 export function renderBody(
@@ -303,6 +318,8 @@ export function renderBody(
   const blocks: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   mathCounter = 0;
   mathNumbering = options.numberMath === true;
+  tableWidths = options.tableWidths ?? [];
+  tableCounter = 0;
   // [TOC] needs every heading in the document: scan first, then add anchors to heading nodes for in-page links
   const toc = blocks
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
@@ -579,6 +596,8 @@ export interface HtmlDocumentOptions {
   imageBase?: string;
   /** Number block formulas (1), (2) … in document order. */
   numberMath?: boolean;
+  /** Local-only column widths by table order. */
+  tableWidths?: ReadonlyArray<readonly number[]>;
 }
 
 /**
@@ -606,7 +625,10 @@ ${sanitizeCss(options.extraCss)}`
 </style>
 </head>
 <body>
-${renderBody(ir, options.imageBase, { numberMath: options.numberMath })}
+${renderBody(ir, options.imageBase, {
+  numberMath: options.numberMath,
+  tableWidths: options.tableWidths,
+})}
 </body>
 </html>
 `;

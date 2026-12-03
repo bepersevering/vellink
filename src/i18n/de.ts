@@ -69,6 +69,7 @@ export const de: Record<string, string> = {
   "settings.spellcheckHint":
     "Unterstreicht falsch geschriebene Wörter in der Rich-Text-Ansicht. Die Quellansicht bleibt bewusst sauber.",
   "table.toolbar": "Tabelle",
+  "table.resetWidths": "Spaltenbreiten zurücksetzen",
   "table.rowBefore": "Zeile darüber einfügen",
   "table.rowAfter": "Zeile darunter einfügen",
   "table.rowDelete": "Zeile löschen",

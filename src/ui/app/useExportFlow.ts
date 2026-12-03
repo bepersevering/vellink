@@ -33,6 +33,7 @@ export function useExportFlow(
     workspaceRef,
     filesRef,
     activeIdRef,
+    tableWidthStoreRef,
     showToast,
   } = app;
 
@@ -84,6 +85,8 @@ export function useExportFlow(
           fontFamily: settings.fontFamily,
           imageBase: settings.imageBase,
           numberMath: settings.mathNumbering,
+          // Selection slices change table order; widths only make sense for the whole document.
+          tableWidths: selected ? undefined : tableWidthStoreRef.current?.get(doc.id),
           tocTitle: t("export.contents"),
         });
 

@@ -21,6 +21,9 @@ interface Ctx {
   footnotes: string[];
   /** label → body text, collected before the walk so a reference can be defined later. */
   footnoteDefs: Map<string, string>;
+  /** Local-only column widths by table order; twips for w:tblGrid / w:tcW. */
+  tableWidths?: ReadonlyArray<readonly number[]>;
+  tableCounter: number;
 }
 
 function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
@@ -165,12 +168,18 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
       case "table": {
         const rows = node.children;
         if (!rows.length) break;
+        const widths = ctx.tableWidths?.[ctx.tableCounter++];
+        // 96 dpi: 1 CSS px ≈ 15 twips (dxa). Keeps Word's grid close to the editor view.
+        const twips = widths?.map((w) => Math.max(240, Math.round(w * 15)));
         out +=
           '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single"/><w:left w:val="single"/><w:bottom w:val="single"/><w:right w:val="single"/><w:insideH w:val="single"/><w:insideV w:val="single"/></w:tblBorders></w:tblPr>';
+        if (twips?.length)
+          out += `<w:tblGrid>${twips.map((w) => `<w:gridCol w:w="${w}"/>`).join("")}</w:tblGrid>`;
         for (const row of rows) {
           out += "<w:tr>";
-          for (const cell of row.children) {
-            out += `<w:tc><w:tcPr><w:tcW w:w="2400" w:type="dxa"/></w:tcPr><w:p>${inline(cell.children, ctx)}</w:p></w:tc>`;
+          for (const [i, cell] of row.children.entries()) {
+            const w = twips?.[i] ?? 2400;
+            out += `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr><w:p>${inline(cell.children, ctx)}</w:p></w:tc>`;
           }
           out += "</w:tr>";
         }
@@ -268,11 +277,20 @@ ${[1, 2, 3, 4, 5, 6]
 </w:styles>`;
 
 /** Generate the DOCX binary. */
-export async function renderDocx(ir: DocumentIR | readonly BlockNode[]): Promise<Uint8Array> {
+export async function renderDocx(
+  ir: DocumentIR | readonly BlockNode[],
+  options: { tableWidths?: ReadonlyArray<readonly number[]> } = {},
+): Promise<Uint8Array> {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   const footnoteDefs = new Map<string, string>();
   collectFootnoteDefs(nodes, footnoteDefs);
-  const ctx: Ctx = { images: [], footnotes: [], footnoteDefs };
+  const ctx: Ctx = {
+    images: [],
+    footnotes: [],
+    footnoteDefs,
+    tableWidths: options.tableWidths,
+    tableCounter: 0,
+  };
   const body = blocks(nodes, ctx);
 
   const rels =

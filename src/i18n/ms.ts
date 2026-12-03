@@ -68,6 +68,7 @@ export const ms: Record<string, string> = {
   "settings.spellcheckHint":
     "Menggariskan perkataan yang salah ejaan dalam paparan teks kaya. Paparan sumber sengaja dibiarkan bersih.",
   "table.toolbar": "Jadual",
+  "table.resetWidths": "Tetapkan semula lebar lajur",
   "table.rowBefore": "Sisip baris di atas",
   "table.rowAfter": "Sisip baris di bawah",
   "table.rowDelete": "Hapus baris ini",

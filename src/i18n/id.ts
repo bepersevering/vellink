@@ -68,6 +68,7 @@ export const id: Record<string, string> = {
   "settings.spellcheckHint":
     "Menggarisbawahi kata yang salah ejaan di tampilan teks kaya. Tampilan sumber sengaja dibiarkan bersih.",
   "table.toolbar": "Tabel",
+  "table.resetWidths": "Atur ulang lebar kolom",
   "table.rowBefore": "Sisip baris di atas",
   "table.rowAfter": "Sisip baris di bawah",
   "table.rowDelete": "Hapus baris ini",

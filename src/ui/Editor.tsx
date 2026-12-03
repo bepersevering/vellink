@@ -40,6 +40,12 @@ import {
 } from "../core/view/table-edit";
 import { codeBlockAt, setCodeBlockLang } from "../core/view/code-lang-edit";
 import { TableToolbar } from "./TableToolbar";
+import {
+  attachTableWidthDrag,
+  createTableWidthPlugin,
+  tableWidthPluginKey,
+} from "../core/view/table-width-plugin";
+import type { TableWidthStore } from "../core/table-width-store";
 import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
 import { ImageLightbox } from "./ImageLightbox";
 import { collectImages, findImageIndex, type GalleryImage } from "../core/lightbox";
@@ -132,6 +138,8 @@ interface Props {
   focusLines?: boolean;
   /** Bumped when plugin/built-in renderer settings change, so rendered blocks refresh. */
   settingsVersion?: number;
+  /** Local-only column widths; Markdown itself has no syntax for them. */
+  tableWidthStore?: TableWidthStore;
 }
 
 /* ------------------------------ 查找高亮（PM 侧） ------------------------------ */
@@ -211,11 +219,16 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onEditProperties,
     spellcheck = true,
     settingsVersion,
+    tableWidthStore,
   },
   ref,
 ) {
   const runtime = requireRuntimeConfig(config, "Editor");
   registerBuiltinBlockRenderers(runtime);
+  const widthStoreRef = useRef(tableWidthStore);
+  widthStoreRef.current = tableWidthStore;
+  const widthDocIdRef = useRef(docId);
+  widthDocIdRef.current = docId;
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   /** 光标是否在表格内 + 当前列对齐，用来显示表格工具条。 */
@@ -951,6 +964,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         }),
         keymap(baseKeymap),
         findPlugin,
+        ...(widthStoreRef.current
+          ? [createTableWidthPlugin(() => widthStoreRef.current!.get(widthDocIdRef.current))]
+          : []),
         createHighlightPlugin(),
         createAutoPairPlugin(),
         createEmojiPlugin(),
@@ -1041,6 +1057,17 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       event.stopPropagation();
       setLightbox({ images, index });
     };
+    const detachWidthDrag = widthStoreRef.current
+      ? attachTableWidthDrag(host, {
+          getWidths: () => widthStoreRef.current!.get(widthDocIdRef.current),
+          setWidths: (widths) => widthStoreRef.current!.set(widthDocIdRef.current, widths),
+          refresh: () => {
+            const v = viewRef.current;
+            if (v) v.dispatch(v.state.tr.setMeta(tableWidthPluginKey, true));
+          },
+        })
+      : () => undefined;
+
     host.addEventListener("click", onCardClick);
     host.addEventListener("click", onImageClick, true);
     host.addEventListener("compositionstart", onCompositionStart);
@@ -1115,6 +1142,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
     return () => {
       unsubscribe();
+      detachWidthDrag();
       host.removeEventListener("click", onCardClick);
       host.removeEventListener("click", onImageClick, true);
       host.removeEventListener("compositionstart", onCompositionStart);
@@ -1213,6 +1241,18 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         visible={mode === "wysiwyg" && tableState.active}
         align={tableState.align}
         onAction={runTableAction}
+        onResetWidths={
+          widthStoreRef.current
+            ? () => {
+                const store = widthStoreRef.current;
+                const docId = widthDocIdRef.current;
+                if (!store?.get(docId).length) return;
+                store.set(docId, []);
+                const v = viewRef.current;
+                if (v) v.dispatch(v.state.tr.setMeta(tableWidthPluginKey, true));
+              }
+            : undefined
+        }
       />
       <CodeLangPicker
         anchor={mode === "wysiwyg" ? (codeState?.anchor ?? null) : null}

@@ -12,9 +12,10 @@ interface Props {
   visible: boolean;
   align: TableAlign;
   onAction: (action: TableAction) => void;
+  onResetWidths?: () => void;
 }
 
-export function TableToolbar({ visible, align, onAction }: Props) {
+export function TableToolbar({ visible, align, onAction, onResetWidths }: Props) {
   if (!visible) return null;
 
   const button = (action: TableAction, label: string, title: string, active = false) => (
@@ -51,6 +52,24 @@ export function TableToolbar({ visible, align, onAction }: Props) {
         {button("align-center", "↔", t("table.alignCenter"), align === "center")}
         {button("align-right", "⇥", t("table.alignRight"), align === "right")}
       </span>
+      {onResetWidths && (
+        <>
+          <span className="tb-sep" />
+          <span className="tb-group">
+            <button
+              className="tb-btn"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                onResetWidths();
+              }}
+              title={t("table.resetWidths")}
+              aria-label={t("table.resetWidths")}
+            >
+              ↺
+            </button>
+          </span>
+        </>
+      )}
     </div>
   );
 }

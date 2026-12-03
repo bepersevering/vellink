@@ -67,6 +67,8 @@ export interface ExportRequest {
   tocTitle?: string;
   /** Number block formulas (1), (2) … in HTML/PDF/EPUB exports. */
   numberMath?: boolean;
+  /** Local-only column widths, by table order. Never written into Markdown. */
+  tableWidths?: ReadonlyArray<readonly number[]>;
 }
 
 export interface ExportPayload {
@@ -189,13 +191,19 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       lang: request.lang,
       fontFamily: request.fontFamily,
       numberMath: request.numberMath,
+      tableWidths: request.tableWidths,
     });
   } else if (request.format === "docx") {
-    contents = await renderDocx(ir);
+    contents = await renderDocx(ir, { tableWidths: request.tableWidths });
   } else if (request.format === "epub") {
-    contents = await renderEpub(ir, { title, lang: request.lang, numberMath: request.numberMath });
+    contents = await renderEpub(ir, {
+      title,
+      lang: request.lang,
+      numberMath: request.numberMath,
+      tableWidths: request.tableWidths,
+    });
   } else if (request.format === "odt") {
-    contents = await renderOdt(ir);
+    contents = await renderOdt(ir, { tableWidths: request.tableWidths });
   } else if (request.format === "latex") {
     contents = renderLatex(ir, title);
   } else if (request.format === "mediawiki") {
@@ -206,6 +214,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       autoToc: Boolean(request.tocTitle),
       tocTitle: request.tocTitle,
       numberMath: request.numberMath,
+      tableWidths: request.tableWidths,
     });
   }
 

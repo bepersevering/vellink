@@ -69,6 +69,7 @@ export const es: Record<string, string> = {
   "settings.spellcheckHint":
     "Subraya palabras mal escritas en la vista enriquecida. La vista de código se mantiene limpia a propósito.",
   "table.toolbar": "Tabla",
+  "table.resetWidths": "Restablecer ancho de columnas",
   "table.rowBefore": "Insertar fila arriba",
   "table.rowAfter": "Insertar fila abajo",
   "table.rowDelete": "Eliminar fila",

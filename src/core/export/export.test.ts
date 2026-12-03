@@ -262,6 +262,18 @@ describe("HTML export", () => {
     );
   });
 
+  it("writes locally stored column widths as percentages, preserving alignment", () => {
+    const { ir } = parseMarkdown({ source: SAMPLE });
+    const html = renderHtmlDocument(ir, {
+      title: "T",
+      tableWidths: [[300, 100]],
+    });
+    expect(html).toContain('th style="text-align:left;width:75%"');
+    expect(html).toContain('th style="text-align:right;width:25%"');
+    // Without widths nothing changes — existing documents keep their natural layout.
+    expect(htmlOf(SAMPLE)).not.toContain("width:75%");
+  });
+
   it("renders blockquotes and horizontal rules", () => {
     const html = htmlOf(SAMPLE);
     expect(html).toContain("<blockquote>");

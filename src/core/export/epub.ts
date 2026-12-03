@@ -64,11 +64,19 @@ function nav(ir: DocumentIR | readonly BlockNode[]): string {
 /** Generate the EPUB 3 binary. */
 export async function renderEpub(
   ir: DocumentIR | readonly BlockNode[],
-  options: { title: string; lang?: string; numberMath?: boolean } = { title: "Untitled" },
+  options: {
+    title: string;
+    lang?: string;
+    numberMath?: boolean;
+    tableWidths?: ReadonlyArray<readonly number[]>;
+  } = { title: "Untitled" },
 ): Promise<Uint8Array> {
   const title = options.title || "Untitled";
   const lang = options.lang ?? "zh-CN";
-  const body = renderBody(ir, "", { numberMath: options.numberMath });
+  const body = renderBody(ir, "", {
+    numberMath: options.numberMath,
+    tableWidths: options.tableWidths,
+  });
   return createZip([
     // The EPUB spec requires mimetype to be the first entry and uncompressed (our store mode satisfies this)
     textEntry("mimetype", "application/epub+zip"),

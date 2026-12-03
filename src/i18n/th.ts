@@ -67,6 +67,7 @@ export const th: Record<string, string> = {
   "settings.spellcheck": "ตรวจสอบการสะกด",
   "settings.spellcheckHint": "ขีดเส้นใต้คำที่สะกดผิดในมุมมองข้อความสมบูรณ์ มุมมองซอร์สจะไม่เปิดเพื่อไม่ให้รบกวน",
   "table.toolbar": "ตาราง",
+  "table.resetWidths": "รีเซ็ตความกว้างคอลัมน์",
   "table.rowBefore": "แทรกแถวด้านบน",
   "table.rowAfter": "แทรกแถวด้านล่าง",
   "table.rowDelete": "ลบแถวนี้",

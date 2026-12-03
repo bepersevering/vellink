@@ -68,6 +68,7 @@ export const ja: Record<string, string> = {
   "settings.spellcheckHint":
     "リッチテキスト表示で誤った単語に下線を引きます。ソース表示では意図的に無効です。",
   "table.toolbar": "表",
+  "table.resetWidths": "列幅をリセット",
   "table.rowBefore": "上に行を挿入",
   "table.rowAfter": "下に行を挿入",
   "table.rowDelete": "この行を削除",

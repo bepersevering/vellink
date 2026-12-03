@@ -68,6 +68,7 @@ export const it: Record<string, string> = {
   "settings.spellcheckHint":
     "Sottolinea le parole errate nella vista formattata. La vista sorgente resta volutamente pulita.",
   "table.toolbar": "Tabella",
+  "table.resetWidths": "Reimposta larghezza colonne",
   "table.rowBefore": "Inserisci riga sopra",
   "table.rowAfter": "Inserisci riga sotto",
   "table.rowDelete": "Elimina riga",

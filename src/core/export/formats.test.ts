@@ -82,6 +82,16 @@ describe("ODT export", () => {
     expect(entries.has("styles.xml")).toBe(true);
   });
 
+  it("writes locally stored table column widths as ODF column styles", async () => {
+    const entries = readZip(
+      await renderOdt(parseMarkdown({ source: SOURCE }).ir, { tableWidths: [[96, 192]] }),
+    );
+    const xml = decode(entries.get("content.xml")!);
+    expect(xml).toContain('<table:table-column table:style-name="TableCol1"/>');
+    expect(xml).toContain('style:name="TableCol1" style:family="table-column"');
+    expect(xml).toContain('style:column-width="2.54cm"');
+  });
+
   it("maps headings / bold / lists / tables to ODF elements", async () => {
     const entries = readZip(await renderOdt(parseMarkdown({ source: SOURCE }).ir));
     const xml = decode(entries.get("content.xml")!);

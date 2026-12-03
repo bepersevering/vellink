@@ -26,6 +26,7 @@ import { Workspace, type DocSummary } from "../../core/workspace";
 import { TitleRenamer } from "../../core/title-rename";
 import { FileChangeDetector } from "../../core/file-changes";
 import { createRevisionStore, type RevisionStore } from "../../core/revision-store";
+import { createTableWidthStore, type TableWidthStore } from "../../core/table-width-store";
 import { EMPTY_TABS, type TabsState } from "../../core/tabs";
 import { useUpdater } from "../useUpdater";
 import { useLocale } from "../../i18n";
@@ -186,6 +187,7 @@ export function useAppModel() {
   const filesRef = useRef<FileWorkspaceBackend | null>(null);
   const autosaveRef = useRef<Autosave | null>(null);
   const revisionStoreRef = useRef<RevisionStore | null>(null);
+  const tableWidthStoreRef = useRef<TableWidthStore | null>(null);
   /** Daily writing-goal log (date → chars written), persisted through the storage port. */
   const [dailyLog, setDailyLog] = useState<DailyLog>(() => {
     try {
@@ -197,6 +199,8 @@ export function useAppModel() {
   /** Last-seen source length per document: the baseline daily deltas are measured against. */
   const seenCharsRef = useRef<Map<string, number>>(new Map());
   if (!revisionStoreRef.current) revisionStoreRef.current = createRevisionStore();
+  if (!tableWidthStoreRef.current) tableWidthStoreRef.current = createTableWidthStore();
+  const [tableWidthVersion, setTableWidthVersion] = useState(0);
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [propsOpen, setPropsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -380,6 +384,9 @@ export function useAppModel() {
     filesRef,
     autosaveRef,
     revisionStoreRef,
+    tableWidthStoreRef,
+    tableWidthVersion,
+    setTableWidthVersion,
     dailyLog,
     setDailyLog,
     seenCharsRef,

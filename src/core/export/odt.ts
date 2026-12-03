@@ -22,6 +22,11 @@ interface Ctx {
   footnoteDefs: Map<string, string>;
   /** How many footnotes have been emitted, used for `text:note-citation`. */
   footnoteCount: number;
+  /** Local-only column widths by table order. */
+  tableWidths?: ReadonlyArray<readonly number[]>;
+  tableCounter: number;
+  /** Column-width style definitions, collected during the body walk. */
+  columnStyles: string[];
 }
 
 /** Definitions may be nested inside quotes or lists. */
@@ -168,7 +173,15 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
       case "table": {
         const rows = node.children;
         if (!rows.length) break;
-        out += `<table:table>${rows
+        const widths = ctx.tableWidths?.[ctx.tableCounter++];
+        const colStyles = widths?.map((w) => {
+          const name = `TableCol${ctx.columnStyles.length + 1}`;
+          ctx.columnStyles.push(
+            `<style:style style:name="${name}" style:family="table-column"><style:table-column-properties style:column-width="${pxToCm(w).toFixed(2)}cm"/></style:style>`,
+          );
+          return name;
+        });
+        out += `<table:table>${colStyles?.length ? colStyles.map((n) => `<table:table-column table:style-name="${n}"/>`).join("") : ""}${rows
           .map(
             (row) =>
               `<table:table-row>${row.children
@@ -244,11 +257,22 @@ const STYLES = `<?xml version="1.0" encoding="UTF-8"?>
 </office:styles></office:document-styles>`;
 
 /** Generate the ODT binary. */
-export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<Uint8Array> {
+export async function renderOdt(
+  ir: DocumentIR | readonly BlockNode[],
+  options: { tableWidths?: ReadonlyArray<readonly number[]> } = {},
+): Promise<Uint8Array> {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   const footnoteDefs = new Map<string, string>();
   collectFootnoteDefs(nodes, footnoteDefs);
-  const ctx: Ctx = { formulas: [], images: [], footnoteDefs, footnoteCount: 0 };
+  const ctx: Ctx = {
+    formulas: [],
+    images: [],
+    footnoteDefs,
+    footnoteCount: 0,
+    tableWidths: options.tableWidths,
+    tableCounter: 0,
+    columnStyles: [],
+  };
   const body = blocks(nodes, ctx);
   const content = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -263,6 +287,7 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
 <style:style style:name="FormulaBlock" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>
 <style:style style:name="Formula" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
 <style:style style:name="Figure" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
+${ctx.columnStyles.join("\n")}
 </office:automatic-styles>
 <office:body><office:text>${body}</office:text></office:body>
 </office:document-content>`;

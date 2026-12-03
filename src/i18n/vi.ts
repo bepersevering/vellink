@@ -68,6 +68,7 @@ export const vi: Record<string, string> = {
   "settings.spellcheckHint":
     "Gạch chân từ sai chính tả trong chế độ soạn thảo. Chế độ mã nguồn cố ý không bật.",
   "table.toolbar": "Bảng",
+  "table.resetWidths": "Đặt lại độ rộng cột",
   "table.rowBefore": "Chèn hàng phía trên",
   "table.rowAfter": "Chèn hàng phía dưới",
   "table.rowDelete": "Xoá hàng này",

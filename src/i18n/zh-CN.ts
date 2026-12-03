@@ -68,6 +68,7 @@ export const zhCN: Record<string, string> = {
   "settings.spellcheckHint":
     "在富文本视图给拼错的词加波浪线。源码视图故意不开，避免标记文本被乱标。",
   "table.toolbar": "表格",
+  "table.resetWidths": "重置列宽",
   "table.rowBefore": "在上方插入行",
   "table.rowAfter": "在下方插入行",
   "table.rowDelete": "删除本行",

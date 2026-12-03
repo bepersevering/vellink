@@ -88,6 +88,15 @@ describe("DOCX 生成", () => {
     expect(xml).toContain("链接");
   });
 
+  it("表格列宽写进 tblGrid 和 tcW", async () => {
+    const { ir } = parseMarkdown({ source: "| A | B |\n|---|---|\n| 1 | 2 |\n" });
+    const files = readZip(await renderDocx(ir, { tableWidths: [[100, 200]] }));
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain('<w:tblGrid><w:gridCol w:w="1500"/><w:gridCol w:w="3000"/></w:tblGrid>');
+    expect(xml).toContain('<w:tcW w:w="1500" w:type="dxa"/>');
+    expect(xml).toContain('<w:tcW w:w="3000" w:type="dxa"/>');
+  });
+
   it("下标 / 上标 / 高亮产出 Word 原生 run 属性", async () => {
     const files = await docxOf("H~2~O, x^2^, ==重点==");
     const xml = decode(files.get("word/document.xml")!);

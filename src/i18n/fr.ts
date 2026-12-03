@@ -70,6 +70,7 @@ export const fr: Record<string, string> = {
   "settings.spellcheckHint":
     "Souligne les mots mal orthographiés dans la vue riche. La vue source reste volontairement propre.",
   "table.toolbar": "Tableau",
+  "table.resetWidths": "Réinitialiser la largeur des colonnes",
   "table.rowBefore": "Insérer une ligne au-dessus",
   "table.rowAfter": "Insérer une ligne en dessous",
   "table.rowDelete": "Supprimer la ligne",

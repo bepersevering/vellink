@@ -58,6 +58,7 @@ export function useWorkspace(app: AppModel) {
     filesRef,
     autosaveRef,
     revisionStoreRef,
+    tableWidthStoreRef,
     seenCharsRef,
     setTagIndex,
     setRevisionTick,
@@ -157,6 +158,7 @@ export function useWorkspace(app: AppModel) {
           afterRename: (from, to) => {
             // File-backed ids are paths: move the document's revision history with it.
             revisionStoreRef.current?.rekey(from, to);
+            tableWidthStoreRef.current?.rekey(from, to);
             // …and its tab, or the note would vanish from the strip and pop back at the end
             setTabs((prev) => rekeyTab(prev, from, to));
             const session = sessionsRef.current.get(from);
@@ -430,6 +432,7 @@ export function useWorkspace(app: AppModel) {
         await files.rename(id, to);
         workspace.rekey(id, to);
         revisionStoreRef.current?.rekey(id, to);
+        tableWidthStoreRef.current?.rekey(id, to);
         const seen = seenCharsRef.current.get(id);
         if (seen !== undefined) {
           seenCharsRef.current.delete(id);
@@ -481,6 +484,7 @@ export function useWorkspace(app: AppModel) {
         for (const id of ids) {
           workspace.remove(id);
           revisionStoreRef.current?.removeDoc(id);
+          tableWidthStoreRef.current?.removeDoc(id);
           seenCharsRef.current.delete(id);
         }
         showToast(t("toast.folderDeleted"));
@@ -721,6 +725,7 @@ export function useWorkspace(app: AppModel) {
       void backendRef.current?.remove(id);
       // Drop that document's snapshots too — no orphan history accumulates.
       revisionStoreRef.current?.removeDoc(id);
+      tableWidthStoreRef.current?.removeDoc(id);
 
       // Desktop: after deletion, trash images no document references (move to trash, don't delete outright)
       const files = filesRef.current;

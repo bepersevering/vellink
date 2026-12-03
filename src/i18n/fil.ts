@@ -69,6 +69,7 @@ export const fil: Record<string, string> = {
   "settings.spellcheckHint":
     "Naglalagay ng guhit sa maling baybay sa rich text view. Sadyang hindi ito ginagamit sa source view.",
   "table.toolbar": "Talahanayan",
+  "table.resetWidths": "I-reset ang lapad ng column",
   "table.rowBefore": "Maglagay ng hilera sa itaas",
   "table.rowAfter": "Maglagay ng hilera sa ibaba",
   "table.rowDelete": "Burahin ang hilerang ito",

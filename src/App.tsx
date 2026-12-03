@@ -258,6 +258,7 @@ export default function App() {
               typewriter={settings.typewriter}
               focusLines={settings.focusLines}
               settingsVersion={rendererVersion}
+              tableWidthStore={app.tableWidthStoreRef.current ?? undefined}
               onNotify={showToast}
               onImages={(files) => void handleImages(files)}
               onEditProperties={() => setPropsOpen(true)}
@@ -315,7 +316,6 @@ export default function App() {
       />
 
       <UpdateNotice updater={updater} />
-
       {aiWorking && (
         <div className="ai-working" role="status">
           <span className="ai-working-dot" aria-hidden="true" />

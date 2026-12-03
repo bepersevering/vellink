@@ -68,6 +68,7 @@ export const ko: Record<string, string> = {
   "settings.spellcheckHint":
     "리치 텍스트 보기에서 틀린 단어에 밑줄을 표시합니다. 소스 보기에서는 일부러 끕니다.",
   "table.toolbar": "표",
+  "table.resetWidths": "열 너비 초기화",
   "table.rowBefore": "위에 행 삽입",
   "table.rowAfter": "아래에 행 삽입",
   "table.rowDelete": "이 행 삭제",

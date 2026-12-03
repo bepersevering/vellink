@@ -68,6 +68,7 @@ export const en: Record<string, string> = {
   "settings.spellcheckHint":
     "Underlines misspelled words in the rich text view. The source view stays clean on purpose.",
   "table.toolbar": "Table",
+  "table.resetWidths": "Reset column widths",
   "table.rowBefore": "Insert row above",
   "table.rowAfter": "Insert row below",
   "table.rowDelete": "Delete row",

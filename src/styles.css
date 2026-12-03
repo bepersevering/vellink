@@ -834,6 +834,21 @@ body.number-headings .doc-body h6::before { content: ""; }
 .doc-body table td:nth-child(10) { text-align: var(--col-align-10, left); }
 .doc-body table td:nth-child(11) { text-align: var(--col-align-11, left); }
 .doc-body table td:nth-child(12) { text-align: var(--col-align-12, left); }
+/* Locally stored column widths (never written into Markdown). Only tables carrying the
+   decoration marker switch to fixed layout, so ordinary tables keep their natural sizing. */
+.doc-body table[data-table-widths="1"] { table-layout: fixed; }
+.doc-body table[data-table-widths="1"] td:nth-child(1) { width: var(--col-width-1); }
+.doc-body table[data-table-widths="1"] td:nth-child(2) { width: var(--col-width-2); }
+.doc-body table[data-table-widths="1"] td:nth-child(3) { width: var(--col-width-3); }
+.doc-body table[data-table-widths="1"] td:nth-child(4) { width: var(--col-width-4); }
+.doc-body table[data-table-widths="1"] td:nth-child(5) { width: var(--col-width-5); }
+.doc-body table[data-table-widths="1"] td:nth-child(6) { width: var(--col-width-6); }
+.doc-body table[data-table-widths="1"] td:nth-child(7) { width: var(--col-width-7); }
+.doc-body table[data-table-widths="1"] td:nth-child(8) { width: var(--col-width-8); }
+.doc-body table[data-table-widths="1"] td:nth-child(9) { width: var(--col-width-9); }
+.doc-body table[data-table-widths="1"] td:nth-child(10) { width: var(--col-width-10); }
+.doc-body table[data-table-widths="1"] td:nth-child(11) { width: var(--col-width-11); }
+.doc-body table[data-table-widths="1"] td:nth-child(12) { width: var(--col-width-12); }
 /* Real editor mount point: ProseMirror takes over the .pm-host DOM */
 .pm-host {
   outline: none;
