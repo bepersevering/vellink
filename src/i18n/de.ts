@@ -496,7 +496,7 @@ export const de: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML-Server",
   "settings.plantUmlServerPlaceholder": "Leer lassen für öffentlichen Server",
   "settings.plantUmlServerHint":
-    "Wird zum Rendern von PlantUML-Codeblöcken verwendet. Leer lassen für den öffentlichen Server, auch eigene Server-URLs möglich. Offline wird der Quelltext angezeigt.",
+    "PlantUML wird auf einem Server gezeichnet, nicht lokal. Leer lassen für den öffentlichen Server oder die Adresse eines eigenen Servers im Intranet eintragen. Beide Varianten benötigen eine Verbindung; ist sie nicht erreichbar, wird der Quelltext angezeigt.",
   "settings.customCss": "Eigene Stile (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

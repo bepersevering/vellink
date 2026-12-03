@@ -490,7 +490,7 @@ export const vi: Record<string, string> = {
   "settings.plantUmlServer": "Máy chủ PlantUML",
   "settings.plantUmlServerPlaceholder": "Để trống dùng máy chủ công khai",
   "settings.plantUmlServerHint":
-    "Dùng để hiển thị khối mã PlantUML. Để trống sẽ dùng máy chủ công khai; cũng có thể nhập URL máy chủ tự hosted. Khi ngoại tuyến sẽ hiển thị mã nguồn.",
+    "PlantUML được vẽ bởi máy chủ, không phải ở máy bạn. Để trống để dùng máy chủ công khai, hoặc trỏ tới máy chủ tự hosted trong mạng nội bộ để dùng khi không có internet. Cả hai đều cần kết nối; nếu không kết nối được sẽ hiển thị mã nguồn.",
   "settings.customCss": "Kiểu tùy chỉnh (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

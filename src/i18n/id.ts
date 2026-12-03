@@ -492,7 +492,7 @@ export const id: Record<string, string> = {
   "settings.plantUmlServer": "Server PlantUML",
   "settings.plantUmlServerPlaceholder": "Kosongkan untuk server publik",
   "settings.plantUmlServerHint":
-    "Digunakan untuk merender blok kode PlantUML. Kosong = server publik; URL server sendiri juga didukung. Saat offline, kode sumber ditampilkan.",
+    "PlantUML digambar oleh server, bukan lokal. Kosongkan untuk server publik, atau arahkan ke server sendiri di intranet agar tetap bisa dipakai tanpa internet. Keduanya butuh koneksi; jika tidak terhubung, kode sumber ditampilkan.",
   "settings.customCss": "Gaya kustom (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Diterapkan pada UI editor; @import jarak jauh dan URL gambar dihapus",

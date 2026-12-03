@@ -496,7 +496,7 @@ export const fil: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML server",
   "settings.plantUmlServerPlaceholder": "Iwanang blanco para sa pampublikong server",
   "settings.plantUmlServerHint":
-    "Ginagamit para i-render ang mga PlantUML code block. Kung blanco, gagamitin ang pampublikong server; maaari ring maglagay ng sariling server URL. Kapag offline, ipapakita ang source code.",
+    "PlantUML ay iginuguhit ng server, hindi lokal. Iwanang blanco para sa pampublikong server, o ituro sa sariling server sa intranet para gumana nang walang internet. Parehong nangangailangan ng koneksyon; kung hindi maabot, ipapakita ang source code.",
   "settings.customCss": "Mga custom na style (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

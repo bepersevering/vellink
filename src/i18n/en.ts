@@ -491,7 +491,7 @@ export const en: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML server",
   "settings.plantUmlServerPlaceholder": "Leave empty for the public server",
   "settings.plantUmlServerHint":
-    "Used to render PlantUML code blocks. Empty uses the public server; a self-hosted URL works too. Offline shows the source.",
+    "Renders PlantUML diagrams on a server (the app cannot draw them locally). Leave empty for the public server, or point this at a self-hosted server on your intranet to work without internet. Requires a connection either way; if unreachable, the source is shown.",
   "settings.customCss": "Custom styles (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Applies to the editor UI; remote @import and image URLs are stripped",

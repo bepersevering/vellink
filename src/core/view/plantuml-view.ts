@@ -106,7 +106,16 @@ export async function plantUmlExportDataUri(server: string, code: string): Promi
   return dataUriOf(bytes, "image/png");
 }
 
-/** Wait for the image to actually load so a failed fetch can be caught by the generic layer. */
+/**
+ * Wait for the image to actually load so a failed fetch can be caught by the generic layer.
+ *
+ * The deadline lives here, at the primitive that knows it is waiting on the network, with a
+ * generous budget: the public server routinely takes 1–2 s from mainland China and slow links
+ * need more. A short generic deadline used to mark slow-but-healthy diagrams as failed. This
+ * timeout is only the last resort for a hung connection that fires neither onload nor onerror.
+ */
+export const PLANTUML_IMAGE_TIMEOUT_MS = 15_000;
+
 function preloadImage(host: HTMLElement, src: string): Promise<void> {
   return new Promise((resolve, reject) => {
     // globalThis.Image is the browser constructor; the document fallback also covers
@@ -117,8 +126,20 @@ function preloadImage(host: HTMLElement, src: string): Promise<void> {
       return;
     }
     const img = new ImageCtor();
-    img.onload = () => resolve();
-    img.onerror = () => reject(new Error("diagram server unavailable"));
+    let settled = false;
+    const done = (error?: Error) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (error) reject(error);
+      else resolve();
+    };
+    const timer = setTimeout(
+      () => done(new Error("diagram server timeout")),
+      PLANTUML_IMAGE_TIMEOUT_MS,
+    );
+    img.onload = () => done();
+    img.onerror = () => done(new Error("diagram server unavailable"));
     img.src = src;
   });
 }

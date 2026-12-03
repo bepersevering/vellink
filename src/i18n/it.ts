@@ -494,7 +494,7 @@ export const it: Record<string, string> = {
   "settings.plantUmlServer": "Server PlantUML",
   "settings.plantUmlServerPlaceholder": "Lascia vuoto per il server pubblico",
   "settings.plantUmlServerHint":
-    "Usato per renderizzare i blocchi di codice PlantUML. Vuoto usa il server pubblico; è possibile indicare un server self-hosted. Offline mostra il codice sorgente.",
+    "PlantUML viene disegnato da un server, non in locale. Lascia vuoto per il server pubblico oppure indica un server self-hosted nella tua intranet. Entrambe richiedono una connessione; se non è raggiungibile, viene mostrato il codice sorgente.",
   "settings.customCss": "Stili personalizzati (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

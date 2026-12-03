@@ -483,7 +483,7 @@ export const th: Record<string, string> = {
   "settings.plantUmlServer": "เซิร์ฟเวอร์ PlantUML",
   "settings.plantUmlServerPlaceholder": "เว้นว่างเพื่อใช้เซิร์ฟเวอร์สาธารณะ",
   "settings.plantUmlServerHint":
-    "ใช้สำหรับเรนเดอร์โค้ดบล็อก PlantUML หากเว้นว่างจะใช้เซิร์ฟเวอร์สาธารณะ หรือระบุ URL เซิร์ฟเวอร์ของตัวเองได้ เมื่อออฟไลน์จะแสดงโค้ดต้นฉบับ",
+    "PlantUML ถูกวาดโดยเซิร์ฟเวอร์ ไม่ใช่ในเครื่อง ปล่อยว่างเพื่อใช้เซิร์ฟเวอร์สาธารณะ หรือชี้ไปยังเซิร์ฟเวอร์ของคุณในอินทราเน็ตเพื่อใช้งานโดยไม่ต้องใช้อินเทอร์เน็ต ทั้งสองแบบต้องมีการเชื่อมต่อ หากเชื่อมต่อไม่ได้จะแสดงโค้ดต้นฉบับ",
   "settings.customCss": "สไตล์ที่กำหนดเอง (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "ใช้กับอินเทอร์เฟซตัวแก้ไข; @import จากระยะไกลและ URL รูปภาพจะถูกลบออก",

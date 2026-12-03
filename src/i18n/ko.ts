@@ -490,7 +490,7 @@ export const ko: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML 서버",
   "settings.plantUmlServerPlaceholder": "비워 두면 공개 서버 사용",
   "settings.plantUmlServerHint":
-    "PlantUML 코드 블록 렌더링에 사용합니다. 비워 두면 공개 서버를 사용하며 자체 서버 URL도 지정할 수 있습니다. 오프라인에서는 소스를 표시합니다.",
+    "PlantUML은 로컬이 아닌 서버에서 그립니다. 비워 두면 공개 서버를 사용하고, 인트라넷의 자체 서버 주소를 지정할 수도 있습니다. 둘 다 연결이 필요하며 연결할 수 없으면 소스를 표시합니다.",
   "settings.customCss": "사용자 지정 스타일(CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

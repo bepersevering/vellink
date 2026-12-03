@@ -176,11 +176,15 @@ export async function renderExtensionBlocks(
       }
       el.setAttribute("data-extension-state", "loading");
       try {
-        if (entry!.pluginId === "builtin" || !canSandbox()) {
-          await withDeadline("builtin", "render", RENDER_TIMEOUT_MS, () =>
-            renderer.render(el, code),
-          );
-        } else {
+        if (entry!.pluginId === "builtin") {
+          // First-party renderers are trusted and already own their failure path: Mermaid renders
+          // locally, PlantUML waits on an <img> whose onload/onerror plus the browser's own network
+          // timeout decide success. A JS deadline cannot interrupt a sync loop anyway (it would
+          // freeze the timer too) and only cut off slow networks — so it has no place here.
+          // This used to be a 2s withDeadline shared with plugins; it marked PlantUML as failed
+          // on any network slower than 2s while the image kept loading in the background.
+          await renderer.render(el, code);
+        } else if (canSandbox()) {
           // A synchronous infinite loop in this worker is stopped by terminate(); on the main
           // thread no timer could ever interrupt it.
           const captured = await sandboxRender({
@@ -190,6 +194,12 @@ export async function renderExtensionBlocks(
             ms: RENDER_TIMEOUT_MS,
           });
           replay(el, captured, code);
+        } else {
+          // Untrusted plugin without Worker isolation: keep a deadline as the last line of
+          // defence. It cannot stop a sync loop, but it does bound a hung async renderer.
+          await withDeadline(entry!.pluginId, "render", RENDER_TIMEOUT_MS, () =>
+            renderer.render(el, code),
+          );
         }
         breaker.recordSuccess();
         el.setAttribute("data-extension-state", "ready");

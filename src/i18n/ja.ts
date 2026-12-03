@@ -492,7 +492,7 @@ export const ja: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML サーバー",
   "settings.plantUmlServerPlaceholder": "空欄なら公開サーバーを使用",
   "settings.plantUmlServerHint":
-    "PlantUML コードブロックの描画に使用します。空欄なら公開サーバー、自建サーバーの URL も指定可。オフライン時はソースを表示します。",
+    "PlantUML はローカルではなくサーバーで描画されます。空欄なら公開サーバー、社内ネットワークの自建サーバー URL も指定できます。いずれも接続が必要で、接続できない場合はソースを表示します。",
   "settings.customCss": "カスタムスタイル（CSS）",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint":

@@ -1,5 +1,5 @@
 import { parseHTML } from "linkedom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createRegistry } from "../command/registry";
 import { EventBus } from "../event/bus";
 import { ContributionRegistry } from "../plugin/contributions";
@@ -104,5 +104,37 @@ describe("built-in block renderers", () => {
     expect(placeholder.getAttribute("data-extension-state")).toBe("failed");
     expect(placeholder.classList.contains("extension-error")).toBe(true);
     expect(placeholder.textContent).toBe(CODE);
+  });
+});
+
+describe("built-in renderers are exempt from the plugin deadline", () => {
+  it("lets a slow built-in render finish past the 2s plugin timeout", async () => {
+    // The generic layer used to wrap built-ins in the same 2s deadline as plugins, which
+    // marked slow-network PlantUML diagrams as failed. Fake timers let us prove the built-in
+    // path waits for the renderer's own promise instead of racing a deadline.
+    const slow = config();
+    slow.contributions.register("builtin", "blockRenderers", "builtin.slow", {
+      lang: "slow",
+      render: async (host: HTMLElement) => {
+        await new Promise((resolve) => setTimeout(resolve, 2_500));
+        host.textContent = "done";
+      },
+    });
+    const { document } = parseHTML(
+      '<div id="host"><div data-extension-block="slow" data-extension-code="x" data-extension-state="pending"></div></div>',
+    );
+    const host = document.getElementById("host") as unknown as HTMLElement;
+    const placeholder = host.querySelector("div[data-extension-block]")!;
+
+    vi.useFakeTimers();
+    try {
+      const pending = renderExtensionBlocks(host, slow);
+      await vi.advanceTimersByTimeAsync(2_600);
+      await pending;
+      expect(placeholder.getAttribute("data-extension-state")).toBe("ready");
+      expect(placeholder.textContent).toBe("done");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

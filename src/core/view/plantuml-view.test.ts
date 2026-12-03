@@ -98,3 +98,11 @@ describe("PlantUML server settings", () => {
     );
   });
 });
+
+describe("PlantUML image load deadline", () => {
+  it("exports a generous timeout so slow networks are not cut off", async () => {
+    const { PLANTUML_IMAGE_TIMEOUT_MS } = await import("./plantuml-view");
+    expect(PLANTUML_IMAGE_TIMEOUT_MS).toBeGreaterThanOrEqual(10_000);
+    expect(PLANTUML_IMAGE_TIMEOUT_MS).toBeLessThanOrEqual(30_000);
+  });
+});

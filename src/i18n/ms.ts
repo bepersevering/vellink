@@ -492,7 +492,7 @@ export const ms: Record<string, string> = {
   "settings.plantUmlServer": "Pelayan PlantUML",
   "settings.plantUmlServerPlaceholder": "Kosongkan untuk pelayan awam",
   "settings.plantUmlServerHint":
-    "Digunakan untuk memaparkan blok kod PlantUML. Kosong = pelayan awam; URL pelayan sendiri juga disokong. Semasa luar talian, kod sumber dipaparkan.",
+    "PlantUML dilukis oleh pelayan, bukan secara tempatan. Biarkan kosong untuk pelayan awam, atau hala ke pelayan sendiri dalam intranet agar tetap berfungsi tanpa internet. Kedua-duanya memerlukan sambungan; jika tidak dapat dihubungi, kod sumber dipaparkan.",
   "settings.customCss": "Gaya tersuai (CSS)",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "Diterapkan pada UI editor; @import jauh dan URL gambar dibuang",

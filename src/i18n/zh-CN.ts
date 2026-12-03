@@ -480,7 +480,7 @@ export const zhCN: Record<string, string> = {
   "settings.plantUmlServer": "PlantUML 服务器",
   "settings.plantUmlServerPlaceholder": "留空使用公共服务器",
   "settings.plantUmlServerHint":
-    "用于渲染 PlantUML 代码块；留空走公共服务器，也可填自建服务器地址。断网或渲染失败时显示源码。",
+    "PlantUML 由服务端绘制，本地无法渲染。留空使用公共服务器；无外网时可填内网自建的服务器地址。两种方式都需联网（含内网），连不上时显示源码。",
   "settings.customCss": "自定义样式（CSS）",
   "settings.customCssPlaceholder": ".doc-body { line-height: 2.1; }",
   "settings.customCssHint": "只作用于编辑器界面；外链 @import 与远程图片会被自动去掉",
