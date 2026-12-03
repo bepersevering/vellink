@@ -311,26 +311,52 @@ svg {
   opacity: 0;
   border: 0;
 }
-/* Resize grips hug the inner edge of each drawer so overflow:hidden keeps content clipped. */
+/* Resize grips hug the inner edge of each drawer so overflow:hidden keeps content clipped.
+   The hit area is 8px for an easy grab, but the visible affordance is a 1px hairline that is
+   always present (so desktop users can discover it) and lights up on hover/focus/drag. */
 .drawer-grip {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 4px;
+  width: 8px;
   cursor: col-resize;
   z-index: 6;
   touch-action: none;
+  background: transparent;
+  transition: background 0.15s;
+}
+.drawer-grip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border-strong);
+  transition: background 0.15s, width 0.15s;
 }
 .drawer-grip.left {
+  right: 0;
+}
+.drawer-grip.left::before {
   right: 0;
 }
 .drawer-grip.right {
   left: 0;
 }
-.drawer-grip:hover,
-.drawer-grip.dragging {
+.drawer-grip.right::before {
+  left: 0;
+}
+.drawer-grip:hover::before,
+.drawer-grip:focus-visible::before,
+.drawer-grip.dragging::before {
+  width: 3px;
   background: var(--accent);
-  opacity: 0.5;
+}
+.drawer-grip:focus-visible {
+  outline: none;
+}
+.drawer-grip:focus-visible::before {
+  box-shadow: 0 0 0 2px var(--accent-soft);
 }
 body.resizing-drawer,
 body.resizing-drawer * {

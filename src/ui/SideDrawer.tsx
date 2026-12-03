@@ -87,7 +87,7 @@ export function SideDrawer({
       aria-label={t("drawer.sidePanel")}
       aria-hidden={collapsed}
     >
-      {!collapsed && <DrawerGrip side="right" />}
+      {!collapsed && <DrawerGrip side="right" label={t("drawer.sidePanel")} />}
       <div className="tabs" role="tablist">
         {TABS.map((item) => (
           <button

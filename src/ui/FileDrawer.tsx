@@ -179,7 +179,7 @@ export function FileDrawer({
       aria-label={t("drawer.fileTree")}
       aria-hidden={collapsed}
     >
-      {!collapsed && <DrawerGrip side="left" />}
+      {!collapsed && <DrawerGrip side="left" label={t("drawer.fileTree")} />}
       <div className="drawer-head">
         <span className="drawer-title">{t("drawer.files")}</span>
         <button
