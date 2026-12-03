@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 560" width="1120" height="560">
+  <title>Vellink 羽毛笔链环 · 具象化对比</title>
+  <rect width="1120" height="560" fill="#ffffff"/>
+  <text x="30" y="34" font-family="sans-serif" font-size="18" fill="#2C2C2A">羽毛笔链环 · 具象化方案（含原稿与现用版对照）</text>
+
+  <defs>
+    <!-- 原概念稿第 1 个 -->
+    <symbol id="orig" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#007aff"/>
+      <path d="M62 22 Q76 24 76 40 Q76 52 64 58 L58 50 Q66 40 62 22 Z" fill="#ffffff"/>
+      <path d="M58 50 L30 78" fill="none" stroke="#B5D4F4" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="68" cy="68" r="7" fill="none" stroke="#ffffff" stroke-width="3"/>
+      <circle cx="78" cy="76" r="7" fill="none" stroke="#ffffff" stroke-width="3"/>
+    </symbol>
+
+    <!-- 现用版 -->
+    <symbol id="current" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#007aff"/>
+      <ellipse cx="59" cy="70" rx="12" ry="9" transform="rotate(-32 59 70)" fill="none" stroke="#ffffff" stroke-width="6"/>
+      <path d="M74 16 L28 74" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+      <path d="M74 16 C86 27 82 46 66 58 L60 62 L64 50 C70 39 72 25 74 16 Z" fill="#ffffff"/>
+      <path d="M28 74 L21 83 L34 79 Z" fill="#ffffff"/>
+      <ellipse cx="76" cy="78" rx="12" ry="9" transform="rotate(32 76 78)" fill="none" stroke="#ffffff" stroke-width="6"/>
+    </symbol>
+
+    <!-- A：羽枝纹理 + 金属笔尖 + 相扣链环 -->
+    <symbol id="figA" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#007aff"/>
+      <ellipse cx="60" cy="69" rx="12" ry="9" transform="rotate(-30 60 69)" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M72 16 Q52 42 30 74" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M72 16 C84 25 83 41 74 54 C68 60 62 63 57 61 C63 52 67 40 69 30 C70 24 72 16 72 16 Z" fill="#ffffff"/>
+      <path d="M70 24 L78 30 M66 34 L80 39 M62 45 L75 49 M58 54 L68 56" fill="none" stroke="#B5D4F4" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M30 74 L24 86 L37 81 Z" fill="#ffffff"/>
+      <path d="M29.5 78 L26 83" fill="none" stroke="#007aff" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="76" cy="78" rx="12" ry="9" transform="rotate(30 76 78)" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M69 71 A12 9 -30 0 0 62 76" fill="none" stroke="#B5D4F4" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- B：原稿改良，保留弯月羽毛的柔和曲线 -->
+    <symbol id="figB" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#007aff"/>
+      <ellipse cx="58" cy="68" rx="12" ry="9" transform="rotate(-30 58 68)" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M60 20 Q76 22 78 38 Q78 52 64 60 L57 52 Q68 42 60 20 Z" fill="#ffffff"/>
+      <path d="M64 28 L74 34 M62 38 L76 44 M59 48 L70 52" fill="none" stroke="#B5D4F4" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M57 52 Q43 66 28 76" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M28 76 L23 86 L36 81 Z" fill="#ffffff"/>
+      <path d="M28 80 L25 84" fill="none" stroke="#007aff" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="75" cy="78" rx="12" ry="9" transform="rotate(30 75 78)" fill="none" stroke="#ffffff" stroke-width="5"/>
+    </symbol>
+
+    <!-- C：羽毛更饱满，链环相扣且笔尖指向环心 -->
+    <symbol id="figC" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="22" fill="#007aff"/>
+      <ellipse cx="61" cy="70" rx="13" ry="9" transform="rotate(-34 61 70)" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M70 14 C84 24 82 44 70 57 C64 62 58 64 54 61 C60 52 65 40 66 29 C67 22 70 14 70 14 Z" fill="#ffffff"/>
+      <path d="M68 23 L78 29 M64 34 L79 39 M60 45 L74 50" fill="none" stroke="#B5D4F4" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M70 14 L30 74" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M30 74 L24 85 L37 80 Z" fill="#ffffff"/>
+      <path d="M30 78 L26 83" fill="none" stroke="#007aff" stroke-width="1.4" stroke-linecap="round"/>
+      <ellipse cx="77" cy="79" rx="13" ry="9" transform="rotate(34 77 79)" fill="none" stroke="#ffffff" stroke-width="5"/>
+      <path d="M70 72 A13 9 -34 0 0 63 77" fill="none" stroke="#B5D4F4" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+
+  <g transform="translate(30,70)">
+    <use href="#orig" width="180" height="180"/>
+    <use href="#orig" x="195" y="60" width="32" height="32"/>
+    <use href="#orig" x="195" y="110" width="16" height="16"/>
+    <text x="0" y="206" font-family="sans-serif" font-size="14" fill="#2C2C2A">原概念稿 1 · 羽毛笔链环</text>
+  </g>
+  <g transform="translate(290,70)">
+    <use href="#current" width="180" height="180"/>
+    <use href="#current" x="195" y="60" width="32" height="32"/>
+    <use href="#current" x="195" y="110" width="16" height="16"/>
+    <text x="0" y="206" font-family="sans-serif" font-size="14" fill="#2C2C2A">现用版 · 太几何</text>
+  </g>
+  <g transform="translate(550,70)">
+    <use href="#figA" width="180" height="180"/>
+    <use href="#figA" x="195" y="60" width="32" height="32"/>
+    <use href="#figA" x="195" y="110" width="16" height="16"/>
+    <text x="0" y="206" font-family="sans-serif" font-size="14" fill="#2C2C2A">A · 羽枝 + 金属笔尖</text>
+  </g>
+  <g transform="translate(810,70)">
+    <use href="#figB" width="180" height="180"/>
+    <use href="#figB" x="195" y="60" width="32" height="32"/>
+    <use href="#figB" x="195" y="110" width="16" height="16"/>
+    <text x="0" y="206" font-family="sans-serif" font-size="14" fill="#2C2C2A">B · 原稿曲线改良</text>
+  </g>
+
+  <g transform="translate(290,320)">
+    <use href="#figC" width="180" height="180"/>
+    <use href="#figC" x="195" y="60" width="32" height="32"/>
+    <use href="#figC" x="195" y="110" width="16" height="16"/>
+    <text x="0" y="206" font-family="sans-serif" font-size="14" fill="#2C2C2A">C · 饱满羽片 + 高光链环</text>
+  </g>
+</svg>

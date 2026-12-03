@@ -1,15 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <title>Vellink · 羽毛笔链环（定稿源图）</title>
-  <desc>白色羽毛笔穿过两枚相扣的链环，寓意「写作即连接」。品牌蓝 #007aff。</desc>
-  <rect width="1024" height="1024" fill="#007aff"/>
+  <title>Vellink · 羽毛笔链环（具象化定稿源图）</title>
+  <desc>保留原稿弯月形羽毛的柔和曲线，增加羽枝纹理与金属笔尖；两枚链环相扣，寓意「写作即连接」。品牌蓝 #007aff 圆角底。</desc>
+  <rect width="1024" height="1024" rx="225" fill="#007aff"/>
   <g transform="scale(10.24)">
     <!-- rear link -->
-    <ellipse cx="59" cy="70" rx="12" ry="9" transform="rotate(-32 59 70)" fill="none" stroke="#ffffff" stroke-width="6"/>
-    <!-- feather shaft + nib -->
-    <path d="M74 16 L28 74" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
-    <path d="M74 16 C86 27 82 46 66 58 L60 62 L64 50 C70 39 72 25 74 16 Z" fill="#ffffff"/>
-    <path d="M28 74 L21 83 L34 79 Z" fill="#ffffff"/>
+    <ellipse cx="58" cy="68" rx="12" ry="9" transform="rotate(-30 58 68)" fill="none" stroke="#ffffff" stroke-width="5"/>
+    <!-- feather: soft crescent with barbs -->
+    <path d="M60 20 Q76 22 78 38 Q78 52 64 60 L57 52 Q68 42 60 20 Z" fill="#ffffff"/>
+    <path d="M64 28 L74 34 M62 38 L76 44 M59 48 L70 52" fill="none" stroke="#B5D4F4" stroke-width="1.8" stroke-linecap="round"/>
+    <!-- curved shaft and metal nib -->
+    <path d="M57 52 Q43 66 28 76" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M28 76 L23 86 L36 81 Z" fill="#ffffff"/>
+    <path d="M28 80 L25 84" fill="none" stroke="#007aff" stroke-width="1.4" stroke-linecap="round"/>
     <!-- front link -->
-    <ellipse cx="76" cy="78" rx="12" ry="9" transform="rotate(32 76 78)" fill="none" stroke="#ffffff" stroke-width="6"/>
+    <ellipse cx="75" cy="78" rx="12" ry="9" transform="rotate(30 75 78)" fill="none" stroke="#ffffff" stroke-width="5"/>
   </g>
 </svg>
