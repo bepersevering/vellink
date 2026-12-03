@@ -215,6 +215,15 @@ describe("inline marks", () => {
     expect(ed.markdown()).toBe("==高亮==\n");
   });
 
+  it("`~~删除~~` becomes strikethrough and `++下划线++` becomes underline", () => {
+    const strike = blankEditor().type("~~删除~~");
+    expect(strike.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.strikethrough);
+    expect(strike.markdown()).toBe("~~删除~~\n");
+    const under = blankEditor().type("++下划线++");
+    expect(under.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.underline);
+    expect(under.markdown()).toBe("++下划线++\n");
+  });
+
   it("preserves the word typed before the marker", () => {
     const ed = blankEditor().type("前面 **粗**");
     expect(ed.markdown()).toBe("前面 **粗**\n");

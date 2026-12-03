@@ -168,6 +168,10 @@ const subscriptRule = markRule(/(?:^|[^~])~([^~\n]+)~$/, S.marks.subscript, 1);
 const superscriptRule = markRule(/(?:^|[^^])\^([^\^\n]+)\^$/, S.marks.superscript, 1);
 /** `==highlight==` */
 const highlightRule = markRule(/(?:^|[^=])==([^=\n]+)==$/, S.marks.highlight, 2);
+/** `~~strike~~` — GFM delete; guard against a leading `~` so `~sub~` never triggers it. */
+const strikeRule = markRule(/(?:^|[^~])~~([^~\n]+)~~$/, S.marks.strikethrough, 2);
+/** `++underline++` */
+const underlineRule = markRule(/(?:^|[^+])\+\+([^+\n]+)\+\+$/, S.marks.underline, 2);
 
 /** Rules in firing order: block syntax first, inline marks last. */
 export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] {
@@ -187,6 +191,8 @@ export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] 
     subscriptRule,
     superscriptRule,
     highlightRule,
+    strikeRule,
+    underlineRule,
   ];
 }
 

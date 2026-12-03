@@ -104,6 +104,7 @@ function collectOldIds(
       case "subscript":
       case "superscript":
       case "highlight":
+      case "underline":
         return fingerprint(n.type, n.value);
       case "footnoteRef":
         return fingerprint(n.type, n.label);
@@ -208,6 +209,7 @@ function isMark(name: string): boolean {
     name === "QuoteMark" ||
     name === "ListMark" ||
     name === "EmphasisMark" ||
+    name === "StrikethroughMark" ||
     name === "CodeMark" ||
     name === "LinkMark" ||
     name === "TaskMarker" ||
@@ -360,7 +362,12 @@ function mapInline(
   const name = node.name;
 
   if (name === "StrongEmphasis" || name === "Emphasis" || name === "Strikethrough") {
-    const type = name === "StrongEmphasis" ? "strong" : "emphasis";
+    const type =
+      name === "StrongEmphasis"
+        ? "strong"
+        : name === "Strikethrough"
+          ? "strikethrough"
+          : "emphasis";
     const kids = parseInline(node, source, ids);
     return {
       type,

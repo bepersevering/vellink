@@ -56,16 +56,19 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
         break;
       case "subscript":
       case "superscript":
-      case "highlight": {
+      case "highlight":
+      case "underline": {
         // Value strips the delimiters, so shrink the span to the content region:
-        // ~x~ / ^x^ trim 1 char each end, ==x== trims 2.
-        const trim = n.type === "highlight" ? 2 : 1;
+        // ~x~ / ^x^ trim 1 char each end, ==x== / ++x++ trim 2.
+        const trim = n.type === "highlight" || n.type === "underline" ? 2 : 1;
         const mark =
           n.type === "subscript"
             ? M.subscript.create()
             : n.type === "superscript"
               ? M.superscript.create()
-              : M.highlight.create();
+              : n.type === "highlight"
+                ? M.highlight.create()
+                : M.underline.create();
         node = vellinkSchema.text(n.value, [mark]);
         spans.set(node, { start: n.span.start + trim, end: n.span.end - trim });
         out.push(node);
@@ -73,6 +76,7 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
       }
       case "strong":
       case "emphasis":
+      case "strikethrough":
       case "link": {
         // .mark() clones nodes, so transfer the WeakMap key to the new object or the span is lost
         const mark =
@@ -80,7 +84,9 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
             ? M.strong.create()
             : n.type === "emphasis"
               ? M.em.create()
-              : M.link.create({ href: n.url, title: n.title ?? null });
+              : n.type === "strikethrough"
+                ? M.strikethrough.create()
+                : M.link.create({ href: n.url, title: n.title ?? null });
         for (const child of inlineToPM(n.children, spans)) {
           const span = spans.get(child);
           const marked = child.mark([mark, ...child.marks]);

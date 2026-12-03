@@ -12,7 +12,7 @@
  * - A bare delimiter inside the content invalidates the opening (retry from the next one).
  */
 
-export type InlineStyleKind = "subscript" | "superscript" | "highlight";
+export type InlineStyleKind = "subscript" | "superscript" | "highlight" | "underline";
 
 export interface InlineStyleSpan {
   start: number;
@@ -35,6 +35,7 @@ interface Delim {
 
 function delimAt(source: string, i: number): Delim | null {
   if (source.startsWith("==", i)) return { kind: "highlight", text: "==" };
+  if (source.startsWith("++", i)) return { kind: "underline", text: "++" };
   // A `~~` pair belongs to GFM strikethrough: neither half is a subscript boundary.
   if (source[i] === "~" && source[i - 1] !== "~" && source[i + 1] !== "~")
     return { kind: "subscript", text: "~" };

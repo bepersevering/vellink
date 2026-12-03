@@ -34,8 +34,10 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         out += `<w:r><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
         break;
       case "strong":
-      case "emphasis": {
-        const mark = n.type === "strong" ? "<w:b/>" : "<w:i/>";
+      case "emphasis":
+      case "strikethrough": {
+        const mark =
+          n.type === "strong" ? "<w:b/>" : n.type === "emphasis" ? "<w:i/>" : "<w:strike/>";
         // Bold/italic flatten the child runs into one run. An equation cannot live inside
         // <w:r> (OMML only nests in a paragraph), so pull any m:oMath out and append it after.
         const equations: string[] = [];
@@ -60,6 +62,9 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         break;
       case "highlight":
         out += `<w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        break;
+      case "underline":
+        out += `<w:r><w:rPr><w:u w:val="single"/></w:rPr><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
         break;
       case "link":
         out += inline(n.children, ctx);

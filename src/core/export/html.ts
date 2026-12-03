@@ -115,6 +115,8 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       return `<em>${renderInline(node.children, imageBase)}</em>`;
     case "strong":
       return `<strong>${renderInline(node.children, imageBase)}</strong>`;
+    case "strikethrough":
+      return `<s>${renderInline(node.children, imageBase)}</s>`;
     case "inlineCode":
       return `<code>${htmlText(node.value)}</code>`;
     case "subscript":
@@ -123,6 +125,8 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       return `<sup>${htmlText(node.value)}</sup>`;
     case "highlight":
       return `<mark>${htmlText(node.value)}</mark>`;
+    case "underline":
+      return `<u>${htmlText(node.value)}</u>`;
     case "link": {
       const title = node.title ? ` title="${htmlText(node.title)}"` : "";
       return `<a href="${htmlText(safeUrl(node.url))}"${title} rel="noopener">${renderInline(node.children, imageBase)}</a>`;
@@ -416,6 +420,8 @@ __R__ em { font-style: italic; }
 __R__ sub { font-size: 0.72em; vertical-align: sub; }
 __R__ sup { font-size: 0.72em; vertical-align: super; }
 __R__ mark { background: #fff2a8; color: inherit; padding: 0 2px; border-radius: 2px; }
+__R__ s { text-decoration: line-through; }
+__R__ u { text-decoration: underline; }
 __R__ code {
   font-family: ${FONT_MONO};
   font-size: 0.86em;

@@ -30,6 +30,7 @@ function inlineText(nodes: InlineNode[]): string {
         case "subscript":
         case "superscript":
         case "highlight":
+        case "underline":
           return node.value;
         case "wikiLink":
           return `[[${node.target}]]`;

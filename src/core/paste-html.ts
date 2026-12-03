@@ -130,6 +130,8 @@ function inline(node: Node, ctx: Ctx): string {
       return `^${inner()}^`;
     case "mark":
       return `==${inner()}==`;
+    case "u":
+      return `++${inner()}++`;
     default:
       return inner();
   }

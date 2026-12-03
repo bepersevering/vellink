@@ -30,6 +30,9 @@ function texInline(nodes: readonly InlineNode[]): string {
       case "emphasis":
         out += `\\emph{${texInline(n.children)}}`;
         break;
+      case "strikethrough":
+        out += `\\sout{${texInline(n.children)}}`;
+        break;
       case "inlineCode":
         out += `\\texttt{${texEscape(n.value)}}`;
         break;
@@ -41,6 +44,9 @@ function texInline(nodes: readonly InlineNode[]): string {
         break;
       case "highlight":
         out += `\\hl{${texEscape(n.value)}}`;
+        break;
+      case "underline":
+        out += `\\underline{${texEscape(n.value)}}`;
         break;
       case "link":
         out += `\\href{${n.url.replace(/ /g, "%20")}}{${texInline(n.children)}}`;
@@ -142,6 +148,7 @@ export function renderLatex(ir: DocumentIR | readonly BlockNode[], title = "Unti
 \\usepackage{graphicx}
 \\usepackage{hyperref}
 \\usepackage{xcolor}
+\\usepackage[normalem]{ulem}
 \\title{${texEscape(title)}}
 \\begin{document}
 \\maketitle
@@ -164,6 +171,9 @@ function wikiInline(nodes: readonly InlineNode[]): string {
       case "emphasis":
         out += `''${wikiInline(n.children)}''`;
         break;
+      case "strikethrough":
+        out += `<s>${wikiInline(n.children)}</s>`;
+        break;
       case "inlineCode":
         out += `<code>${n.value}</code>`;
         break;
@@ -175,6 +185,9 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         break;
       case "highlight":
         out += `<span style="background:#fff2a8">${n.value}</span>`;
+        break;
+      case "underline":
+        out += `<u>${n.value}</u>`;
         break;
       case "link":
         out += `[${n.url} ${wikiInline(n.children)}]`;

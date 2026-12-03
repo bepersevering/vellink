@@ -66,6 +66,9 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "emphasis":
         out += `<text:span text:style-name="Italic">${inline(n.children, ctx)}</text:span>`;
         break;
+      case "strikethrough":
+        out += `<text:span text:style-name="Strikethrough">${inline(n.children, ctx)}</text:span>`;
+        break;
       case "inlineCode":
         out += `<text:span text:style-name="Code">${xmlAttr(n.value)}</text:span>`;
         break;
@@ -77,6 +80,9 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         break;
       case "highlight":
         out += `<text:span text:style-name="Highlight">${xmlAttr(n.value)}</text:span>`;
+        break;
+      case "underline":
+        out += `<text:span text:style-name="Underline">${xmlAttr(n.value)}</text:span>`;
         break;
       case "link":
         out += `<text:a xlink:href="${xmlAttr(n.url)}">${inline(n.children, ctx)}</text:a>`;
@@ -284,6 +290,8 @@ export async function renderOdt(
 <style:style style:name="Subscript" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style>
 <style:style style:name="Superscript" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style>
 <style:style style:name="Highlight" style:family="text"><style:text-properties fo:background-color="#ffff00"/></style:style>
+<style:style style:name="Strikethrough" style:family="text"><style:text-properties style:text-line-through-style="solid"/></style:style>
+<style:style style:name="Underline" style:family="text"><style:text-properties style:text-underline-style="solid"/></style:style>
 <style:style style:name="FormulaBlock" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>
 <style:style style:name="Formula" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
 <style:style style:name="Figure" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>

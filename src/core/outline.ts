@@ -32,10 +32,12 @@ export function inlineText(nodes: InlineNode[]): string {
       case "subscript":
       case "superscript":
       case "highlight":
+      case "underline":
         out += node.value;
         break;
       case "emphasis":
       case "strong":
+      case "strikethrough":
       case "link":
         out += inlineText(node.children);
         break;

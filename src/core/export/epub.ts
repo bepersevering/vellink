@@ -86,7 +86,7 @@ export async function renderEpub(
     textEntry("OEBPS/document.xhtml", xhtml(title, lang, body)),
     textEntry(
       "OEBPS/style.css",
-      "body{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8}pre{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}sub{font-size:.72em;vertical-align:sub}sup{font-size:.72em;vertical-align:super}mark{background:#fff2a8;color:inherit;padding:0 2px}.math-block{position:relative}.math-num{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.85em;color:#7a7a75}img.img-align-left,img.img-align-right{max-width:50%}img.img-align-left{float:left;margin:4px 16px 8px 0}img.img-align-right{float:right;margin:4px 0 8px 16px}img.img-align-center{display:block;margin:8px auto}",
+      "body{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8}pre{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}sub{font-size:.72em;vertical-align:sub}sup{font-size:.72em;vertical-align:super}mark{background:#fff2a8;color:inherit;padding:0 2px}s{text-decoration:line-through}u{text-decoration:underline}.math-block{position:relative}.math-num{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.85em;color:#7a7a75}img.img-align-left,img.img-align-right{max-width:50%}img.img-align-left{float:left;margin:4px 16px 8px 0}img.img-align-right{float:right;margin:4px 0 8px 16px}img.img-align-center{display:block;margin:8px auto}",
     ),
   ]);
 }

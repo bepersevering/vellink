@@ -40,6 +40,12 @@ export interface StrongNode extends NodeBase {
   children: InlineNode[];
 }
 
+/** 删除线 `~~x~~` — 容器节点，children 保留行内结构。 */
+export interface StrikethroughNode extends NodeBase {
+  type: "strikethrough";
+  children: InlineNode[];
+}
+
 export interface InlineCodeNode extends NodeBase {
   type: "inlineCode";
   value: string;
@@ -60,6 +66,12 @@ export interface SuperscriptNode extends NodeBase {
 /** 高亮 `==x==` — value 不含两侧双等号。 */
 export interface HighlightNode extends NodeBase {
   type: "highlight";
+  value: string;
+}
+
+/** 下划线 `++x++` — value 不含两侧加号。 */
+export interface UnderlineNode extends NodeBase {
+  type: "underline";
   value: string;
 }
 
@@ -129,10 +141,12 @@ export type InlineNode =
   | TextNode
   | EmphasisNode
   | StrongNode
+  | StrikethroughNode
   | InlineCodeNode
   | SubscriptNode
   | SuperscriptNode
   | HighlightNode
+  | UnderlineNode
   | LinkNode
   | WikiLinkNode
   | ImageNode
@@ -238,7 +252,13 @@ export function walkInline(node: BlockNode, visit: (node: InlineNode) => void): 
   const walk = (nodes: InlineNode[]) => {
     for (const n of nodes) {
       visit(n);
-      if (n.type === "emphasis" || n.type === "strong" || n.type === "link") walk(n.children);
+      if (
+        n.type === "emphasis" ||
+        n.type === "strong" ||
+        n.type === "strikethrough" ||
+        n.type === "link"
+      )
+        walk(n.children);
     }
   };
   switch (node.type) {

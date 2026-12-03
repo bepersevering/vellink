@@ -282,6 +282,11 @@ export const vellinkSchema = new Schema({
   marks: {
     strong: { parseDOM: [{ tag: "strong" }, { tag: "b" }], toDOM: () => ["strong", 0] },
     em: { parseDOM: [{ tag: "em" }, { tag: "i" }], toDOM: () => ["em", 0] },
+    strikethrough: {
+      parseDOM: [{ tag: "s" }, { tag: "del" }, { tag: "strike" }],
+      toDOM: () => ["s", 0],
+    },
+    underline: { parseDOM: [{ tag: "u" }], toDOM: () => ["u", 0] },
     code: { parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] },
     subscript: { parseDOM: [{ tag: "sub" }], toDOM: () => ["sub", 0] },
     superscript: { parseDOM: [{ tag: "sup" }], toDOM: () => ["sup", 0] },

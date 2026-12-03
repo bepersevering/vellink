@@ -538,6 +538,15 @@ body.resizing-drawer * {
   font-size: 0.72em;
   line-height: 0;
 }
+.doc-body s,
+.doc-body del,
+.doc-body strike {
+  text-decoration: line-through;
+  opacity: 0.7;
+}
+.doc-body u {
+  text-decoration: underline;
+}
 .doc-body mark {
   background: #fff2a8;
   color: var(--text);
