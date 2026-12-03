@@ -8,6 +8,9 @@
 import { useEffect } from "react";
 import { t } from "../../i18n";
 import { openSingleFile, switchToFolderRoot } from "../../core/workspace-env";
+import { desktopFs } from "../../core/desktop/bridge";
+import { requestDiagnostics } from "../../core/diagnostics";
+import { LIMITS } from "../../core/settings";
 import type { CommandItem } from "../data";
 import { rememberRecent, type AppModel } from "./model";
 import { usePeriodic } from "./usePeriodic";
@@ -25,21 +28,87 @@ interface Domains {
 }
 
 export function useShortcuts(app: AppModel, domains: Domains) {
-  const { createDoc, importDocs, saveNow, switchFolder, openFile } = domains.workspace;
-  const { openNoteHit } = domains.tabs;
-  const { openExport } = domains.exportFlow;
-  const { copySource, runAIEdit, snapshotNow } = domains.library;
+  const {
+    createDoc,
+    importDocs,
+    importRichDocs,
+    saveNow,
+    saveAll,
+    switchFolder,
+    openFile,
+    moveDoc,
+  } = domains.workspace;
+  const { openNoteHit, closeDoc } = domains.tabs;
+  const { openExport, runExport } = domains.exportFlow;
+  const { copySource, copyHtml, runAIEdit, snapshotNow } = domains.library;
   const createPeriodic = usePeriodic(createDoc, (title) =>
     app.docs.some((doc) => doc.title === title),
   );
+  /**
+   * Insert commands that have no PM node of their own: they share the store's undo stack
+   * through the editor's Markdown insertion path, so the source view and WYSIWYG stay in sync.
+   */
+  const insertSnippet = (kind: string): boolean => {
+    const editor = editorRef.current;
+    if (!editor) return false;
+    const range = editor.selectionRange();
+    const source = activeId ? (app.workspaceRef.current?.get(activeId)?.source ?? "") : "";
+    const selected = range && range.to > range.from ? source.slice(range.from, range.to) : "";
+    switch (kind) {
+      case "insert-link": {
+        const url = window.prompt(t("toast.setName"), "https://");
+        if (!url) return false;
+        return editor.insertMarkdown(`[${selected || "link"}](${url})`);
+      }
+      case "insert-image": {
+        const url = window.prompt(t("toast.setName"), "https://");
+        if (!url) return false;
+        return editor.insertMarkdown(`![${selected || "image"}](${url})`);
+      }
+      case "insert-footnote": {
+        const next = (source.match(/\[\^\d+\]/g) ?? []).length + 1;
+        return editor.insertMarkdown(`[^${next}]\n\n[^${next}]: `, { block: true });
+      }
+      case "insert-inline-math":
+        return editor.insertMarkdown("$x$");
+      case "insert-toc":
+        return editor.insertMarkdown("[TOC]", { block: true });
+      case "insert-frontmatter":
+        return editor.replaceRange(0, 0, "---\ntitle: \n---\n\n");
+      case "insert-link-ref": {
+        const id = window.prompt(t("toast.setName"));
+        if (!id) return false;
+        const url = window.prompt("URL", "https://");
+        if (!url) return false;
+        return editor.insertMarkdown(`[${id}]: ${url}`, { block: true });
+      }
+      case "insert-comment":
+        return editor.insertMarkdown("<!--  -->");
+      default:
+        return false;
+    }
+  };
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else
+      void document.documentElement.requestFullscreen().catch(() => {
+        showToast(t("toast.executeFailed", { label: t("cmd.fullscreen") }));
+      });
+  };
+
   const {
     locale,
     mode,
+    setSettings,
+    activeId,
+    storage,
     editorMode,
     setEditorMode,
     setPaletteOpen,
     setShortcutsOpen,
     setAboutOpen,
+    setMarkdownRefOpen,
     setSearchOpen,
     setSettingsOpen,
     setTableOpen,
@@ -64,6 +133,15 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         if (e.key === "Escape") {
           setPaletteOpen(false);
           editorRef.current?.closeFind();
+        } else if (e.key === "F8") {
+          e.preventDefault();
+          changeMode(mode === "focus" ? "manage" : "focus");
+        } else if (e.key === "F9") {
+          e.preventDefault();
+          setSettings((s) => ({ ...s, typewriter: !s.typewriter }));
+        } else if (e.key === "F11") {
+          e.preventDefault();
+          toggleFullscreen();
         }
         return;
       }
@@ -110,6 +188,33 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       } else if (key === "e") {
         e.preventDefault();
         openExport();
+      } else if (key === "k") {
+        // ⌘K inserts a link; ⌘⇧K is the paragraph-menu code block.
+        e.preventDefault();
+        if (e.shiftKey) editorRef.current?.runFormat("code-block");
+        else insertSnippet("insert-link");
+      } else if (key === "m" && e.shiftKey) {
+        e.preventDefault();
+        editorRef.current?.runFormat("math-block");
+      } else if (key === "q" && e.shiftKey) {
+        e.preventDefault();
+        editorRef.current?.runFormat("blockquote");
+      } else if (e.key === "[" && e.shiftKey) {
+        e.preventDefault();
+        editorRef.current?.runFormat("ordered-list");
+      } else if (e.key === "]" && e.shiftKey) {
+        e.preventDefault();
+        editorRef.current?.runFormat("bullet-list");
+      } else if (["=", "+", "-", "_"].includes(e.key) && e.shiftKey) {
+        e.preventDefault();
+        const up = e.key === "=" || e.key === "+";
+        setSettings((s) => ({
+          ...s,
+          fontSize: Math.max(
+            LIMITS.fontSize.min,
+            Math.min(LIMITS.fontSize.max, s.fontSize + (up ? 1 : -1)),
+          ),
+        }));
       } else if (key === "c" && e.shiftKey) {
         e.preventDefault();
         void copySource();
@@ -150,12 +255,21 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   }, [
     showToast,
     locale,
+    mode,
+    activeId,
+    storage,
     createDoc,
     importDocs,
+    importRichDocs,
     saveNow,
+    saveAll,
     switchFolder,
     openExport,
     copySource,
+    copyHtml,
+    moveDoc,
+    closeDoc,
+    runExport,
     updater,
   ]);
 
@@ -177,8 +291,10 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       return;
     }
     if (cmd.action.startsWith("format:")) {
-      const ok = editorRef.current?.runFormat(cmd.action.slice("format:".length)) ?? false;
-      if (!ok) showToast(t("toast.formatNotApplicable"));
+      const id = cmd.action.slice("format:".length);
+      const ok = editorRef.current?.runFormat(id) ?? false;
+      if (!ok && id.startsWith("insert-")) insertSnippet(id);
+      else if (!ok) showToast(t("toast.formatNotApplicable"));
       return;
     }
     if (cmd.action.startsWith("plugin:")) {
@@ -300,6 +416,129 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         break;
       case "about":
         setAboutOpen(true);
+        break;
+      case "save-all":
+        void saveAll();
+        break;
+      case "print":
+        showToast(t("toast.printStarted"));
+        void runExport("pdf", "all");
+        break;
+      case "reveal-doc":
+        if (!activeId || storage.kind !== "files") {
+          showToast(t("toast.revealFailed", { message: t("export.noDoc") }));
+          break;
+        }
+        void desktopFs.reveal(activeId).catch((error: unknown) => {
+          showToast(t("toast.revealFailed", { message: String(error) }));
+        });
+        break;
+      case "rename-doc": {
+        const doc = activeId ? app.workspaceRef.current?.get(activeId) : undefined;
+        if (!doc) break;
+        const name = window.prompt(t("toast.setName"), doc.title);
+        if (!name || name === doc.title) break;
+        const heading = doc.source.match(/^#\s+.*$/m);
+        if (heading) {
+          const at = heading.index ?? 0;
+          editorRef.current?.replaceRange(at, at + heading[0].length, `# ${name}`);
+        } else {
+          editorRef.current?.replaceRange(0, 0, `# ${name}\n\n`);
+        }
+        showToast(t("toast.renamed"));
+        break;
+      }
+      case "move-doc":
+        if (activeId) {
+          const dir = window.prompt(t("cmd.moveDoc"));
+          if (dir) {
+            void moveDoc(activeId, dir).then(() => showToast(t("toast.moved")));
+          }
+        }
+        break;
+      case "close-doc":
+        if (activeId) closeDoc(activeId);
+        break;
+      case "restore":
+        setRevisionOpen(true);
+        break;
+      case "import-rich":
+        void importRichDocs();
+        break;
+      case "copy-html":
+        void copyHtml();
+        break;
+      case "paste-plain":
+        void editorRef.current?.pastePlain().then((ok) => {
+          showToast(t(ok ? "toast.pastedPlain" : "toast.noClipboard"));
+        });
+        break;
+      case "spellcheck":
+        setSettings((s) => ({ ...s, spellcheck: !s.spellcheck }));
+        break;
+      case "word-count": {
+        const source = activeId ? (app.workspaceRef.current?.get(activeId)?.source ?? "") : "";
+        const words =
+          (source.match(/[A-Za-z0-9'’-]+/g) ?? []).length + (source.match(/[㐀-鿿]/g) ?? []).length;
+        showToast(t("toast.wordCount", { words, chars: source.replace(/\s/g, "").length }));
+        break;
+      }
+      case "find-replace":
+        editorRef.current?.openFind();
+        break;
+      case "palette":
+        setPaletteOpen(true);
+        break;
+      case "outline":
+        changeMode("manage");
+        setRightOpen(true);
+        setActiveTab("outline");
+        break;
+      case "file-list":
+      case "file-tree":
+        changeMode("manage");
+        setLeftOpen(true);
+        break;
+      case "typewriter":
+        setSettings((s) => ({ ...s, typewriter: !s.typewriter }));
+        break;
+      case "fullscreen":
+        toggleFullscreen();
+        break;
+      case "zoom-in":
+      case "zoom-out":
+      case "actual-size":
+        setSettings((s) => ({
+          ...s,
+          fontSize:
+            cmd.action === "actual-size"
+              ? LIMITS.fontSize.default
+              : Math.max(
+                  LIMITS.fontSize.min,
+                  Math.min(LIMITS.fontSize.max, s.fontSize + (cmd.action === "zoom-in" ? 1 : -1)),
+                ),
+        }));
+        break;
+      case "diagnostics":
+        requestDiagnostics();
+        break;
+      case "theme:light":
+      case "theme:dark":
+      case "theme:system":
+        setSettings((s) => ({
+          ...s,
+          theme: cmd.action.slice("theme:".length) as "light" | "dark" | "system",
+        }));
+        break;
+      case "theme:manage":
+      case "theme:more":
+        setSettingsOpen(true);
+        break;
+      case "markdown-ref":
+        setMarkdownRefOpen(true);
+        break;
+      case "feedback":
+        window.open("https://github.com/bepersevering/vellink/issues", "_blank", "noopener");
         break;
       default:
         showToast(label);

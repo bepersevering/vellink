@@ -51,6 +51,7 @@ import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
 import { ImageLightbox } from "./ImageLightbox";
 import { collectImages, findImageIndex, type GalleryImage } from "../core/lightbox";
 import { t } from "../i18n";
+import { readText } from "../core/copy-source";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
 
@@ -93,6 +94,8 @@ export interface EditorHandle {
   replaceRange(from: number, to: number, text: string): boolean;
   /** Typora-style format command; id is the short key in formatCommands. */
   runFormat(id: string): boolean;
+  /** Paste clipboard text verbatim, bypassing the HTML→Markdown converter. */
+  pastePlain(): Promise<boolean>;
   /** 打开查找替换浮层（⌘F）；已有选区时以选区为初始查询。 */
   openFind(): void;
   closeFind(): void;
@@ -766,6 +769,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         if (!view) return false;
         const cmd = runFormatCommand(id);
         return cmd ? cmd(view.state, view.dispatch, view) : false;
+      },
+      pastePlain: async () => {
+        const text = await readText();
+        return text ? insertText(text.replace(/\r\n?/g, "\n")) : false;
       },
       openFind,
       closeFind,

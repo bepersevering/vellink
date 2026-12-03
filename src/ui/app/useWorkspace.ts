@@ -765,8 +765,24 @@ export function useWorkspace(app: AppModel) {
     showToast(t("toast.savedNow"));
   }, [showToast]);
 
+  /** Flush every open document (and pending rename), not just the active one. */
+  const saveAll = useCallback(async () => {
+    const workspace = workspaceRef.current;
+    const autosave = autosaveRef.current;
+    if (!workspace || !autosave) return;
+    for (const summary of workspace.summaries()) {
+      const doc = workspace.get(summary.id);
+      if (!doc) continue;
+      autosave.schedule(doc);
+      await autosave.flush(summary.id);
+    }
+    await renamerRef.current?.flush();
+    showToast(t("toast.savedNow"));
+  }, [showToast]);
+
   return {
     createDoc,
+    saveAll,
     moveDoc,
     deleteFolder,
     importDocs,

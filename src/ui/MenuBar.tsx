@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
+import { storage as persist } from "../core/persist";
 import { commands, type CommandItem } from "./data";
 
 type MenuEntry = string | { label: string; actions: string[] };
@@ -24,7 +25,11 @@ interface MenuDef {
 
 const fmt = (id: string) => `format:${id}`;
 
-/** Action ids grouped under each top-level menu (kept here so data.ts stays palette-oriented). */
+/**
+ * Seven menus, matching the traditional writing-app layout: file / edit / paragraph /
+ * format / view / theme / help. Entries are action ids from the shared command table; an
+ * unknown id is hidden, so adding a menu never duplicates behaviour.
+ */
 const MENUS: MenuDef[] = [
   {
     id: "file",
@@ -36,9 +41,17 @@ const MENUS: MenuDef[] = [
       "open-folder",
       "open-file",
       "import",
+      "import-rich",
       "save",
+      "save-all",
       "export",
+      "print",
+      "rename-doc",
+      "move-doc",
+      "restore",
+      "reveal-doc",
       "properties",
+      "close-doc",
     ],
   },
   {
@@ -47,14 +60,20 @@ const MENUS: MenuDef[] = [
     entries: [
       "undo",
       "redo",
+      "find-replace",
+      "find",
+      "search-library",
+      "copy-source",
+      "copy-html",
+      "paste-plain",
       fmt("select-all"),
       {
         label: "menu.select",
         actions: [fmt("select-word"), fmt("select-line"), fmt("select-sentence")],
       },
-      "find",
-      "search-library",
-      "copy-source",
+      "spellcheck",
+      "word-count",
+      "palette",
     ],
   },
   {
@@ -85,6 +104,9 @@ const MENUS: MenuDef[] = [
       fmt("code-block"),
       fmt("math-block"),
       fmt("horizontal-rule"),
+      fmt("insert-toc"),
+      fmt("insert-frontmatter"),
+      fmt("insert-link-ref"),
     ],
   },
   {
@@ -96,6 +118,10 @@ const MENUS: MenuDef[] = [
       fmt("underline"),
       fmt("strike"),
       fmt("code"),
+      fmt("insert-link"),
+      fmt("insert-image"),
+      fmt("insert-inline-math"),
+      fmt("insert-footnote"),
       fmt("subscript"),
       fmt("superscript"),
       fmt("highlight"),
@@ -108,21 +134,58 @@ const MENUS: MenuDef[] = [
   {
     id: "view",
     label: "menu.view",
-    entries: ["source", "toggle-focus", "toggle-theme", "revisions"],
+    entries: [
+      "source",
+      {
+        label: "menu.viewPanes",
+        actions: ["outline", "file-list", "file-tree"],
+      },
+      "typewriter",
+      "toggle-focus",
+      "fullscreen",
+      "zoom-in",
+      "zoom-out",
+      "actual-size",
+      "diagnostics",
+      "revisions",
+    ],
   },
   {
-    id: "tools",
-    label: "menu.tools",
-    entries: ["sync", "check-update", "snapshot", "settings"],
+    id: "theme",
+    label: "menu.theme",
+    entries: ["theme:light", "theme:dark", "theme:system", "theme:manage", "theme:more"],
   },
   {
     id: "help",
     label: "menu.help",
-    entries: ["shortcuts", "about"],
+    entries: [
+      "markdown-ref",
+      "feedback",
+      "check-update",
+      "sync",
+      "snapshot",
+      "settings",
+      "shortcuts",
+      "about",
+    ],
   },
 ];
 
 const byAction = new Map(commands.map((cmd) => [cmd.action, cmd]));
+
+/** Theme mode is persisted in settings; the DOM only carries the resolved light/dark value. */
+function checkedAction(action: string): boolean {
+  if (action === "toggle-focus") return document.body.classList.contains("focus-mode");
+  if (!action.startsWith("theme:")) return false;
+  const mode = action.slice("theme:".length);
+  try {
+    const raw = JSON.parse(persist.get("vellink-settings:v1") ?? "{}") as { theme?: string };
+    // A missing key means the default, which is "system".
+    return (raw.theme ?? "system") === mode;
+  } catch {
+    return mode === "system";
+  }
+}
 
 /** Visible entries of a menu: submenus count as one item, unknown actions are hidden. */
 function visibleEntries(menu: MenuDef): MenuEntry[] {
@@ -301,6 +364,9 @@ export function MenuBar({ onRun }: { onRun: (cmd: CommandItem) => void }) {
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => run(cmd)}
                       >
+                        <span className="menu-check" aria-hidden="true">
+                          {checkedAction(cmd.action) ? "✓" : ""}
+                        </span>
                         <span>{t(cmd.label)}</span>
                         {cmd.hint && <kbd>{cmd.hint}</kbd>}
                       </button>
@@ -340,6 +406,9 @@ export function MenuBar({ onRun }: { onRun: (cmd: CommandItem) => void }) {
                                   onMouseDown={(event) => event.preventDefault()}
                                   onClick={() => run(cmd)}
                                 >
+                                  <span className="menu-check" aria-hidden="true">
+                                    {checkedAction(cmd.action) ? "✓" : ""}
+                                  </span>
                                   <span>{t(cmd.label)}</span>
                                   {cmd.hint && <kbd>{cmd.hint}</kbd>}
                                 </button>

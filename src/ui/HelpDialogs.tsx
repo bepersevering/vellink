@@ -14,6 +14,8 @@ interface ShellState {
   setShortcutsOpen: (value: boolean) => void;
   aboutOpen: boolean;
   setAboutOpen: (value: boolean) => void;
+  markdownRefOpen: boolean;
+  setMarkdownRefOpen: (value: boolean) => void;
 }
 
 interface Props {
@@ -58,8 +60,25 @@ const SHORTCUTS: Array<{ group: string; items: Array<[string, string]> }> = [
       ["⌘P", "titlebar.palette"],
       ["⌘⇧P", "cmd.properties"],
       ["⌘⇧T", "cmd.insertTable"],
-      ["⌘U", "cmd.checkUpdate"],
+      ["⌘⇧U", "cmd.checkUpdate"],
       ["⌘,", "cmd.settings"],
+    ],
+  },
+  {
+    group: "menu.paragraph",
+    items: [
+      ["⌘1–⌘6", "menu.heading"],
+      ["⌘0", "format.paragraph"],
+      ["⌘K", "format.insertLink"],
+      ["⌘B / ⌘I / ⌘U", "menu.format"],
+    ],
+  },
+  {
+    group: "menu.view",
+    items: [
+      ["F8", "cmd.toggleFocusMode"],
+      ["F11", "cmd.fullscreen"],
+      ["⌘⇧= / ⌘⇧-", "cmd.actualSize"],
     ],
   },
 ];
@@ -76,13 +95,48 @@ function useEscape(open: boolean, onClose: () => void) {
 }
 
 export function HelpDialogs({ state, version }: Props) {
-  const { shortcutsOpen, aboutOpen, setShortcutsOpen, setAboutOpen } = state;
+  const {
+    shortcutsOpen,
+    aboutOpen,
+    markdownRefOpen,
+    setShortcutsOpen,
+    setAboutOpen,
+    setMarkdownRefOpen,
+  } = state;
   const closeShortcuts = () => setShortcutsOpen(false);
   const closeAbout = () => setAboutOpen(false);
+  const closeMarkdown = () => setMarkdownRefOpen(false);
   useEscape(shortcutsOpen, closeShortcuts);
   useEscape(aboutOpen, closeAbout);
+  useEscape(markdownRefOpen, closeMarkdown);
 
-  if (!shortcutsOpen && !aboutOpen) return null;
+  if (!shortcutsOpen && !aboutOpen && !markdownRefOpen) return null;
+
+  if (markdownRefOpen) {
+    return (
+      <div
+        className="palette-back"
+        onPointerDown={(e) => e.target === e.currentTarget && closeMarkdown()}
+      >
+        <div
+          className="dlg shortcuts-dlg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("help.markdownTitle")}
+        >
+          <div className="dlg-head">
+            <strong>{t("help.markdownTitle")}</strong>
+            <button className="icon-btn" onClick={closeMarkdown} aria-label={t("help.close")}>
+              ×
+            </button>
+          </div>
+          <div className="dlg-body shortcuts-body">
+            <pre className="markdown-ref">{t("help.markdownBody")}</pre>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (aboutOpen) {
     return (
@@ -128,8 +182,8 @@ export function HelpDialogs({ state, version }: Props) {
           </button>
         </div>
         <div className="dlg-body shortcuts-body">
-          {SHORTCUTS.map((section) => (
-            <div className="shortcuts-section" key={section.group}>
+          {SHORTCUTS.map((section, index) => (
+            <div className="shortcuts-section" key={`${section.group}-${index}`}>
               <h4>{t(section.group)}</h4>
               {section.items.map(([kbd, label]) => (
                 <div className="shortcuts-row" key={kbd + label}>

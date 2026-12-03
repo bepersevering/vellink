@@ -9,7 +9,8 @@ import { useCallback, useMemo } from "react";
 import { t } from "../../i18n";
 import { parseMarkdown } from "../../core/parser/markdown";
 import { buildTable } from "../../core/table-insert";
-import { copySlice, copyText } from "../../core/copy-source";
+import { copyHtmlText, copySlice, copyText } from "../../core/copy-source";
+import { renderBody } from "../../core/export/html";
 import { addCustomTemplate, saveCustomTemplates } from "../../core/templates";
 import { backlinksFor, buildLinkIndex, outgoingFor } from "../../core/links";
 import type { Revision } from "../../core/revisions";
@@ -253,8 +254,21 @@ export function useLibrary(app: AppModel, tabs: ReturnType<typeof useTabs>) {
     showToast(ok ? t("toast.copiedSource") : t("toast.copyFailed"));
   }, [showToast]);
 
+  /** Copy rendered HTML (selection if any) with the Markdown source as plain-text fallback. */
+  const copyHtml = useCallback(async () => {
+    const doc = activeIdRef.current ? workspaceRef.current?.get(activeIdRef.current) : undefined;
+    if (!doc) {
+      showToast(t("toast.copyFailed"));
+      return;
+    }
+    const source = copySlice(doc.source, editorRef.current?.selectionRange() ?? null);
+    const ok = await copyHtmlText(renderBody(parseMarkdown({ source }).ir), source);
+    showToast(ok ? t("toast.copiedHtml") : t("toast.copyFailed"));
+  }, [showToast]);
+
   return {
     copySource,
+    copyHtml,
     saveCurrentAsTemplate,
     deleteTemplate,
     insertTable,
