@@ -38,9 +38,13 @@ export function useShortcuts(app: AppModel, domains: Domains) {
     editorMode,
     setEditorMode,
     setPaletteOpen,
+    setShortcutsOpen,
+    setAboutOpen,
     setSearchOpen,
     setSettingsOpen,
     setTableOpen,
+    setLeftOpen,
+    setRightOpen,
     setPropsOpen,
     setRevisionOpen,
     setTemplateOpen,
@@ -121,14 +125,23 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         void updater.check(true);
       } else if (e.key === "1") {
         e.preventDefault();
-        setEditorMode("source");
-        showToast(t("toast.sourceMode"));
+        if (e.shiftKey) changeMode("focus");
+        else {
+          setEditorMode("source");
+          showToast(t("toast.sourceMode"));
+        }
       } else if (e.key === "2") {
         e.preventDefault();
-        setEditorMode("wysiwyg");
-        showToast(t("toast.wysiwygMode"));
-      } else if (e.key === "Escape") {
-        setPaletteOpen(false);
+        if (e.shiftKey) changeMode("manage");
+        else {
+          setEditorMode("wysiwyg");
+          showToast(t("toast.wysiwygMode"));
+        }
+      } else if (key === "\\") {
+        // View panes: ⌘\ toggles the file tree, ⌘⇧\ toggles the side panel.
+        e.preventDefault();
+        if (e.shiftKey) setRightOpen((v) => !v);
+        else setLeftOpen((v) => !v);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -275,6 +288,12 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         break;
       case "settings":
         setSettingsOpen(true);
+        break;
+      case "shortcuts":
+        setShortcutsOpen(true);
+        break;
+      case "about":
+        setAboutOpen(true);
         break;
       default:
         showToast(label);

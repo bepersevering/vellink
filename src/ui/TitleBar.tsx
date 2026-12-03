@@ -2,6 +2,7 @@ import { Icon } from "./Icon";
 import { t } from "../i18n";
 import { WindowControls } from "./WindowControls";
 import { MenuBar } from "./MenuBar";
+import { LocaleMenu } from "./LocaleMenu";
 import type { CommandItem } from "./data";
 import type { WindowChrome } from "../core/desktop/platform";
 
@@ -105,14 +106,7 @@ export function TitleBar({
         >
           <Icon name="right" />
         </button>
-        <button
-          className="icon-btn"
-          onClick={onOpenSettings}
-          title={t("titlebar.language")}
-          aria-label={t("titlebar.language")}
-        >
-          <Icon name="lang" />
-        </button>
+        <LocaleMenu />
         <button
           className="icon-btn"
           onClick={onThemeToggle}

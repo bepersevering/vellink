@@ -3,6 +3,7 @@ import { storage } from "../core/persist";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
 import { buildFileTree, type TreeNode } from "../core/file-tree";
+import { DrawerGrip } from "./DrawerGrip";
 import type { TagNode } from "../core/tags";
 
 export interface FileItem {
@@ -178,6 +179,7 @@ export function FileDrawer({
       aria-label={t("drawer.fileTree")}
       aria-hidden={collapsed}
     >
+      {!collapsed && <DrawerGrip side="left" />}
       <div className="drawer-head">
         <span className="drawer-title">{t("drawer.files")}</span>
         <button

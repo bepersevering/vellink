@@ -153,7 +153,8 @@ const FAN_IN_ALLOWED = new Map([
   ["src/core/parser/markdown.ts", 60],
   // Every host-rendered dialog and panel imports the translation leaf directly; G15/G16 added
   // the AI and sync surfaces, so the ceiling tracks the number of UI surfaces rather than modules.
-  ["src/i18n/index.ts", 45],
+  // The help dialogs and language picker add two more host-rendered surfaces.
+  ["src/i18n/index.ts", 47],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
   // The persistence port is a legitimate hub: every module that stores anything imports it,

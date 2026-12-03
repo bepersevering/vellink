@@ -270,4 +270,18 @@ export const commands: CommandItem[] = [
     group: "group.recent",
     action: "check-update",
   },
+  {
+    id: "c-shortcuts",
+    label: "cmd.shortcuts",
+    icon: "code",
+    group: "group.recent",
+    action: "shortcuts",
+  },
+  {
+    id: "c-about",
+    label: "cmd.about",
+    icon: "eye",
+    group: "group.recent",
+    action: "about",
+  },
 ];

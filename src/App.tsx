@@ -30,6 +30,8 @@ import { PropertyDialog } from "./ui/PropertyDialog";
 import { LibrarySearchDialog } from "./ui/LibrarySearchDialog";
 import { saveStateOf } from "./ui/PluginInstallHost";
 import { AppDialogs } from "./ui/AppDialogs";
+import { HelpDialogs } from "./ui/HelpDialogs";
+import { useDrawerWidths } from "./ui/DrawerGrip";
 import { drawerExtras } from "./ui/drawerProps";
 import { t } from "./i18n";
 import { baseName, useAppModel } from "./ui/app/model";
@@ -44,6 +46,7 @@ import { useShortcuts } from "./ui/app/useShortcuts";
 
 export default function App() {
   // Order matters: later hooks capture actions from earlier ones, all of which are stable.
+  useDrawerWidths();
   const app = useAppModel();
   const themeActions = useThemeSettings(app);
   const workspace = useWorkspace(app);
@@ -170,6 +173,7 @@ export default function App() {
 
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
   const docTitle = activeDoc?.title ?? "Vellink";
+
   return (
     <div className={`app ${printSheet ? "has-print-sheet" : ""}`}>
       <IconSprite />
@@ -385,6 +389,8 @@ export default function App() {
         onCloseInstall={() => setInstallOpen(false)}
         onInstall={installPlugin}
       />
+
+      <HelpDialogs state={app} version={updater.currentVersion} />
 
       <TableDialog open={tableOpen} onClose={() => setTableOpen(false)} onInsert={insertTable} />
       {printSheet && (

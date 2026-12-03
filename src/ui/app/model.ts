@@ -137,6 +137,8 @@ export function useAppModel() {
   const [pluginSummaries, setPluginSummaries] = useState<PluginSummary[]>([]);
   const [pluginErrors, setPluginErrors] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [toast, setToast] = useState("");
   /** Export dialog and a snapshot of the selection when it opened (the selection can change, so snapshot it on open). */
   const [exportOpen, setExportOpen] = useState(false);
@@ -335,6 +337,10 @@ export function useAppModel() {
     setPluginErrors,
     paletteOpen,
     setPaletteOpen,
+    shortcutsOpen,
+    setShortcutsOpen,
+    aboutOpen,
+    setAboutOpen,
     toast,
     exportOpen,
     setExportOpen,

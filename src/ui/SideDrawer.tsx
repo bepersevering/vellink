@@ -10,6 +10,7 @@ import type { PluginInfo } from "./data";
 import type { LinkOccurrence, LinkIndex } from "../core/links";
 import type { DocSummary } from "../core/workspace";
 import { GraphView } from "./GraphView";
+import { DrawerGrip } from "./DrawerGrip";
 import { PluginViews } from "./PluginViews";
 import { ServiceGuide } from "./ServiceGuide";
 
@@ -86,6 +87,7 @@ export function SideDrawer({
       aria-label={t("drawer.sidePanel")}
       aria-hidden={collapsed}
     >
+      {!collapsed && <DrawerGrip side="right" />}
       <div className="tabs" role="tablist">
         {TABS.map((item) => (
           <button
