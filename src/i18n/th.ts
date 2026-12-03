@@ -648,7 +648,7 @@ export const th: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "เลือกข้อความในตัวแก้ไขแบบภาพก่อน",
   "cmd.shortcuts": "ทางลัดแป้นพิมพ์",
   "cmd.about": "เกี่ยวกับ Vellink",
   "help.title": "ทางลัดแป้นพิมพ์",

@@ -660,7 +660,7 @@ export const ja: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "まずビジュアルエディターでテキストを選択してください",
   "cmd.shortcuts": "キーボードショートカット",
   "cmd.about": "Vellink について",
   "help.title": "キーボードショートカット",

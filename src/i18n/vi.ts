@@ -657,7 +657,7 @@ export const vi: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "Hãy chọn văn bản trong trình soạn trực quan trước",
   "cmd.shortcuts": "Phím tắt",
   "cmd.about": "Giới thiệu Vellink",
   "help.title": "Phím tắt",

@@ -759,6 +759,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         return true;
       },
       runFormat: (id) => {
+        // Source mode keeps a hidden, stale PM view. Dispatching on it would apply the
+        // command at an old selection and commitSource could overwrite live CodeMirror text.
+        if (modeRef.current === "source") return false;
         const view = viewRef.current;
         if (!view) return false;
         const cmd = runFormatCommand(id);

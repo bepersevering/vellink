@@ -666,7 +666,7 @@ export const fil: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "Piliin muna ang teksto sa visual editor",
   "cmd.shortcuts": "Mga shortcut ng keyboard",
   "cmd.about": "Tungkol sa Vellink",
   "help.title": "Mga shortcut ng keyboard",

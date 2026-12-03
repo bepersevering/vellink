@@ -659,7 +659,7 @@ export const ms: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "Pilih teks dalam editor visual dahulu",
   "cmd.shortcuts": "Pintasan papan kekunci",
   "cmd.about": "Perihal Vellink",
   "help.title": "Pintasan papan kekunci",

@@ -669,7 +669,7 @@ export const fr: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "Sélectionnez d'abord du texte dans l'éditeur visuel",
   "cmd.shortcuts": "Raccourcis clavier",
   "cmd.about": "À propos de Vellink",
   "help.title": "Raccourcis clavier",

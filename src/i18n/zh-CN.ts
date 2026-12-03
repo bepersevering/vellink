@@ -646,7 +646,7 @@ export const zhCN: Record<string, string> = {
   "format.selectWord": "选中词",
   "format.selectLine": "选中行",
   "format.selectSentence": "选中句子",
-  "toast.formatNotApplicable": "请先选中文本",
+  "toast.formatNotApplicable": "请先在所见即所得视图中选中文本",
   "cmd.shortcuts": "快捷键速查",
   "cmd.about": "关于 Vellink",
   "help.title": "快捷键速查",

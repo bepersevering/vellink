@@ -657,7 +657,7 @@ export const ko: Record<string, string> = {
   "format.selectWord": "Select word",
   "format.selectLine": "Select line",
   "format.selectSentence": "Select sentence",
-  "toast.formatNotApplicable": "Select some text first",
+  "toast.formatNotApplicable": "먼저 편집기에서 텍스트를 선택하세요",
   "cmd.shortcuts": "키보드 단축키",
   "cmd.about": "Vellink 정보",
   "help.title": "키보드 단축키",
