@@ -431,6 +431,7 @@ export const ms: Record<string, string> = {
   "export.failed": "Eksport gagal: {message}",
   "export.noDoc": "tiada dokumen yang dibuka",
   "drawer.importDocs": "Import fail Markdown (⌘⇧O)",
+  "drawer.importRich": "Import fail HTML / Word",
   "cmd.importDocs": "Import fail Markdown",
   "toast.imported": "Diimport {count} dokumen{skipped:, dilangkau {skipped} fail bukan Markdown}",
   "toast.importFailed": "Import gagal: {message}",

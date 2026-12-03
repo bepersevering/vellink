@@ -118,6 +118,7 @@ export default function App() {
   const {
     createDoc,
     importDocs,
+    importRichDocs,
     deleteDoc,
     reorderDocs,
     moveDoc,
@@ -209,6 +210,7 @@ export default function App() {
           onSelect={selectDoc}
           onNew={() => void createDoc()}
           onImport={() => void importDocs()}
+          onImportRich={() => void importRichDocs()}
           onDelete={deleteDoc}
           onReorder={storage.kind === "browser" ? reorderDocs : undefined}
           workspaceDir={storage.root}

@@ -425,6 +425,7 @@ export const zhCN: Record<string, string> = {
   "export.failed": "导出失败：{message}",
   "export.noDoc": "当前没有打开的文档",
   "drawer.importDocs": "导入 Markdown 文件（⌘⇧O）",
+  "drawer.importRich": "导入 HTML / Word 文件",
   "cmd.importDocs": "导入 Markdown 文件",
   "toast.imported": "已导入 {count} 篇文档{skipped:，跳过 {skipped} 个非 Markdown 文件}",
   "toast.importFailed": "导入失败：{message}",

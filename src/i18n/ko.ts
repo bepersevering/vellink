@@ -430,6 +430,7 @@ export const ko: Record<string, string> = {
   "export.failed": "내보내기 실패: {message}",
   "export.noDoc": "열려 있는 문서가 없습니다",
   "drawer.importDocs": "Markdown 파일 가져오기(⌘⇧O)",
+  "drawer.importRich": "HTML / Word 파일 가져오기",
   "cmd.importDocs": "Markdown 파일 가져오기",
   "toast.imported":
     "{count}개 문서를 가져왔습니다{skipped:, Markdown이 아닌 파일 {skipped}개는 건너뜀}",

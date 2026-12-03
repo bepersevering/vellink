@@ -430,6 +430,7 @@ export const en: Record<string, string> = {
   "export.failed": "Export failed: {message}",
   "export.noDoc": "no document is open",
   "drawer.importDocs": "Import Markdown files (⌘⇧O)",
+  "drawer.importRich": "Import HTML / Word files",
   "cmd.importDocs": "Import Markdown files",
   "toast.imported":
     "Imported {count} document(s){skipped:, skipped {skipped} non-Markdown file(s)}",

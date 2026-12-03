@@ -428,6 +428,7 @@ export const th: Record<string, string> = {
   "export.failed": "ส่งออกไม่สำเร็จ: {message}",
   "export.noDoc": "ไม่มีเอกสารเปิดอยู่",
   "drawer.importDocs": "นำเข้าไฟล์ Markdown (⌘⇧O)",
+  "drawer.importRich": "นำเข้าไฟล์ HTML / Word",
   "cmd.importDocs": "นำเข้าไฟล์ Markdown",
   "toast.imported": "นำเข้าเอกสาร {count} ฉบับแล้ว{skipped:, ข้าม {skipped} ไฟล์ที่ไม่ใช่ Markdown}",
   "toast.importFailed": "นำเข้าไม่สำเร็จ: {message}",

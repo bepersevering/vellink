@@ -430,6 +430,7 @@ export const ja: Record<string, string> = {
   "export.failed": "エクスポートに失敗しました：{message}",
   "export.noDoc": "ドキュメントが開かれていません",
   "drawer.importDocs": "Markdown ファイルをインポート（⌘⇧O）",
+  "drawer.importRich": "HTML / Word ファイルを読み込む",
   "cmd.importDocs": "Markdown ファイルをインポート",
   "toast.imported":
     "{count} 件のドキュメントをインポートしました{skipped:、{skipped} 件の Markdown 以外のファイルをスキップ}",

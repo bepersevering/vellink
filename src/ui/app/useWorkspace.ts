@@ -29,6 +29,7 @@ import { buildOutline } from "../../core/outline";
 import { buildTagTree, collectTags } from "../../core/tags";
 import type { DocTemplate } from "../../core/templates";
 import { planImports, titleFromFileName } from "../../core/import-docs";
+import { isRichImportFile, richFileToMarkdown } from "../../core/import-rich";
 import { findRelativeImages, rewriteImagePaths } from "../../core/import-images";
 import { findOrphanAssets } from "../../core/orphan-assets";
 import { MAX_IMAGE_BYTES, assetName, assetRelativePath, mimeFromAssetPath } from "../../core/asset";
@@ -564,6 +565,67 @@ export function useWorkspace(app: AppModel) {
     }
   }, [showToast]);
 
+  /** Import HTML / DOCX files by converting them to Markdown with the clipboard pipeline. */
+  const importRichDocs = useCallback(async () => {
+    const workspace = workspaceRef.current;
+    if (!workspace) return;
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+    input.accept = ".html,.htm,.docx";
+    input.style.display = "none";
+    document.body.appendChild(input);
+    const picked = await new Promise<FileList | null>((resolve) => {
+      input.onchange = () => resolve(input.files);
+      input.oncancel = () => resolve(null);
+      input.click();
+    });
+    input.remove();
+    if (!picked || picked.length === 0) return;
+
+    try {
+      const sources: { name: string; text: string }[] = [];
+      for (const file of Array.from(picked)) {
+        if (!isRichImportFile(file.name)) continue;
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const { markdown } = await richFileToMarkdown(bytes, file.name, document);
+        const base = file.name.replace(/\.[^.]+$/, "");
+        sources.push({ name: base, text: markdown });
+      }
+      if (sources.length === 0) {
+        showToast(t("toast.importFailed", { message: t("toast.importBadFile") }));
+        return;
+      }
+
+      const plan = planImports(
+        sources,
+        workspace.summaries().map((doc) => doc.title),
+        t("doc.untitled"),
+      );
+      const files = filesRef.current;
+      if (files) mutationRef.current += 1;
+      const entries: { title: string; source: string; id?: string; saved?: boolean }[] = [];
+      for (const item of plan.items) {
+        if (files) {
+          const path = await files.newPath(titleFromFileName(item.sourceName, t("doc.untitled")));
+          await desktopFs.write(path, item.text);
+          detectorRef.current?.markOwn(path);
+          entries.push({ title: item.title, source: item.text, id: path, saved: true });
+        } else {
+          entries.push({ title: item.title, source: item.text });
+        }
+      }
+      const added = workspace.importDocs(entries);
+      if (added.length > 0) {
+        showToast(t("toast.imported", { count: added.length, skipped: plan.skipped.length }));
+      } else {
+        showToast(t("toast.importFailed", { message: t("toast.importBadFile") }));
+      }
+    } catch (error) {
+      showToast(t("toast.importFailed", { message: errorMessage(error) }));
+    }
+  }, [showToast]);
+
   /** Async wrapper for imported image migration: resolve all target paths, then rewrite the source once. */
   const rewriteImagePathsAsync = useCallback(
     async (
@@ -703,6 +765,7 @@ export function useWorkspace(app: AppModel) {
     moveDoc,
     deleteFolder,
     importDocs,
+    importRichDocs,
     reorderDocs,
     switchFolder,
     openFile,

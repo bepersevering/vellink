@@ -433,6 +433,7 @@ export const fil: Record<string, string> = {
   "export.failed": "Nabigo ang pag-export: {message}",
   "export.noDoc": "walang bukas na dokumento",
   "drawer.importDocs": "I-import ang mga Markdown file (⌘⇧O)",
+  "drawer.importRich": "Mag-import ng HTML / Word na file",
   "cmd.importDocs": "I-import ang mga Markdown file",
   "toast.imported":
     "Na-import ang {count} dokumento{skipped:, {skipped} na file ang nilaktawan (hindi Markdown)}",

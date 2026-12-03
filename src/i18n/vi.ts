@@ -430,6 +430,7 @@ export const vi: Record<string, string> = {
   "export.failed": "Xuất thất bại: {message}",
   "export.noDoc": "không có tài liệu nào đang mở",
   "drawer.importDocs": "Nhập tệp Markdown (⌘⇧O)",
+  "drawer.importRich": "Nhập tệp HTML / Word",
   "cmd.importDocs": "Nhập tệp Markdown",
   "toast.imported": "Đã nhập {count} tài liệu{skipped:, bỏ qua {skipped} tệp không phải Markdown}",
   "toast.importFailed": "Nhập thất bại: {message}",

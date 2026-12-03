@@ -23,6 +23,7 @@ interface Props {
   onSelect: (id: string) => void;
   onNew: () => void;
   onImport: () => void;
+  onImportRich: () => void;
   onDelete: (id: string) => void | Promise<void>;
   /** 拖拽重排；不传时行不可拖（桌面端文件树顺序由磁盘决定）。 */
   onReorder?: (ids: string[]) => void;
@@ -63,6 +64,7 @@ export function FileDrawer({
   onSelect,
   onNew,
   onImport,
+  onImportRich,
   onDelete,
   onReorder,
   workspaceDir = null,
@@ -189,6 +191,14 @@ export function FileDrawer({
           onClick={onImport}
         >
           <Icon name="up" />
+        </button>
+        <button
+          className="icon-btn"
+          title={t("drawer.importRich")}
+          aria-label={t("drawer.importRich")}
+          onClick={onImportRich}
+        >
+          <Icon name="file" />
         </button>
         <button
           className="icon-btn"
