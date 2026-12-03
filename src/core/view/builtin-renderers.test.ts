@@ -30,14 +30,25 @@ const runtime = config();
 registerBuiltinBlockRenderers(runtime);
 
 describe("built-in block renderers", () => {
-  it("registers both diagram languages through the generic contribution point", () => {
+  it("registers all diagram languages through the generic contribution point", () => {
     expect(findBlockRenderer("MERMAID", runtime)?.lang).toBe("mermaid");
     expect(findBlockRenderer("plantuml", runtime)?.lang).toBe("plantuml");
+    expect(findBlockRenderer("FLOW", runtime)?.lang).toBe("flow");
+    expect(findBlockRenderer("seq", runtime)?.lang).toBe("seq");
     expect(
       listBlockRenderers(runtime)
         .map((renderer) => renderer.lang)
         .sort(),
-    ).toEqual(["mermaid", "plantuml"]);
+    ).toEqual(["flow", "mermaid", "plantuml", "seq"]);
+  });
+
+  it("transpiles flow / seq fences before handing them to Mermaid", () => {
+    const flow = renderBlockExport("flow", "st=>start: Begin\nst->e", runtime) ?? "";
+    expect(flow).toContain("st([&quot;Begin&quot;])");
+    expect(flow).not.toContain("=>start");
+
+    const seq = renderBlockExport("seq", "Alice->Bob: Hi", runtime) ?? "";
+    expect(seq).toContain("Alice-&gt;&gt;Bob: Hi");
   });
 
   it("keeps readable source in export through the renderer hook", () => {
@@ -66,7 +77,7 @@ describe("built-in block renderers", () => {
 
   it("accepts a self-hosted PlantUML server without re-registering renderers", () => {
     runtime.plantUmlServer = "http://localhost:8080/plantuml";
-    expect(listBlockRenderers(runtime)).toHaveLength(2);
+    expect(listBlockRenderers(runtime)).toHaveLength(4);
     runtime.plantUmlServer = DEFAULT_PLANTUML_SERVER;
   });
 

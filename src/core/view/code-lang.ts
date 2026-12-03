@@ -77,6 +77,8 @@ export const CODE_LANGS: readonly CodeLang[] = [
   { id: "diff", label: "Diff", aliases: ["patch"] },
   { id: "plantuml", label: "PlantUML", aliases: ["puml", "uml"] },
   { id: "mermaid", label: "Mermaid", aliases: ["mmd"] },
+  { id: "flow", label: "Flowchart", aliases: ["flowchart"] },
+  { id: "seq", label: "Sequence diagram", aliases: ["sequence", "seqdiag"] },
   { id: "latex", label: "LaTeX", aliases: ["tex"] },
   // Extended catalog: broad editor parity. Still curated by family, not alphabetical.
   { id: "perl", label: "Perl", aliases: ["pl", "pm"] },

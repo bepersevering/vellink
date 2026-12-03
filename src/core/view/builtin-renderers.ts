@@ -19,8 +19,22 @@ import type { ContributionRegistry } from "../plugin/contributions";
 import type { BlockRenderer } from "./block-renderers";
 import { renderMermaidInto, renderMermaidSvg } from "./mermaid-view";
 import { plantUmlExportDataUri, renderPlantUmlInto } from "./plantuml-view";
+import { flowToMermaid, seqToMermaid } from "./typora-diagram";
 
-function createRenderers(config: RuntimeConfig): Record<"mermaid" | "plantuml", BlockRenderer> {
+/** `flow` / `seq` fences use the same Mermaid engine after a pure text transform. */
+function translatedMermaid(translate: (code: string) => string): BlockRenderer {
+  return {
+    lang: "",
+    render: (host, code) => renderMermaidInto(host, translate(code)),
+    exportHtml: (code) =>
+      `<pre class="mermaid-source mermaid-source"><code>${htmlText(translate(code))}</code></pre>`,
+    exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(translate(code))),
+  };
+}
+
+function createRenderers(
+  config: RuntimeConfig,
+): Record<"mermaid" | "flow" | "seq" | "plantuml", BlockRenderer> {
   return {
     mermaid: {
       lang: "mermaid",
@@ -31,6 +45,8 @@ function createRenderers(config: RuntimeConfig): Record<"mermaid" | "plantuml", 
         `<pre class="mermaid-source mermaid-source"><code>${htmlText(code)}</code></pre>`,
       exportDataUri: async (code) => svgDataUri(await renderMermaidSvg(code)),
     },
+    flow: { ...translatedMermaid(flowToMermaid), lang: "flow", label: "Flowchart" },
+    seq: { ...translatedMermaid(seqToMermaid), lang: "seq", label: "Sequence" },
     plantuml: {
       lang: "plantuml",
       label: "PlantUML",
@@ -50,6 +66,8 @@ export function registerBuiltinBlockRenderers(config: RuntimeConfig = defaultRun
   registered.add(config.contributions);
   const renderers = createRenderers(config);
   config.contributions.register("builtin", "blockRenderers", "builtin.mermaid", renderers.mermaid);
+  config.contributions.register("builtin", "blockRenderers", "builtin.flow", renderers.flow);
+  config.contributions.register("builtin", "blockRenderers", "builtin.seq", renderers.seq);
   config.contributions.register(
     "builtin",
     "blockRenderers",
