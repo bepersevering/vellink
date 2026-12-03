@@ -77,4 +77,16 @@ describe("language search", () => {
   it("returns nothing for a query that matches no language", () => {
     expect(searchLangs("zzzz-not-a-lang")).toEqual([]);
   });
+
+  it("offers at least 100 languages with a label for each", () => {
+    expect(CODE_LANGS.length).toBeGreaterThanOrEqual(100);
+    for (const lang of CODE_LANGS) expect(lang.label.trim().length).toBeGreaterThan(0);
+  });
+
+  it("resolves newly added families and their aliases", () => {
+    expect(canonicalLang("tf")).toBe("hcl");
+    expect(canonicalLang("G-code")).toBe("gcode");
+    expect(canonicalLang("purs")).toBe("purescript");
+    expect(searchLangs("terraform")[0].id).toBe("hcl");
+  });
 });

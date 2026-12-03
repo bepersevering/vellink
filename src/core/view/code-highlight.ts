@@ -103,6 +103,60 @@ const CLOJURE =
 const R_KEYWORDS =
   "function if else for while repeat break next in return TRUE FALSE NULL library".split(/\s+/);
 
+// Extended families. Each new language maps to one of these rather than shipping its own
+// table — the point is "code isn't monochrome", not IDE-grade accuracy.
+const ML = (
+  "let in val rec fun fn match with type module sig struct functor of datatype exception " +
+  "if then else begin end and or not ref mutable private external include open"
+).split(/\s+/);
+
+const LISP = (
+  "defun defmacro defvar defparameter lambda let let* cond if when unless progn quote " +
+  "car cdr cons nil setq loop for in do and or not map reduce apply"
+).split(/\s+/);
+
+const PASCAL = (
+  "program unit uses interface implementation var const type begin end if then else " +
+  "for do while repeat until function procedure record array of nil true false div mod"
+).split(/\s+/);
+
+const FORTRAN = (
+  "program module use implicit none integer real character logical dimension allocatable " +
+  "do end if then else elseif call function subroutine return contain read write print"
+).split(/\s+/);
+
+const HDL = (
+  "module endmodule input output inout wire reg always initial assign begin end if else " +
+  "case endcase posedge negedge entity architecture signal process generic port"
+).split(/\s+/);
+
+const ASM = (
+  "mov add sub mul div inc dec cmp test jmp je jne jz jnz call ret push pop lea nop " +
+  "section global extern byte word dword qword org align"
+).split(/\s+/);
+
+const QUERY = (
+  "select match optional return where create delete set remove distinct as order by limit " +
+  "skip group having with union all filter count sum avg min max property"
+).split(/\s+/);
+
+const CONFIG = (
+  "resource provider variable output module data locals terraform backend required_providers " +
+  "true false null for in if else"
+).split(/\s+/);
+
+const TEMPLATE = (
+  "if else elseif endif for endfor each endeach block endblock extends include set with " +
+  "macro endmacro raw endraw define enddefine when unless case"
+).split(/\s+/);
+
+const SHARED_C_LIKE = [
+  ...C_LIKE,
+  "my our local sub use package require print warn die eval qw state goto unless elsif",
+  "mut self exposed static inline typedef enum union sizeof volatile restrict",
+  "fn let mut impl trait pub mod use crate match loop self where type ref",
+].flatMap((s) => s.split(/\s+/));
+
 const FAMILY_KEYWORDS: Record<string, readonly string[]> = {
   javascript: C_LIKE,
   typescript: C_LIKE,
@@ -134,6 +188,58 @@ const FAMILY_KEYWORDS: Record<string, readonly string[]> = {
   erlang: ERLANG,
   clojure: CLOJURE,
   r: R_KEYWORDS,
+  // Extended catalog
+  perl: SHARED_C_LIKE,
+  awk: SHARED_C_LIKE,
+  sed: SHARED_C_LIKE,
+  tcl: SHARED_C_LIKE,
+  fish: SHELL,
+  racket: LISP,
+  scheme: LISP,
+  lisp: LISP,
+  fsharp: ML,
+  ocaml: ML,
+  elm: ML,
+  purescript: ML,
+  nim: PYTHON,
+  crystal: RUBY,
+  d: SHARED_C_LIKE,
+  zig: SHARED_C_LIKE,
+  pascal: PASCAL,
+  fortran: FORTRAN,
+  cobol: PASCAL,
+  ada: PASCAL,
+  prolog: LISP,
+  smalltalk: RUBY,
+  forth: ASM,
+  objectivec: SHARED_C_LIKE,
+  verilog: HDL,
+  vhdl: HDL,
+  systemverilog: HDL,
+  solidity: SHARED_C_LIKE,
+  glsl: SHARED_C_LIKE,
+  hlsl: SHARED_C_LIKE,
+  wat: LISP,
+  assembly: ASM,
+  cypher: QUERY,
+  sparql: QUERY,
+  hcl: CONFIG,
+  rego: CONFIG,
+  cue: CONFIG,
+  bicep: CONFIG,
+  nix: CONFIG,
+  dhall: ML,
+  promql: QUERY,
+  kusto: QUERY,
+  handlebars: TEMPLATE,
+  jinja2: TEMPLATE,
+  liquid: TEMPLATE,
+  erb: TEMPLATE,
+  pug: TEMPLATE,
+  haml: TEMPLATE,
+  slim: TEMPLATE,
+  twig: TEMPLATE,
+  ejs: TEMPLATE,
 };
 
 /** Union of every family — used for unlabelled fences and languages we have no table for. */
@@ -235,6 +341,42 @@ const LINE_COMMENT: Record<string, string> = {
   batch: "::",
   bat: "::",
   cmd: "::",
+  // Extended catalog — hash-comment family
+  perl: "#",
+  pl: "#",
+  awk: "#",
+  sed: "#",
+  tcl: "#",
+  fish: "#",
+  nim: "#",
+  crystal: "#",
+  racket: ";",
+  scheme: ";",
+  forth: "\\",
+  pascal: "//",
+  fortran: "!",
+  cobol: "*>",
+  ada: "--",
+  vhdl: "--",
+  dhall: "--",
+  asm: ";",
+  nasm: ";",
+  wat: ";;",
+  cypher: "//",
+  sparql: "#",
+  hcl: "#",
+  terraform: "#",
+  tf: "#",
+  rego: "#",
+  nix: "#",
+  bibtex: "%",
+  asciidoc: "//",
+  adoc: "//",
+  org: "#",
+  promql: "#",
+  kusto: "//",
+  stylus: "//",
+  gcode: ";",
 };
 
 const BLOCK_COMMENT: Record<string, [string, string]> = {
@@ -273,6 +415,30 @@ const BLOCK_COMMENT: Record<string, [string, string]> = {
   nginx: ["/*", "*/"],
   proto: ["/*", "*/"],
   protobuf: ["/*", "*/"],
+  // Extended catalog — C-style block comments
+  perl: ["/*", "*/"],
+  awk: ["/*", "*/"],
+  tcl: ["/*", "*/"],
+  nim: ["#[", "]#"],
+  crystal: ["/*", "*/"],
+  d: ["/*", "*/"],
+  zig: ["/*", "*/"],
+  pascal: ["{", "}"],
+  objectivec: ["/*", "*/"],
+  solidity: ["/*", "*/"],
+  glsl: ["/*", "*/"],
+  hlsl: ["/*", "*/"],
+  systemverilog: ["/*", "*/"],
+  verilog: ["/*", "*/"],
+  cypher: ["/*", "*/"],
+  sparql: ["/*", "*/"],
+  hcl: ["/*", "*/"],
+  rego: ["/*", "*/"],
+  cue: ["/*", "*/"],
+  bicep: ["/*", "*/"],
+  stylus: ["/*", "*/"],
+  graphviz: ["/*", "*/"],
+  thrift: ["/*", "*/"],
 };
 
 function isWord(ch: string): boolean {
@@ -317,8 +483,8 @@ export function tokenize(code: string, lang = ""): Token[] {
       i = stop;
       continue;
     }
-    // Line comment
-    if (lineComment && rest.startsWith(lineComment)) {
+    // Line comment (an empty delimiter would match everywhere and stall the loop)
+    if (lineComment && lineComment.length > 0 && rest.startsWith(lineComment)) {
       const nl = code.indexOf("\n", i);
       const stop = nl === -1 ? code.length : nl;
       push("comment", code.slice(i, stop));

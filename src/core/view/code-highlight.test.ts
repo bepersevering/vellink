@@ -52,6 +52,30 @@ describe("Code tokenization", () => {
     );
   });
 
+  it("highlights extended families per language, not the global union", () => {
+    // Haskell-family `let` lit in Elm, but JS `const` must stay plain there
+    const elm = tokenize("let x = const", "elm");
+    expect(elm.filter((t) => t.kind === "keyword").map((t) => t.text)).toEqual(["let"]);
+
+    // Template-family `block` lit in Jinja, Python `def` must stay plain
+    const jinja = tokenize("{% block body %}def{% endblock %}", "jinja2");
+    expect(jinja.some((t) => t.kind === "keyword" && t.text === "block")).toBe(true);
+    expect(jinja.some((t) => t.kind === "keyword" && t.text === "def")).toBe(false);
+  });
+
+  it("uses each extended language's comment delimiter", () => {
+    const perl = tokenize("my $x = 1; # note\nprint $x", "perl");
+    expect(perl.some((t) => t.kind === "comment" && t.text.includes("# note"))).toBe(true);
+    const fortran = tokenize("integer :: x ! note", "fortran");
+    expect(fortran.some((t) => t.kind === "comment" && t.text.includes("! note"))).toBe(true);
+    const lisp = tokenize("(defun f () x) ; note", "lisp");
+    expect(lisp.some((t) => t.kind === "comment" && t.text.includes("; note"))).toBe(true);
+  });
+
+  it("never stalls on a comment-looking empty delimiter", () => {
+    expect(() => tokenize("some code # with # marks", "nonexistent-empty-check")).not.toThrow();
+  });
+
   it("doesn't end a string early on an escaped quote", () => {
     const tokens = tokenize('"a\\"b" + 1', "js");
     expect(tokens.find((t) => t.kind === "string")?.text).toBe('"a\\"b"');
