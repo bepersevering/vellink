@@ -24,6 +24,7 @@ import {
 } from "prosemirror-inputrules";
 import type { RuntimeConfig } from "../runtime-config";
 import { vellinkSchema as S } from "./schema";
+import { cellContentPos } from "./table-edit";
 
 /* --------------------------------- blocks --------------------------------- */
 
@@ -205,6 +206,78 @@ export function createMarkdownInputRules(config: RuntimeConfig): Plugin {
 const FENCE_RE = /^(?:`{3,}|~{3,})\s*([A-Za-z0-9#+._-]*)$/;
 const RULE_RE = /^(?:-{3,}|\*{3,}|_{3,})$/;
 
+/** Split a Markdown table row into trimmed cells, tolerating the leading/trailing pipe. */
+function tableRowCells(text: string): string[] {
+  let row = text.trim();
+  if (row.startsWith("|")) row = row.slice(1);
+  if (row.endsWith("|")) row = row.slice(0, -1);
+  return row.split("|").map((cell) => cell.trim());
+}
+
+/** `-`, `:-:`, `---:` etc. — a table delimiter row (single dash is valid GFM). */
+const TABLE_DELIM = /^:?-{1,}:?$/;
+
+/**
+ * Match a delimiter line, e.g. `|-|-|-|` or `--- | :---:`.
+ * Returns the per-column alignment so the generated table keeps it.
+ */
+function matchTableDelimiter(text: string): Array<"left" | "center" | "right" | null> | null {
+  const cells = tableRowCells(text);
+  if (cells.length < 1 || cells.some((c) => !TABLE_DELIM.test(c))) return null;
+  return cells.map((cell) => {
+    const left = cell.startsWith(":");
+    const right = cell.endsWith(":");
+    return left && right ? "center" : right ? "right" : left ? "left" : null;
+  });
+}
+
+/**
+ * Enter on a delimiter line right after a header line turns both into a table.
+ *
+ * Typora-style: type `|a|b|` ↵ `|-|-|` ↵ → real table. The previous textblock
+ * becomes the header row, the delimiter supplies alignment and is consumed.
+ */
+export function enterAsTable(): Command {
+  return (state, dispatch) => {
+    const block = caretTextblock(state);
+    if (!block || block.start <= 0) return false;
+    const align = matchTableDelimiter(block.text);
+    if (!align) return false;
+
+    const $before = state.doc.resolve(block.start - 1);
+    const prev = $before.nodeBefore;
+    if (!prev || !prev.isTextblock) return false;
+    const prevStart = block.start - 1 - prev.nodeSize;
+    const header = tableRowCells(prev.textContent);
+    if (header.length !== align.length) return false;
+
+    const $from = state.selection.$from;
+    const parent = $from.node(-1);
+    const index = $from.index(-1);
+    const indexAfter = $from.indexAfter(-1);
+    if (!parent.canReplaceWith(index, indexAfter, S.nodes.table)) return false;
+
+    if (dispatch) {
+      const cell = (text: string) => S.nodes.tableCell.create(null, text ? [S.text(text)] : []);
+      const table = S.nodes.table.create({ align }, [
+        S.nodes.tableRow.create(null, header.map(cell)),
+        S.nodes.tableRow.create(
+          null,
+          align.map(() => cell("")),
+        ),
+      ]);
+      const tr = state.tr.replaceWith(prevStart, block.end, table);
+      // Caret in the first cell of the empty body row, ready to type.
+      // Use the shared helper: table.nodeSize arithmetic is easy to get wrong with
+      // variable-width cells and would drop the caret in the second column.
+      const caret = cellContentPos(tr.doc, prevStart, 1, 0);
+      tr.setSelection(TextSelection.create(tr.doc, Math.min(caret, tr.doc.content.size)));
+      dispatch(tr.scrollIntoView());
+    }
+    return true;
+  };
+}
+
 /** The block holding the caret, if it can still accept text (i.e. not an atom). */
 function caretTextblock(state: EditorState): { text: string; start: number; end: number } | null {
   const { $from } = state.selection;
@@ -292,9 +365,10 @@ export function splitTaskItem(): Command {
   };
 }
 
-/** Enter behaviour: fence → divider → continue task list → exit empty list item. */
+/** Enter behaviour: fence → table → divider → continue task list → exit empty list item. */
 export function enterChain(exitEmptyListItem: Command): Command {
   return chainCommands(
+    enterAsTable(),
     enterAsCodeBlock(),
     enterAsHorizontalRule(),
     splitTaskItem(),

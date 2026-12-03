@@ -22,6 +22,7 @@ import {
   demoteHeadingOnBackspace,
   enterAsCodeBlock,
   enterAsHorizontalRule,
+  enterAsTable,
   enterChain,
   exitEmptyBlockquote,
   splitTaskItem,
@@ -236,6 +237,47 @@ describe("enter shortcuts", () => {
     const node = ed.state.doc.firstChild!;
     expect(node.type).toBe(S.nodes.codeBlock);
     expect(node.attrs.lang).toBe("js");
+  });
+
+  it("turns a header + |-|-|-| delimiter into a real table", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.paragraph.create(null, [S.text("测试表格|任务号|任务类型")]),
+      S.nodes.paragraph.create(null, [S.text("|-|-|-|")]),
+    ]);
+    const ed = editorFor(doc, Selection.atEnd(doc));
+    expect(enterAsTable()(ed.state, undefined)).toBe(true);
+    ed.run(enterAsTable());
+    const table = ed.state.doc.firstChild!;
+    expect(table.type).toBe(S.nodes.table);
+    expect(table.childCount).toBe(2);
+    expect(table.child(0).childCount).toBe(3);
+    expect(table.child(0).child(0).textContent).toBe("测试表格");
+    expect(table.child(1).child(0).textContent).toBe("");
+    expect(ed.markdown()).toContain("| 测试表格 | 任务号 | 任务类型 |");
+  });
+
+  it("keeps column alignment from the delimiter", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.paragraph.create(null, [S.text("a|b|c")]),
+      S.nodes.paragraph.create(null, [S.text("|:---|:---:|---:|")]),
+    ]);
+    const ed = editorFor(doc, Selection.atEnd(doc));
+    ed.run(enterAsTable());
+    expect(ed.state.doc.firstChild!.attrs.align).toEqual(["left", "center", "right"]);
+  });
+
+  it("ignores a lone delimiter line without a header", () => {
+    const ed = blankEditor().type("|-|-|");
+    expect(enterAsTable()(ed.state, undefined)).toBe(false);
+  });
+
+  it("ignores a delimiter with a different column count than the header", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.paragraph.create(null, [S.text("a|b")]),
+      S.nodes.paragraph.create(null, [S.text("|-|-|-|")]),
+    ]);
+    const ed = editorFor(doc, Selection.atEnd(doc));
+    expect(enterAsTable()(ed.state, undefined)).toBe(false);
   });
 
   it("turns a --- line into a divider plus an empty paragraph", () => {
