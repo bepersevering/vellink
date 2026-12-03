@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Vellink · 羽毛笔链环（定稿源图）</title>
+  <desc>白色羽毛笔穿过两枚相扣的链环，寓意「写作即连接」。品牌蓝 #007aff。</desc>
+  <rect width="1024" height="1024" fill="#007aff"/>
+  <g transform="scale(10.24)">
+    <!-- rear link -->
+    <ellipse cx="59" cy="70" rx="12" ry="9" transform="rotate(-32 59 70)" fill="none" stroke="#ffffff" stroke-width="6"/>
+    <!-- feather shaft + nib -->
+    <path d="M74 16 L28 74" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+    <path d="M74 16 C86 27 82 46 66 58 L60 62 L64 50 C70 39 72 25 74 16 Z" fill="#ffffff"/>
+    <path d="M28 74 L21 83 L34 79 Z" fill="#ffffff"/>
+    <!-- front link -->
+    <ellipse cx="76" cy="78" rx="12" ry="9" transform="rotate(32 76 78)" fill="none" stroke="#ffffff" stroke-width="6"/>
+  </g>
+</svg>
