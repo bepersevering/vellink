@@ -479,6 +479,9 @@ export const vi: Record<string, string> = {
   "settings.focusLinesHint": "Giữ đoạn hiện tại rõ nét và làm mờ các đoạn khác",
   "settings.headingNumbers": "Đánh số tiêu đề",
   "settings.headingNumbersHint": "Chỉ hiển thị số 1 / 1.1 trong giao diện; nguồn Markdown vẫn sạch",
+  "settings.mathNumbering": "Đánh số công thức",
+  "settings.mathNumberingHint":
+    "Hiển thị (1), (2) … trên công thức khối; công thức nội dòng và mã Markdown giữ nguyên.",
   "settings.maxImageEdge": "Cạnh lớn nhất của ảnh",
   "settings.maxImageEdgeOff": "Không đổi kích thước",
   "settings.maxImageEdgeHint":

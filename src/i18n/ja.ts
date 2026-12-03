@@ -481,6 +481,9 @@ export const ja: Record<string, string> = {
   "settings.headingNumbers": "見出しに番号を付ける",
   "settings.headingNumbersHint":
     "1 / 1.1 のような番号は UI 上のみに表示され、Markdown ソースは変更されません",
+  "settings.mathNumbering": "数式に番号を付ける",
+  "settings.mathNumberingHint":
+    "ブロック数式に (1)、(2) … を表示。行内数式と Markdown ソースは変更しません。",
   "settings.maxImageEdge": "画像の最大辺",
   "settings.maxImageEdgeOff": "リサイズしない",
   "settings.maxImageEdgeHint":

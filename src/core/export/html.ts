@@ -79,6 +79,9 @@ function safeImageUrl(raw: string): string {
  * installs it here instead — safe because rendering is synchronous and non-reentrant.
  */
 let footnoteNumbers: Map<string, number> | null = null;
+/** Render-layer formula counter, reset at each renderBody call like footnoteNumbers. */
+let mathCounter = 0;
+let mathNumbering = false;
 
 function withFootnoteNumbers<T>(numbers: Map<string, number>, run: () => T): T {
   const previous = footnoteNumbers;
@@ -189,8 +192,10 @@ function renderBlock(
       const body = highlightHtml(node.value, node.lang ?? "");
       return `<pre><code${lang}>${body}</code></pre>`;
     }
-    case "mathBlock":
-      return `<div class="math-block">${mathHtml(node.value, true)}</div>`;
+    case "mathBlock": {
+      const num = mathNumbering ? `(${++mathCounter})` : "";
+      return `<div class="math-block">${mathHtml(node.value, true)}${num ? `<span class="math-num">${num}</span>` : ""}</div>`;
+    }
     case "frontmatter": {
       // Frontmatter card: render each `key: value` line as a definition list; don't parse complex YAML
       const rows = node.value
@@ -282,6 +287,8 @@ export interface BodyOptions {
   autoToc?: boolean;
   /** Heading for that page, already localised by the caller. */
   tocTitle?: string;
+  /** Number block formulas (1), (2) … in document order; inline formulas are never numbered. */
+  numberMath?: boolean;
 }
 
 export function renderBody(
@@ -290,6 +297,8 @@ export function renderBody(
   options: BodyOptions = {},
 ): string {
   const blocks: readonly BlockNode[] = "children" in ir ? ir.children : ir;
+  mathCounter = 0;
+  mathNumbering = options.numberMath === true;
   // [TOC] needs every heading in the document: scan first, then add anchors to heading nodes for in-page links
   const toc = blocks
     .filter((b): b is Extract<BlockNode, { type: "heading" }> => b.type === "heading")
@@ -475,6 +484,15 @@ __R__ .toc-page a { color: inherit; text-decoration: none; }
 __R__ .math-block {
   margin: 24px 0;
   overflow-x: auto;
+  position: relative;
+}
+__R__ .math-num {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85em;
+  color: var(--doc-muted, #7a7a75);
 }
 __R__ .katex-display { margin: 0; }
 
@@ -550,6 +568,8 @@ export interface HtmlDocumentOptions {
   extraCss?: string;
   /** Root for relative image paths, for static-blog scenarios. */
   imageBase?: string;
+  /** Number block formulas (1), (2) … in document order. */
+  numberMath?: boolean;
 }
 
 /**
@@ -577,7 +597,7 @@ ${sanitizeCss(options.extraCss)}`
 </style>
 </head>
 <body>
-${renderBody(ir, options.imageBase)}
+${renderBody(ir, options.imageBase, { numberMath: options.numberMath })}
 </body>
 </html>
 `;

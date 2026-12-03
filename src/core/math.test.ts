@@ -78,4 +78,15 @@ describe("math export", () => {
     const { ir } = parseMarkdown({ source: "$\\unknown{}$" });
     expect(() => renderBody(ir)).not.toThrow();
   });
+
+  it("numbers block formulas only when enabled", () => {
+    const { ir } = parseMarkdown({ source: "Inline $a$\n\n$$x$$\n\n$$y$$" });
+    const plain = renderHtmlDocument(ir, { title: "F" });
+    expect(plain).not.toContain('<span class="math-num">');
+    const numbered = renderHtmlDocument(ir, { title: "F", numberMath: true });
+    expect(numbered).toContain('<span class="math-num">(1)</span>');
+    expect(numbered).toContain('<span class="math-num">(2)</span>');
+    // Inline formula never gets a number
+    expect(numbered.match(/<span class="math-num">/g)).toHaveLength(2);
+  });
 });

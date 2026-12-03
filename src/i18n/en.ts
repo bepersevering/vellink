@@ -480,6 +480,9 @@ export const en: Record<string, string> = {
   "settings.headingNumbers": "Number headings",
   "settings.headingNumbersHint":
     "Shows 1 / 1.1 numbering in the UI only; Markdown source stays clean",
+  "settings.mathNumbering": "Number block formulas",
+  "settings.mathNumberingHint":
+    "Show (1), (2) … on display formulas; inline formulas and the Markdown source stay untouched.",
   "settings.maxImageEdge": "Max image edge",
   "settings.maxImageEdgeOff": "No resize",
   "settings.maxImageEdgeHint":

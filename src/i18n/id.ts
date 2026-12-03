@@ -481,6 +481,9 @@ export const id: Record<string, string> = {
   "settings.headingNumbers": "Nomori judul",
   "settings.headingNumbersHint":
     "Menampilkan penomoran 1 / 1.1 hanya di UI; sumber Markdown tetap bersih",
+  "settings.mathNumbering": "Nomori rumus blok",
+  "settings.mathNumberingHint":
+    "Tampilkan (1), (2) … pada rumus blok; rumus inline dan sumber Markdown tidak berubah.",
   "settings.maxImageEdge": "Ukuran tepi gambar maksimal",
   "settings.maxImageEdgeOff": "Tanpa pengecilan",
   "settings.maxImageEdgeHint":

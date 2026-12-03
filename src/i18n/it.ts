@@ -483,6 +483,9 @@ export const it: Record<string, string> = {
   "settings.headingNumbers": "Numera i titoli",
   "settings.headingNumbersHint":
     "Mostra la numerazione 1 / 1.1 solo nell'interfaccia; il sorgente Markdown resta pulito",
+  "settings.mathNumbering": "Numera le formule",
+  "settings.mathNumberingHint":
+    "Mostra (1), (2) … sulle formule in blocco; formule inline e sorgente Markdown restano invariate.",
   "settings.maxImageEdge": "Lato massimo delle immagini",
   "settings.maxImageEdgeOff": "Nessun ridimensionamento",
   "settings.maxImageEdgeHint":

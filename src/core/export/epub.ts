@@ -64,11 +64,11 @@ function nav(ir: DocumentIR | readonly BlockNode[]): string {
 /** Generate the EPUB 3 binary. */
 export async function renderEpub(
   ir: DocumentIR | readonly BlockNode[],
-  options: { title: string; lang?: string } = { title: "Untitled" },
+  options: { title: string; lang?: string; numberMath?: boolean } = { title: "Untitled" },
 ): Promise<Uint8Array> {
   const title = options.title || "Untitled";
   const lang = options.lang ?? "zh-CN";
-  const body = renderBody(ir);
+  const body = renderBody(ir, "", { numberMath: options.numberMath });
   return createZip([
     // The EPUB spec requires mimetype to be the first entry and uncompressed (our store mode satisfies this)
     textEntry("mimetype", "application/epub+zip"),
@@ -78,7 +78,7 @@ export async function renderEpub(
     textEntry("OEBPS/document.xhtml", xhtml(title, lang, body)),
     textEntry(
       "OEBPS/style.css",
-      "body{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8}pre{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}sub{font-size:.72em;vertical-align:sub}sup{font-size:.72em;vertical-align:super}mark{background:#fff2a8;color:inherit;padding:0 2px}",
+      "body{font-family:system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;line-height:1.8}pre{font-family:ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap}sub{font-size:.72em;vertical-align:sub}sup{font-size:.72em;vertical-align:super}mark{background:#fff2a8;color:inherit;padding:0 2px}.math-block{position:relative}.math-num{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:.85em;color:#7a7a75}",
     ),
   ]);
 }

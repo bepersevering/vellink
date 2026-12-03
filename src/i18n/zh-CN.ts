@@ -471,6 +471,9 @@ export const zhCN: Record<string, string> = {
   "settings.focusLinesHint": "当前段落保持清晰，其他段落淡化，减少干扰",
   "settings.headingNumbers": "标题自动编号",
   "settings.headingNumbersHint": "只在界面上显示 1 / 1.1 编号，不写进 Markdown 源码",
+  "settings.mathNumbering": "公式自动编号",
+  "settings.mathNumberingHint":
+    "块级公式右侧显示 (1)、(2) … 序号；行内公式与 Markdown 源码不受影响。",
   "settings.maxImageEdge": "图片最长边",
   "settings.maxImageEdgeOff": "不压缩",
   "settings.maxImageEdgeHint": "粘贴时等比缩小大图；拉到最左则保留原图",

@@ -303,6 +303,18 @@ export function SettingsDialog({
           <label className="set-toggle">
             <input
               type="checkbox"
+              checked={settings.mathNumbering}
+              onChange={(e) => patch({ mathNumbering: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.mathNumbering")}</span>
+          </label>
+          <p className="set-hint">{t("settings.mathNumberingHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
               checked={settings.focusLines}
               onChange={(e) => patch({ focusLines: e.target.checked })}
             />

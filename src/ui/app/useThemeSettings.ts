@@ -77,6 +77,7 @@ export function useThemeSettings(app: AppModel) {
     // Theme pack first, custom CSS second: the user's own tweaks win over a pack's colours
     applyCustomCss(document, composeStyles(themeCssFor(activePack, theme), settings.customCss));
     document.body.classList.toggle("number-headings", settings.headingNumbers);
+    document.body.classList.toggle("number-math", settings.mathNumbering);
     saveSettings(settings);
     autosaveRef.current?.setDelay(settings.autosaveMs);
   }, [settings, activePack, theme]);

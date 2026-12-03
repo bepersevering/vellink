@@ -474,6 +474,9 @@ export const th: Record<string, string> = {
   "settings.focusLinesHint": "คงย่อหน้าปัจจุบันให้ชัดเจนและทำให้ย่อหน้าอื่นจางลง",
   "settings.headingNumbers": "ใส่หมายเลขหัวข้อ",
   "settings.headingNumbersHint": "แสดงหมายเลข 1 / 1.1 เฉพาะในอินเทอร์เฟซ; ต้นทาง Markdown ยังสะอาดอยู่",
+  "settings.mathNumbering": "กำหนดหมายเลขสูตร",
+  "settings.mathNumberingHint":
+    "แสดง (1), (2) … บนสูตรแบบบล็อก สูตรแบบอินไลน์และต้นฉบับ Markdown ไม่เปลี่ยนแปลง",
   "settings.maxImageEdge": "ด้านยาวสูงสุดของรูปภาพ",
   "settings.maxImageEdgeOff": "ไม่ปรับขนาด",
   "settings.maxImageEdgeHint": "ย่อรูปภาพที่วางขนาดใหญ่ตามสัดส่วน; เลื่อนสุดซ้ายเพื่อคงของเดิม",

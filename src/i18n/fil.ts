@@ -485,6 +485,9 @@ export const fil: Record<string, string> = {
   "settings.headingNumbers": "Bigyan ng numero ang mga heading",
   "settings.headingNumbersHint":
     "Ipapakita ang 1 / 1.1 na pag-numero sa UI lang; mananatiling malinis ang Markdown source",
+  "settings.mathNumbering": "I-number ang mga formula",
+  "settings.mathNumberingHint":
+    "Ipakita ang (1), (2) … sa mga block formula; hindi nagbabago ang inline formula at Markdown source.",
   "settings.maxImageEdge": "Pinakamalaking gilid ng imahe",
   "settings.maxImageEdgeOff": "Walang pagpapaliit",
   "settings.maxImageEdgeHint":

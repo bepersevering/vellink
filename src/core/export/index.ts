@@ -65,6 +65,8 @@ export interface ExportRequest {
    * export to "contents page first"; HTML/EPUB leave it undefined.
    */
   tocTitle?: string;
+  /** Number block formulas (1), (2) … in HTML/PDF/EPUB exports. */
+  numberMath?: boolean;
 }
 
 export interface ExportPayload {
@@ -186,11 +188,12 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       title,
       lang: request.lang,
       fontFamily: request.fontFamily,
+      numberMath: request.numberMath,
     });
   } else if (request.format === "docx") {
     contents = await renderDocx(ir);
   } else if (request.format === "epub") {
-    contents = await renderEpub(ir, { title, lang: request.lang });
+    contents = await renderEpub(ir, { title, lang: request.lang, numberMath: request.numberMath });
   } else if (request.format === "odt") {
     contents = await renderOdt(ir);
   } else if (request.format === "latex") {
@@ -202,6 +205,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
     contents = renderBody(ir, "", {
       autoToc: Boolean(request.tocTitle),
       tocTitle: request.tocTitle,
+      numberMath: request.numberMath,
     });
   }
 

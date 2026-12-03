@@ -485,6 +485,9 @@ export const de: Record<string, string> = {
   "settings.headingNumbers": "Überschriften nummerieren",
   "settings.headingNumbersHint":
     "Zeigt die Nummerierung 1 / 1.1 nur in der Oberfläche; die Markdown-Quelle bleibt unverändert",
+  "settings.mathNumbering": "Formeln nummerieren",
+  "settings.mathNumberingHint":
+    "Zeigt (1), (2) … bei Blockformeln; Inline-Formeln und der Markdown-Quelltext bleiben unverändert.",
   "settings.maxImageEdge": "Maximale Bildkante",
   "settings.maxImageEdgeOff": "Keine Skalierung",
   "settings.maxImageEdgeHint":

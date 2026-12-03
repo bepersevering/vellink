@@ -83,6 +83,7 @@ export function useExportFlow(
           customCss: settings.customCss,
           fontFamily: settings.fontFamily,
           imageBase: settings.imageBase,
+          numberMath: settings.mathNumbering,
           tocTitle: t("export.contents"),
         });
 

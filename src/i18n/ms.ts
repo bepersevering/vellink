@@ -481,6 +481,9 @@ export const ms: Record<string, string> = {
   "settings.headingNumbers": "Nomborkan tajuk",
   "settings.headingNumbersHint":
     "Menunjukkan penomboran 1 / 1.1 dalam UI sahaja; sumber Markdown kekal bersih",
+  "settings.mathNumbering": "Nomborkan formula blok",
+  "settings.mathNumberingHint":
+    "Papar (1), (2) … pada formula blok; formula sebaris dan sumber Markdown kekal.",
   "settings.maxImageEdge": "Tepi gambar maksimum",
   "settings.maxImageEdgeOff": "Tiada pengecilan",
   "settings.maxImageEdgeHint":

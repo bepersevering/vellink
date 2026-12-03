@@ -39,6 +39,8 @@ export interface Settings {
   maxImageEdge: number;
   /** Automatic heading numbers (render layer only, not written into Markdown). */
   headingNumbers: boolean;
+  /** Auto-number block formulas (1), (2) …; render layer only, source untouched. */
+  mathNumbering: boolean;
   /** Root directory for relative image paths when exporting HTML; empty means no rewriting. */
   imageBase: string;
   /** Optional image host (C8). Disabled by default; secrets live in CredentialStore, not here. */
@@ -74,6 +76,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Default compression to 2048: clear enough for text screenshots, yet shrinks 4K images to a fraction of their size
   maxImageEdge: 2048,
   headingNumbers: false,
+  mathNumbering: false,
   imageBase: "",
   imageHost: { ...DEFAULT_IMAGE_HOST },
   dailyGoal: LIMITS.dailyGoal.default,
@@ -139,6 +142,7 @@ export function normalizeSettings(raw: unknown): Settings {
     customCss: typeof input.customCss === "string" ? input.customCss.slice(0, 20000) : "",
     maxImageEdge: clampNumber(input.maxImageEdge, 0, 4096, DEFAULT_SETTINGS.maxImageEdge),
     headingNumbers: input.headingNumbers === true,
+    mathNumbering: input.mathNumbering === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
     imageHost: normalizeImageHost(input.imageHost),
     dailyGoal: clampNumber(

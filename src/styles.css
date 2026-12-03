@@ -4369,3 +4369,21 @@ body[data-t="dark"] .find-hit-on {
 .about-ver { margin-top: 4px; font-size: 12px; color: var(--text-sub); }
 .about-body p { margin-top: 18px; font-size: 12px; color: var(--text-sub); line-height: 1.6; }
 .menu-item.on kbd { color: var(--accent-text); }
+
+/* ---------- Block formula numbering (render layer only) ---------- */
+.doc-body [data-math-block] {
+  position: relative;
+}
+.doc-body .math-num {
+  display: none;
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.85em;
+  color: var(--text-hint);
+  pointer-events: none;
+}
+body.number-math .doc-body .math-num {
+  display: block;
+}

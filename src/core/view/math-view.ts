@@ -35,6 +35,7 @@ export function renderMath(host: HTMLElement): void {
   }
 
   const blocks = host.querySelectorAll<HTMLElement>("div[data-math-block]:not([" + RENDERED + "])");
+  let blockIndex = 0;
   for (const el of Array.from(blocks)) {
     const value = el.getAttribute("data-math-block") ?? "";
     el.setAttribute(RENDERED, "1");
@@ -45,6 +46,13 @@ export function renderMath(host: HTMLElement): void {
         output: "htmlAndMathml",
         strict: "ignore",
       });
+      // Numbering is a render-layer concern: the label lives in a span the source view never sees.
+      // Visibility is toggled by `body.number-math` so switching the setting needs no PM transaction.
+      el.classList.add("math-block");
+      const label = document.createElement("span");
+      label.className = "math-num";
+      label.textContent = `(${++blockIndex})`;
+      el.appendChild(label);
     } catch {
       el.textContent = `$$${value}$$`;
       el.classList.add("math-error");

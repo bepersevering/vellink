@@ -479,6 +479,9 @@ export const ko: Record<string, string> = {
   "settings.focusLinesHint": "현재 문단은 선명하게 유지하고 나머지는 흐리게 표시합니다",
   "settings.headingNumbers": "제목에 번호 매기기",
   "settings.headingNumbersHint": "1 / 1.1 번호는 UI에만 표시되며 Markdown 소스는 변경되지 않습니다",
+  "settings.mathNumbering": "블록 수식 번호 매기기",
+  "settings.mathNumberingHint":
+    "블록 수식에 (1), (2) … 번호를 표시합니다. 인라인 수식과 Markdown 소스는 그대로입니다.",
   "settings.maxImageEdge": "이미지 최대 변",
   "settings.maxImageEdgeOff": "크기 조절 안 함",
   "settings.maxImageEdgeHint":
