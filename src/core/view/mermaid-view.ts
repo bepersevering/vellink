@@ -12,7 +12,7 @@ export async function renderMermaidSvg(code: string): Promise<string> {
   mermaid.initialize({
     startOnLoad: false,
     securityLevel: "strict",
-    theme: "neutral",
+    theme: "default",
     fontFamily: "var(--font-ui)",
   });
   const { svg } = await mermaid.render(
