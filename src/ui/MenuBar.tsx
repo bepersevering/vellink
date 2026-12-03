@@ -1,28 +1,35 @@
 /**
- * Traditional application menu bar (file / edit / format / view / tools / help).
+ * Traditional application menu bar (file / edit / paragraph / format / view / tools / help).
  *
  * Every entry is a real `CommandItem` from the shared command table, so a menu click goes
  * through the exact same dispatcher as the command palette and keyboard shortcuts — no second
- * implementation of "new document", "export", etc. Menus are pure host UI: plugin commands are
+ * implementation of "new document", "bold", etc. Menus are pure host UI: plugin commands are
  * contributed separately through the plugin panel / palette.
  *
- * Full keyboard support (WAI-ARIA menubar): left/right move between top-level menus, down/up
- * open and walk items, Enter/Space activates, Home/End jump, Escape closes and restores focus.
+ * Submenus (Paragraph → Heading, Edit → Select) use a single `children` level. Keyboard
+ * support: left/right move between top-level menus, down/up walk items, Enter/Space activates
+ * or opens a submenu, Home/End jump, Escape closes and restores focus.
  */
 import { useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import { commands, type CommandItem } from "./data";
 
-interface Props {
-  onRun: (cmd: CommandItem) => void;
+type MenuEntry = string | { label: string; actions: string[] };
+
+interface MenuDef {
+  id: string;
+  label: string;
+  entries: MenuEntry[];
 }
 
+const fmt = (id: string) => `format:${id}`;
+
 /** Action ids grouped under each top-level menu (kept here so data.ts stays palette-oriented). */
-const MENUS: Array<{ id: string; label: string; actions: string[] }> = [
+const MENUS: MenuDef[] = [
   {
     id: "file",
     label: "menu.file",
-    actions: [
+    entries: [
       "new-doc",
       "new-from-template",
       "daily-note",
@@ -37,43 +44,107 @@ const MENUS: Array<{ id: string; label: string; actions: string[] }> = [
   {
     id: "edit",
     label: "menu.edit",
-    actions: ["undo", "redo", "find", "search-library", "copy-source"],
+    entries: [
+      "undo",
+      "redo",
+      fmt("select-all"),
+      {
+        label: "menu.select",
+        actions: [fmt("select-word"), fmt("select-line"), fmt("select-sentence")],
+      },
+      "find",
+      "search-library",
+      "copy-source",
+    ],
+  },
+  {
+    id: "paragraph",
+    label: "menu.paragraph",
+    entries: [
+      {
+        label: "menu.heading",
+        actions: [
+          fmt("heading-1"),
+          fmt("heading-2"),
+          fmt("heading-3"),
+          fmt("heading-4"),
+          fmt("heading-5"),
+          fmt("heading-6"),
+        ],
+      },
+      fmt("paragraph"),
+      fmt("heading-promote"),
+      fmt("heading-demote"),
+      fmt("blockquote"),
+      fmt("lift-block"),
+      fmt("bullet-list"),
+      fmt("ordered-list"),
+      fmt("task-list"),
+      fmt("indent-list"),
+      fmt("outdent-list"),
+      fmt("code-block"),
+      fmt("math-block"),
+      fmt("horizontal-rule"),
+    ],
   },
   {
     id: "format",
     label: "menu.format",
-    actions: ["insert-table", "ai-continue", "ai-polish", "ai-translate"],
+    entries: [
+      fmt("bold"),
+      fmt("italic"),
+      fmt("underline"),
+      fmt("strike"),
+      fmt("code"),
+      fmt("subscript"),
+      fmt("superscript"),
+      fmt("highlight"),
+      fmt("clear-format"),
+      "ai-continue",
+      "ai-polish",
+      "ai-translate",
+    ],
   },
   {
     id: "view",
     label: "menu.view",
-    actions: ["source", "toggle-focus", "toggle-theme", "revisions"],
+    entries: ["source", "toggle-focus", "toggle-theme", "revisions"],
   },
   {
     id: "tools",
     label: "menu.tools",
-    actions: ["sync", "check-update", "snapshot", "settings"],
+    entries: ["sync", "check-update", "snapshot", "settings"],
   },
   {
     id: "help",
     label: "menu.help",
-    actions: ["shortcuts", "about"],
+    entries: ["shortcuts", "about"],
   },
 ];
 
 const byAction = new Map(commands.map((cmd) => [cmd.action, cmd]));
 
-export function MenuBar({ onRun }: Props) {
+/** Visible entries of a menu: submenus count as one item, unknown actions are hidden. */
+function visibleEntries(menu: MenuDef): MenuEntry[] {
+  return menu.entries.filter((entry) =>
+    typeof entry === "string" ? byAction.has(entry) : entry.actions.some((a) => byAction.has(a)),
+  );
+}
+
+export function MenuBar({ onRun }: { onRun: (cmd: CommandItem) => void }) {
   const [open, setOpen] = useState<string | null>(null);
+  const [submenu, setSubmenu] = useState<string | null>(null);
   const [activeItem, setActiveItem] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
-  // Close on outside click / Escape: a menu that stays open after acting feels broken.
   useEffect(() => {
     if (!open) return;
     const onPointer = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setOpen(null);
+      if (!rootRef.current?.contains(event.target as Node)) {
+        setOpen(null);
+        setSubmenu(null);
+      }
     };
     document.addEventListener("pointerdown", onPointer);
     return () => document.removeEventListener("pointerdown", onPointer);
@@ -84,8 +155,11 @@ export function MenuBar({ onRun }: Props) {
     triggerRefs.current[wrapped]?.focus();
   };
 
-  const itemCount = (menuId: string) =>
-    MENUS.find((menu) => menu.id === menuId)?.actions.filter((a) => byAction.has(a)).length ?? 0;
+  const openMenu = (id: string) => {
+    setOpen(id);
+    setSubmenu(null);
+    setActiveItem(0);
+  };
 
   const onMenuKeyDown = (event: React.KeyboardEvent, menuIndex: number, menuId: string) => {
     switch (event.key) {
@@ -111,12 +185,7 @@ export function MenuBar({ onRun }: Props) {
       case "Enter":
       case " ":
         event.preventDefault();
-        if (open === menuId && event.key === "ArrowDown") {
-          setActiveItem((i) => (i + 1) % Math.max(1, itemCount(menuId)));
-        } else {
-          setOpen(menuId);
-          setActiveItem(0);
-        }
+        openMenu(menuId);
         break;
       case "Escape":
         event.preventDefault();
@@ -125,16 +194,22 @@ export function MenuBar({ onRun }: Props) {
     }
   };
 
-  const onPopupKeyDown = (event: React.KeyboardEvent, menuIndex: number, menuId: string) => {
-    const count = itemCount(menuId);
+  const onPopupKeyDown = (
+    event: React.KeyboardEvent,
+    menuIndex: number,
+    menu: MenuDef,
+    count: number,
+  ) => {
     switch (event.key) {
       case "ArrowDown":
         event.preventDefault();
         setActiveItem((i) => (i + 1) % Math.max(1, count));
+        setSubmenu(null);
         break;
       case "ArrowUp":
         event.preventDefault();
         setActiveItem((i) => (i - 1 + count) % Math.max(1, count));
+        setSubmenu(null);
         break;
       case "Home":
         event.preventDefault();
@@ -145,29 +220,45 @@ export function MenuBar({ onRun }: Props) {
         setActiveItem(count - 1);
         break;
       case "ArrowRight":
-        event.preventDefault();
-        setOpen(null);
-        focusTrigger(menuIndex + 1);
+        if (typeof visibleEntries(menu)[activeItem] === "object") {
+          event.preventDefault();
+          const entry = visibleEntries(menu)[activeItem] as { label: string };
+          setSubmenu(entry.label);
+        } else {
+          event.preventDefault();
+          setOpen(null);
+          focusTrigger(menuIndex + 1);
+        }
         break;
       case "ArrowLeft":
         event.preventDefault();
-        setOpen(null);
-        focusTrigger(menuIndex - 1);
+        if (submenu) setSubmenu(null);
+        else {
+          setOpen(null);
+          focusTrigger(menuIndex - 1);
+        }
         break;
       case "Escape":
         event.preventDefault();
-        setOpen(null);
-        focusTrigger(menuIndex);
+        if (submenu) setSubmenu(null);
+        else {
+          setOpen(null);
+          focusTrigger(menuIndex);
+        }
         break;
     }
+  };
+
+  const run = (cmd: CommandItem | undefined) => {
+    setOpen(null);
+    setSubmenu(null);
+    if (cmd) onRun(cmd);
   };
 
   return (
     <div className="menu-bar" ref={rootRef} role="menubar" aria-label={t("menu.bar")}>
       {MENUS.map((menu, index) => {
-        const items = menu.actions
-          .map((action) => byAction.get(action))
-          .filter(Boolean) as CommandItem[];
+        const entries = visibleEntries(menu);
         return (
           <div className="menu-group" key={menu.id}>
             <button
@@ -179,11 +270,11 @@ export function MenuBar({ onRun }: Props) {
               aria-haspopup="menu"
               aria-expanded={open === menu.id}
               tabIndex={index === 0 ? 0 : -1}
-              onClick={() => {
-                setOpen((current) => (current === menu.id ? null : menu.id));
-                setActiveItem(0);
-              }}
-              onMouseEnter={() => open && setOpen(menu.id)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() =>
+                open === menu.id ? (setOpen(null), setSubmenu(null)) : openMenu(menu.id)
+              }
+              onMouseEnter={() => open && openMenu(menu.id)}
               onKeyDown={(event) => onMenuKeyDown(event, index, menu.id)}
             >
               {t(menu.label)}
@@ -192,24 +283,73 @@ export function MenuBar({ onRun }: Props) {
               <div
                 className="menu-popup"
                 role="menu"
-                onKeyDown={(event) => onPopupKeyDown(event, index, menu.id)}
+                onKeyDown={(event) => onPopupKeyDown(event, index, menu, entries.length)}
               >
-                {items.map((cmd, itemIndex) => (
-                  <button
-                    className={`menu-item ${itemIndex === activeItem ? "on" : ""}`}
-                    role="menuitem"
-                    key={cmd.action}
-                    tabIndex={itemIndex === activeItem ? 0 : -1}
-                    onMouseEnter={() => setActiveItem(itemIndex)}
-                    onClick={() => {
-                      setOpen(null);
-                      onRun(cmd);
-                    }}
-                  >
-                    <span>{t(cmd.label)}</span>
-                    {cmd.hint && <kbd>{cmd.hint}</kbd>}
-                  </button>
-                ))}
+                {entries.map((entry, itemIndex) => {
+                  if (typeof entry === "string") {
+                    const cmd = byAction.get(entry)!;
+                    return (
+                      <button
+                        className={`menu-item ${itemIndex === activeItem ? "on" : ""}`}
+                        role="menuitem"
+                        key={cmd.action}
+                        tabIndex={itemIndex === activeItem ? 0 : -1}
+                        onMouseEnter={() => {
+                          setActiveItem(itemIndex);
+                          setSubmenu(null);
+                        }}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => run(cmd)}
+                      >
+                        <span>{t(cmd.label)}</span>
+                        {cmd.hint && <kbd>{cmd.hint}</kbd>}
+                      </button>
+                    );
+                  }
+                  const isOpen = submenu === entry.label;
+                  return (
+                    <div
+                      className="menu-subgroup"
+                      key={entry.label}
+                      onMouseEnter={() => {
+                        setActiveItem(itemIndex);
+                        setSubmenu(entry.label);
+                      }}
+                    >
+                      <button
+                        className={`menu-item ${itemIndex === activeItem ? "on" : ""}`}
+                        role="menuitem"
+                        aria-haspopup="menu"
+                        aria-expanded={isOpen}
+                        tabIndex={itemIndex === activeItem ? 0 : -1}
+                      >
+                        <span>{t(entry.label)}</span>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                      {isOpen && (
+                        <div className="menu-popup menu-subpopup" role="menu">
+                          {entry.actions
+                            .filter((a) => byAction.has(a))
+                            .map((action) => {
+                              const cmd = byAction.get(action)!;
+                              return (
+                                <button
+                                  className="menu-item"
+                                  role="menuitem"
+                                  key={cmd.action}
+                                  onMouseDown={(event) => event.preventDefault()}
+                                  onClick={() => run(cmd)}
+                                >
+                                  <span>{t(cmd.label)}</span>
+                                  {cmd.hint && <kbd>{cmd.hint}</kbd>}
+                                </button>
+                              );
+                            })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>

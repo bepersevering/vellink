@@ -30,6 +30,7 @@ import {
 } from "../core/view/input-rules";
 import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
+import { runFormatCommand } from "../core/view/format-commands";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
@@ -90,6 +91,8 @@ export interface EditorHandle {
    * One undo step via DocumentStore; keeps the caret at the end of the inserted text.
    */
   replaceRange(from: number, to: number, text: string): boolean;
+  /** Typora-style format command; id is the short key in formatCommands. */
+  runFormat(id: string): boolean;
   /** 打开查找替换浮层（⌘F）；已有选区时以选区为初始查询。 */
   openFind(): void;
   closeFind(): void;
@@ -755,6 +758,12 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         sourceEditorRef.current?.setDocument(next, caret);
         return true;
       },
+      runFormat: (id) => {
+        const view = viewRef.current;
+        if (!view) return false;
+        const cmd = runFormatCommand(id);
+        return cmd ? cmd(view.state, view.dispatch, view) : false;
+      },
       openFind,
       closeFind,
       scrollTop: () => {
@@ -945,7 +954,18 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         keymap({
           "Mod-b": toggleMark(vellinkSchema.marks.strong),
           "Mod-i": toggleMark(vellinkSchema.marks.em),
+          "Mod-u": toggleMark(vellinkSchema.marks.underline),
           "Mod-`": toggleMark(vellinkSchema.marks.code),
+          "Mod-Shift-x": toggleMark(vellinkSchema.marks.strikethrough),
+          ...Object.fromEntries(
+            [1, 2, 3, 4, 5, 6].map((level) => [
+              `Mod-${level}`,
+              runFormatCommand(`heading-${level}`)!,
+            ]),
+          ),
+          "Mod-0": runFormatCommand("paragraph")!,
+          "Mod-=": runFormatCommand("heading-demote")!,
+          "Mod--": runFormatCommand("heading-promote")!,
           // 列表缩进 / 反缩进；非列表项交给 baseKeymap 的 Tab 处理
           Tab: sinkListItem(vellinkSchema.nodes.listItem),
           "Shift-Tab": liftListItem(vellinkSchema.nodes.listItem),

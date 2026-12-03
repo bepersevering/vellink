@@ -120,7 +120,8 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         // Platform convention: ⌘, opens Preferences
         e.preventDefault();
         setSettingsOpen((v) => !v);
-      } else if (key === "u") {
+      } else if (key === "u" && e.shiftKey) {
+        // ⌘U is underline in the WYSIWYG editor; update check moved to ⌘⇧U.
         e.preventDefault();
         void updater.check(true);
       } else if (e.key === "1") {
@@ -173,6 +174,11 @@ export function useShortcuts(app: AppModel, domains: Domains) {
           Number(rest.slice(lengthAt + 1)) || 0,
         );
       }
+      return;
+    }
+    if (cmd.action.startsWith("format:")) {
+      const ok = editorRef.current?.runFormat(cmd.action.slice("format:".length)) ?? false;
+      if (!ok) showToast(t("toast.formatNotApplicable"));
       return;
     }
     if (cmd.action.startsWith("plugin:")) {
