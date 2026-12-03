@@ -36,6 +36,8 @@ export interface AIService {
   id: "ai-chat.provider";
   configured(): boolean;
   config(): (AIConfig & { hasKey: boolean }) | undefined;
+  /** Real key presence, read from the credential store (not inferred from account). */
+  hasKey(): Promise<boolean>;
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
   ask(question: string): Promise<AskResult>;
@@ -127,14 +129,22 @@ function createService(ctx: PluginContext): AIService {
       const config = readConfig();
       return config ? { ...config, hasKey: Boolean(config.account) } : undefined;
     },
+    async hasKey() {
+      const config = readConfig();
+      if (!config?.account) return false;
+      return Boolean(await ctx.credentials.get(SERVICE, config.account));
+    },
     async configure(config, apiKey) {
       if (!/^https?:\/\//.test(config.baseUrl)) throw new Error("接口地址必须是 http(s) URL");
-      if (!config.model || !config.account || !apiKey)
-        throw new Error("模型、账号与 API Key 不能为空");
+      if (!config.model || !config.account) throw new Error("模型与账号不能为空");
+      // An empty key means "keep the one already stored for this account" — the field's
+      // placeholder promises exactly that. On first save there is nothing to keep.
+      const existing = apiKey ? undefined : await ctx.credentials.get(SERVICE, config.account);
+      if (!apiKey && !existing) throw new Error("API Key 不能为空");
       ctx.storage.set(CONFIG_KEY, config);
       await ctx.credentials.set(SERVICE, config.account, {
         username: config.account,
-        secret: apiKey,
+        secret: apiKey || existing!.secret,
       });
       await rebuildProvider();
       ctx.notify("AI 配置已保存");

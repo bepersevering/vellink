@@ -9,6 +9,7 @@
 import { validateManifest } from "../core/plugin/manifest";
 import { readPluginEnabled } from "../core/plugin/enabled";
 import { PluginRuntime, type PluginModule } from "../core/plugin/runtime";
+import { createPersistentStorage } from "../core/plugin/storage";
 import type { RuntimeConfig } from "../core/runtime-config";
 import { restoreInstalledPlugins } from "./install";
 
@@ -43,6 +44,9 @@ async function loadRuntime(config: RuntimeConfig): Promise<PluginLoadResult> {
     getStore: config.getStore,
     notify: config.notify,
     credentialStore: config.credentialStore,
+    // Official plugins keep user configuration here (AI model, WebDAV profile).
+    // Memory storage would make "Save" look successful yet lose everything on reload.
+    storage: createPersistentStorage(),
   });
   const errors: PluginLoadResult["errors"] = [];
 

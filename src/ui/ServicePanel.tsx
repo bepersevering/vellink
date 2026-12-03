@@ -22,6 +22,7 @@ interface AIService {
   configured(): boolean;
   config(): (AIConfig & { hasKey: boolean }) | undefined;
   configure(config: AIConfig, apiKey: string): Promise<void>;
+  hasKey(): Promise<boolean>;
   reindex(): Promise<number>;
   ask(
     question: string,
@@ -110,7 +111,8 @@ export function ServicePanel({
       setBaseUrl(aiConfig.baseUrl);
       setModel(aiConfig.model);
       setAccount(aiConfig.account);
-      setAiHasKey(Boolean(aiConfig.hasKey));
+      // hasKey in config() only reports "account exists"; ask the credential store for real.
+      void (aiValue as AIService).hasKey().then(setAiHasKey);
     }
     const davConfig = (davValue as WebDavService | undefined)?.config?.();
     if (davConfig) {
@@ -125,8 +127,8 @@ export function ServicePanel({
     try {
       await ai.configure({ baseUrl, model, account }, apiKey);
       setApiKey("");
-      // Refresh hasKey immediately, or the Ask button stays disabled until a reload.
-      setAiHasKey(true);
+      // Read the real credential state instead of assuming the save succeeded.
+      setAiHasKey(await ai.hasKey());
       notify(t("service.ai.saved"));
     } catch (error) {
       notify(

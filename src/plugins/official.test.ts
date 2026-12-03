@@ -76,6 +76,55 @@ describe("Official plugin contract", () => {
     expect(await service.reindex()).toBeGreaterThan(0);
   });
 
+  it("keeps the stored key when only the AI config is re-saved with an empty key", async () => {
+    const { runtime, credentials } = setup();
+    await runtime.activate("ai-chat");
+    const service = runtime.contribution("providers", "ai-chat.provider")?.value as {
+      configure(config: unknown, key: string): Promise<void>;
+      hasKey(): Promise<boolean>;
+      config(): { model: string; account: string };
+    };
+    await service.configure(
+      { baseUrl: "https://api.deepseek.com", model: "old-model", account: "me" },
+      "sk-original",
+    );
+    expect(await service.hasKey()).toBe(true);
+
+    // Change just the model, leaving the key field blank as the placeholder instructs.
+    await expect(
+      service.configure(
+        { baseUrl: "https://api.deepseek.com", model: "new-model", account: "me" },
+        "",
+      ),
+    ).resolves.toBeUndefined();
+    expect(service.config().model).toBe("new-model");
+    expect((await credentials.get("vellink:ai", "me"))?.secret).toBe("sk-original");
+    expect(await service.hasKey()).toBe(true);
+  });
+
+  it("hasKey reports false when the credential store has no key for the account", async () => {
+    const { runtime, credentials } = setup();
+    await runtime.activate("ai-chat");
+    const service = runtime.contribution("providers", "ai-chat.provider")?.value as {
+      configure(config: unknown, key: string): Promise<void>;
+      hasKey(): Promise<boolean>;
+    };
+    // First save without a key must fail: there's nothing to keep.
+    await expect(
+      service.configure({ baseUrl: "https://api.deepseek.com", model: "m", account: "me" }, ""),
+    ).rejects.toThrow(/Key/);
+    expect(await service.hasKey()).toBe(false);
+
+    await service.configure(
+      { baseUrl: "https://api.deepseek.com", model: "m", account: "me" },
+      "sk-real",
+    );
+    expect(await service.hasKey()).toBe(true);
+    // Remove the credential behind the host's back; hasKey must follow the store, not cache.
+    await credentials.delete("vellink:ai", "me");
+    expect(await service.hasKey()).toBe(false);
+  });
+
   it("keeps the WebDAV password out of plugin storage, leaving only a credential handle", async () => {
     const { runtime, credentials } = setup();
     await runtime.activate("webdav");
