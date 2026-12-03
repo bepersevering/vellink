@@ -778,4 +778,13 @@ export const id: Record<string, string> = {
   "help.markdownBody":
     "Headings: # … ######. Emphasis: **bold**, *italic*, ~~strike~~, ==highlight==, ++underline++, ~sub~, ^sup^. Code: `inline` or ``` fenced. Links: [text](url) and [id]: url. Images: ![alt](url =300x200 #center). Lists: - item, 1. item, - [ ] task. Quotes: > text. Tables: | a | b | with a |---|---| delimiter. Footnotes: [^1] and [^1]: text. Math: $inline$ and $$block$$.",
   "menu.viewPanes": "View Panes",
+  "ctx.cut": "Cut",
+  "ctx.copy": "Copy",
+  "ctx.paste": "Paste",
+  "ctx.copyMarkdown": "Copy as Markdown",
+  "ctx.copyHtml": "Copy as HTML",
+  "ctx.copyCode": "Copy Code",
+  "ctx.indentCode": "Indent Code",
+  "ctx.openImage": "Open Image",
+  "ctx.uploadImage": "Upload Image",
 };

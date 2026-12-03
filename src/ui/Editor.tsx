@@ -52,6 +52,8 @@ import { ImageLightbox } from "./ImageLightbox";
 import { collectImages, findImageIndex, type GalleryImage } from "../core/lightbox";
 import { t } from "../i18n";
 import { readText } from "../core/copy-source";
+import { ContextMenu } from "./ContextMenu";
+import { useEditorContextMenu } from "./editor-context-actions";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
 
@@ -683,6 +685,12 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const insertTextRef = useRef(insertText);
   insertTextRef.current = insertText;
 
+  /** Stable clipboard paste, shared by the imperative handle and the context menu. */
+  const pastePlainText = useCallback(async () => {
+    const text = await readText();
+    return text ? insertTextRef.current(text.replace(/\r\n?/g, "\n")) : false;
+  }, []);
+
   useImperativeHandle(
     ref,
     () => ({
@@ -770,10 +778,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         const cmd = runFormatCommand(id);
         return cmd ? cmd(view.state, view.dispatch, view) : false;
       },
-      pastePlain: async () => {
-        const text = await readText();
-        return text ? insertText(text.replace(/\r\n?/g, "\n")) : false;
-      },
+      pastePlain: pastePlainText,
       openFind,
       closeFind,
       scrollTop: () => {
@@ -791,7 +796,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         window.requestAnimationFrame(apply);
       },
     }),
-    [openFind, closeFind, sourceSelectionRange],
+    [openFind, closeFind, pastePlainText, sourceSelectionRange],
   );
 
   /**
@@ -945,6 +950,20 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     tableCommand(action)(view.state, view.dispatch);
     view.focus();
   }, []);
+
+  const context = useEditorContextMenu({
+    view: () => viewRef.current,
+    source: () => bridgeRef.current?.source ?? "",
+    selection: sourceSelectionRange,
+    insertText: (text, options) => insertTextRef.current(text, options),
+    commitSource: (next, caret) => commitSource(next, caret),
+    pastePlain: pastePlainText,
+    notify: (key) => onNotify?.(t(key)),
+    table: runTableAction,
+    openImage: () => {},
+    uploadImage: () => {},
+    sourceMode: () => modeRef.current === "source",
+  });
 
   // 挂载 ProseMirror；store 变化（切换文档）时整体重建视图
   useEffect(() => {
@@ -1308,6 +1327,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
             className={`doc-body pm-host ${mode === "wysiwyg" ? "" : "hidden"}`}
             data-view="wysiwyg"
             aria-hidden={mode !== "wysiwyg"}
+            onContextMenu={context.onContextMenu}
           />
           <div className={`source-wrap ${mode === "source" ? "" : "hidden"}`}>
             <SourceEditor
@@ -1349,6 +1369,27 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           onClose={closeFind}
         />
       )}
+      {context.menu && (
+        <ContextMenu
+          x={context.menu.x}
+          y={context.menu.y}
+          target={context.menu.target}
+          onAction={context.run}
+          onClose={() => context.setMenu(null)}
+        />
+      )}
+      <input
+        ref={context.uploadRef}
+        type="file"
+        accept="image/*"
+        multiple
+        hidden
+        onChange={(event) => {
+          const files = Array.from(event.target.files ?? []);
+          if (files.length) onImages?.(files);
+          event.target.value = "";
+        }}
+      />
     </main>
   );
 });

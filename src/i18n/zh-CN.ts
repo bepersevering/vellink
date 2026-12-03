@@ -764,4 +764,13 @@ export const zhCN: Record<string, string> = {
   "help.markdownBody":
     "标题：# … ######。强调：**粗体**、*斜体*、~~删除线~~、==高亮==、++下划线++、~下标~、^上标^。代码：`行内` 或 ``` 围栏。链接：[文字](地址) 与 [id]: 地址。图片：![说明](地址 =300x200 #center)。列表：- 项、1. 项、- [ ] 任务。引用：> 文字。表格：| a | b | 加 |---|---|。脚注：[^1] 与 [^1]: 内容。公式：$行内$ 与 $$块级$$。",
   "menu.viewPanes": "视图面板",
+  "ctx.cut": "剪切",
+  "ctx.copy": "复制",
+  "ctx.paste": "粘贴",
+  "ctx.copyMarkdown": "复制为 Markdown",
+  "ctx.copyHtml": "复制为 HTML",
+  "ctx.copyCode": "复制代码",
+  "ctx.indentCode": "自动缩进",
+  "ctx.openImage": "打开图片",
+  "ctx.uploadImage": "上传图片",
 };
