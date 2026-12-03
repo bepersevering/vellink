@@ -103,6 +103,12 @@ body {
   backdrop-filter: saturate(180%) blur(var(--surface-blur));
   -webkit-backdrop-filter: saturate(180%) blur(var(--surface-blur));
   user-select: none;
+  /* backdrop-filter makes this a stacking context, which would trap the menus'
+     z-index:80 popup below document-area overlays (find bar z=32, code chip z=26).
+     Give the whole bar an explicit layer instead: above document overlays, below
+     modal dialogs (>=50) and the crash panel (120). */
+  position: relative;
+  z-index: 40;
 }
 @supports not (background: color-mix(in srgb, red 50%, transparent)) {
   .titlebar {
