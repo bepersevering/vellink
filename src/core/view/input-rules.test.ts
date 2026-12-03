@@ -198,6 +198,23 @@ describe("inline marks", () => {
     expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.code);
   });
 
+  it("`~下标~` becomes subscript", () => {
+    const ed = blankEditor().type("~下标~");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.subscript);
+    expect(ed.markdown()).toBe("~下标~\n");
+  });
+
+  it("`^上标^` becomes superscript", () => {
+    const ed = blankEditor().type("^上标^");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.superscript);
+  });
+
+  it("`==高亮==` becomes highlight", () => {
+    const ed = blankEditor().type("==高亮==");
+    expect(ed.state.doc.firstChild!.firstChild!.marks[0].type).toBe(S.marks.highlight);
+    expect(ed.markdown()).toBe("==高亮==\n");
+  });
+
   it("preserves the word typed before the marker", () => {
     const ed = blankEditor().type("前面 **粗**");
     expect(ed.markdown()).toBe("前面 **粗**\n");

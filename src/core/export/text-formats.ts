@@ -33,6 +33,15 @@ function texInline(nodes: readonly InlineNode[]): string {
       case "inlineCode":
         out += `\\texttt{${texEscape(n.value)}}`;
         break;
+      case "subscript":
+        out += `\\textsubscript{${texEscape(n.value)}}`;
+        break;
+      case "superscript":
+        out += `\\textsuperscript{${texEscape(n.value)}}`;
+        break;
+      case "highlight":
+        out += `\\hl{${texEscape(n.value)}}`;
+        break;
       case "link":
         out += `\\href{${n.url.replace(/ /g, "%20")}}{${texInline(n.children)}}`;
         break;
@@ -127,6 +136,7 @@ export function renderLatex(ir: DocumentIR | readonly BlockNode[], title = "Unti
 \\usepackage{ctex}
 \\usepackage{graphicx}
 \\usepackage{hyperref}
+\\usepackage{xcolor}
 \\title{${texEscape(title)}}
 \\begin{document}
 \\maketitle
@@ -151,6 +161,15 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         break;
       case "inlineCode":
         out += `<code>${n.value}</code>`;
+        break;
+      case "subscript":
+        out += `<sub>${n.value}</sub>`;
+        break;
+      case "superscript":
+        out += `<sup>${n.value}</sup>`;
+        break;
+      case "highlight":
+        out += `<span style="background:#fff2a8">${n.value}</span>`;
         break;
       case "link":
         out += `[${n.url} ${wikiInline(n.children)}]`;

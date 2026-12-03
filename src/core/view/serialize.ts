@@ -186,6 +186,9 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
     const strong = hasMark(span.marks, M.strong);
     const em = hasMark(span.marks, M.em);
     const code = hasMark(span.marks, M.code);
+    const sub = hasMark(span.marks, M.subscript);
+    const sup = hasMark(span.marks, M.superscript);
+    const highlight = hasMark(span.marks, M.highlight);
     const link = span.marks.find((m) => m.type === M.link);
     const wiki = span.marks.find((m) => m.type === M.wikiLink);
 
@@ -193,6 +196,9 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
     else if (link) w.emit("[");
     if (strong) w.emit("**");
     if (em) w.emit("*");
+    if (sub) w.emit("~");
+    if (sup) w.emit("^");
+    if (highlight) w.emit("==");
     if (code) w.emit("`");
 
     for (const node of span.nodes) {
@@ -221,6 +227,9 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
     }
 
     if (code) w.emit("`");
+    if (highlight) w.emit("==");
+    if (sup) w.emit("^");
+    if (sub) w.emit("~");
     if (em) w.emit("*");
     if (strong) w.emit("**");
     if (wiki) w.emit("]]");

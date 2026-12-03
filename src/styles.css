@@ -527,6 +527,21 @@ body.resizing-drawer * {
   font-weight: 600;
   color: var(--text);
 }
+.doc-body sub,
+.doc-body sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+.doc-body mark {
+  background: #fff2a8;
+  color: var(--text);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+html[data-t="dark"] .doc-body mark {
+  background: #6b5a12;
+  color: #f5f0d0;
+}
 .doc-body code {
   font-family: var(--font-mono);
   font-size: 0.86em;

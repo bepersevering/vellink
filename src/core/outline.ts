@@ -29,6 +29,9 @@ export function inlineText(nodes: InlineNode[]): string {
     switch (node.type) {
       case "text":
       case "inlineCode":
+      case "subscript":
+      case "superscript":
+      case "highlight":
         out += node.value;
         break;
       case "emphasis":

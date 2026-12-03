@@ -271,6 +271,9 @@ export const vellinkSchema = new Schema({
     strong: { parseDOM: [{ tag: "strong" }, { tag: "b" }], toDOM: () => ["strong", 0] },
     em: { parseDOM: [{ tag: "em" }, { tag: "i" }], toDOM: () => ["em", 0] },
     code: { parseDOM: [{ tag: "code" }], toDOM: () => ["code", 0] },
+    subscript: { parseDOM: [{ tag: "sub" }], toDOM: () => ["sub", 0] },
+    superscript: { parseDOM: [{ tag: "sup" }], toDOM: () => ["sup", 0] },
+    highlight: { parseDOM: [{ tag: "mark" }], toDOM: () => ["mark", 0] },
     link: {
       attrs: { href: {}, title: { default: null } },
       inclusive: false,

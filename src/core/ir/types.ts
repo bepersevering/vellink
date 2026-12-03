@@ -45,6 +45,24 @@ export interface InlineCodeNode extends NodeBase {
   value: string;
 }
 
+/** 下标 `~x~` — value 不含两侧波浪线。 */
+export interface SubscriptNode extends NodeBase {
+  type: "subscript";
+  value: string;
+}
+
+/** 上标 `^x^` — value 不含两侧插入符。 */
+export interface SuperscriptNode extends NodeBase {
+  type: "superscript";
+  value: string;
+}
+
+/** 高亮 `==x==` — value 不含两侧双等号。 */
+export interface HighlightNode extends NodeBase {
+  type: "highlight";
+  value: string;
+}
+
 export interface LinkNode extends NodeBase {
   type: "link";
   url: string;
@@ -110,6 +128,9 @@ export type InlineNode =
   | EmphasisNode
   | StrongNode
   | InlineCodeNode
+  | SubscriptNode
+  | SuperscriptNode
+  | HighlightNode
   | LinkNode
   | WikiLinkNode
   | ImageNode

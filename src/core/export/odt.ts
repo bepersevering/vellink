@@ -64,6 +64,15 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "inlineCode":
         out += `<text:span text:style-name="Code">${xmlAttr(n.value)}</text:span>`;
         break;
+      case "subscript":
+        out += `<text:span text:style-name="Subscript">${xmlAttr(n.value)}</text:span>`;
+        break;
+      case "superscript":
+        out += `<text:span text:style-name="Superscript">${xmlAttr(n.value)}</text:span>`;
+        break;
+      case "highlight":
+        out += `<text:span text:style-name="Highlight">${xmlAttr(n.value)}</text:span>`;
+        break;
       case "link":
         out += `<text:a xlink:href="${xmlAttr(n.url)}">${inline(n.children, ctx)}</text:a>`;
         break;
@@ -242,6 +251,9 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
 <style:style style:name="Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
 <style:style style:name="Italic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
 <style:style style:name="Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style>
+<style:style style:name="Subscript" style:family="text"><style:text-properties style:text-position="sub 58%"/></style:style>
+<style:style style:name="Superscript" style:family="text"><style:text-properties style:text-position="super 58%"/></style:style>
+<style:style style:name="Highlight" style:family="text"><style:text-properties fo:background-color="#ffff00"/></style:style>
 <style:style style:name="FormulaBlock" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>
 <style:style style:name="Formula" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>
 <style:style style:name="Figure" style:family="graphic"><style:graphic-properties style:vertical-pos="middle" style:vertical-rel="text"/></style:style>

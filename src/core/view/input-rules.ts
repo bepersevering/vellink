@@ -162,6 +162,12 @@ const emStarRule = markRule(/(?:^|[^*])\*([^*\n]+)\*$/, S.marks.em, 1);
 const emUnderscoreRule = markRule(/(?:^|[^_\w])_([^_\n]+)_$/, S.marks.em, 1);
 /** `` `code` `` — one backtick plus content; fences need Enter, so no conflict. */
 const codeRule = markRule(/(?:^|[^`])`([^`\n]+)`$/, S.marks.code, 1);
+/** `~sub~` — guard against GFM `~~strike~~` by requiring the char before ~ isn't ~. */
+const subscriptRule = markRule(/(?:^|[^~])~([^~\n]+)~$/, S.marks.subscript, 1);
+/** `^sup^` */
+const superscriptRule = markRule(/(?:^|[^^])\^([^\^\n]+)\^$/, S.marks.superscript, 1);
+/** `==highlight==` */
+const highlightRule = markRule(/(?:^|[^=])==([^=\n]+)==$/, S.marks.highlight, 2);
 
 /** Rules in firing order: block syntax first, inline marks last. */
 export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] {
@@ -178,6 +184,9 @@ export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] 
     emStarRule,
     emUnderscoreRule,
     codeRule,
+    subscriptRule,
+    superscriptRule,
+    highlightRule,
   ];
 }
 

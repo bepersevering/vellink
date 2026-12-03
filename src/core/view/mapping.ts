@@ -54,6 +54,23 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
         });
         out.push(node);
         break;
+      case "subscript":
+      case "superscript":
+      case "highlight": {
+        // Value strips the delimiters, so shrink the span to the content region:
+        // ~x~ / ^x^ trim 1 char each end, ==x== trims 2.
+        const trim = n.type === "highlight" ? 2 : 1;
+        const mark =
+          n.type === "subscript"
+            ? M.subscript.create()
+            : n.type === "superscript"
+              ? M.superscript.create()
+              : M.highlight.create();
+        node = vellinkSchema.text(n.value, [mark]);
+        spans.set(node, { start: n.span.start + trim, end: n.span.end - trim });
+        out.push(node);
+        break;
+      }
       case "strong":
       case "emphasis":
       case "link": {

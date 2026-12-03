@@ -14,6 +14,7 @@ import { parser as lezerParser, GFM } from "@lezer/markdown";
 import { TreeFragment, type SyntaxNode } from "@lezer/common";
 import type { BlockNode, DocumentIR, InlineNode, SourceSpan } from "../ir/types";
 import { splitMath, standaloneMathBlock } from "../math";
+import { splitInlineStyles } from "../inline-style";
 import { parseImageSize } from "../asset";
 import { findFrontmatter } from "../ext-syntax";
 import { findFootnotes, splitFootnoteRefs, type FootnoteRef, type Footnotes } from "../footnote";
@@ -100,6 +101,9 @@ function collectOldIds(
       case "text":
       case "inlineCode":
       case "inlineMath":
+      case "subscript":
+      case "superscript":
+      case "highlight":
         return fingerprint(n.type, n.value);
       case "footnoteRef":
         return fingerprint(n.type, n.label);
@@ -237,26 +241,38 @@ function parseInline(
     // 块级 `$$...$$` 在 mapBlock 里优先处理；行内场景下也当 atom。
     for (const chunk of splitMath(source, from, to)) {
       if (chunk.kind === "text") {
-        for (const piece of splitFootnoteRefs(
-          source,
-          chunk.start,
-          chunk.end,
-          currentFootnoteRefs,
-        )) {
-          if (piece.kind === "text") {
+        // 下标/上标/高亮与公式一样是 Lezer 不认识的行内标记，再切一层。
+        for (const styled of splitInlineStyles(source, chunk.start, chunk.end)) {
+          if (styled.kind === "style") {
             out.push({
-              type: "text",
-              id: ids.next(fingerprint("text", piece.value)),
-              span: { start: piece.start, end: piece.end },
-              value: piece.value,
+              type: styled.style,
+              id: ids.next(fingerprint(styled.style, styled.value)),
+              span: { start: styled.start, end: styled.end },
+              value: styled.value,
             });
-          } else {
-            out.push({
-              type: "footnoteRef",
-              id: ids.next(fingerprint("footnoteRef", piece.label)),
-              span: { start: piece.start, end: piece.end },
-              label: piece.label,
-            });
+            continue;
+          }
+          for (const piece of splitFootnoteRefs(
+            source,
+            styled.start,
+            styled.end,
+            currentFootnoteRefs,
+          )) {
+            if (piece.kind === "text") {
+              out.push({
+                type: "text",
+                id: ids.next(fingerprint("text", piece.value)),
+                span: { start: piece.start, end: piece.end },
+                value: piece.value,
+              });
+            } else {
+              out.push({
+                type: "footnoteRef",
+                id: ids.next(fingerprint("footnoteRef", piece.label)),
+                span: { start: piece.start, end: piece.end },
+                label: piece.label,
+              });
+            }
           }
         }
       } else {

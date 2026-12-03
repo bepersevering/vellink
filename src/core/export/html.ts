@@ -111,6 +111,12 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       return `<strong>${renderInline(node.children, imageBase)}</strong>`;
     case "inlineCode":
       return `<code>${htmlText(node.value)}</code>`;
+    case "subscript":
+      return `<sub>${htmlText(node.value)}</sub>`;
+    case "superscript":
+      return `<sup>${htmlText(node.value)}</sup>`;
+    case "highlight":
+      return `<mark>${htmlText(node.value)}</mark>`;
     case "link": {
       const title = node.title ? ` title="${htmlText(node.title)}"` : "";
       return `<a href="${htmlText(safeUrl(node.url))}"${title} rel="noopener">${renderInline(node.children, imageBase)}</a>`;
@@ -377,6 +383,9 @@ __R__ > :first-child { margin-top: 0; }
 __R__ a { color: #4554a8; text-decoration: none; border-bottom: 1px solid rgba(69, 84, 168, 0.3); }
 __R__ strong { font-weight: 600; color: #2d2d2b; }
 __R__ em { font-style: italic; }
+__R__ sub { font-size: 0.72em; vertical-align: sub; }
+__R__ sup { font-size: 0.72em; vertical-align: super; }
+__R__ mark { background: #fff2a8; color: inherit; padding: 0 2px; border-radius: 2px; }
 __R__ code {
   font-family: ${FONT_MONO};
   font-size: 0.86em;
@@ -487,6 +496,7 @@ ${
   html { background: #15171a; }
   __R__ { color: #dcdcd8; background: #15171a; }
   __R__ strong { color: #f0f0ec; }
+  __R__ mark { background: #6b5a12; color: #f5f0d0; }
   __R__ code { background: #23262b; color: #a7b4ee; }
   __R__ pre { background: #1b1e22; border-color: #2a2e34; color: #b6babf; }
   __R__ blockquote { border-left-color: #5b6ec9; color: #9a9a95; }

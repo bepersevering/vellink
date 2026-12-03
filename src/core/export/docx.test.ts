@@ -88,6 +88,15 @@ describe("DOCX 生成", () => {
     expect(xml).toContain("链接");
   });
 
+  it("下标 / 上标 / 高亮产出 Word 原生 run 属性", async () => {
+    const files = await docxOf("H~2~O, x^2^, ==重点==");
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain('<w:vertAlign w:val="subscript"/>');
+    expect(xml).toContain('<w:vertAlign w:val="superscript"/>');
+    expect(xml).toContain('<w:highlight w:val="yellow"/>');
+    expect(xml).toContain("重点");
+  });
+
   it("data URI 图片写进 media 并在 rels 里引用", async () => {
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";

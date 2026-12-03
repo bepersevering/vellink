@@ -66,7 +66,7 @@ function textOf(node: Node): string {
 function escapeText(text: string): string {
   return text
     .replace(/\\/g, "\\\\")
-    .replace(/([*_`\[\]])/g, "\\$1")
+    .replace(/([*_`\[\]~^=])/g, "\\$1")
     .replace(/^(\s*)([-+>]|\d+\.)/gm, "$1\\$2");
 }
 
@@ -126,6 +126,8 @@ function inline(node: Node, ctx: Ctx): string {
       return `~${inner()}~`;
     case "sup":
       return `^${inner()}^`;
+    case "mark":
+      return `==${inner()}==`;
     default:
       return inner();
   }

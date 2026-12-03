@@ -49,6 +49,15 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
       case "inlineCode":
         out += `<w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
         break;
+      case "subscript":
+        out += `<w:r><w:rPr><w:vertAlign w:val="subscript"/></w:rPr><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        break;
+      case "superscript":
+        out += `<w:r><w:rPr><w:vertAlign w:val="superscript"/></w:rPr><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        break;
+      case "highlight":
+        out += `<w:r><w:rPr><w:highlight w:val="yellow"/></w:rPr><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        break;
       case "link":
         out += inline(n.children, ctx);
         break;
