@@ -776,6 +776,25 @@ body.number-headings .doc-body h6::before { content: ""; }
   vertical-align: middle;
   margin: 4px 0;
 }
+.doc-body img.img-align-left {
+  float: left;
+  max-width: 50%;
+  margin: 4px 16px 8px 0;
+}
+.doc-body img.img-align-right {
+  float: right;
+  max-width: 50%;
+  margin: 4px 0 8px 16px;
+}
+.doc-body img.img-align-center {
+  display: block;
+  margin: 8px auto;
+}
+.doc-body::after {
+  content: "";
+  display: table;
+  clear: both;
+}
 .doc-body table {
   border-collapse: collapse;
   width: 100%;

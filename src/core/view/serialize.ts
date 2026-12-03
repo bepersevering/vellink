@@ -217,7 +217,8 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
         const size = node.attrs.width
           ? ` =${String(node.attrs.width)}x${String(node.attrs.height ?? "")}`
           : "";
-        w.emit(`![${alt}](${src}${size}${title})`);
+        const align = node.attrs.align ? ` #${String(node.attrs.align)}` : "";
+        w.emit(`![${alt}](${src}${size}${align}${title})`);
       } else if (node.isText) {
         w.emitText(node, code ? (node.text ?? "") : escapeInline(node.text ?? ""));
       } else {

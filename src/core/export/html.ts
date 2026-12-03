@@ -134,7 +134,11 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
         node.width && node.height
           ? ` width="${Number(node.width)}" height="${Number(node.height)}"`
           : "";
-      return `<img src="${htmlText(safeImageUrl(resolveImageBase(node.url, imageBase)))}" alt="${htmlText(node.alt)}"${title}${size} loading="lazy">`;
+      const align =
+        node.align === "left" || node.align === "center" || node.align === "right"
+          ? ` align="${node.align}" class="img-align-${node.align}"`
+          : "";
+      return `<img src="${htmlText(safeImageUrl(resolveImageBase(node.url, imageBase)))}" alt="${htmlText(node.alt)}"${title}${size}${align} loading="lazy">`;
     }
     case "inlineMath":
       return mathHtml(node.value, false);
@@ -507,6 +511,11 @@ __R__ th, __R__ td { border: 1px solid #e8e8e4; padding: 9px 12px; text-align: l
 __R__ th { background: #f7f7f5; font-weight: 500; color: #7a7a75; }
 __R__ hr { border: 0; border-top: 1px solid #e8e8e4; margin: 36px 0; }
 __R__ img { max-width: 100%; height: auto; border-radius: 6px; }
+__R__ img.img-align-left, __R__ img.img-align-right { max-width: 50%; }
+__R__ img.img-align-left { float: left; margin: 4px 16px 8px 0; }
+__R__ img.img-align-right { float: right; margin: 4px 0 8px 16px; }
+__R__ img.img-align-center { display: block; margin: 8px auto; }
+__R__::after { content: ""; display: table; clear: both; }
 __R__ .wl { color: #8a6fc9; border-bottom: 1px dashed rgba(138, 111, 201, 0.45); }
 ${
   dark

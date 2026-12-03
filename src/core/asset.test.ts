@@ -107,4 +107,22 @@ describe("image size syntax", () => {
     expect(parseImageSize("shot.png")).toEqual({ url: "shot.png" });
     expect(parseImageSize("shot.png =0x1")).toEqual({ url: "shot.png =0x1" });
   });
+
+  it("parses the align suffix with and without a size", () => {
+    expect(parseImageSize("shot.png =300x200 #center")).toEqual({
+      url: "shot.png",
+      width: 300,
+      height: 200,
+      align: "center",
+    });
+    expect(parseImageSize("shot.png #left")).toEqual({ url: "shot.png", align: "left" });
+    expect(parseImageSize("shot.png =300x200 #right")).toEqual({
+      url: "shot.png",
+      width: 300,
+      height: 200,
+      align: "right",
+    });
+    // A URL fragment without whitespace is not an alignment
+    expect(parseImageSize("shot.png#section")).toEqual({ url: "shot.png#section" });
+  });
 });

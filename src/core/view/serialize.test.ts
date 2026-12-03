@@ -20,6 +20,12 @@ function inlineFP(n: InlineNode): FP {
       return ["text", n.value];
     case "inlineCode":
       return ["code", n.value];
+    case "subscript":
+      return ["sub", n.value];
+    case "superscript":
+      return ["sup", n.value];
+    case "highlight":
+      return ["mark", n.value];
     case "strong":
       return ["strong", n.children.map(inlineFP)];
     case "emphasis":
@@ -29,7 +35,15 @@ function inlineFP(n: InlineNode): FP {
     case "wikiLink":
       return ["wiki", n.target];
     case "image":
-      return ["image", n.url, n.alt, n.title ?? null, n.width ?? null, n.height ?? null];
+      return [
+        "image",
+        n.url,
+        n.alt,
+        n.title ?? null,
+        n.width ?? null,
+        n.height ?? null,
+        n.align ?? null,
+      ];
     case "inlineMath":
       return ["math", n.value];
     case "footnoteRef":

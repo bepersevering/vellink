@@ -120,7 +120,9 @@ function inline(node: Node, ctx: Ctx): string {
       const src = el.getAttribute("src") ?? "";
       if (!src || src.startsWith("data:")) return "";
       ctx.images.push(src);
-      return `![${el.getAttribute("alt") ?? ""}](${src})`;
+      const raw = el.getAttribute("align");
+      const align = raw === "left" || raw === "center" || raw === "right" ? ` #${raw}` : "";
+      return `![${el.getAttribute("alt") ?? ""}](${src}${align})`;
     }
     case "sub":
       return `~${inner()}~`;

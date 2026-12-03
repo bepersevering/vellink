@@ -112,7 +112,7 @@ function collectOldIds(
       case "image":
         return fingerprint(
           n.type,
-          n.url + n.alt + (n.title ?? "") + (n.width ?? "") + (n.height ?? ""),
+          n.url + n.alt + (n.title ?? "") + (n.width ?? "") + (n.height ?? "") + (n.align ?? ""),
         );
       case "link":
         return fingerprint(n.type, n.url + (n.title ?? ""), kids);
@@ -304,15 +304,58 @@ function parseInline(
       continue;
     }
     pushText(cursor, textEnd);
-    const node = mapInline(child, source, ids);
+
+    // CommonMark forbids spaces in a link destination, so `![alt](url =300x200 #center)` is
+    // parsed by Lezer as an Image with no URL child followed by literal text. Recover the whole
+    // `(…)` target ourselves so size/align suffixes become a real image node instead of text.
+    let extra: { rawTarget: string; span: SourceSpan } | undefined;
+    let nodeEnd = advanceTo;
+    if (
+      child.name === "Image" &&
+      source[child.to] === "(" &&
+      !childrenOf(child).some((c) => c.name === "URL")
+    ) {
+      const close = matchingParen(source, child.to);
+      if (close > child.to) {
+        extra = {
+          rawTarget: source.slice(child.to + 1, close),
+          span: { start: child.from, end: close + 1 },
+        };
+        nodeEnd = close + 1;
+      }
+    }
+
+    const node = mapInline(child, source, ids, extra);
     if (node) out.push(node);
-    cursor = advanceTo;
+    cursor = nodeEnd;
   }
   pushText(cursor, parent.to);
   return out;
 }
 
-function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNode | null {
+/** Index of the `)` matching the `(` at `open`, honouring backslash escapes; -1 if none. */
+function matchingParen(source: string, open: number): number {
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === "\\") {
+      i++;
+      continue;
+    }
+    if (source[i] === "(") depth++;
+    else if (source[i] === ")") {
+      depth--;
+      if (depth === 0) return i;
+    } else if (source[i] === "\n") return -1;
+  }
+  return -1;
+}
+
+function mapInline(
+  node: SyntaxNode,
+  source: string,
+  ids: IdAllocator,
+  extra?: { rawTarget: string; span: SourceSpan },
+): InlineNode | null {
   const span: SourceSpan = { start: node.from, end: node.to };
   const name = node.name;
 
@@ -372,7 +415,9 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
     }
     if (name === "Image") {
       const alt = raw.match(/^!\[([^\]]*)\]/)?.[1] ?? "";
-      const rawUrl = urlNode ? textOf(urlNode, source) : "";
+      // A target containing spaces (size/align suffixes) isn't a Lezer URL node; use the
+      // manually scanned `(…)` content in that case.
+      const rawUrl = extra?.rawTarget ?? (urlNode ? textOf(urlNode, source) : "");
       const titleNode = kids.find((c) => c.name === "LinkTitle");
       const title = titleNode ? textOf(titleNode, source).replace(/^["']|["']$/g, "") : undefined;
       const sized = parseImageSize(rawUrl);
@@ -381,14 +426,20 @@ function mapInline(node: SyntaxNode, source: string, ids: IdAllocator): InlineNo
         id: ids.next(
           fingerprint(
             "image",
-            sized.url + alt + (title ?? "") + (sized.width ?? "") + (sized.height ?? ""),
+            sized.url +
+              alt +
+              (title ?? "") +
+              (sized.width ?? "") +
+              (sized.height ?? "") +
+              (sized.align ?? ""),
           ),
         ),
-        span,
+        span: extra?.span ?? span,
         url: sized.url,
         alt,
         ...(title ? { title } : {}),
         ...(sized.width ? { width: sized.width, height: sized.height } : {}),
+        ...(sized.align ? { align: sized.align } : {}),
       };
     }
     const url = urlNode ? textOf(urlNode, source) : "";

@@ -139,9 +139,14 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
       case "heading":
         out += `<text:h text:outline-level="${Math.min(6, Math.max(1, node.depth))}">${inline(node.children, ctx)}</text:h>`;
         break;
-      case "paragraph":
-        out += `<text:p>${inline(node.children, ctx)}</text:p>`;
+      case "paragraph": {
+        const centerOnly =
+          node.children.length === 1 &&
+          node.children[0].type === "image" &&
+          node.children[0].align === "center";
+        out += `<text:p${centerOnly ? ' text:style-name="Center"' : ""}>${inline(node.children, ctx)}</text:p>`;
         break;
+      }
       case "code":
         out += `<text:p text:style-name="Code">${xmlAttr(node.value.replace(/\n/g, " ⏎ "))}</text:p>`;
         break;
@@ -248,6 +253,7 @@ export async function renderOdt(ir: DocumentIR | readonly BlockNode[]): Promise<
   const content = `<?xml version="1.0" encoding="UTF-8"?>
 <office:document-content xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:table="urn:oasis:names:tc:opendocument:xmlns:table:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:xlink="http://www.w3.org/1999/xlink">
 <office:automatic-styles>
+<style:style style:name="Center" style:family="paragraph" style:parent-style-name="Standard"><style:paragraph-properties fo:text-align="center"/></style:style>
 <style:style style:name="Bold" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>
 <style:style style:name="Italic" style:family="text"><style:text-properties fo:font-style="italic"/></style:style>
 <style:style style:name="Code" style:family="text"><style:text-properties style:font-name="Liberation Mono"/></style:style>

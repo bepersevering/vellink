@@ -132,9 +132,17 @@ function blocks(nodes: readonly BlockNode[], ctx: Ctx): string {
         out += `<w:p><w:pPr><w:pStyle w:val="Heading${level}"/></w:pPr>${inline(node.children, ctx)}</w:p>`;
         break;
       }
-      case "paragraph":
-        out += `<w:p>${inline(node.children, ctx)}</w:p>`;
+      case "paragraph": {
+        // A paragraph holding only a center-aligned image gets real OOXML justification.
+        // Left/right stay inline (wp:inline can't float) and are left as-is.
+        const centerOnly =
+          node.children.length === 1 &&
+          node.children[0].type === "image" &&
+          node.children[0].align === "center";
+        const pPr = centerOnly ? '<w:pPr><w:jc w:val="center"/></w:pPr>' : "";
+        out += `<w:p>${pPr}${inline(node.children, ctx)}</w:p>`;
         break;
+      }
       case "code":
         for (const line of node.value.split("\n")) {
           out += `<w:p><w:pPr><w:spacing w:after="0"/></w:pPr><w:r><w:rFonts w:ascii="Consolas" w:eastAsia="Consolas"/><w:t xml:space="preserve">${ooxmlText(line)}</w:t></w:r></w:p>`;

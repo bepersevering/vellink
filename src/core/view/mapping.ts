@@ -103,6 +103,7 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
           title: n.title ?? null,
           width: n.width ?? null,
           height: n.height ?? null,
+          align: n.align ?? null,
         });
         spans.set(node, n.span);
         out.push(node);

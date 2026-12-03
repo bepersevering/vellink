@@ -88,17 +88,28 @@ export function imageMarkdown(alt: string, target: string): string {
  * `![alt](shot.png =300x200)` → { url: "shot.png", width: 300, height: 200 }。
  * 不合法的后缀原样保留在 url 里，不吞内容。
  */
+export type ImageAlign = "left" | "center" | "right";
+
 export function parseImageSize(target: string): {
   url: string;
   width?: number;
   height?: number;
+  align?: ImageAlign;
 } {
-  const m = /^(.*?)\s+=(\d{1,5})x(\d{1,5})$/.exec(target);
-  if (!m) return { url: target };
-  const width = Number(m[2]);
-  const height = Number(m[3]);
-  if (!width || !height) return { url: target };
-  return { url: m[1], width, height };
+  // Size with optional alignment: `url =300x200 #center`
+  const m = /^(.*?)\s+=(\d{1,5})x(\d{1,5})(?:\s+#(left|center|right))?$/.exec(target);
+  if (m) {
+    const width = Number(m[2]);
+    const height = Number(m[3]);
+    if (width && height) {
+      const align = m[4] as ImageAlign | undefined;
+      return { url: m[1], width, height, ...(align ? { align } : {}) };
+    }
+  }
+  // Alignment only: `url #center`
+  const a = /^(.*?)\s+#(left|center|right)$/.exec(target);
+  if (a) return { url: a[1], align: a[2] as ImageAlign };
+  return { url: target };
 }
 
 /** 字节 → data URI。分块 btoa，避免大图一次展开参数栈溢出。 */
@@ -116,7 +127,9 @@ export function dataUriOf(bytes: Uint8Array, mime: string): string {
   return `data:${mime};base64,${btoa(binary)}`;
 }
 
-const LOCAL_IMAGE = /!\[([^\]]*)\]\((\.vellink-assets\/[^)\s]+)\)/g;
+// Capture the path separately from any size/align suffix so inlining data URIs keeps suffixes.
+const LOCAL_IMAGE =
+  /!\[([^\]]*)\]\((\.vellink-assets\/[^)\s]+)((?:\s+=\d{1,5}x\d{1,5})?(?:\s+#(?:left|center|right))?)\)/g;
 
 /**
  * 导出前把本地图片换成 data URI，让 HTML / PDF 自包含。
@@ -137,7 +150,7 @@ export async function inlineLocalImages(
     const at = match.index ?? 0;
     const uri = await resolve(match[2]);
     if (!uri) continue;
-    const replacement = `![${match[1]}](${uri})`;
+    const replacement = `![${match[1]}](${uri}${match[3] ?? ""})`;
     const start = at + shift;
     out = out.slice(0, start) + replacement + out.slice(start + match[0].length);
     shift += replacement.length - match[0].length;

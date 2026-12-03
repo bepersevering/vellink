@@ -183,3 +183,30 @@ describe("bidirectional source map", () => {
     expect(shiftOffset(20, { from: 10, to: 13, inserted: 1 })).toBe(18);
   });
 });
+
+describe("image size and alignment", () => {
+  it("parses a spaced target into a real image node with size and align", () => {
+    const src = "![图](shot.png =300x200 #center)\n";
+    const { ir } = parseMarkdown({ source: src });
+    const para = ir.children[0];
+    if (para.type !== "paragraph") throw new Error("expected paragraph");
+    const img = para.children.find((n) => n.type === "image");
+    expect(img).toMatchObject({
+      url: "shot.png",
+      alt: "图",
+      width: 300,
+      height: 200,
+      align: "center",
+    });
+    // span covers the whole ![…](…) including suffixes
+    expect(src.slice(img!.span.start, img!.span.end)).toBe(src.trimEnd());
+  });
+
+  it("keeps plain images unchanged", () => {
+    const { ir } = parseMarkdown({ source: "![a](x.png)\n" });
+    const para = ir.children[0];
+    if (para.type !== "paragraph") throw new Error("expected paragraph");
+    expect(para.children[0]).toMatchObject({ type: "image", url: "x.png" });
+    expect((para.children[0] as { align?: string }).align).toBeUndefined();
+  });
+});

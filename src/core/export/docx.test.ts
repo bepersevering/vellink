@@ -97,6 +97,12 @@ describe("DOCX 生成", () => {
     expect(xml).toContain("重点");
   });
 
+  it("居中图片生成段落级居中属性", async () => {
+    const files = await docxOf("![图](shot.png #center)");
+    const xml = decode(files.get("word/document.xml")!);
+    expect(xml).toContain('<w:jc w:val="center"/>');
+  });
+
   it("data URI 图片写进 media 并在 rels 里引用", async () => {
     const png =
       "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";

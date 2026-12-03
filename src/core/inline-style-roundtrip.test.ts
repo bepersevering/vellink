@@ -43,3 +43,19 @@ describe("inline style full pipeline", () => {
     expect(wiki).toContain("<sup>2</sup>");
   });
 });
+
+describe("image alignment full pipeline", () => {
+  const IMG_SRC = "![图](shot.png =300x200 #center)\n";
+
+  it("round-trips source → IR → PM → markdown with align", () => {
+    const { ir } = parseMarkdown({ source: IMG_SRC });
+    expect(serializePM(buildPMView(ir).doc).markdown).toBe(IMG_SRC);
+  });
+
+  it("exports align class to HTML", () => {
+    const { ir } = parseMarkdown({ source: IMG_SRC });
+    const html = renderHtmlDocument(ir, { title: "T" });
+    expect(html).toContain('class="img-align-center"');
+    expect(html).toContain('align="center"');
+  });
+});

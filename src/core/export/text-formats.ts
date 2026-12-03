@@ -48,9 +48,14 @@ function texInline(nodes: readonly InlineNode[]): string {
       case "wikiLink":
         out += texEscape(n.target);
         break;
-      case "image":
-        out += `\\includegraphics{${n.url}}`;
+      case "image": {
+        const body = `\\includegraphics{${n.url}}`;
+        if (n.align === "center") out += `\\begin{center}${body}\\end{center}`;
+        else if (n.align === "left") out += `\\begin{flushleft}${body}\\end{flushleft}`;
+        else if (n.align === "right") out += `\\begin{flushright}${body}\\end{flushright}`;
+        else out += body;
         break;
+      }
       case "inlineMath":
         out += `$${n.value}$`;
         break;
@@ -178,7 +183,7 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         out += `[[${n.target}]]`;
         break;
       case "image":
-        out += `[[File:${n.url}|${n.alt}]]`;
+        out += `[[File:${n.url}|${n.align ? `${n.align}|` : ""}${n.alt}]]`;
         break;
       case "inlineMath":
         out += `<math>${n.value}</math>`;

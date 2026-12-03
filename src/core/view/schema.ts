@@ -142,15 +142,21 @@ export const vellinkSchema = new Schema({
         title: { default: null },
         width: { default: null },
         height: { default: null },
+        align: { default: null },
       },
       parseDOM: [
         {
           tag: "img",
-          getAttrs: (dom) => ({
-            src: (dom as HTMLElement).getAttribute("src") ?? "",
-            alt: (dom as HTMLElement).getAttribute("alt") ?? "",
-            title: (dom as HTMLElement).getAttribute("title") || null,
-          }),
+          getAttrs: (dom) => {
+            const el = dom as HTMLElement;
+            const raw = el.getAttribute("align");
+            return {
+              src: el.getAttribute("src") ?? "",
+              alt: el.getAttribute("alt") ?? "",
+              title: el.getAttribute("title") || null,
+              align: raw === "left" || raw === "center" || raw === "right" ? raw : null,
+            };
+          },
         },
       ],
       toDOM: (node) => [
@@ -161,6 +167,12 @@ export const vellinkSchema = new Schema({
           ...(node.attrs.title ? { title: String(node.attrs.title) } : {}),
           ...(node.attrs.width ? { width: String(node.attrs.width) } : {}),
           ...(node.attrs.height ? { height: String(node.attrs.height) } : {}),
+          ...(node.attrs.align
+            ? {
+                align: String(node.attrs.align),
+                class: `img-align-${String(node.attrs.align)}`,
+              }
+            : {}),
         },
       ],
     },

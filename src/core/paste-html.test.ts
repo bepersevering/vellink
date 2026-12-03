@@ -63,6 +63,11 @@ describe("web copy → Markdown", () => {
     expect(markdown).not.toContain("javascript:");
   });
 
+  it("converts img align attribute into the align suffix", () => {
+    const { markdown } = convert('<p><img src="a.png" alt="图" align="center"></p>');
+    expect(markdown).toContain("![图](a.png #center)");
+  });
+
   it("keeps script / style content out of the body", () => {
     const { markdown } = convert(
       "<style>.a{color:red}</style><script>alert(1)</script><p>body text</p>",
