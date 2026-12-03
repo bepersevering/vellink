@@ -43,6 +43,7 @@ const MENUS: MenuDef[] = [
       "import",
       "import-rich",
       "save",
+      "save-as",
       "save-all",
       "export",
       "print",
@@ -159,6 +160,7 @@ const MENUS: MenuDef[] = [
     id: "help",
     label: "menu.help",
     entries: [
+      "quick-start",
       "markdown-ref",
       "feedback",
       "check-update",

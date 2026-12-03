@@ -109,6 +109,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
     setShortcutsOpen,
     setAboutOpen,
     setMarkdownRefOpen,
+    setQuickStartOpen,
     setSearchOpen,
     setSettingsOpen,
     setTableOpen,
@@ -146,6 +147,18 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         return;
       }
       const key = e.key.toLowerCase();
+      if (e.key === "Tab") {
+        // Ctrl+Tab cycles open documents, matching the multi-document editor convention.
+        e.preventDefault();
+        const items = domains.tabs.tabItems;
+        if (items.length > 1) {
+          const at = items.findIndex((item) => item.id === activeId);
+          const step = e.shiftKey ? -1 : 1;
+          const next = items[(at + step + items.length) % items.length];
+          if (next) domains.tabs.selectDoc(next.id);
+        }
+        return;
+      }
       // ⌘⇧P must be tested before the plain ⌘P branch: both lower-case to "p", and the
       // palette branch used to swallow it, making the properties shortcut unreachable.
       if (key === "p" && e.shiftKey) {
@@ -417,6 +430,9 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       case "about":
         setAboutOpen(true);
         break;
+      case "save-as":
+        void runExport("markdown", "all");
+        break;
       case "save-all":
         void saveAll();
         break;
@@ -536,6 +552,9 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         break;
       case "markdown-ref":
         setMarkdownRefOpen(true);
+        break;
+      case "quick-start":
+        setQuickStartOpen(true);
         break;
       case "feedback":
         window.open("https://github.com/bepersevering/vellink/issues", "_blank", "noopener");

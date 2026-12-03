@@ -793,4 +793,9 @@ export const fil: Record<string, string> = {
   "ctx.indentCode": "Indent Code",
   "ctx.openImage": "Open Image",
   "ctx.uploadImage": "Upload Image",
+  "cmd.saveAs": "Save As…",
+  "cmd.quickStart": "Quick Start",
+  "help.quickStartTitle": "Quick Start",
+  "help.quickStartBody":
+    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+K to add a link.",
 };

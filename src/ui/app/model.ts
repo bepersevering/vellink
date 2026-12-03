@@ -141,6 +141,7 @@ export function useAppModel() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const [markdownRefOpen, setMarkdownRefOpen] = useState(false);
+  const [quickStartOpen, setQuickStartOpen] = useState(false);
   const [toast, setToast] = useState("");
   /** Export dialog and a snapshot of the selection when it opened (the selection can change, so snapshot it on open). */
   const [exportOpen, setExportOpen] = useState(false);
@@ -348,6 +349,8 @@ export function useAppModel() {
     setAboutOpen,
     markdownRefOpen,
     setMarkdownRefOpen,
+    quickStartOpen,
+    setQuickStartOpen,
     toast,
     exportOpen,
     setExportOpen,

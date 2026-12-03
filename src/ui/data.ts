@@ -787,4 +787,18 @@ export const commands: CommandItem[] = [
     group: "group.format",
     action: "format:insert-link-ref",
   },
+  {
+    id: "c-save-as",
+    label: "cmd.saveAs",
+    icon: "file",
+    group: "group.recent",
+    action: "save-as",
+  },
+  {
+    id: "c-quick-start",
+    label: "cmd.quickStart",
+    icon: "eye",
+    group: "group.recent",
+    action: "quick-start",
+  },
 ];

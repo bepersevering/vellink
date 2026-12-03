@@ -773,4 +773,9 @@ export const zhCN: Record<string, string> = {
   "ctx.indentCode": "自动缩进",
   "ctx.openImage": "打开图片",
   "ctx.uploadImage": "上传图片",
+  "cmd.saveAs": "另存为…",
+  "cmd.quickStart": "快速入门",
+  "help.quickStartTitle": "快速入门",
+  "help.quickStartBody":
+    "在右侧编辑器直接写作；点击大纲或某行可跳转。文件、编辑、段落、格式菜单（或命令面板 Ctrl+P）覆盖全部命令。文档自动保存；桌面端以纯 .md 文件存放在工作区文件夹。Ctrl+1 / Ctrl+2 切换源码与所见即所得。插件、主题与服务在设置中配置。Ctrl+F 查找替换，Ctrl+T 插入表格，Ctrl+K 插入链接。",
 };

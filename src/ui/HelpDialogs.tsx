@@ -16,6 +16,8 @@ interface ShellState {
   setAboutOpen: (value: boolean) => void;
   markdownRefOpen: boolean;
   setMarkdownRefOpen: (value: boolean) => void;
+  quickStartOpen: boolean;
+  setQuickStartOpen: (value: boolean) => void;
 }
 
 interface Props {
@@ -99,18 +101,48 @@ export function HelpDialogs({ state, version }: Props) {
     shortcutsOpen,
     aboutOpen,
     markdownRefOpen,
+    quickStartOpen,
     setShortcutsOpen,
     setAboutOpen,
     setMarkdownRefOpen,
+    setQuickStartOpen,
   } = state;
   const closeShortcuts = () => setShortcutsOpen(false);
   const closeAbout = () => setAboutOpen(false);
   const closeMarkdown = () => setMarkdownRefOpen(false);
+  const closeQuickStart = () => setQuickStartOpen(false);
   useEscape(shortcutsOpen, closeShortcuts);
   useEscape(aboutOpen, closeAbout);
   useEscape(markdownRefOpen, closeMarkdown);
+  useEscape(quickStartOpen, closeQuickStart);
 
-  if (!shortcutsOpen && !aboutOpen && !markdownRefOpen) return null;
+  if (!shortcutsOpen && !aboutOpen && !markdownRefOpen && !quickStartOpen) return null;
+
+  if (quickStartOpen) {
+    return (
+      <div
+        className="palette-back"
+        onPointerDown={(e) => e.target === e.currentTarget && closeQuickStart()}
+      >
+        <div
+          className="dlg shortcuts-dlg"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t("help.quickStartTitle")}
+        >
+          <div className="dlg-head">
+            <strong>{t("help.quickStartTitle")}</strong>
+            <button className="icon-btn" onClick={closeQuickStart} aria-label={t("help.close")}>
+              ×
+            </button>
+          </div>
+          <div className="dlg-body shortcuts-body">
+            <pre className="markdown-ref">{t("help.quickStartBody")}</pre>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (markdownRefOpen) {
     return (
