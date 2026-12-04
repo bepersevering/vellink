@@ -80,3 +80,19 @@ describe("repeating print strips", () => {
     expect(css).not.toContain("position: fixed");
   });
 });
+
+describe("forced dark palette", () => {
+  it("emits dark colours unconditionally for raster export", () => {
+    const css = docCss("body", { forceDark: true });
+    expect(css).toContain("color: #dcdcd8");
+    expect(css).not.toContain("prefers-color-scheme: dark");
+  });
+});
+
+describe("forced dark palette", () => {
+  it("emits dark colours unconditionally for raster export", () => {
+    const css = docCss("body", { forceDark: true });
+    expect(css).toContain("color: #dcdcd8");
+    expect(css).not.toContain("prefers-color-scheme: dark");
+  });
+});

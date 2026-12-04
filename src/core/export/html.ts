@@ -394,6 +394,8 @@ export function docCss(
     extraCss?: string;
     /** True for the in-app print sheet, where header/footer strips repeat on every page. */
     printStrips?: boolean;
+    /** Force the dark palette regardless of the OS preference (used by dark PNG export). */
+    forceDark?: boolean;
   } = {},
 ): string {
   const dark = options.dark !== false;
@@ -552,8 +554,8 @@ __R__ img.img-align-center { display: block; margin: 8px auto; }
 __R__::after { content: ""; display: table; clear: both; }
 __R__ .wl { color: #8a6fc9; border-bottom: 1px dashed rgba(138, 111, 201, 0.45); }
 ${
-  dark
-    ? `@media screen and (prefers-color-scheme: dark) {
+  dark || options.forceDark
+    ? `${options.forceDark ? "" : "@media screen and (prefers-color-scheme: dark) {"}
   html { background: #15171a; }
   __R__ { color: #dcdcd8; background: #15171a; }
   __R__ strong { color: #f0f0ec; }
@@ -567,7 +569,7 @@ ${
   __R__ h5, __R__ h6 { color: #9a9a95; }
   __R__ a { color: #a7b4ee; border-bottom-color: rgba(167, 180, 238, 0.35); }
   __R__ .wl { color: #b9a6f0; border-bottom-color: rgba(185, 166, 240, 0.4); }
-}
+${options.forceDark ? "" : "}"}
 `
     : ""
 }@media print {
@@ -671,6 +673,8 @@ export interface HtmlDocumentOptions {
   printDark?: boolean;
   /** Page size, margins and header/footer print setup. */
   page?: ExportPageOptions;
+  /** Force the dark screen palette (PNG export with dark background). */
+  forceDark?: boolean;
 }
 
 /**
@@ -695,6 +699,7 @@ ${docCss("body", {
   fontFamily: options.fontFamily,
   printDark: options.printDark,
   page: options.page,
+  forceDark: options.forceDark,
 })}
 ${
   options.extraCss

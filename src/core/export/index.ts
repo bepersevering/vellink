@@ -220,6 +220,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       extraCss: request.customCss,
       printDark: request.page?.darkPrint,
       page: request.page,
+      forceDark: request.page?.darkPrint,
     });
     if (!request.imageRenderer) throw new Error("Image renderer is unavailable");
     contents = await request.imageRenderer(html);
