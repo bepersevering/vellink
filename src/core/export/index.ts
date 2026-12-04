@@ -17,6 +17,8 @@ import type { FontFamilyId } from "../fonts";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { renderBody, renderHtmlDocument } from "./html";
+import { htmlText } from "../text/escape";
+import { formatPrintText, type ExportPageOptions } from "./page-options";
 import { renderDocx } from "./docx";
 import { renderEpub } from "./epub";
 import { renderOdt } from "./odt";
@@ -69,6 +71,10 @@ export interface ExportRequest {
   numberMath?: boolean;
   /** Local-only column widths, by table order. Never written into Markdown. */
   tableWidths?: ReadonlyArray<readonly number[]>;
+  /** Page setup: paper, margins, header/footer, dark printing. */
+  page?: ExportPageOptions;
+  /** HTML only: emit semantic markup without the inlined stylesheet. */
+  unstyled?: boolean;
 }
 
 export interface ExportPayload {
@@ -192,6 +198,10 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       fontFamily: request.fontFamily,
       numberMath: request.numberMath,
       tableWidths: request.tableWidths,
+      extraCss: request.customCss,
+      unstyled: request.unstyled,
+      printDark: request.page?.darkPrint,
+      page: request.page,
     });
   } else if (request.format === "docx") {
     contents = await renderDocx(ir, { tableWidths: request.tableWidths });
@@ -210,12 +220,24 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
     contents = renderMediaWiki(ir);
   } else {
     // PDF: a printed copy has no sidebar, so give it a contents page (with working anchors)
-    contents = renderBody(ir, "", {
+    const body = renderBody(ir, "", {
       autoToc: Boolean(request.tocTitle),
       tocTitle: request.tocTitle,
       numberMath: request.numberMath,
       tableWidths: request.tableWidths,
     });
+    // The system print dialog owns page numbers; these strips are document-level text.
+    const head = request.page?.header?.trim()
+      ? `<div class="print-page-head">${htmlText(
+          formatPrintText(request.page.header, title),
+        )}</div>`
+      : "";
+    const foot = request.page?.footer?.trim()
+      ? `<div class="print-page-foot">${htmlText(
+          formatPrintText(request.page.footer, title),
+        )}</div>`
+      : "";
+    contents = `${head}${body}${foot}`;
   }
 
   return {

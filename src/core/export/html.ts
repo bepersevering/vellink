@@ -19,6 +19,7 @@ import { headingAnchor } from "../ext-syntax";
 import { sanitizeCss } from "../custom-css";
 import { renderBlockExport } from "../view/block-renderers";
 import { resolveImageBase } from "./image-base";
+import { DEFAULT_EXPORT_PAGE, paperSizeCss, type ExportPageOptions } from "./page-options";
 import { htmlText } from "../text/escape";
 
 /** Historical name kept for existing callers; the implementation lives in core/text/escape. */
@@ -384,9 +385,17 @@ function inlinePlain(nodes: readonly InlineNode[]): string {
  */
 export function docCss(
   root: string,
-  options: { dark?: boolean; fontFamily?: FontFamilyId } = {},
+  options: {
+    dark?: boolean;
+    fontFamily?: FontFamilyId;
+    printDark?: boolean;
+    page?: ExportPageOptions;
+    /** Already-sanitized user CSS; appended last so it wins. */
+    extraCss?: string;
+  } = {},
 ): string {
   const dark = options.dark !== false;
+  const page = options.page ?? DEFAULT_EXPORT_PAGE;
   const bodyFont = options.fontFamily ? fontStack(options.fontFamily) : FONT_DOC;
   return `__R__ {
   font-family: ${bodyFont};
@@ -560,7 +569,7 @@ ${
 `
     : ""
 }@media print {
-  @page { margin: 18mm 16mm; }
+  @page { size: ${paperSizeCss(page.paper)}; margin: ${page.marginMm}mm; }
   /* Printouts are white paper only: never carry the screen's dark preference onto paper */
   __R__ {
     max-width: none;
@@ -582,7 +591,42 @@ ${
   __R__ th { background: #f4f4f2; color: #333; }
   __R__ th, __R__ td { border-color: #bbb; }
   __R__ .wl { color: #333; border-bottom: 1px dashed #aaa; }
-}`.replaceAll("__R__", root);
+  __R__ .print-page-head, __R__ .print-page-foot { font-size: 9pt; line-height: 1.4; color: #555; }
+  __R__ .print-page-head { margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid #bbb; }
+  __R__ .print-page-foot { margin-top: 14px; padding-top: 6px; border-top: 1px solid #bbb; }
+}
+${
+  options.printDark
+    ? `@media print {
+  html, body { background: #15171a !important; }
+  __R__ {
+    color: #dcdcd8;
+    background: #15171a;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  __R__ strong, __R__ h1, __R__ h2, __R__ h3, __R__ h4, __R__ h5, __R__ h6 { color: #f0f0ec; }
+  __R__ mark { background: #6b5a12; color: #f5f0d0; }
+  __R__ code { background: #23262b; color: #a7b4ee; }
+  __R__ pre { background: #1b1e22; border-color: #2a2e34; color: #b6babf; }
+  __R__ blockquote { color: #9a9a95; border-left-color: #5b6ec9; }
+  __R__ th { background: #1e2126; color: #9a9a95; }
+  __R__ th, __R__ td { border-color: #2a2e34; }
+  __R__ hr { border-top-color: #2a2e34; }
+  __R__ a { color: #a7b4ee; border-bottom: none; }
+  __R__ .frontmatter, __R__ .toc { background: #1e2126; border-color: #2a2e34; }
+  __R__ .print-page-head, __R__ .print-page-foot { color: #9a9a95; border-color: #2a2e34; }
+  __R__ .wl { color: #b9a6f0; border-bottom-color: rgba(185, 166, 240, 0.4); }
+}
+`
+    : ""
+}${
+    options.extraCss
+      ? `/* User custom styles (print/export) */
+${sanitizeCss(options.extraCss)}
+`
+      : ""
+  }`.replaceAll("__R__", root);
 }
 
 /* ------------------------------ Full document ------------------------------ */
@@ -604,6 +648,12 @@ export interface HtmlDocumentOptions {
   numberMath?: boolean;
   /** Local-only column widths by table order. */
   tableWidths?: ReadonlyArray<readonly number[]>;
+  /** Emit semantic HTML without the inlined stylesheet. */
+  unstyled?: boolean;
+  /** Keep the dark palette when the exported file is printed. */
+  printDark?: boolean;
+  /** Page size, margins and header/footer print setup. */
+  page?: ExportPageOptions;
 }
 
 /**
@@ -619,8 +669,16 @@ export function renderHtmlDocument(ir: DocumentIR, options: HtmlDocumentOptions)
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="generator" content="Vellink">
 <title>${title}</title>
-<style>
-${docCss("body", { dark: options.dark !== false, fontFamily: options.fontFamily })}
+${
+  options.unstyled
+    ? ""
+    : `<style>
+${docCss("body", {
+  dark: options.dark !== false,
+  fontFamily: options.fontFamily,
+  printDark: options.printDark,
+  page: options.page,
+})}
 ${
   options.extraCss
     ? `
@@ -628,7 +686,8 @@ ${
 ${sanitizeCss(options.extraCss)}`
     : ""
 }
-</style>
+</style>`
+}
 </head>
 <body>
 ${renderBody(ir, options.imageBase, {

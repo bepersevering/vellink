@@ -383,3 +383,42 @@ describe("Layout styles", () => {
     expect(css).toContain("page-break-inside: avoid");
   });
 });
+
+describe("export page options", () => {
+  const source = "# 标题\n\n正文";
+
+  it("adds document-level header and footer to a PDF payload", async () => {
+    const payload = await buildExport({
+      format: "pdf",
+      title: "我的文档",
+      source,
+      page: {
+        paper: "a4",
+        marginMm: 12,
+        darkPrint: false,
+        header: "{title} · 页眉",
+        footer: "底部",
+        includeCss: false,
+      },
+    });
+    const html = String(payload.contents);
+    expect(html).toContain('<div class="print-page-head">我的文档 · 页眉</div>');
+    expect(html).toContain('<div class="print-page-foot">底部</div>');
+  });
+
+  it("emits an unstyled HTML file on request", async () => {
+    const payload = await buildExport({ format: "html", title: "T", source, unstyled: true });
+    expect(String(payload.contents)).not.toContain("<style>");
+    expect(String(payload.contents)).toContain("<h1");
+  });
+
+  it("inlines custom CSS into HTML export", async () => {
+    const payload = await buildExport({
+      format: "html",
+      title: "T",
+      source,
+      customCss: "h1 { color: teal; }",
+    });
+    expect(String(payload.contents)).toContain("h1 { color: teal; }");
+  });
+});
