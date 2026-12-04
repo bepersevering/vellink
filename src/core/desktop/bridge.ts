@@ -77,6 +77,19 @@ export const desktopAssets = {
     call<string>("fs_trash_asset", { root, name, trash_dir: trashDir, folder }),
 };
 
+/**
+ * Window management: new window, always-on-top, devtools and WebView zoom.
+ * Browser builds report "unavailable" through the call guard, so callers only need a boolean
+ * check (`isDesktop`) to decide whether to show the menu entries.
+ */
+export const desktopWindow = {
+  newWindow: () => call<void>("window_new"),
+  toggleAlwaysOnTop: () => call<boolean>("window_toggle_always_on_top"),
+  isAlwaysOnTop: () => call<boolean>("window_is_always_on_top"),
+  openDevtools: () => call<void>("window_open_devtools"),
+  setZoom: (scale: number) => call<number>("window_set_zoom", { scale }),
+};
+
 /** 监听器事件名，与 `src-tauri/src/fs.rs` 的 WATCH_EVENT 保持一致。 */
 const FS_CHANGED = "vellink://fs-changed";
 

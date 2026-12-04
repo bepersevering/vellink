@@ -263,7 +263,7 @@ export const en: Record<string, string> = {
     "In the browser, keep pasted images under 1.5MB; use the desktop app for larger ones",
   "toast.imageFailed": "Could not insert image: {message}",
   "toast.externalUpdated": "Reloaded from disk",
-  "toast.desktopOnly": "Opening folders is available in the desktop app",
+  "toast.desktopOnly": "Available in the desktop app only",
   "toast.folderPickFailed": "Could not open folder: {message}",
   "toast.filePickFailed": "Could not open the file: {message}",
   "toast.expandedToFolder": "Workspace expanded to the file's folder",
@@ -870,4 +870,13 @@ export const en: Record<string, string> = {
   "settings.export.imageQuality": "JPEG quality",
   "settings.export.imageQualityHint":
     "Higher values keep more detail but increase file size. PNG ignores this setting.",
+  "cmd.newWindow": "New Window",
+  "cmd.alwaysOnTop": "Keep on Top",
+  "cmd.devtools": "Developer Tools",
+  "cmd.zoomWebIn": "Zoom In (WebView)",
+  "cmd.zoomWebOut": "Zoom Out (WebView)",
+  "cmd.zoomWebReset": "Actual Size (WebView)",
+  "toast.alwaysOnTopOn": "Window kept on top",
+  "toast.alwaysOnTopOff": "Always-on-top turned off",
+  "toast.zoomLevel": "Zoom: {value}",
 };

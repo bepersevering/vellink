@@ -8,7 +8,7 @@
 import { useEffect } from "react";
 import { t } from "../../i18n";
 import { openSingleFile, switchToFolderRoot } from "../../core/workspace-env";
-import { desktopFs } from "../../core/desktop/bridge";
+import { desktopFs, desktopWindow, isDesktop } from "../../core/desktop/bridge";
 import { requestDiagnostics } from "../../core/diagnostics";
 import { copyText } from "../../core/copy-source";
 import { beautifyTableBlock, findTableRange } from "../../core/table-source";
@@ -21,6 +21,9 @@ import type { useWorkspace } from "./useWorkspace";
 import type { useLibrary } from "./useLibrary";
 import type { useTabs } from "./useTabs";
 import type { useExportFlow } from "./useExportFlow";
+
+/** Last WebView zoom applied in this window; Tauri 2 has no getter, so start from actual size. */
+let webviewZoom = 1;
 
 interface Domains {
   workspace: ReturnType<typeof useWorkspace>;
@@ -570,6 +573,40 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       case "fullscreen":
         toggleFullscreen();
         break;
+      case "new-window":
+      case "always-on-top":
+      case "devtools":
+      case "webview-zoom-in":
+      case "webview-zoom-out":
+      case "webview-zoom-reset": {
+        if (!isDesktop()) {
+          showToast(t("toast.desktopOnly"));
+          break;
+        }
+        void (async () => {
+          try {
+            if (cmd.action === "new-window") await desktopWindow.newWindow();
+            else if (cmd.action === "always-on-top") {
+              const on = await desktopWindow.toggleAlwaysOnTop();
+              showToast(t(on ? "toast.alwaysOnTopOn" : "toast.alwaysOnTopOff"));
+            } else if (cmd.action === "devtools") await desktopWindow.openDevtools();
+            else {
+              const step =
+                cmd.action === "webview-zoom-in"
+                  ? 0.1
+                  : cmd.action === "webview-zoom-out"
+                    ? -0.1
+                    : 0;
+              const next = await desktopWindow.setZoom(step === 0 ? 1 : webviewZoom + step);
+              webviewZoom = next;
+              showToast(t("toast.zoomLevel", { value: `${Math.round(next * 100)}%` }));
+            }
+          } catch {
+            showToast(t("toast.executeFailed", { label: t(cmd.label) }));
+          }
+        })();
+        break;
+      }
       case "zoom-in":
       case "zoom-out":
       case "actual-size":

@@ -872,4 +872,13 @@ export const id: Record<string, string> = {
   "settings.export.imageQuality": "JPEG quality",
   "settings.export.imageQualityHint":
     "Higher values keep more detail but increase file size. PNG ignores this setting.",
+  "cmd.newWindow": "New Window",
+  "cmd.alwaysOnTop": "Keep on Top",
+  "cmd.devtools": "Developer Tools",
+  "cmd.zoomWebIn": "Zoom In (WebView)",
+  "cmd.zoomWebOut": "Zoom Out (WebView)",
+  "cmd.zoomWebReset": "Actual Size (WebView)",
+  "toast.alwaysOnTopOn": "Window kept on top",
+  "toast.alwaysOnTopOff": "Always-on-top turned off",
+  "toast.zoomLevel": "Zoom: {value}",
 };

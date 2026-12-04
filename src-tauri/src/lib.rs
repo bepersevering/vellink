@@ -1,4 +1,5 @@
 mod fs;
+mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -28,6 +29,11 @@ pub fn run() {
             fs::fs_read_image,
             fs::fs_list_assets,
             fs::fs_trash_asset,
+            window::window_new,
+            window::window_toggle_always_on_top,
+            window::window_is_always_on_top,
+            window::window_open_devtools,
+            window::window_set_zoom,
         ])
         .run(tauri::generate_context!())
         .expect("error while running vellink");
