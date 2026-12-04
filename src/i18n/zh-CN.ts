@@ -844,4 +844,8 @@ export const zhCN: Record<string, string> = {
   "settings.mathPhysicsHint": "为 KaTeX 增加 \\dv、\\dd、\\grad、\\ket 等物理常用命令。",
   "settings.mathPhysicsDiv": "把 \\div 重定义为散度",
   "settings.mathPhysicsDivHint": "启用物理包后，\\div 显示为 \\nabla\\cdot，不再是除号。",
+  "settings.export.imageFormat": "图片格式",
+  "settings.export.imageFormatHint": "PNG 无损；JPEG 按下面的质量参数压缩，文件更小。",
+  "settings.export.imageQuality": "JPEG 质量",
+  "settings.export.imageQualityHint": "越高越清晰但文件越大；PNG 不使用此参数。",
 };

@@ -7,7 +7,8 @@
  * even when rasterisation fails.
  */
 
-import { toPng } from "html-to-image";
+import { toJpeg, toPng } from "html-to-image";
+import { imageMime, type ImageExportFormat } from "../core/image-format";
 
 export interface ImageExportOptions {
   /** CSS width of the exported page, in pixels. */
@@ -15,12 +16,16 @@ export interface ImageExportOptions {
   /** Device pixel ratio multiplier (2 = retina). */
   scale: number;
   dark: boolean;
+  /** PNG or JPEG; JPEG also reads `quality`. */
+  format?: ImageExportFormat;
+  /** JPEG quality in 0.5..1; ignored by PNG. */
+  quality?: number;
 }
 
-function bytesFromDataUrl(dataUrl: string): Uint8Array {
+function bytesFromDataUrl(dataUrl: string, mime: string): Uint8Array {
   const comma = dataUrl.indexOf(",");
-  if (comma < 0 || !dataUrl.startsWith("data:image/png;base64,")) {
-    throw new Error("Image renderer returned an invalid PNG");
+  if (comma < 0 || !dataUrl.startsWith(`data:${mime};base64,`)) {
+    throw new Error(`Image renderer returned an invalid ${mime}`);
   }
   const binary = atob(dataUrl.slice(comma + 1));
   const bytes = new Uint8Array(binary.length);
@@ -63,14 +68,19 @@ export async function renderPng(html: string, options: ImageExportOptions): Prom
     const width = Math.max(320, Math.min(options.width, body.scrollWidth));
     const height = Math.max(1, body.scrollHeight);
 
-    const dataUrl = await toPng(body, {
+    const format = options.format ?? "png";
+    const mime = imageMime(format);
+    const rasterOptions = {
       pixelRatio: options.scale,
       backgroundColor: options.dark ? "#15171a" : "#ffffff",
       width,
       height,
       cacheBust: true,
-    });
-    return bytesFromDataUrl(dataUrl);
+      ...(format === "jpeg" ? { quality: options.quality ?? 0.92 } : {}),
+    };
+    const dataUrl =
+      format === "jpeg" ? await toJpeg(body, rasterOptions) : await toPng(body, rasterOptions);
+    return bytesFromDataUrl(dataUrl, mime);
   } finally {
     frame.remove();
   }

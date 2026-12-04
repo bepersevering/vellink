@@ -96,6 +96,7 @@ export function useExportFlow(
           tocTitle: t("export.contents"),
           page: settings.exportPage,
           unstyled: options?.unstyled,
+          imageFormat: settings.imageExportFormat,
           imageRenderer:
             format === "image"
               ? (html) =>
@@ -103,6 +104,8 @@ export function useExportFlow(
                     width: settings.imageExportWidth,
                     scale: settings.imageExportScale,
                     dark: settings.exportPage.darkPrint,
+                    format: settings.imageExportFormat,
+                    quality: settings.imageExportQuality,
                   })
               : undefined,
         });

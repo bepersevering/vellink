@@ -871,4 +871,10 @@ export const fil: Record<string, string> = {
   "settings.mathPhysicsDiv": "Redefine \\div as divergence",
   "settings.mathPhysicsDivHint":
     "With the physics package on, \\div becomes \\nabla\\cdot instead of the division symbol.",
+  "settings.export.imageFormat": "Image format",
+  "settings.export.imageFormatHint":
+    "PNG is lossless; JPEG produces smaller files at the quality set below.",
+  "settings.export.imageQuality": "JPEG quality",
+  "settings.export.imageQualityHint":
+    "Higher values keep more detail but increase file size. PNG ignores this setting.",
 };

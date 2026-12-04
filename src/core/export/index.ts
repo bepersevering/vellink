@@ -15,6 +15,7 @@
 
 import type { FontFamilyId } from "../fonts";
 import type { MathRenderOptions } from "../math-options";
+import { imageExtension, imageMime, type ImageExportFormat } from "../image-format";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { renderBody, renderHtmlDocument } from "./html";
@@ -78,8 +79,10 @@ export interface ExportRequest {
   page?: ExportPageOptions;
   /** HTML only: emit semantic markup without the inlined stylesheet. */
   unstyled?: boolean;
+  /** Image export: PNG (lossless) or JPEG (quality controlled by the renderer). */
+  imageFormat?: ImageExportFormat;
   /**
-   * PNG export renders the standalone HTML in a DOM, which core cannot do.
+   * Image export renders the standalone HTML in a DOM, which core cannot do.
    * The host supplies the converter; injecting it keeps this module pure and testable.
    */
   imageRenderer?: (html: string) => Promise<Uint8Array>;
@@ -191,7 +194,12 @@ function sourceOf(
  * selecting from the middle of a paragraph), but the output is always a valid document.
  */
 export async function buildExport(request: ExportRequest): Promise<ExportPayload> {
-  const meta = FORMAT_META[request.format];
+  const baseMeta = FORMAT_META[request.format];
+  // The renderer writes the bytes; the export core owns the file name and MIME type.
+  const meta =
+    request.format === "image" && request.imageFormat === "jpeg"
+      ? { extension: imageExtension("jpeg"), mime: imageMime("jpeg") }
+      : baseMeta;
   const { source, ir, partial } = sourceOf(request.source, request.range);
   const title = request.title || "Untitled";
   const isPartial = request.partial ?? partial;

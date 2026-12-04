@@ -697,6 +697,44 @@ export function SettingsDialog({
 
         <section className="set-row">
           <div className="set-head">
+            <span className="set-label">{t("settings.export.imageFormat")}</span>
+          </div>
+          <select
+            className="set-select"
+            value={settings.imageExportFormat}
+            onChange={(event) =>
+              patch({ imageExportFormat: event.target.value as Settings["imageExportFormat"] })
+            }
+            aria-label={t("settings.export.imageFormat")}
+          >
+            <option value="png">PNG</option>
+            <option value="jpeg">JPEG</option>
+          </select>
+          <p className="set-hint">{t("settings.export.imageFormatHint")}</p>
+        </section>
+
+        {settings.imageExportFormat === "jpeg" && (
+          <section className="set-row">
+            <div className="set-head">
+              <span className="set-label">{t("settings.export.imageQuality")}</span>
+              <span className="set-value">{Math.round(settings.imageExportQuality * 100)}%</span>
+            </div>
+            <input
+              className="set-range"
+              type="range"
+              min={0.5}
+              max={1}
+              step={0.01}
+              value={settings.imageExportQuality}
+              onChange={(e) => patch({ imageExportQuality: Number(e.target.value) })}
+              aria-label={t("settings.export.imageQuality")}
+            />
+            <p className="set-hint">{t("settings.export.imageQualityHint")}</p>
+          </section>
+        )}
+
+        <section className="set-row">
+          <div className="set-head">
             <span className="set-label">{t("settings.export.header")}</span>
           </div>
           <input

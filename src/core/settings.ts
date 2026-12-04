@@ -15,6 +15,13 @@ import { normalizeAssetFolder } from "./asset";
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
 import { createStore } from "./persist";
 import {
+  DEFAULT_IMAGE_EXPORT_FORMAT,
+  DEFAULT_IMAGE_QUALITY,
+  normalizeImageFormat,
+  normalizeImageQuality,
+  type ImageExportFormat,
+} from "./image-format";
+import {
   DEFAULT_EXPORT_PAGE,
   normalizeExportPage,
   type ExportPageOptions,
@@ -69,9 +76,11 @@ export interface Settings {
   spellcheck: boolean;
   /** Paper size, margins, header/footer and dark printing. */
   exportPage: ExportPageOptions;
-  /** PNG export: CSS page width (600–2400) and pixel ratio (1–3). */
+  /** Image export: CSS page width (600–2400), pixel ratio (1–3), format and JPEG quality. */
   imageExportWidth: number;
   imageExportScale: number;
+  imageExportFormat: ImageExportFormat;
+  imageExportQuality: number;
 }
 
 export const LIMITS = {
@@ -109,6 +118,8 @@ export const DEFAULT_SETTINGS: Settings = {
   exportPage: { ...DEFAULT_EXPORT_PAGE },
   imageExportWidth: 1200,
   imageExportScale: 2,
+  imageExportFormat: DEFAULT_IMAGE_EXPORT_FORMAT,
+  imageExportQuality: DEFAULT_IMAGE_QUALITY,
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -194,6 +205,8 @@ export function normalizeSettings(raw: unknown): Settings {
       DEFAULT_SETTINGS.imageExportWidth,
     ),
     imageExportScale: clampNumber(input.imageExportScale, 1, 3, DEFAULT_SETTINGS.imageExportScale),
+    imageExportFormat: normalizeImageFormat(input.imageExportFormat),
+    imageExportQuality: normalizeImageQuality(input.imageExportQuality),
   };
 }
 

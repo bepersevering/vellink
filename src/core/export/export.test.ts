@@ -444,6 +444,21 @@ describe("PNG export", () => {
     expect(rendered).toContain("正文");
   });
 
+  it("names JPEG exports with a .jpg extension and image/jpeg MIME", async () => {
+    const jpeg = new Uint8Array([255, 216, 255, 217]);
+    const payload = await buildExport({
+      format: "image",
+      title: "图片文档",
+      source: "# 标题",
+      imageFormat: "jpeg",
+      imageRenderer: async () => jpeg,
+    });
+    expect(payload.extension).toBe("jpg");
+    expect(payload.mime).toBe("image/jpeg");
+    expect(payload.fileName).toBe("图片文档.jpg");
+    expect(payload.contents).toBe(jpeg);
+  });
+
   it("fails clearly when no renderer is supplied", async () => {
     await expect(buildExport({ format: "image", title: "T", source: "text" })).rejects.toThrow(
       "Image renderer is unavailable",
