@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createS3Provider,
   DEFAULT_IMAGE_HOST,
+  uploadViaLocalService,
   deriveUrl,
   fillUrlTemplate,
   normalizeImageHost,
@@ -162,5 +163,55 @@ describe("uploadImage", () => {
     await expect(uploadImage(provider, config, "a.png", bytes, fakeFetch)).rejects.toThrow(
       "credentials",
     );
+  });
+});
+
+describe("normalizeImageHost (local rule)", () => {
+  it("accepts the local provider and the autoUpload switch", () => {
+    const out = normalizeImageHost({ kind: "local", enabled: true, autoUpload: false });
+    expect(out.kind).toBe("local");
+    expect(out.autoUpload).toBe(false);
+  });
+
+  it("defaults autoUpload to true", () => {
+    expect(normalizeImageHost({ enabled: true }).autoUpload).toBe(true);
+  });
+});
+
+describe("uploadViaLocalService", () => {
+  function fakeFetch(body: string, ok = true): typeof fetch {
+    return (async (url: string, init?: RequestInit) => ({
+      ok,
+      status: ok ? 200 : 500,
+      text: async () => body,
+      url,
+      init,
+    })) as unknown as typeof fetch;
+  }
+
+  it("posts a path list and returns the first URL", async () => {
+    let seen: RequestInit | undefined;
+    const fetchImpl = (async (_url: string, init?: RequestInit) => {
+      seen = init;
+      return {
+        ok: true,
+        text: async () => '{"success":true,"result":["https://cdn.test/a.png"]}',
+      };
+    }) as unknown as typeof fetch;
+    const url = await uploadViaLocalService("/tmp/a.png", "", fetchImpl);
+    expect(url).toBe("https://cdn.test/a.png");
+    expect(JSON.parse(String(seen?.body))).toEqual({ list: ["/tmp/a.png"] });
+  });
+
+  it("rejects failure responses and unsafe URLs", async () => {
+    await expect(
+      uploadViaLocalService("/tmp/a.png", "http://x", fakeFetch('{"success":false}')),
+    ).rejects.toThrow();
+    await expect(
+      uploadViaLocalService("/tmp/a.png", "http://x", fakeFetch('{"result":["javascript:x"]}')),
+    ).rejects.toThrow();
+    await expect(
+      uploadViaLocalService("/tmp/a.png", "http://x", fakeFetch("oops", false)),
+    ).rejects.toThrow();
   });
 });

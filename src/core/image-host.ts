@@ -12,11 +12,16 @@
  * That keeps secrets out of browser storage-backed settings snapshots.
  */
 
-export type ImageHostKind = "s3" | "post";
+export type ImageHostKind = "s3" | "post" | "local";
+
+/** Default endpoint for the local HTTP JSON upload service (a common picture-bed convention). */
+export const LOCAL_UPLOAD_ENDPOINT = "http://127.0.0.1:36677/upload";
 
 export interface ImageHostSettings {
-  /** Master switch. Off = images keep going to the local `.vellink-assets` folder. */
+  /** Master switch. Off = images keep going to the local asset folder. */
   enabled: boolean;
+  /** Global rule: upload automatically on paste/drop, or only on an explicit upload action. */
+  autoUpload: boolean;
   kind: ImageHostKind;
   /** Service root, e.g. `https://img.example.com` or an S3 endpoint. */
   endpoint: string;
@@ -33,6 +38,7 @@ export interface ImageHostSettings {
 
 export const DEFAULT_IMAGE_HOST: ImageHostSettings = {
   enabled: false,
+  autoUpload: true,
   kind: "post",
   endpoint: "",
   bucket: "",
@@ -47,7 +53,8 @@ export function normalizeImageHost(raw: unknown): ImageHostSettings {
     typeof input[key] === "string" ? (input[key] as string).slice(0, max) : "";
   return {
     enabled: input.enabled === true,
-    kind: input.kind === "s3" ? "s3" : "post",
+    autoUpload: input.autoUpload !== false,
+    kind: input.kind === "s3" ? "s3" : input.kind === "local" ? "local" : "post",
     endpoint: str("endpoint", 500).trim(),
     bucket: str("bucket", 200).trim(),
     urlTemplate: str("urlTemplate", 500),
@@ -224,4 +231,37 @@ export async function uploadImage(
     body: request.body as BodyInit,
   });
   return provider.resolveUrl(response, request, config);
+}
+
+/**
+ * Local HTTP JSON picture-bed service: receive an absolute file path list, return URLs.
+ * The file must already exist on disk, so this provider is desktop-only; the caller
+ * writes the bytes to a temporary asset before invoking it.
+ */
+export async function uploadViaLocalService(
+  filePath: string,
+  endpoint: string,
+  fetchImpl: typeof fetch,
+): Promise<string> {
+  const url = endpoint.trim() || LOCAL_UPLOAD_ENDPOINT;
+  const response = await fetchImpl(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ list: [filePath] }),
+  });
+  if (!response.ok) throw new Error(`Image host returned ${response.status}`);
+  const text = (await response.text()).trim();
+  if (!text) throw new Error("Image host returned an empty response");
+  const parsed: unknown = JSON.parse(text);
+  if (!parsed || typeof parsed !== "object") throw new Error("Invalid image host response");
+  const obj = parsed as Record<string, unknown>;
+  if (obj.success === false) {
+    throw new Error(typeof obj.message === "string" ? obj.message : "Image upload failed");
+  }
+  const result = Array.isArray(obj.result) ? obj.result : null;
+  const candidate = (result?.[0] ?? obj.url ?? obj.location ?? obj.publicUrl) as unknown;
+  if (typeof candidate !== "string" || !/^https?:\/\//i.test(candidate)) {
+    throw new Error("Image host did not return a URL");
+  }
+  return candidate;
 }

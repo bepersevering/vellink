@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   ASSET_DIR,
+  normalizeAssetFolder,
+  assetNameOf,
   assetName,
   assetRelativePath,
   dataUriOf,
@@ -124,5 +126,27 @@ describe("image size syntax", () => {
     });
     // A URL fragment without whitespace is not an alignment
     expect(parseImageSize("shot.png#section")).toEqual({ url: "shot.png#section" });
+  });
+});
+
+describe("configurable asset folder", () => {
+  it("normalizes untrusted folder names", () => {
+    expect(normalizeAssetFolder("assets")).toBe("assets");
+    expect(normalizeAssetFolder(" ../escape ")).toBe(ASSET_DIR);
+    expect(normalizeAssetFolder("a/b")).toBe(ASSET_DIR);
+    expect(normalizeAssetFolder("")).toBe(ASSET_DIR);
+  });
+
+  it("uses the configured folder in paths and inlining", async () => {
+    expect(assetRelativePath("a.png", "assets")).toBe("assets/a.png");
+    expect(isAssetPath("assets/a.png", "assets")).toBe(true);
+    expect(isAssetPath(".vellink-assets/a.png", "assets")).toBe(false);
+    expect(assetNameOf("assets/a.png", "assets")).toBe("a.png");
+    const out = await inlineLocalImages(
+      "![a](assets/a.png =10x20)",
+      async () => "data:image/png;base64,AA==",
+      "assets",
+    );
+    expect(out).toBe("![a](data:image/png;base64,AA== =10x20)");
   });
 });

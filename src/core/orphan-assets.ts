@@ -5,12 +5,13 @@
  * No semantic parsing — better to keep one extra image than to delete one still in use.
  */
 
-import { ASSET_DIR } from "./asset";
+import { normalizeAssetFolder } from "./asset";
 
 /** Collect referenced asset filenames from Markdown source. */
-export function referencedAssets(source: string): Set<string> {
+export function referencedAssets(source: string, folder = ".vellink-assets"): Set<string> {
   const out = new Set<string>();
-  const re = new RegExp(`${ASSET_DIR.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/([^\s)"'>]+)`, "g");
+  const safe = normalizeAssetFolder(folder).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const re = new RegExp(`${safe}/([^\s)"'>]+)`, "g");
   let m: RegExpExecArray | null;
   while ((m = re.exec(source)) !== null) {
     out.add(m[1].trim().replace(/["')]+$/, ""));
@@ -22,10 +23,11 @@ export function referencedAssets(source: string): Set<string> {
 export function findOrphanAssets(
   sources: readonly string[],
   assetNames: readonly string[],
+  folder = ".vellink-assets",
 ): string[] {
   const used = new Set<string>();
   for (const source of sources) {
-    for (const name of referencedAssets(source)) used.add(name);
+    for (const name of referencedAssets(source, folder)) used.add(name);
   }
   return assetNames.filter((name) => !used.has(name));
 }

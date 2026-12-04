@@ -18,6 +18,19 @@ export const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
 
 export const ASSET_DIR = ".vellink-assets";
 
+/**
+ * A user-configured asset folder is one safe path segment: no separators, no `..`,
+ * no NUL/control characters, at most 64 chars. Anything else falls back to the default.
+ */
+export function normalizeAssetFolder(raw: unknown): string {
+  if (typeof raw !== "string") return ASSET_DIR;
+  const value = raw.trim();
+  if (!value || value.length > 64) return ASSET_DIR;
+  if (value.includes("/") || value.includes("\\") || value.includes("..")) return ASSET_DIR;
+  if (/[\u0000-\u001f\u007f]/.test(value)) return ASSET_DIR;
+  return value;
+}
+
 export function imageExtension(mime: string): string | null {
   return IMAGE_TYPES[mime.trim().toLowerCase()] ?? null;
 }
@@ -68,13 +81,20 @@ export function assetName(original: string, mime: string, bytes: Uint8Array): st
 }
 
 /** Markdown 里的相对路径：相对当前笔记所在的工作区根目录。 */
-export function assetRelativePath(name: string): string {
-  return `${ASSET_DIR}/${name}`;
+export function assetRelativePath(name: string, folder: string = ASSET_DIR): string {
+  return `${normalizeAssetFolder(folder)}/${name}`;
 }
 
 /** 是工作区资源目录里的本地图片吗？ */
-export function isAssetPath(path: string): boolean {
-  return path.startsWith(`${ASSET_DIR}/`) && !path.includes("..");
+export function isAssetPath(path: string, folder: string = ASSET_DIR): boolean {
+  return path.startsWith(`${normalizeAssetFolder(folder)}/`) && !path.includes("..");
+}
+
+/** 从资源相对路径里取出文件名；不属于该目录就返回 null。 */
+export function assetNameOf(path: string, folder: string = ASSET_DIR): string | null {
+  if (!isAssetPath(path, folder)) return null;
+  const name = path.slice(normalizeAssetFolder(folder).length + 1);
+  return name && !name.includes("/") ? name : null;
 }
 
 /** alt 文本里的方括号和反斜杠要转义，否则会提前结束 `![...]`。 */
@@ -128,8 +148,13 @@ export function dataUriOf(bytes: Uint8Array, mime: string): string {
 }
 
 // Capture the path separately from any size/align suffix so inlining data URIs keeps suffixes.
-const LOCAL_IMAGE =
-  /!\[([^\]]*)\]\((\.vellink-assets\/[^)\s]+)((?:\s+=\d{1,5}x\d{1,5})?(?:\s+#(?:left|center|right))?)\)/g;
+function localImagePattern(folder: string): RegExp {
+  const safe = normalizeAssetFolder(folder).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `!\\[([^\\]]*)\\]\\((${safe}\\/[^)\\s]+)((?:\\s+=\\d{1,5}x\\d{1,5})?(?:\\s+#(?:left|center|right))?)\\)`,
+    "g",
+  );
+}
 
 /**
  * 导出前把本地图片换成 data URI，让 HTML / PDF 自包含。
@@ -140,8 +165,9 @@ const LOCAL_IMAGE =
 export async function inlineLocalImages(
   source: string,
   resolve: (path: string) => Promise<string | null>,
+  folder: string = ASSET_DIR,
 ): Promise<string> {
-  const matches = [...source.matchAll(LOCAL_IMAGE)];
+  const matches = [...source.matchAll(localImagePattern(folder))];
   if (matches.length === 0) return source;
 
   let out = source;
