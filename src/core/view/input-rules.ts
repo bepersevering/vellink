@@ -23,6 +23,7 @@ import {
   wrappingInputRule,
 } from "prosemirror-inputrules";
 import type { RuntimeConfig } from "../runtime-config";
+import { externalUrl } from "../links";
 import { vellinkSchema as S } from "./schema";
 import { cellContentPos } from "./table-edit";
 
@@ -174,6 +175,37 @@ const strikeRule = markRule(/(?:^|[^~])~~([^~\n]+)~~$/, S.marks.strikethrough, 2
 /** `++underline++` */
 const underlineRule = markRule(/(?:^|[^+])\+\+([^+\n]+)\+\+$/, S.marks.underline, 2);
 
+/**
+ * Autolink a URL when a space (or the end of typing) follows it.
+ *
+ * Only http(s) is auto-linked: mailto / relative links have no unambiguous typing boundary,
+ * and `externalUrl` still gets the final say so `javascript:` can never become a live href.
+ * A trailing punctuation run (`.,;:!?)]`) is excluded from the link, and `www.` is normalised
+ * to https. The rule fires on the trailing space and leaves that space in the document.
+ */
+const TRAILING_PUNCTUATION = /[.,;:!?)\]}，。！？；：、）】》]+$/u;
+const autolinkRule = new InputRule(
+  /(?:^|\s)((?:https?:\/\/|www\.)[^\s<>]+)([\s。，！？；：、）】》])$/i,
+  (state, match, start, _end, typed) => {
+    const url = match[1].replace(TRAILING_PUNCTUATION, "");
+    if (!url) return null;
+    const href = externalUrl(/^www\./i.test(url) ? `https://${url}` : url);
+    if (!href) return null;
+    const $start = state.doc.resolve(start);
+    if (!$start.parent.type.allowsMarkType(S.marks.link)) return null;
+    if ($start.marks().some((mark) => mark.type === S.marks.link || mark.type === S.marks.code))
+      return null;
+    // The handler sees the state *before* the trigger character was inserted, and returning a
+    // transaction suppresses PM's own insertion — so the trigger has to be written back here.
+    const urlStart = start + match[0].lastIndexOf(url);
+    if (urlStart < start) return null;
+    const link = S.marks.link.create({ href, title: null }).addToSet($start.marks());
+    const tr = state.tr.replaceWith(urlStart, urlStart + url.length, state.schema.text(url, link));
+    tr.insertText(typed, urlStart + url.length);
+    return tr;
+  },
+);
+
 /** Rules in firing order: block syntax first, inline marks last. */
 export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] {
   return [
@@ -185,6 +217,7 @@ export function markdownInputRules(config: RuntimeConfig): readonly InputRule[] 
     orderedListRule,
     bulletListRule,
     taskItemRule,
+    autolinkRule,
     strongRule,
     emStarRule,
     emUnderscoreRule,

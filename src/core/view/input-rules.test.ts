@@ -231,6 +231,31 @@ describe("inline marks", () => {
   });
 });
 
+describe("autolink", () => {
+  it("turns a typed http URL into a link when the trailing space arrives", () => {
+    const ed = blankEditor().type("见 https://example.com 结束");
+    expect(ed.markdown()).toBe("见 [https://example.com](https://example.com) 结束\n");
+    const link = ed.state.doc.firstChild!.child(1);
+    expect(link.marks[0].type).toBe(S.marks.link);
+  });
+
+  it("normalises www. to https and leaves trailing punctuation outside the link", () => {
+    const ed = blankEditor().type("www.example.com。");
+    expect(ed.markdown()).toBe("[www.example.com](https://www.example.com)。\n");
+  });
+
+  it("does not link dangerous schemes or bare domains", () => {
+    const ed = blankEditor().type("javascript:alert(1) example.com ");
+    expect(ed.markdown()).toBe("javascript:alert(1) example.com \n");
+    expect(ed.state.doc.firstChild!.marks.length).toBe(0);
+  });
+
+  it("does not relink text that is already inside a code mark", () => {
+    const ed = blankEditor().type("`https://example.com `");
+    expect(ed.markdown()).toBe("`https://example.com `\n");
+  });
+});
+
 describe("enter shortcuts", () => {
   it("turns a ```js line into a code block", () => {
     const ed = blankEditor().type("```js").run(enterAsCodeBlock());
