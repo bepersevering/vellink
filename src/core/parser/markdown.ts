@@ -18,6 +18,7 @@ import { splitInlineStyles } from "../inline-style";
 import { parseImageSize } from "../asset";
 import { findFrontmatter } from "../ext-syntax";
 import { findFootnotes, splitFootnoteRefs, type FootnoteRef, type Footnotes } from "../footnote";
+import { classifyHtml, type HtmlRawKind } from "../html-raw";
 
 /** 无脚注文档的共享空结果（findFootnotes 的快速路径见 parseMarkdown）。 */
 const EMPTY_FOOTNOTES: Footnotes = { refs: [], defs: [] };
@@ -288,7 +289,37 @@ function parseInline(
     }
   };
 
+  let skipUntil = -1;
   for (const child of childrenOf(parent)) {
+    // A paired HTML atom swallows several Lezer children; ignore any that fall inside it.
+    if (child.from < skipUntil) continue;
+
+    // Raw HTML atoms: Lezer splits `<span …>…</span>` into two HTMLTag nodes and leaves the
+    // text between them, so recognise the whole construct from the source slice. Only the four
+    // whitelisted shapes become nodes; unknown tags remain plain text.
+    if (child.name === "HTMLTag" || child.name === "Comment") {
+      const endOf = child.name === "Comment" ? child.to : findRawHtmlEnd(source, child.from);
+      if (endOf > child.from) {
+        const raw = source.slice(child.from, endOf);
+        const hit = classifyHtml(raw);
+        if (hit) {
+          pushText(cursor, child.from);
+          out.push({
+            type: "htmlInline",
+            id: ids.next(fingerprint("htmlInline", hit.kind + raw)),
+            span: { start: child.from, end: endOf },
+            kind: hit.kind as HtmlRawKind,
+            raw,
+            value: hit.value,
+            ...(hit.color ? { color: hit.color } : {}),
+          });
+          cursor = endOf;
+          skipUntil = endOf;
+          continue;
+        }
+      }
+    }
+
     // [[双链]]：Lezer 的内层 Link 不含外层方括号，这里一并吞掉，
     // 避免外层 [ ] 被当成普通文本重复输出。
     const isWiki =
@@ -333,6 +364,19 @@ function parseInline(
   }
   pushText(cursor, parent.to);
   return out;
+}
+
+/**
+ * End offset of a raw HTML construct starting at `from`.
+ * Self-contained tags use their own span; paired tags (span / video / iframe) include the closer.
+ */
+function findRawHtmlEnd(source: string, from: number): number {
+  const closeTag = /^<(span|video|iframe)\b/i.exec(source.slice(from));
+  if (!closeTag) return from;
+  const re = new RegExp(`</${closeTag[1]}\\s*>`, "ig");
+  re.lastIndex = from;
+  const match = re.exec(source);
+  return match ? match.index + match[0].length : from;
 }
 
 /** Index of the `)` matching the `(` at `open`, honouring backslash escapes; -1 if none. */
@@ -499,6 +543,23 @@ function headingDepth(name: string): 1 | 2 | 3 | 4 | 5 | 6 {
 function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode | null {
   const span: SourceSpan = { start: node.from, end: node.to };
   const name = node.name;
+
+  // Standalone raw HTML blocks (comments, colour spans, video, iframe) occupy their own block.
+  if (name === "HTMLBlock" || name === "CommentBlock") {
+    const raw = source.slice(node.from, node.to);
+    const hit = classifyHtml(raw);
+    if (hit) {
+      return {
+        type: "htmlBlock",
+        id: ids.next(fingerprint("htmlBlock", hit.kind + raw)),
+        span,
+        kind: hit.kind as HtmlRawKind,
+        raw,
+        value: hit.value,
+        ...(hit.color ? { color: hit.color } : {}),
+      };
+    }
+  }
 
   if (/^(ATXHeading|SetextHeading)[1-6]$/.test(name)) {
     const depth = headingDepth(name);

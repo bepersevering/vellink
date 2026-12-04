@@ -4470,3 +4470,17 @@ body.number-math .doc-body .math-num {
 .ctx-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 5px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-size: 12px; text-align: left; cursor: pointer; white-space: nowrap; }
 .ctx-item:hover, .ctx-item.on { background: var(--accent-soft); color: var(--accent-text); }
 .ctx-item kbd { font-family: var(--font-mono, monospace); font-size: 10px; color: var(--text-hint); }
+
+/* Raw HTML atoms: labelled placeholders in the editor; the sanitised tag appears only in exports. */
+.doc-body .vellink-html-raw, .doc-body .vellink-html-block {
+  font-family: var(--font-mono); font-size: 0.85em; color: var(--text-mid);
+  background: var(--bg-sub); border: 1px dashed var(--border); border-radius: 4px; padding: 1px 5px;
+}
+.doc-body .vellink-html-block { display: block; margin: 8px 0; padding: 6px 10px; white-space: pre-wrap; }
+
+/* Raw HTML atoms: labelled placeholders in the editor; the sanitised tag appears only in exports. */
+.doc-body .vellink-html-raw, .doc-body .vellink-html-block {
+  font-family: var(--font-mono); font-size: 0.85em; color: var(--text-mid);
+  background: var(--bg-sub); border: 1px dashed var(--border); border-radius: 4px; padding: 1px 5px;
+}
+.doc-body .vellink-html-block { display: block; margin: 8px 0; padding: 6px 10px; white-space: pre-wrap; }

@@ -36,6 +36,8 @@ function inlineText(nodes: InlineNode[]): string {
           return `[[${node.target}]]`;
         case "inlineMath":
           return `$${node.value}$`;
+        case "htmlInline":
+          return node.raw;
         case "footnoteRef":
           return `[^${node.label}]`;
         case "image":
@@ -59,6 +61,8 @@ function blockText(node: BlockNode): string {
       return `\`\`\`${node.lang ?? ""}\n${node.value}\n\`\`\``;
     case "mathBlock":
       return `$$${node.value}$$`;
+    case "htmlBlock":
+      return node.raw;
     case "frontmatter":
       return `---\n${node.value}\n---`;
     case "toc":

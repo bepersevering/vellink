@@ -22,6 +22,7 @@ import { resolveImageBase } from "./image-base";
 import { DEFAULT_EXPORT_PAGE, paperSizeCss, type ExportPageOptions } from "./page-options";
 import { htmlText } from "../text/escape";
 import { prepareMath, type MathRenderOptions } from "../math-options";
+import { renderRawHtml } from "../html-raw";
 
 /** Historical name kept for existing callers; the implementation lives in core/text/escape. */
 export { htmlText as escapeHtml };
@@ -158,6 +159,8 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
     }
     case "inlineMath":
       return mathHtml(node.value, false, mathOptions);
+    case "htmlInline":
+      return renderRawHtml(node);
     case "footnoteRef": {
       const number = footnoteNumbers?.get(node.label);
       return `<sup class="fn-ref"><a href="#fn-${htmlText(node.label)}">${number ?? htmlText(node.label)}</a></sup>`;
@@ -216,6 +219,8 @@ function renderBlock(
       const num = mathNumbering ? `(${++mathCounter})` : "";
       return `<div class="math-block">${mathHtml(node.value, true, mathOptions)}${num ? `<span class="math-num">${num}</span>` : ""}</div>`;
     }
+    case "htmlBlock":
+      return renderRawHtml(node);
     case "frontmatter": {
       // Frontmatter card: render each `key: value` line as a definition list; don't parse complex YAML
       const rows = node.value

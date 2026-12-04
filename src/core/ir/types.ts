@@ -113,6 +113,26 @@ export interface MathBlockNode extends NodeBase {
   value: string;
 }
 
+/**
+ * Raw HTML atoms: comments, colour spans, video and iframe.
+ * `raw` is the exact source text (lossless round-trip); `kind` and `value` are parsed views.
+ */
+export interface HtmlInlineNode extends NodeBase {
+  type: "htmlInline";
+  kind: "comment" | "color" | "video" | "iframe";
+  raw: string;
+  value: string;
+  color?: string;
+}
+
+export interface HtmlBlockNode extends NodeBase {
+  type: "htmlBlock";
+  kind: "comment" | "color" | "video" | "iframe";
+  raw: string;
+  value: string;
+  color?: string;
+}
+
 /** YAML frontmatter：文档顶部的 `--- ... ---`，不参与正文排版。 */
 export interface FrontmatterNode extends NodeBase {
   type: "frontmatter";
@@ -151,6 +171,7 @@ export type InlineNode =
   | WikiLinkNode
   | ImageNode
   | InlineMathNode
+  | HtmlInlineNode
   | FootnoteRefNode;
 
 /* ------------------------------ 块级节点 ------------------------------ */
@@ -219,6 +240,7 @@ export type BlockNode =
   | TableNode
   | ThematicBreakNode
   | MathBlockNode
+  | HtmlBlockNode
   | FrontmatterNode
   | TocNode
   | FootnoteDefNode;

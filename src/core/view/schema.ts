@@ -196,6 +196,69 @@ export const vellinkSchema = new Schema({
         `$${String(node.attrs.value ?? "")}$`,
       ],
     },
+    // Raw HTML atoms render as labelled placeholders in WYSIWYG: the editable surface never
+    // injects user HTML into the DOM (XSS), while exports emit a sanitised representation.
+    htmlInline: {
+      inline: true,
+      group: "inline",
+      atom: true,
+      attrs: { kind: {}, raw: {}, value: {}, color: { default: null } },
+      parseDOM: [
+        {
+          tag: "span[data-html-raw]",
+          getAttrs: (dom) => {
+            const el = dom as HTMLElement;
+            return {
+              kind: el.getAttribute("data-html-kind") ?? "comment",
+              raw: el.getAttribute("data-html-raw") ?? "",
+              value: el.getAttribute("data-html-value") ?? "",
+              color: el.getAttribute("data-html-color"),
+            };
+          },
+        },
+      ],
+      toDOM: (node) => [
+        "span",
+        {
+          class: "vellink-html-raw",
+          "data-html-kind": String(node.attrs.kind ?? ""),
+          "data-html-raw": String(node.attrs.raw ?? ""),
+          "data-html-value": String(node.attrs.value ?? ""),
+          ...(node.attrs.color ? { "data-html-color": String(node.attrs.color) } : {}),
+        },
+        String(node.attrs.raw ?? ""),
+      ],
+    },
+    htmlBlock: {
+      group: "block",
+      atom: true,
+      attrs: { kind: {}, raw: {}, value: {}, color: { default: null } },
+      parseDOM: [
+        {
+          tag: "div[data-html-block]",
+          getAttrs: (dom) => {
+            const el = dom as HTMLElement;
+            return {
+              kind: el.getAttribute("data-html-kind") ?? "comment",
+              raw: el.getAttribute("data-html-raw") ?? "",
+              value: el.getAttribute("data-html-value") ?? "",
+              color: el.getAttribute("data-html-color"),
+            };
+          },
+        },
+      ],
+      toDOM: (node) => [
+        "div",
+        {
+          class: "vellink-html-block",
+          "data-html-kind": String(node.attrs.kind ?? ""),
+          "data-html-block": String(node.attrs.raw ?? ""),
+          "data-html-value": String(node.attrs.value ?? ""),
+          ...(node.attrs.color ? { "data-html-color": String(node.attrs.color) } : {}),
+        },
+        String(node.attrs.raw ?? ""),
+      ],
+    },
     mathBlock: {
       group: "block",
       atom: true,

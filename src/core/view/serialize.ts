@@ -213,6 +213,8 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
       } else if (node.type.name === "inlineMath") {
         // Same as images: an atom has no textContent, so reconstruct `$...$` from attrs
         w.emit(`$${String(node.attrs.value ?? "")}$`);
+      } else if (node.type.name === "htmlInline") {
+        w.emit(String(node.attrs.raw ?? ""));
       } else if (node.type.name === "image") {
         // An atom has no textContent, so reconstruct from attrs or any edit will swallow the image
         const src = String(node.attrs.src ?? "");
@@ -309,6 +311,10 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
     case "mathBlock":
       w.prefix(prefix);
       w.emit(`$$${String(node.attrs.value ?? "")}$$\n`);
+      break;
+    case "htmlBlock":
+      w.prefix(prefix);
+      w.emit(`${String(node.attrs.raw ?? "")}\n`);
       break;
     case "frontmatter": {
       w.prefix(prefix);

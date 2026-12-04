@@ -124,6 +124,16 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
         spans.set(node, n.span);
         out.push(node);
         break;
+      case "htmlInline":
+        node = T.htmlInline.create({
+          kind: n.kind,
+          raw: n.raw,
+          value: n.value,
+          color: n.color ?? null,
+        });
+        spans.set(node, n.span);
+        out.push(node);
+        break;
     }
   }
   return out;
@@ -198,6 +208,13 @@ function blockToPM(
       return T.horizontalRule.create();
     case "mathBlock":
       return T.mathBlock.create({ value: node.value });
+    case "htmlBlock":
+      return T.htmlBlock.create({
+        kind: node.kind,
+        raw: node.raw,
+        value: node.value,
+        color: node.color ?? null,
+      });
     case "frontmatter":
       return T.frontmatter.create({ value: node.value });
     case "toc":
