@@ -118,3 +118,21 @@ export function backlinksFor(index: LinkIndex, docId: string): LinkOccurrence[] 
 export function outgoingFor(index: LinkIndex, docId: string): LinkOccurrence[] {
   return index.outgoing.get(docId) ?? [];
 }
+
+/**
+ * Only these URL shapes may be opened from a context-menu click. Blocking
+ * `javascript:` / `data:` keeps a pasted link from turning a right-click into code execution.
+ */
+export function externalUrl(raw: string | null | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  if (/^(https?:|mailto:)/i.test(value)) return value;
+  if (
+    value.startsWith("#") ||
+    value.startsWith("./") ||
+    value.startsWith("../") ||
+    value.startsWith("/")
+  )
+    return value;
+  return null;
+}

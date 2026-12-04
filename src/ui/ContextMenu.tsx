@@ -13,6 +13,8 @@ export interface ContextTarget {
   table: boolean;
   code: boolean;
   image: boolean;
+  link: boolean;
+  math: boolean;
   selection: boolean;
 }
 
@@ -89,6 +91,20 @@ function groupsFor(target: ContextTarget): Group[] {
         item("table:copy", "cmd.copyTable"),
         item("table:beautify", "cmd.beautifyTable"),
       ],
+    });
+  }
+
+  if (target.link) {
+    groups.push({
+      label: "menu.link",
+      items: [item("link:copy", "ctx.copyLink"), item("link:open", "ctx.openLink")],
+    });
+  }
+
+  if (target.math) {
+    groups.push({
+      label: "menu.math",
+      items: [item("math:edit", "ctx.editMath")],
     });
   }
 

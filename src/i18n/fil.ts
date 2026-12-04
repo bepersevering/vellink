@@ -806,4 +806,12 @@ export const fil: Record<string, string> = {
   "cmd.beautifyTable": "Beautify Table Source",
   "toast.copiedTable": "Table copied as Markdown",
   "toast.tableBeautified": "Table source formatted",
+  "menu.link": "Link",
+  "menu.math": "Math",
+  "ctx.copyLink": "Copy Link Address",
+  "ctx.openLink": "Open Link",
+  "ctx.editMath": "Edit Formula",
+  "toast.copiedLink": "Link address copied",
+  "toast.unsafeLink": "This link cannot be opened safely",
+  "toast.mathUpdated": "Formula updated",
 };

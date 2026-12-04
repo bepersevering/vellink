@@ -963,6 +963,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     table: runTableAction,
     openImage: () => {},
     uploadImage: () => {},
+    prompt: (key, fallback) => window.prompt(t(key), fallback) ?? null,
     sourceMode: () => modeRef.current === "source",
   });
 

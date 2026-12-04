@@ -3,6 +3,7 @@ import { EditorState, TextSelection } from "prosemirror-state";
 import { vellinkSchema as S } from "./schema";
 import { deleteWord, selectStyleRange } from "./edit-commands";
 import { runFormatCommand } from "./format-commands";
+import { setMathValue } from "./math-edit";
 
 function stateOf(children: ReturnType<typeof S.text>[], caret: number): EditorState {
   const doc = S.nodes.doc.create(null, [S.nodes.paragraph.create(null, children)]);
@@ -92,5 +93,38 @@ describe("select style range", () => {
     expect(runFormatCommand("delete-word")).toBeTypeOf("function");
     expect(runFormatCommand("delete-word-forward")).toBeTypeOf("function");
     expect(runFormatCommand("select-style-range")).toBeTypeOf("function");
+  });
+});
+
+describe("setMathValue", () => {
+  it("updates an inline formula atom in one transaction", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.paragraph.create(null, [
+        S.text("a"),
+        S.nodes.inlineMath.create({ value: "x" }),
+        S.text("b"),
+      ]),
+    ]);
+    const state = EditorState.create({ doc, schema: S });
+    let next = state;
+    expect(setMathValue(2, "y")(state, (tr) => (next = state.apply(tr)))).toBe(true);
+    expect(next.doc.nodeAt(2)?.attrs.value).toBe("y");
+    expect(next.doc.textContent).toBe("ab");
+  });
+
+  it("updates a block formula atom", () => {
+    const doc = S.nodes.doc.create(null, [
+      S.nodes.mathBlock.create({ value: "x" }),
+      S.nodes.paragraph.create(null, [S.text("after")]),
+    ]);
+    const state = EditorState.create({ doc, schema: S });
+    let next = state;
+    expect(setMathValue(0, "\\frac{1}{2}")(state, (tr) => (next = state.apply(tr)))).toBe(true);
+    expect(next.doc.nodeAt(0)?.attrs.value).toBe("\\frac{1}{2}");
+  });
+
+  it("rejects a non-formula position", () => {
+    const state = stateOf([S.text("plain")], 1);
+    expect(setMathValue(1, "x")(state, undefined)).toBe(false);
   });
 });

@@ -786,4 +786,12 @@ export const zhCN: Record<string, string> = {
   "cmd.beautifyTable": "美化表格源码",
   "toast.copiedTable": "表格已复制为 Markdown",
   "toast.tableBeautified": "表格源码已对齐",
+  "menu.link": "链接",
+  "menu.math": "公式",
+  "ctx.copyLink": "复制链接地址",
+  "ctx.openLink": "打开链接",
+  "ctx.editMath": "编辑公式",
+  "toast.copiedLink": "链接地址已复制",
+  "toast.unsafeLink": "该链接无法安全打开",
+  "toast.mathUpdated": "公式已更新",
 };
