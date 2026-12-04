@@ -3,7 +3,14 @@ import { EditorState, TextSelection } from "prosemirror-state";
 import { parseMarkdown } from "../parser/markdown";
 import { buildPMView } from "./mapping";
 import { serializePM } from "./serialize";
-import { cellContentPos, columnAlign, inTable, tableCommand, type TableAction } from "./table-edit";
+import {
+  cellContentPos,
+  columnAlign,
+  inTable,
+  tableCommand,
+  tableTab,
+  type TableAction,
+} from "./table-edit";
 
 const TABLE = `| 名称 | 数量 |
 | --- | ---: |
@@ -116,6 +123,57 @@ describe("columns", () => {
 
   it("refuses to delete the last column", () => {
     expect(run(stateFor("| a |\n| --- |\n"), "col-delete").handled).toBe(false);
+  });
+});
+
+describe("Tab navigation", () => {
+  function tab(state: EditorState, direction: 1 | -1) {
+    let next = state;
+    const handled = tableTab(direction)(state, (tr) => {
+      next = state.apply(tr);
+    });
+    return { state: next, handled };
+  }
+
+  it("moves to the next cell and selects its content", () => {
+    const { state, handled } = tab(stateFor(TABLE, 1, 0), 1);
+    expect(handled).toBe(true);
+    expect(state.selection.$from.parent.textContent).toBe("1");
+    expect(state.selection.empty).toBe(false);
+  });
+
+  it("wraps to the next row at the end of a row", () => {
+    const { state } = tab(stateFor(TABLE, 1, 1), 1);
+    expect(state.selection.$from.parent.textContent).toBe("乙");
+    expect(serializePM(state.doc).markdown).toBe(TABLE);
+  });
+
+  it("appends a row from the last cell and puts the caret in it", () => {
+    const { state } = tab(stateFor(TABLE, 2, 1), 1);
+    expect(serializePM(state.doc).markdown).toBe(`| 名称 | 数量 |
+| --- | ---: |
+| 甲 | 1 |
+| 乙 | 2 |
+|  |  |
+`);
+    expect(state.selection.$from.parent.textContent).toBe("");
+    expect(state.selection.empty).toBe(true);
+  });
+
+  it("moves backwards with Shift-Tab and selects the cell", () => {
+    const { state } = tab(stateFor(TABLE, 1, 0), -1);
+    expect(state.selection.$from.parent.textContent).toBe("数量");
+    expect(state.selection.empty).toBe(false);
+  });
+
+  it("does nothing at the first cell with Shift-Tab", () => {
+    expect(tab(stateFor(TABLE, 0, 0), -1).handled).toBe(false);
+  });
+
+  it("leaves Tab to the list / base keymap outside a table", () => {
+    const doc = buildPMView(parseMarkdown({ source: "普通段落\n" }).ir).doc;
+    const state = EditorState.create({ doc, selection: TextSelection.create(doc, 1) });
+    expect(tableTab(1)(state, () => {})).toBe(false);
   });
 });
 

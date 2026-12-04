@@ -37,6 +37,7 @@ import {
   columnAlign,
   inTable,
   tableCommand,
+  tableTab,
   type TableAction,
   type TableAlign,
 } from "../core/view/table-edit";
@@ -997,9 +998,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           "Mod-0": runFormatCommand("paragraph")!,
           "Mod-=": runFormatCommand("heading-demote")!,
           "Mod--": runFormatCommand("heading-promote")!,
-          // 列表缩进 / 反缩进；非列表项交给 baseKeymap 的 Tab 处理
-          Tab: sinkListItem(vellinkSchema.nodes.listItem),
-          "Shift-Tab": liftListItem(vellinkSchema.nodes.listItem),
+          // 表格 Tab 在单元格间移动并选中内容（末格加行）；列表项仍缩进 / 反缩进
+          Tab: chainCommands(tableTab(1), sinkListItem(vellinkSchema.nodes.listItem)),
+          "Shift-Tab": chainCommands(tableTab(-1), liftListItem(vellinkSchema.nodes.listItem)),
           "Mod-Shift-7": convertListCommand("bullet"),
           "Mod-Shift-8": convertListCommand("ordered"),
           "Mod-Shift-9": convertListCommand("task"),

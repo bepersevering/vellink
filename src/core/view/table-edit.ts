@@ -156,6 +156,58 @@ export function tableCommand(action: TableAction): Command {
   };
 }
 
+/**
+ * Tab / Shift-Tab navigation inside a table. The target cell's content is selected so typing
+ * replaces it (Typora behaviour). In the last cell of the last row, Tab appends a row first;
+ * the append and the caret move are one transaction, hence one undo step.
+ *
+ * Outside a table the command returns false so list indent / the base keymap still get Tab.
+ */
+export function tableTab(direction: 1 | -1): Command {
+  return (state, dispatch) => {
+    const location = tableLocation(state.doc, state.selection.from);
+    if (!location) return false;
+    const { table, tablePos, rowIndex, colIndex } = location;
+    const rows = readRows(table);
+    let row = rowIndex;
+    let col = colIndex;
+    let appended: PMNode | null = null;
+
+    if (direction === 1) {
+      if (col + 1 < rows[row].length) {
+        col += 1;
+      } else if (row + 1 < rows.length) {
+        row += 1;
+        col = 0;
+      } else {
+        appended = buildTable(
+          [...rows, Array.from({ length: rows[0].length }, () => emptyCell())],
+          readAlign(table),
+        );
+        row = rows.length;
+        col = 0;
+      }
+    } else if (col > 0) {
+      col -= 1;
+    } else if (row > 0) {
+      row -= 1;
+      col = rows[row].length - 1;
+    } else {
+      return false;
+    }
+
+    if (!dispatch) return true;
+    const tr = state.tr;
+    if (appended) tr.replaceWith(tablePos, tablePos + table.nodeSize, appended);
+    const from = cellContentPos(tr.doc, tablePos, row, col);
+    const cell = tr.doc.nodeAt(from - 1);
+    const to = cell ? from + cell.content.size : from;
+    tr.setSelection(TextSelection.create(tr.doc, from, to)).scrollIntoView();
+    dispatch(tr);
+    return true;
+  };
+}
+
 /** Current column alignment, for highlighting the active toolbar button. */
 export function columnAlign(state: EditorState): TableAlign {
   const location = tableLocation(state.doc, state.selection.from);
