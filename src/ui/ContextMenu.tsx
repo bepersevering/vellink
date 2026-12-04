@@ -118,7 +118,12 @@ function groupsFor(target: ContextTarget): Group[] {
   if (target.image) {
     groups.push({
       label: "menu.image",
-      items: [item("image:open", "ctx.openImage"), item("image:upload", "ctx.uploadImage")],
+      items: [
+        item("image:open", "ctx.openImage"),
+        item("image:copy-local", "ctx.copyImageLocal"),
+        item("image:upload", "ctx.uploadImage"),
+        item("image:insert", "ctx.insertImage"),
+      ],
     });
   }
 

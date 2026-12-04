@@ -822,4 +822,10 @@ export const id: Record<string, string> = {
   "toast.imageHostUnsupported": "This provider needs a host-supplied signer",
   "toast.imageHostDesktopOnly": "Local upload services require the desktop app",
   "toast.imageUploadFailed": "Image upload failed",
+  "ctx.copyImageLocal": "Copy Image to Local",
+  "ctx.insertImage": "Insert Image…",
+  "toast.imageUnavailable": "Image content could not be read",
+  "toast.imageNameInvalid": "Image name could not be generated",
+  "toast.imageReplaceFailed": "Image reference could not be updated",
+  "toast.imageOpsUnavailable": "Image actions are not ready",
 };

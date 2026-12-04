@@ -4,7 +4,7 @@
  * current document's frontmatter (imageHost / imageFolder).
  */
 
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { t } from "../../i18n";
 import { isDesktop, desktopAssets } from "../../core/desktop/bridge";
 import { fitWithin, needsResize } from "../../core/image-resize";
@@ -39,14 +39,13 @@ import {
 import { inlineDiagramBlocks } from "../../core/export/diagram-images";
 import { resolveDiagramDataUri } from "../../core/view/block-renderers";
 import { errorMessage, type AppModel } from "./model";
+import { setImageOps, type ImageOps } from "../image-ops";
+
+// A bare `fetch` loses its Window receiver when passed as a callback; bind it once.
+const fetchImpl: typeof fetch = (input, init) => fetch(input, init);
 
 function joinWorkspacePath(root: string, relative: string): string {
   return `${root.replace(/\/+$/, "")}/${relative.replace(/^\/+/, "")}`;
-}
-
-export interface ImageOps {
-  copyImageLocal(ref: ImageSourceRef): Promise<boolean>;
-  uploadImageHere(ref: ImageSourceRef): Promise<boolean>;
 }
 
 export function useImages(app: AppModel): {
@@ -122,7 +121,7 @@ export function useImages(app: AppModel): {
     return imageBytesFromRef(
       ref,
       {
-        fetchImpl: fetch,
+        fetchImpl,
         readAsset: (name) => readAsset(name, folder),
         readFile: readLocalFile,
       },
@@ -141,7 +140,7 @@ export function useImages(app: AppModel): {
     if (!host.enabled || !host.endpoint) return null;
     if (host.kind === "post") {
       try {
-        return await uploadImage(postProvider, host, name, bytes, fetch);
+        return await uploadImage(postProvider, host, name, bytes, fetchImpl);
       } catch {
         return null;
       }
@@ -157,7 +156,7 @@ export function useImages(app: AppModel): {
           absolute = joinWorkspacePath(root, relative);
           temporary = true;
         }
-        return await uploadViaLocalService(absolute, host.endpoint, fetch);
+        return await uploadViaLocalService(absolute, host.endpoint, fetchImpl);
       } catch {
         return null;
       } finally {
@@ -199,7 +198,7 @@ export function useImages(app: AppModel): {
         const { folder } = policy();
         const bytes = await bytesFor(ref, folder);
         if (!bytes) {
-          showToast(t("toast.imageFailed"));
+          showToast(t("toast.imageUnavailable"));
           return false;
         }
         if (bytes.local && isAssetPath(ref.path, folder)) {
@@ -208,12 +207,12 @@ export function useImages(app: AppModel): {
         }
         const name = assetName(bytes.name, bytes.mime, bytes.bytes);
         if (!name) {
-          showToast(t("toast.imageFailed"));
+          showToast(t("toast.imageNameInvalid"));
           return false;
         }
         const target = await saveLocal(bytes, name, folder);
         if (!target || !replaceImage(ref, target)) {
-          showToast(t("toast.imageFailed"));
+          showToast(t("toast.imageReplaceFailed"));
           return false;
         }
         showToast(t("toast.imageCopiedLocal"));
@@ -257,6 +256,12 @@ export function useImages(app: AppModel): {
     }),
     [filesRef, policy, replaceImage, showToast],
   )();
+
+  // The context menu lives inside the editor; register the real implementation here.
+  useEffect(() => {
+    setImageOps(imageOps);
+    return () => setImageOps(null);
+  }, [imageOps]);
 
   /* ------------------------------ Image assets ------------------------------ */
 

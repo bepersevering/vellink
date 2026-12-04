@@ -17,6 +17,8 @@ import type { ContextTarget } from "./ContextMenu";
 import { beautifyTableBlock, findTableRange } from "../core/table-source";
 import { externalUrl } from "../core/links";
 import { setMathValue } from "../core/view/math-edit";
+import { findImageByPath } from "../core/image-targets";
+import { getImageOps } from "./image-ops";
 
 export interface MathTarget {
   pos: number;
@@ -36,6 +38,7 @@ export interface ContextDeps {
   openImage(): void;
   uploadImage(): void;
   /** Supplied by the hook from the right-click hit; Editor does not need to know. */
+  imageSrc?: string | null;
   linkHref?: string | null;
   mathTarget?: MathTarget | null;
   /** Translated prompt, so action ids never leak into the UI. */
@@ -151,8 +154,26 @@ export async function runContextAction(id: string, deps: ContextDeps): Promise<v
     deps.openImage();
     return;
   }
-  if (id === "image:upload") {
+  if (id === "image:insert") {
+    // Inserting a *new* image still goes through the file picker.
     deps.uploadImage();
+    return;
+  }
+  if (id === "image:copy-local" || id === "image:upload") {
+    const source = deps.source();
+    const src = deps.imageSrc;
+    const ref = src ? findImageByPath(source, src) : null;
+    if (!ref) {
+      deps.notify("toast.formatNotApplicable");
+      return;
+    }
+    const ops = getImageOps();
+    if (!ops) {
+      deps.notify("toast.imageOpsUnavailable");
+      return;
+    }
+    if (id === "image:copy-local") await ops.copyImageLocal(ref);
+    else await ops.uploadImageHere(ref);
     return;
   }
   if (id === "link:copy" || id === "link:open") {
@@ -240,6 +261,7 @@ export async function runContextAction(id: string, deps: ContextDeps): Promise<v
 export function useEditorContextMenu(deps: ContextDeps & { sourceMode(): boolean }) {
   const [menu, setMenu] = useState<{ x: number; y: number; target: ContextTarget } | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
+  const imageSrcRef = useRef<string | null>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
   const linkRef = useRef<string | null>(null);
   const mathRef = useRef<MathTarget | null>(null);
@@ -249,6 +271,7 @@ export function useEditorContextMenu(deps: ContextDeps & { sourceMode(): boolean
     event.preventDefault();
     const detected = detectContextTarget(event, deps.view);
     imageRef.current = detected.image;
+    imageSrcRef.current = detected.image?.getAttribute("src") ?? null;
     linkRef.current = detected.linkHref;
     mathRef.current = detected.mathTarget;
     setMenu({ x: event.clientX, y: event.clientY, target: detected.target });
@@ -260,6 +283,7 @@ export function useEditorContextMenu(deps: ContextDeps & { sourceMode(): boolean
       ...deps,
       openImage: () => imageRef.current?.click(),
       uploadImage: () => uploadRef.current?.click(),
+      imageSrc: imageSrcRef.current,
       linkHref: linkRef.current,
       mathTarget: mathRef.current,
     });

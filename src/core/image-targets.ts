@@ -46,6 +46,25 @@ export function findImageAt(source: string, caret: number): ImageSourceRef | nul
   return null;
 }
 
+/** Find an image by its rendered `src`, keeping the first matching reference. */
+export function findImageByPath(source: string, path: string): ImageSourceRef | null {
+  IMAGE_REF.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = IMAGE_REF.exec(source)) !== null) {
+    if (parseImageSize(match[2]).url === path) {
+      return {
+        from: match.index,
+        to: match.index + match[0].length,
+        alt: match[1],
+        target: match[2] + match[3],
+        path: match[2],
+        suffix: match[3],
+      };
+    }
+  }
+  return null;
+}
+
 /** Markdown for one image with a new target, keeping suffix and alt text. */
 export function imageSnippet(ref: ImageSourceRef, target: string): string {
   return `![${ref.alt}](${target}${ref.suffix})`;

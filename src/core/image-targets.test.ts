@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { decodeDataUri, findImageAt, imageBytesFromRef, replaceImageTarget } from "./image-targets";
+import {
+  decodeDataUri,
+  findImageAt,
+  findImageByPath,
+  imageBytesFromRef,
+  replaceImageTarget,
+} from "./image-targets";
 import { dataUriOf } from "./asset";
 
 describe("findImageAt", () => {
@@ -87,5 +93,14 @@ describe("imageBytesFromRef", () => {
     });
     expect(result?.mime).toBe("image/jpeg");
     expect(result?.name).toBe("shot.jpg");
+  });
+});
+
+describe("findImageByPath", () => {
+  it("finds the reference matching the rendered src", () => {
+    const source = "![一](a.png) 中间 ![二](https://x.test/b.png =10x20)";
+    expect(findImageByPath(source, "https://x.test/b.png")?.alt).toBe("二");
+    expect(findImageByPath(source, "a.png")?.alt).toBe("一");
+    expect(findImageByPath(source, "missing.png")).toBeNull();
   });
 });

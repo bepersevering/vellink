@@ -807,4 +807,10 @@ export const zhCN: Record<string, string> = {
   "toast.imageHostUnsupported": "该图床需要宿主提供签名器",
   "toast.imageHostDesktopOnly": "本地上传服务需要桌面端",
   "toast.imageUploadFailed": "图片上传失败",
+  "ctx.copyImageLocal": "复制图片到本地",
+  "ctx.insertImage": "插入图片…",
+  "toast.imageUnavailable": "无法读取图片内容",
+  "toast.imageNameInvalid": "无法生成图片文件名",
+  "toast.imageReplaceFailed": "无法更新图片引用",
+  "toast.imageOpsUnavailable": "图片操作尚未就绪",
 };
