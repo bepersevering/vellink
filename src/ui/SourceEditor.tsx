@@ -30,17 +30,35 @@ import {
   foldGutter,
   foldKeymap,
   indentOnInput,
+  indentService,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { markdown } from "@codemirror/lang-markdown";
 import { emojiCandidates } from "../core/emoji";
 import { indentListLine } from "../core/list-indent";
+import { indentStyle, nextLineIndent } from "../core/code-indent";
+import { fenceAtLine } from "../core/source-indent";
 import {
   autocompletion,
   closeBrackets,
   closeBracketsKeymap,
   type CompletionContext,
 } from "@codemirror/autocomplete";
+
+/**
+ * Fenced code blocks get real language-aware indentation in the source view: CodeMirror's
+ * markdown grammar has no per-language indent rule, so we derive the column from the same
+ * engine the WYSIWYG view uses. Outside fences we return null and keep CM's markdown rules.
+ */
+const fencedIndent = indentService.of((context, pos) => {
+  const line = context.state.doc.lineAt(pos);
+  const lines = context.state.doc.toString().split("\n");
+  const fence = fenceAtLine(lines, line.number - 1);
+  if (!fence) return null;
+  const style = indentStyle(fence.lang);
+  if (style === "plain") return null;
+  return nextLineIndent(lines, line.number - 2, style).length;
+});
 
 /** Show emoji candidates when the user types :smi. */
 const emojiCompletion = (context: CompletionContext) => {
@@ -263,6 +281,7 @@ export const SourceEditor = forwardRef<SourceEditorHandle, Props>(
           autocompletion({ override: [emojiCompletion] }),
           syntaxHighlighting(defaultHighlightStyle, { fallback: true }),
           markdown(),
+          fencedIndent,
           findHighlight,
           keymap.of([
             ...closeBracketsKeymap,

@@ -3,7 +3,6 @@ import { EditorState, Plugin, PluginKey, TextSelection } from "prosemirror-state
 import { Decoration, DecorationSet, EditorView } from "prosemirror-view";
 import { baseKeymap, chainCommands, toggleMark } from "prosemirror-commands";
 import { keymap } from "prosemirror-keymap";
-import { liftListItem, sinkListItem } from "prosemirror-schema-list";
 import type { DocumentIR } from "../core/ir/types";
 import { requireRuntimeConfig, type RuntimeConfig } from "../core/runtime-config";
 import type { DocumentStore } from "../core/store";
@@ -32,12 +31,13 @@ import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { runFormatCommand } from "../core/view/format-commands";
 import { wordDeleteKeymap } from "../core/view/edit-commands";
+import { codeBlockEnter } from "../core/view/code-indent-command";
+import { shiftTabCommand, tabCommand } from "../core/view/editor-keymap";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
   inTable,
   tableCommand,
-  tableTab,
   type TableAction,
   type TableAlign,
 } from "../core/view/table-edit";
@@ -998,13 +998,13 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           "Mod-0": runFormatCommand("paragraph")!,
           "Mod-=": runFormatCommand("heading-demote")!,
           "Mod--": runFormatCommand("heading-promote")!,
-          // 表格 Tab 在单元格间移动并选中内容（末格加行）；列表项仍缩进 / 反缩进
-          Tab: chainCommands(tableTab(1), sinkListItem(vellinkSchema.nodes.listItem)),
-          "Shift-Tab": chainCommands(tableTab(-1), liftListItem(vellinkSchema.nodes.listItem)),
+          // 表格换格 / 代码块缩进 / 列表缩进，按光标所在域依次尝试，互不抢键
+          Tab: tabCommand,
+          "Shift-Tab": shiftTabCommand,
           "Mod-Shift-7": convertListCommand("bullet"),
           "Mod-Shift-8": convertListCommand("ordered"),
           "Mod-Shift-9": convertListCommand("task"),
-          Enter: enterChain(exitEmptyListItem()),
+          Enter: chainCommands(codeBlockEnter, enterChain(exitEmptyListItem())),
           // 刚被输入规则改写的块（比如刚打出 `## `）按退格可退回原样；
           // 标题行首退格先退回普通段落，再按一次才与上一段合并
           Backspace: chainCommands(undoInputRule, demoteHeadingOnBackspace()),
