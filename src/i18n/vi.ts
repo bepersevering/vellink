@@ -841,7 +841,7 @@ export const vi: Record<string, string> = {
   "settings.export.header": "Print header",
   "settings.export.footer": "Print footer",
   "settings.export.headerHint":
-    "Supports {title} and {date}. Page numbers are added by the system print dialog, not by these strips.",
+    "Supports {title} and {date}; repeats on every printed page. Page numbers come from the system print dialog.",
   "export.unstyled": "Plain HTML (no styles)",
   "export.pageSummary": "Page: {paper} · {margin} mm · {theme}",
   "export.page.dark": "dark",

@@ -66,3 +66,17 @@ describe("docCss page setup", () => {
     expect(css).not.toContain("@import");
   });
 });
+
+describe("repeating print strips", () => {
+  it("uses fixed positioning so Chrome repeats them on every page", () => {
+    const css = docCss(".print-sheet", { printStrips: true, page: DEFAULT_EXPORT_PAGE });
+    expect(css).toContain(".print-sheet .print-page-head {");
+    expect(css).toContain("position: fixed");
+    expect(css).toContain("padding-top: 14mm");
+  });
+
+  it("keeps plain headers in flow for standalone HTML", () => {
+    const css = docCss("body");
+    expect(css).not.toContain("position: fixed");
+  });
+});

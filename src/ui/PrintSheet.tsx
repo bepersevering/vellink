@@ -17,6 +17,7 @@ export function PrintSheet({ sheet, page, customCss }: Props) {
     dark: false,
     printDark: page.darkPrint,
     page,
+    printStrips: Boolean(page.header.trim() || page.footer.trim()),
     extraCss: page.includeCss ? customCss : "",
   });
   return (

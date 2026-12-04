@@ -827,8 +827,7 @@ export const zhCN: Record<string, string> = {
   "settings.export.includeCssHint": "关闭时自定义 CSS 只作用于编辑区和导出的 HTML。",
   "settings.export.header": "打印页眉",
   "settings.export.footer": "打印页脚",
-  "settings.export.headerHint":
-    "支持 {title} 和 {date}。页码由系统打印对话框添加，不在这两行文本中。",
+  "settings.export.headerHint": "支持 {title} 和 {date}，每页重复打印；页码由系统打印对话框提供。",
   "export.unstyled": "无样式 HTML",
   "export.pageSummary": "页面：{paper} · {margin} 毫米 · {theme}",
   "export.page.dark": "深色",

@@ -392,6 +392,8 @@ export function docCss(
     page?: ExportPageOptions;
     /** Already-sanitized user CSS; appended last so it wins. */
     extraCss?: string;
+    /** True for the in-app print sheet, where header/footer strips repeat on every page. */
+    printStrips?: boolean;
   } = {},
 ): string {
   const dark = options.dark !== false;
@@ -591,9 +593,24 @@ ${
   __R__ th { background: #f4f4f2; color: #333; }
   __R__ th, __R__ td { border-color: #bbb; }
   __R__ .wl { color: #333; border-bottom: 1px dashed #aaa; }
-  __R__ .print-page-head, __R__ .print-page-foot { font-size: 9pt; line-height: 1.4; color: #555; }
-  __R__ .print-page-head { margin-bottom: 14px; padding-bottom: 6px; border-bottom: 1px solid #bbb; }
-  __R__ .print-page-foot { margin-top: 14px; padding-top: 6px; border-top: 1px solid #bbb; }
+  ${
+    options.printStrips
+      ? `/* Fixed elements repeat on every printed page in Chrome/WebKit. */
+  __R__ { padding-top: 14mm; padding-bottom: 14mm; }
+  __R__ .print-page-head, __R__ .print-page-foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    font-size: 9pt;
+    line-height: 1.4;
+    color: #555;
+    background: #fff;
+  }
+  __R__ .print-page-head { top: 0; padding-bottom: 6px; border-bottom: 1px solid #bbb; }
+  __R__ .print-page-foot { bottom: 0; padding-top: 6px; border-top: 1px solid #bbb; }`
+      : `  __R__ .print-page-head, __R__ .print-page-foot { font-size: 9pt; color: #555; }`
+  }
 }
 ${
   options.printDark
@@ -615,7 +632,7 @@ ${
   __R__ hr { border-top-color: #2a2e34; }
   __R__ a { color: #a7b4ee; border-bottom: none; }
   __R__ .frontmatter, __R__ .toc { background: #1e2126; border-color: #2a2e34; }
-  __R__ .print-page-head, __R__ .print-page-foot { color: #9a9a95; border-color: #2a2e34; }
+  __R__ .print-page-head, __R__ .print-page-foot { color: #9a9a95; border-color: #2a2e34; background: #15171a; }
   __R__ .wl { color: #b9a6f0; border-bottom-color: rgba(185, 166, 240, 0.4); }
 }
 `
