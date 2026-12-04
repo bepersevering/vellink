@@ -109,6 +109,8 @@ const MENUS: MenuDef[] = [
       fmt("code-block"),
       fmt("math-block"),
       fmt("horizontal-rule"),
+      "copy-table",
+      "beautify-table",
       fmt("insert-toc"),
       fmt("insert-frontmatter"),
       fmt("insert-link-ref"),

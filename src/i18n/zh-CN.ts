@@ -782,4 +782,8 @@ export const zhCN: Record<string, string> = {
   "cmd.jumpTop": "跳转到顶部",
   "cmd.jumpBottom": "跳转到末尾",
   "cmd.selectStyleRange": "选中样式范围",
+  "cmd.copyTable": "复制表格",
+  "cmd.beautifyTable": "美化表格源码",
+  "toast.copiedTable": "表格已复制为 Markdown",
+  "toast.tableBeautified": "表格源码已对齐",
 };

@@ -833,4 +833,18 @@ export const commands: CommandItem[] = [
     group: "group.recent",
     action: "select-style-range",
   },
+  {
+    id: "c-copy-table",
+    label: "cmd.copyTable",
+    icon: "chart",
+    group: "group.recent",
+    action: "copy-table",
+  },
+  {
+    id: "c-beautify-table",
+    label: "cmd.beautifyTable",
+    icon: "code",
+    group: "group.recent",
+    action: "beautify-table",
+  },
 ];

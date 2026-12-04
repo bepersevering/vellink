@@ -86,6 +86,8 @@ function groupsFor(target: ContextTarget): Group[] {
         item("table:align-left", "table.alignLeft"),
         item("table:align-center", "table.alignCenter"),
         item("table:align-right", "table.alignRight"),
+        item("table:copy", "cmd.copyTable"),
+        item("table:beautify", "cmd.beautifyTable"),
       ],
     });
   }

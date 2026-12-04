@@ -10,6 +10,8 @@ import { t } from "../../i18n";
 import { openSingleFile, switchToFolderRoot } from "../../core/workspace-env";
 import { desktopFs } from "../../core/desktop/bridge";
 import { requestDiagnostics } from "../../core/diagnostics";
+import { copyText } from "../../core/copy-source";
+import { beautifyTableBlock, findTableRange } from "../../core/table-source";
 import { LIMITS } from "../../core/settings";
 import type { CommandItem } from "../data";
 import { rememberRecent, type AppModel } from "./model";
@@ -433,6 +435,26 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       case "insert-table":
         setTableOpen(true);
         break;
+      case "copy-table":
+      case "beautify-table": {
+        const source = activeId ? (app.workspaceRef.current?.get(activeId)?.source ?? "") : "";
+        const range = findTableRange(source, editorRef.current?.selectionRange()?.from ?? 0);
+        if (!range) {
+          showToast(t("toast.formatNotApplicable"));
+          break;
+        }
+        const block = source.slice(range.from, range.to);
+        if (cmd.action === "copy-table") {
+          void copyText(block).then((ok) => {
+            showToast(t(ok ? "toast.copiedTable" : "toast.copyFailed"));
+          });
+        } else {
+          const formatted = beautifyTableBlock(block);
+          editorRef.current?.replaceRange(range.from, range.to, formatted);
+          showToast(t("toast.tableBeautified"));
+        }
+        break;
+      }
       case "settings":
         setSettingsOpen(true);
         break;

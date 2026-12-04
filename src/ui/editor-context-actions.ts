@@ -15,6 +15,7 @@ import { runFormatCommand } from "../core/view/format-commands";
 import { vellinkSchema } from "../core/view/schema";
 import type { TableAction } from "../core/view/table-edit";
 import type { ContextTarget } from "./ContextMenu";
+import { beautifyTableBlock, findTableRange } from "../core/table-source";
 
 export interface ContextDeps {
   view(): EditorView | null;
@@ -70,7 +71,28 @@ export async function runContextAction(id: string, deps: ContextDeps): Promise<v
     return;
   }
   if (id.startsWith("table:")) {
-    deps.table(id.slice("table:".length) as TableAction);
+    const action = id.slice("table:".length);
+    if (action === "copy" || action === "beautify") {
+      const source = deps.source();
+      const range = findTableRange(source, deps.selection()?.from ?? 0);
+      if (!range) {
+        deps.notify("toast.formatNotApplicable");
+        return;
+      }
+      const block = source.slice(range.from, range.to);
+      if (action === "copy") {
+        deps.notify((await copyText(block)) ? "toast.copiedTable" : "toast.copyFailed");
+      } else {
+        const formatted = beautifyTableBlock(block);
+        deps.commitSource(
+          source.slice(0, range.from) + formatted + source.slice(range.to),
+          range.from + formatted.length,
+        );
+        deps.notify("toast.tableBeautified");
+      }
+      return;
+    }
+    deps.table(action as TableAction);
     return;
   }
   if (id === "code:copy") {

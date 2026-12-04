@@ -795,4 +795,8 @@ export const ms: Record<string, string> = {
   "cmd.jumpTop": "Jump to Top",
   "cmd.jumpBottom": "Jump to Bottom",
   "cmd.selectStyleRange": "Select Style Range",
+  "cmd.copyTable": "Copy Table",
+  "cmd.beautifyTable": "Beautify Table Source",
+  "toast.copiedTable": "Table copied as Markdown",
+  "toast.tableBeautified": "Table source formatted",
 };
