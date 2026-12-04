@@ -422,3 +422,31 @@ describe("export page options", () => {
     expect(String(payload.contents)).toContain("h1 { color: teal; }");
   });
 });
+
+describe("PNG export", () => {
+  it("uses the injected rasteriser and keeps the PNG bytes", async () => {
+    const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+    let rendered = "";
+    const payload = await buildExport({
+      format: "image",
+      title: "图片文档",
+      source: "# 标题\n\n正文",
+      imageRenderer: async (html) => {
+        rendered = html;
+        return png;
+      },
+    });
+    expect(payload.extension).toBe("png");
+    expect(payload.mime).toBe("image/png");
+    expect(payload.fileName).toBe("图片文档.png");
+    expect(payload.contents).toBe(png);
+    expect(rendered).toContain("<!doctype html>");
+    expect(rendered).toContain("正文");
+  });
+
+  it("fails clearly when no renderer is supplied", async () => {
+    await expect(buildExport({ format: "image", title: "T", source: "text" })).rejects.toThrow(
+      "Image renderer is unavailable",
+    );
+  });
+});

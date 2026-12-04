@@ -25,7 +25,7 @@ import { renderOdt } from "./odt";
 import { renderLatex, renderMediaWiki } from "./text-formats";
 
 export type ExportFormat =
-  "markdown" | "html" | "pdf" | "docx" | "epub" | "odt" | "latex" | "mediawiki";
+  "markdown" | "html" | "pdf" | "image" | "docx" | "epub" | "odt" | "latex" | "mediawiki";
 
 /** A source offset range (UTF-16), consistent with the editor's internal coordinates. */
 export interface ExportRange {
@@ -75,6 +75,11 @@ export interface ExportRequest {
   page?: ExportPageOptions;
   /** HTML only: emit semantic markup without the inlined stylesheet. */
   unstyled?: boolean;
+  /**
+   * PNG export renders the standalone HTML in a DOM, which core cannot do.
+   * The host supplies the converter; injecting it keeps this module pure and testable.
+   */
+  imageRenderer?: (html: string) => Promise<Uint8Array>;
 }
 
 export interface ExportPayload {
@@ -95,6 +100,7 @@ const FORMAT_META: Record<ExportFormat, { extension: string; mime: string }> = {
   markdown: { extension: "md", mime: "text/markdown;charset=utf-8" },
   html: { extension: "html", mime: "text/html;charset=utf-8" },
   pdf: { extension: "pdf", mime: "application/pdf" },
+  image: { extension: "png", mime: "image/png" },
   docx: {
     extension: "docx",
     mime: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -203,6 +209,20 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       printDark: request.page?.darkPrint,
       page: request.page,
     });
+  } else if (request.format === "image") {
+    // Render the same self-contained HTML the file export uses, then let the host rasterise it.
+    const html = renderHtmlDocument(ir, {
+      title,
+      lang: request.lang,
+      fontFamily: request.fontFamily,
+      numberMath: request.numberMath,
+      tableWidths: request.tableWidths,
+      extraCss: request.customCss,
+      printDark: request.page?.darkPrint,
+      page: request.page,
+    });
+    if (!request.imageRenderer) throw new Error("Image renderer is unavailable");
+    contents = await request.imageRenderer(html);
   } else if (request.format === "docx") {
     contents = await renderDocx(ir, { tableWidths: request.tableWidths });
   } else if (request.format === "epub") {

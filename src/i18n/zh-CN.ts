@@ -832,4 +832,10 @@ export const zhCN: Record<string, string> = {
   "export.pageSummary": "页面：{paper} · {margin} 毫米 · {theme}",
   "export.page.dark": "深色",
   "export.page.light": "浅色",
+  "export.format.image": "图片（PNG）",
+  "export.format.imageHint": "整页位图",
+  "export.note.image": "按设置中的宽度与倍率把导出 HTML 栅格化为整页 PNG，不是编辑器截图。",
+  "settings.export.imageWidth": "图片导出宽度",
+  "settings.export.imageHint": "缩放前的 CSS 宽度；越大生成的整页图片越宽。",
+  "settings.export.imageScale": "图片导出倍率",
 };

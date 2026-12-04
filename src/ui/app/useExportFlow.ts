@@ -11,6 +11,7 @@ import { buildExport, clampRange, type ExportFormat } from "../../core/export";
 import { printCurrentWindow, saveExportFile } from "../../core/export/save";
 import type { ExportScope } from "../ExportDialog";
 import { errorMessage, type AppModel } from "./model";
+import { renderPng } from "../export-image";
 
 export function useExportFlow(
   app: AppModel,
@@ -71,7 +72,7 @@ export function useExportFlow(
         // Only HTML-family formats benefit: PDF reuses this HTML body, EPUB too.
         // DOCX/ODT/LaTeX keep code semantics, and Markdown keeps the original fences.
         const exportSource =
-          format === "html" || format === "pdf" || format === "epub"
+          format === "html" || format === "pdf" || format === "epub" || format === "image"
             ? await inlineDiagramsForExport(imageReadySource)
             : imageReadySource;
         const payload = await buildExport({
@@ -90,6 +91,15 @@ export function useExportFlow(
           tocTitle: t("export.contents"),
           page: settings.exportPage,
           unstyled: options?.unstyled,
+          imageRenderer:
+            format === "image"
+              ? (html) =>
+                  renderPng(html, {
+                    width: settings.imageExportWidth,
+                    scale: settings.imageExportScale,
+                    dark: settings.exportPage.darkPrint,
+                  })
+              : undefined,
         });
 
         if (format === "pdf") {

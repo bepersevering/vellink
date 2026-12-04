@@ -838,4 +838,12 @@ export const th: Record<string, string> = {
   "export.pageSummary": "Page: {paper} · {margin} mm · {theme}",
   "export.page.dark": "dark",
   "export.page.light": "light",
+  "export.format.image": "Image (PNG)",
+  "export.format.imageHint": "Full-page raster image",
+  "export.note.image":
+    "Rasterised from the exported HTML using the width and scale in Settings. Page-sized PNG; not a screenshot of the editor.",
+  "settings.export.imageWidth": "Image export width",
+  "settings.export.imageHint":
+    "CSS width before scaling; higher values produce wider single-page images.",
+  "settings.export.imageScale": "Image export scale",
 };

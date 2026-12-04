@@ -624,6 +624,43 @@ export function SettingsDialog({
 
         <section className="set-row">
           <div className="set-head">
+            <span className="set-label">{t("settings.export.imageWidth")}</span>
+            <span className="set-value">
+              {t("settings.px", { value: settings.imageExportWidth })}
+            </span>
+          </div>
+          <input
+            className="set-range"
+            type="range"
+            min={600}
+            max={2400}
+            step={100}
+            value={settings.imageExportWidth}
+            onChange={(e) => patch({ imageExportWidth: Number(e.target.value) })}
+            aria-label={t("settings.export.imageWidth")}
+          />
+          <p className="set-hint">{t("settings.export.imageHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.export.imageScale")}</span>
+            <span className="set-value">×{settings.imageExportScale}</span>
+          </div>
+          <input
+            className="set-range"
+            type="range"
+            min={1}
+            max={3}
+            step={1}
+            value={settings.imageExportScale}
+            onChange={(e) => patch({ imageExportScale: Number(e.target.value) })}
+            aria-label={t("settings.export.imageScale")}
+          />
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
             <span className="set-label">{t("settings.export.header")}</span>
           </div>
           <input

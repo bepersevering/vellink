@@ -63,6 +63,9 @@ export interface Settings {
   spellcheck: boolean;
   /** Paper size, margins, header/footer and dark printing. */
   exportPage: ExportPageOptions;
+  /** PNG export: CSS page width (600–2400) and pixel ratio (1–3). */
+  imageExportWidth: number;
+  imageExportScale: number;
 }
 
 export const LIMITS = {
@@ -95,6 +98,8 @@ export const DEFAULT_SETTINGS: Settings = {
   smartPunctuation: false,
   spellcheck: true,
   exportPage: { ...DEFAULT_EXPORT_PAGE },
+  imageExportWidth: 1200,
+  imageExportScale: 2,
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -170,6 +175,13 @@ export function normalizeSettings(raw: unknown): Settings {
     spellcheck:
       input.spellcheck === undefined ? DEFAULT_SETTINGS.spellcheck : Boolean(input.spellcheck),
     exportPage: normalizeExportPage(input.exportPage),
+    imageExportWidth: clampNumber(
+      input.imageExportWidth,
+      600,
+      2400,
+      DEFAULT_SETTINGS.imageExportWidth,
+    ),
+    imageExportScale: clampNumber(input.imageExportScale, 1, 3, DEFAULT_SETTINGS.imageExportScale),
   };
 }
 

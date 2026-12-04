@@ -13,6 +13,7 @@ const FILTER_NAMES: Record<string, string> = {
   md: "Markdown",
   html: "HTML",
   pdf: "PDF",
+  png: "PNG Image",
 };
 
 export interface SaveResult {

@@ -30,6 +30,7 @@ const FORMATS: ReadonlyArray<{
   },
   { id: "html", label: "export.format.html", hint: "export.format.htmlHint", group: "publish" },
   { id: "pdf", label: "export.format.pdf", hint: "export.format.pdfHint", group: "publish" },
+  { id: "image", label: "export.format.image", hint: "export.format.imageHint", group: "publish" },
   { id: "docx", label: "export.format.docx", hint: "export.format.docxHint", group: "exchange" },
   { id: "epub", label: "export.format.epub", hint: "export.format.epubHint", group: "publish" },
   { id: "odt", label: "export.format.odt", hint: "export.format.odtHint", group: "exchange" },
@@ -49,6 +50,7 @@ function initialFormat(): ExportFormat {
       saved === "markdown" ||
       saved === "html" ||
       saved === "pdf" ||
+      saved === "image" ||
       saved === "docx" ||
       saved === "epub" ||
       saved === "odt" ||
@@ -207,7 +209,11 @@ export function ExportDialog({ open, title, selection, busy, onClose, onExport }
         )}
 
         <p className="export-note">
-          {format === "pdf" ? t("export.note.pdf") : t("export.note.save")}
+          {format === "pdf"
+            ? t("export.note.pdf")
+            : format === "image"
+              ? t("export.note.image")
+              : t("export.note.save")}
         </p>
 
         <footer className="export-actions">
