@@ -14,6 +14,7 @@ import { DEFAULT_FONT_FAMILY, fontStack, normalizeFontFamily, type FontFamilyId 
 import { normalizeAssetFolder } from "./asset";
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
 import { createStore } from "./persist";
+import { DEFAULT_PREFERENCES, normalizePreferences, type Preferences } from "./preferences";
 import {
   DEFAULT_IMAGE_EXPORT_FORMAT,
   DEFAULT_IMAGE_QUALITY,
@@ -81,6 +82,8 @@ export interface Settings {
   imageExportScale: number;
   imageExportFormat: ImageExportFormat;
   imageExportQuality: number;
+  /** Power-user preferences: startup behaviour and custom key bindings. */
+  preferences: Preferences;
 }
 
 export const LIMITS = {
@@ -120,6 +123,7 @@ export const DEFAULT_SETTINGS: Settings = {
   imageExportScale: 2,
   imageExportFormat: DEFAULT_IMAGE_EXPORT_FORMAT,
   imageExportQuality: DEFAULT_IMAGE_QUALITY,
+  preferences: { ...DEFAULT_PREFERENCES, keybindings: {} },
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -207,6 +211,7 @@ export function normalizeSettings(raw: unknown): Settings {
     imageExportScale: clampNumber(input.imageExportScale, 1, 3, DEFAULT_SETTINGS.imageExportScale),
     imageExportFormat: normalizeImageFormat(input.imageExportFormat),
     imageExportQuality: normalizeImageQuality(input.imageExportQuality),
+    preferences: normalizePreferences(input.preferences),
   };
 }
 

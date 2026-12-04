@@ -878,4 +878,18 @@ export const ko: Record<string, string> = {
   "toast.alwaysOnTopOn": "Window kept on top",
   "toast.alwaysOnTopOff": "Always-on-top turned off",
   "toast.zoomLevel": "Zoom: {value}",
+  "settings.startup": "Startup behaviour",
+  "settings.startup.restore": "Restore last document",
+  "settings.startup.blank": "Start with a blank document",
+  "settings.startup.daily": "Open today’s note",
+  "settings.startupHint": "Applied the next time the app starts.",
+  "settings.keybindingPlaceholder": "e.g. Mod+Shift+f",
+  "settings.keybindingsHint":
+    "Custom bindings override built-in shortcuts. Leave a field empty to reset it.",
+  "settings.configFile": "Configuration file",
+  "settings.configExport": "Export JSON",
+  "settings.configImport": "Import JSON",
+  "settings.configHint":
+    "Save or restore startup behaviour and custom key bindings as a portable file.",
+  "toast.configImported": "Configuration imported",
 };

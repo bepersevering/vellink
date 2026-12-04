@@ -14,6 +14,7 @@ import { copyText } from "../../core/copy-source";
 import { beautifyTableBlock, findTableRange } from "../../core/table-source";
 import { LIMITS } from "../../core/settings";
 import type { CommandItem } from "../data";
+import { actionForBinding } from "../../core/preferences";
 import { rememberRecent, type AppModel } from "./model";
 import { usePeriodic } from "./usePeriodic";
 import type { Period } from "../../core/periodic";
@@ -105,6 +106,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   const {
     locale,
     mode,
+    settings,
     setSettings,
     activeId,
     storage,
@@ -134,6 +136,16 @@ export function useShortcuts(app: AppModel, domains: Domains) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Custom bindings take precedence over the defaults; an unknown action is ignored.
+      const custom = actionForBinding(settings.preferences, e);
+      if (custom) {
+        e.preventDefault();
+        if (custom === "find") editorRef.current?.openFind();
+        else if (custom === "palette") setPaletteOpen((v) => !v);
+        else if (custom === "settings") setSettingsOpen((v) => !v);
+        else if (custom === "typewriter") setSettings((s) => ({ ...s, typewriter: !s.typewriter }));
+        return;
+      }
       const mod = e.metaKey || e.ctrlKey;
       if (!mod) {
         if (e.key === "Escape") {
@@ -286,6 +298,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
     showToast,
     locale,
     mode,
+    settings,
     activeId,
     storage,
     createDoc,

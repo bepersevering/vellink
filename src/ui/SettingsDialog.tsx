@@ -24,6 +24,7 @@ import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
 import { PluginSettings } from "./PluginSettings";
 import type { PluginSettingField } from "../core/plugin/runtime";
+import { exportConfig, importConfig, normalizeShortcut } from "../core/preferences";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
   { id: "light", label: "settings.theme.light" },
@@ -61,7 +62,27 @@ export function SettingsDialog({
   onPluginSetting,
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
+  const configInputRef = useRef<HTMLInputElement>(null);
   const { locale } = useLocale();
+
+  const downloadConfig = () => {
+    const blob = new Blob([exportConfig(settings.preferences)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "vellink-config.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const uploadConfig = (file: File | undefined) => {
+    if (!file) return;
+    void file.text().then((text) => {
+      const imported = importConfig(text);
+      patch({ preferences: imported });
+      onNotify(t("toast.configImported"));
+    });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -774,6 +795,82 @@ export function SettingsDialog({
             aria-label={t("settings.export.footer")}
           />
           <p className="set-hint">{t("settings.export.headerHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.startup")}</span>
+          </div>
+          <select
+            className="set-select"
+            value={settings.preferences.startup}
+            onChange={(event) =>
+              patch({
+                preferences: {
+                  ...settings.preferences,
+                  startup: event.target.value as Settings["preferences"]["startup"],
+                },
+              })
+            }
+            aria-label={t("settings.startup")}
+          >
+            <option value="restore">{t("settings.startup.restore")}</option>
+            <option value="blank">{t("settings.startup.blank")}</option>
+            <option value="daily">{t("settings.startup.daily")}</option>
+          </select>
+          <p className="set-hint">{t("settings.startupHint")}</p>
+        </section>
+
+        {(["find", "palette", "settings", "typewriter"] as const).map((action) => (
+          <section className="set-row" key={action}>
+            <div className="set-head">
+              <span className="set-label">{t(`cmd.${action}`)}</span>
+            </div>
+            <input
+              className="set-text"
+              type="text"
+              value={settings.preferences.keybindings[action] ?? ""}
+              placeholder={t("settings.keybindingPlaceholder")}
+              onChange={(event) => {
+                const normalized = normalizeShortcut(event.target.value);
+                const next = { ...settings.preferences.keybindings };
+                if (normalized) next[action] = normalized;
+                else delete next[action];
+                patch({ preferences: { ...settings.preferences, keybindings: next } });
+              }}
+              aria-label={t(`cmd.${action}`)}
+            />
+          </section>
+        ))}
+        <p className="set-hint">{t("settings.keybindingsHint")}</p>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.configFile")}</span>
+          </div>
+          <div className="set-inline-buttons">
+            <button type="button" className="set-button" onClick={downloadConfig}>
+              {t("settings.configExport")}
+            </button>
+            <button
+              type="button"
+              className="set-button"
+              onClick={() => configInputRef.current?.click()}
+            >
+              {t("settings.configImport")}
+            </button>
+            <input
+              ref={configInputRef}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                uploadConfig(event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </div>
+          <p className="set-hint">{t("settings.configHint")}</p>
         </section>
 
         <section className="set-row">

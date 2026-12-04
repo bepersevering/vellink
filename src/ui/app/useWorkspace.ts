@@ -11,6 +11,7 @@ import { log } from "../../core/log";
 import { storage as persist } from "../../core/persist";
 import { Workspace, type ExternalFile } from "../../core/workspace";
 import { seedDocuments, fallbackDocument } from "../../core/seed";
+import { periodTitle } from "../../core/periodic";
 import { parseTabs, reconcileTabs, rekeyTab, serializeTabs } from "../../core/tabs";
 import { openSingleFile, resolveWorkspaceEnv, switchToFolderRoot } from "../../core/workspace-env";
 import {
@@ -120,15 +121,18 @@ export function useWorkspace(app: AppModel) {
       let initial = stored ?? [];
       if (initial.length === 0) {
         const now = Date.now();
-        initial = env.fresh
-          ? seedDocuments(now, (title) => env.files?.pathFor(title) ?? title)
-          : [
-              fallbackDocument(
-                now,
-                env.files?.pathFor(t("doc.untitled")) ?? undefined,
-                t("doc.untitled"),
-              ),
-            ];
+        const pathFor = (title: string) => env.files?.pathFor(title) ?? title;
+        const startup = settingsRef.current.preferences.startup;
+        if (startup === "blank") {
+          initial = [fallbackDocument(now, pathFor(t("doc.untitled")), t("doc.untitled"))];
+        } else if (startup === "daily") {
+          const title = periodTitle("daily", new Date());
+          initial = [fallbackDocument(now, pathFor(title), title)];
+        } else {
+          initial = env.fresh
+            ? seedDocuments(now, pathFor)
+            : [fallbackDocument(now, pathFor(t("doc.untitled")), t("doc.untitled"))];
+        }
         for (const doc of initial) await env.backend.save(doc);
         if (cancelled) return;
       }
