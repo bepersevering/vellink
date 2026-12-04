@@ -38,10 +38,13 @@ export function normalizeExportPage(raw: unknown): ExportPageOptions {
     typeof input[key] === "string" ? (input[key] as string).slice(0, 160) : "";
   const margin = typeof input.marginMm === "number" ? input.marginMm : DEFAULT_EXPORT_PAGE.marginMm;
   return {
-    paper: typeof input.paper === "string" && PAPER_SIZES.has(input.paper)
-      ? (input.paper as PaperSize)
-      : DEFAULT_EXPORT_PAGE.paper,
-    marginMm: Number.isFinite(margin) ? Math.max(0, Math.min(40, margin)) : DEFAULT_EXPORT_PAGE.marginMm,
+    paper:
+      typeof input.paper === "string" && PAPER_SIZES.has(input.paper)
+        ? (input.paper as PaperSize)
+        : DEFAULT_EXPORT_PAGE.paper,
+    marginMm: Number.isFinite(margin)
+      ? Math.max(0, Math.min(40, margin))
+      : DEFAULT_EXPORT_PAGE.marginMm,
     darkPrint: input.darkPrint === true,
     header: text("header"),
     footer: text("footer"),
