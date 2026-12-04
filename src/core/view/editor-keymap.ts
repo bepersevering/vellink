@@ -12,6 +12,7 @@ import { liftListItem, sinkListItem } from "prosemirror-schema-list";
 import { vellinkSchema } from "./schema";
 import { tableTab } from "./table-edit";
 import { codeBlockIndent } from "./code-indent-command";
+import { tableLineBreak } from "./table-line-break";
 
 const listItem = vellinkSchema.nodes.listItem;
 
@@ -28,3 +29,10 @@ export const shiftTabCommand: Command = chainCommands(
   tableTab(-1),
   liftListItem(listItem),
 );
+
+/** Tab / Shift-Tab / Shift-Enter bindings, spread into the editor keymap as one entry. */
+export const tableKeymap: Record<string, Command> = {
+  Tab: tabCommand,
+  "Shift-Tab": shiftTabCommand,
+  "Shift-Enter": tableLineBreak,
+};

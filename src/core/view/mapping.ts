@@ -124,6 +124,11 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
         spans.set(node, n.span);
         out.push(node);
         break;
+      case "lineBreak":
+        node = T.hardBreak.create();
+        spans.set(node, n.span);
+        out.push(node);
+        break;
       case "htmlInline":
         node = T.htmlInline.create({
           kind: n.kind,

@@ -32,7 +32,7 @@ import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { runFormatCommand } from "../core/view/format-commands";
 import { wordDeleteKeymap } from "../core/view/edit-commands";
 import { codeBlockEnter } from "../core/view/code-indent-command";
-import { shiftTabCommand, tabCommand } from "../core/view/editor-keymap";
+import { tableKeymap } from "../core/view/editor-keymap";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
@@ -998,9 +998,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           "Mod-0": runFormatCommand("paragraph")!,
           "Mod-=": runFormatCommand("heading-demote")!,
           "Mod--": runFormatCommand("heading-promote")!,
-          // 表格换格 / 代码块缩进 / 列表缩进，按光标所在域依次尝试，互不抢键
-          Tab: tabCommand,
-          "Shift-Tab": shiftTabCommand,
+          // 表格换格 / 代码块缩进 / 单元格换行 / 列表缩进，按光标所在域依次尝试
+          ...tableKeymap,
           "Mod-Shift-7": convertListCommand("bullet"),
           "Mod-Shift-8": convertListCommand("ordered"),
           "Mod-Shift-9": convertListCommand("task"),

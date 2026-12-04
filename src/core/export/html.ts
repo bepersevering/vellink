@@ -161,6 +161,8 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       return mathHtml(node.value, false, mathOptions);
     case "htmlInline":
       return renderRawHtml(node);
+    case "lineBreak":
+      return "<br>";
     case "footnoteRef": {
       const number = footnoteNumbers?.get(node.label);
       return `<sup class="fn-ref"><a href="#fn-${htmlText(node.label)}">${number ?? htmlText(node.label)}</a></sup>`;

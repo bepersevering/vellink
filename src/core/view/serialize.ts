@@ -164,7 +164,7 @@ function fenceFor(value: string): string {
 const hasMark = (marks: readonly Mark[], type: Mark["type"]) => marks.some((m) => m.type === type);
 
 /** Inline content → markdown. Group consecutive identical marks to avoid wrapping every text fragment separately. */
-function inlineToMarkdown(parent: PMNode, w: Writer): void {
+function inlineToMarkdown(parent: PMNode, w: Writer, inTableCell = false): void {
   interface Span {
     nodes: PMNode[];
     marks: readonly Mark[];
@@ -207,7 +207,8 @@ function inlineToMarkdown(parent: PMNode, w: Writer): void {
 
     for (const node of span.nodes) {
       if (node.type.name === "hardBreak") {
-        w.emit("  \n");
+        // GFM rows cannot contain a literal newline; <br> is the only lossless representation.
+        w.emit(inTableCell ? "<br>" : "  \n");
       } else if (node.type.name === "footnoteRef") {
         w.emit(`[^${String(node.attrs.label ?? "")}]`);
       } else if (node.type.name === "inlineMath") {
@@ -389,7 +390,7 @@ function blockToMarkdown(node: PMNode, w: Writer, prefix: string): void {
         let idx = 0;
         row.forEach((cell) => {
           const tmp = w.child();
-          inlineToMarkdown(cell, tmp);
+          inlineToMarkdown(cell, tmp, true);
           const base = w.offset;
           for (const a of tmp.anchors) w.anchors.push({ ...a, sourceFrom: base + a.sourceFrom });
           const text = tmp.toString();

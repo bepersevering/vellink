@@ -101,6 +101,17 @@ export interface ImageNode extends NodeBase {
   align?: "left" | "center" | "right";
 }
 
+/**
+ * Forced line break inside a table cell, serialized as `<br>` (or `<br/>`).
+ * GFM rows are single-line, so a hard break cannot be represented as a newline there;
+ * outside tables the existing two-space Markdown break is still used.
+ */
+export interface LineBreakNode extends NodeBase {
+  type: "lineBreak";
+  /** Exact source spelling (`<br>` / `<br/>`), kept for lossless round-trip. */
+  raw: string;
+}
+
 /** 行内公式 `$...$`：value 不含两侧美元符，渲染时由 KaTeX 出 HTML。 */
 export interface InlineMathNode extends NodeBase {
   type: "inlineMath";
@@ -172,6 +183,7 @@ export type InlineNode =
   | ImageNode
   | InlineMathNode
   | HtmlInlineNode
+  | LineBreakNode
   | FootnoteRefNode;
 
 /* ------------------------------ 块级节点 ------------------------------ */

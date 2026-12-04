@@ -229,7 +229,7 @@ function parseInline(
   parent: SyntaxNode,
   source: string,
   ids: IdAllocator,
-  opts: { skipLeadingSpaces?: boolean } = {},
+  opts: { skipLeadingSpaces?: boolean; inTableCell?: boolean } = {},
 ): InlineNode[] {
   const out: InlineNode[] = [];
   let cursor = parent.from;
@@ -297,6 +297,23 @@ function parseInline(
     // Raw HTML atoms: Lezer splits `<span …>…</span>` into two HTMLTag nodes and leaves the
     // text between them, so recognise the whole construct from the source slice. Only the four
     // whitelisted shapes become nodes; unknown tags remain plain text.
+    if (
+      opts.inTableCell &&
+      child.name === "HTMLTag" &&
+      /^<br\s*\/?>$/i.test(source.slice(child.from, child.to))
+    ) {
+      const raw = source.slice(child.from, child.to);
+      pushText(cursor, child.from);
+      out.push({
+        type: "lineBreak",
+        id: ids.next(fingerprint("lineBreak", raw)),
+        span: { start: child.from, end: child.to },
+        raw,
+      });
+      cursor = child.to;
+      continue;
+    }
+
     if (child.name === "HTMLTag" || child.name === "Comment") {
       const endOf = child.name === "Comment" ? child.to : findRawHtmlEnd(source, child.from);
       if (endOf > child.from) {
@@ -759,7 +776,7 @@ function mapBlock(node: SyntaxNode, source: string, ids: IdAllocator): BlockNode
         const cells = childrenOf(row)
           .filter((c) => c.name === "TableCell")
           .map((cell) => {
-            const kids = parseInline(cell, source, ids);
+            const kids = parseInline(cell, source, ids, { inTableCell: true });
             return {
               type: "tableCell" as const,
               id: ids.next(

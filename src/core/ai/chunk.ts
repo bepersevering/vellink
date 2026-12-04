@@ -38,6 +38,8 @@ function inlineText(nodes: InlineNode[]): string {
           return `$${node.value}$`;
         case "htmlInline":
           return node.raw;
+        case "lineBreak":
+          return " ";
         case "footnoteRef":
           return `[^${node.label}]`;
         case "image":
