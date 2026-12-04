@@ -16,6 +16,7 @@ import {
 } from "../core/settings";
 import { listLocales, setLocale, t, useLocale } from "../i18n";
 import { normalizeImageHost } from "../core/image-host";
+import { normalizeExportPage, type PaperSize } from "../core/export/page-options";
 import { FONT_PRESETS } from "../core/fonts";
 import { requestDiagnostics } from "../core/diagnostics";
 import type { ResolvedTheme, ThemePack } from "../core/theme-pack";
@@ -531,6 +532,138 @@ export function SettingsDialog({
             <p className="set-hint image-host-note">{t("settings.imageHost.note")}</p>
           </div>
         )}
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.export.paper")}</span>
+          </div>
+          <select
+            className="set-select"
+            value={settings.exportPage.paper}
+            onChange={(e) =>
+              patch({
+                exportPage: normalizeExportPage({
+                  ...settings.exportPage,
+                  paper: e.target.value,
+                }),
+              })
+            }
+            aria-label={t("settings.export.paper")}
+          >
+            {(["a4", "letter", "legal", "a5"] as PaperSize[]).map((size) => (
+              <option key={size} value={size}>
+                {t(`settings.export.paper.${size}`)}
+              </option>
+            ))}
+          </select>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.export.margin")}</span>
+            <span className="set-value">
+              {t("settings.mm", { value: settings.exportPage.marginMm })}
+            </span>
+          </div>
+          <input
+            className="set-range"
+            type="range"
+            min={0}
+            max={40}
+            step={1}
+            value={settings.exportPage.marginMm}
+            onChange={(e) =>
+              patch({
+                exportPage: normalizeExportPage({
+                  ...settings.exportPage,
+                  marginMm: Number(e.target.value),
+                }),
+              })
+            }
+            aria-label={t("settings.export.margin")}
+          />
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.exportPage.darkPrint}
+              onChange={(e) =>
+                patch({
+                  exportPage: normalizeExportPage({
+                    ...settings.exportPage,
+                    darkPrint: e.target.checked,
+                  }),
+                })
+              }
+            />
+            <span className="set-label">{t("settings.export.darkPrint")}</span>
+          </label>
+          <p className="set-hint">{t("settings.export.darkPrintHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.exportPage.includeCss}
+              onChange={(e) =>
+                patch({
+                  exportPage: normalizeExportPage({
+                    ...settings.exportPage,
+                    includeCss: e.target.checked,
+                  }),
+                })
+              }
+            />
+            <span className="set-label">{t("settings.export.includeCss")}</span>
+          </label>
+          <p className="set-hint">{t("settings.export.includeCssHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.export.header")}</span>
+          </div>
+          <input
+            className="set-text"
+            type="text"
+            value={settings.exportPage.header}
+            onChange={(e) =>
+              patch({
+                exportPage: normalizeExportPage({
+                  ...settings.exportPage,
+                  header: e.target.value,
+                }),
+              })
+            }
+            placeholder="{title}"
+            aria-label={t("settings.export.header")}
+          />
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
+            <span className="set-label">{t("settings.export.footer")}</span>
+          </div>
+          <input
+            className="set-text"
+            type="text"
+            value={settings.exportPage.footer}
+            onChange={(e) =>
+              patch({
+                exportPage: normalizeExportPage({
+                  ...settings.exportPage,
+                  footer: e.target.value,
+                }),
+              })
+            }
+            placeholder="{date}"
+            aria-label={t("settings.export.footer")}
+          />
+          <p className="set-hint">{t("settings.export.headerHint")}</p>
+        </section>
 
         <section className="set-row">
           <div className="set-head">

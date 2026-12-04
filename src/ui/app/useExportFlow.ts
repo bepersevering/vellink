@@ -46,7 +46,7 @@ export function useExportFlow(
   }, []);
 
   const runExport = useCallback(
-    async (format: ExportFormat, scope: ExportScope) => {
+    async (format: ExportFormat, scope: ExportScope, options?: { unstyled?: boolean }) => {
       const workspace = workspaceRef.current;
       const id = activeIdRef.current;
       const doc = id ? workspace?.get(id) : undefined;
@@ -88,6 +88,8 @@ export function useExportFlow(
           // Selection slices change table order; widths only make sense for the whole document.
           tableWidths: selected ? undefined : tableWidthStoreRef.current?.get(doc.id),
           tocTitle: t("export.contents"),
+          page: settings.exportPage,
+          unstyled: options?.unstyled,
         });
 
         if (format === "pdf") {

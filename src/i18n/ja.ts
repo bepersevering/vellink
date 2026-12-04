@@ -423,7 +423,7 @@ export const ja: Record<string, string> = {
   "export.note.save": "保存先はシステムの保存ダイアログで選択します。",
   "export.fileSuffix.selection": " （抜粋）",
   "export.note.pdf":
-    "PDF はシステムの印刷ダイアログで出力します。そこで「PDF として保存」（macOS）または「Microsoft Print to PDF」（Windows）を選択してください。",
+    'PDF goes through the system print dialog — pick "Save as PDF" (macOS) or "Microsoft Print to PDF" (Windows) there. Page numbers come from the dialog.',
   "export.cancel": "キャンセル",
   "export.confirm": "エクスポート",
   "export.busy": "エクスポート中…",
@@ -828,4 +828,25 @@ export const ja: Record<string, string> = {
   "toast.imageNameInvalid": "Image name could not be generated",
   "toast.imageReplaceFailed": "Image reference could not be updated",
   "toast.imageOpsUnavailable": "Image actions are not ready",
+  "settings.mm": "{value} mm",
+  "settings.export.paper": "Paper size",
+  "settings.export.paper.a4": "A4",
+  "settings.export.paper.letter": "Letter",
+  "settings.export.paper.legal": "Legal",
+  "settings.export.paper.a5": "A5",
+  "settings.export.margin": "Page margin",
+  "settings.export.darkPrint": "Dark printing",
+  "settings.export.darkPrintHint":
+    'Keep the dark palette on paper. Enable "Background graphics" in the print dialog; page numbers still come from the dialog.',
+  "settings.export.includeCss": "Apply custom CSS to print/PDF",
+  "settings.export.includeCssHint":
+    "Off = custom CSS applies to the editor and exported HTML only.",
+  "settings.export.header": "Print header",
+  "settings.export.footer": "Print footer",
+  "settings.export.headerHint":
+    "Supports {title} and {date}. Page numbers are added by the system print dialog, not by these strips.",
+  "export.unstyled": "Plain HTML (no styles)",
+  "export.pageSummary": "Page: {paper} · {margin} mm · {theme}",
+  "export.page.dark": "dark",
+  "export.page.light": "light",
 };

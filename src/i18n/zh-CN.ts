@@ -418,7 +418,7 @@ export const zhCN: Record<string, string> = {
   "export.note.save": "在系统保存对话框里自己选位置。",
   "export.fileSuffix.selection": " · 摘录",
   "export.note.pdf":
-    "PDF 走系统打印对话框：在里面选「存储为 PDF」（macOS）或「Microsoft Print to PDF」（Windows）。",
+    "PDF 走系统打印对话框：在里面选「存储为 PDF」（macOS）或「Microsoft Print to PDF」（Windows）。页码由打印对话框提供。",
   "export.cancel": "取消",
   "export.confirm": "导出",
   "export.busy": "正在导出…",
@@ -813,4 +813,24 @@ export const zhCN: Record<string, string> = {
   "toast.imageNameInvalid": "无法生成图片文件名",
   "toast.imageReplaceFailed": "无法更新图片引用",
   "toast.imageOpsUnavailable": "图片操作尚未就绪",
+  "settings.mm": "{value} 毫米",
+  "settings.export.paper": "纸张大小",
+  "settings.export.paper.a4": "A4",
+  "settings.export.paper.letter": "Letter",
+  "settings.export.paper.legal": "Legal",
+  "settings.export.paper.a5": "A5",
+  "settings.export.margin": "页边距",
+  "settings.export.darkPrint": "暗色打印",
+  "settings.export.darkPrintHint":
+    "纸张上保留深色配色。需在打印对话框开启「背景图形」；页码仍由打印对话框提供。",
+  "settings.export.includeCss": "自定义 CSS 用于打印/PDF",
+  "settings.export.includeCssHint": "关闭时自定义 CSS 只作用于编辑区和导出的 HTML。",
+  "settings.export.header": "打印页眉",
+  "settings.export.footer": "打印页脚",
+  "settings.export.headerHint":
+    "支持 {title} 和 {date}。页码由系统打印对话框添加，不在这两行文本中。",
+  "export.unstyled": "无样式 HTML",
+  "export.pageSummary": "页面：{paper} · {margin} 毫米 · {theme}",
+  "export.page.dark": "深色",
+  "export.page.light": "浅色",
 };

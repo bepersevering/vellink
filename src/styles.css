@@ -2223,6 +2223,21 @@ body[data-t="dark"] .find-hit-on {
   color: var(--text-hint);
   margin-bottom: 12px;
 }
+.export-extra {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--text);
+  cursor: pointer;
+}
+.export-page-summary {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--text-hint);
+  margin-bottom: 12px;
+}
 .export-actions {
   display: flex;
   justify-content: flex-end;

@@ -9,6 +9,8 @@ import type { ExportFormat } from "../core/export";
 import { t } from "../i18n";
 import { Icon } from "./Icon";
 import { storage } from "../core/persist";
+import { loadSettings } from "../core/settings";
+import { paperSizeCss } from "../core/export/page-options";
 
 export type ExportScope = "all" | "selection";
 
@@ -69,12 +71,13 @@ interface Props {
   /** Export in progress: disable the button to avoid opening two save dialogs with double clicks. */
   busy: boolean;
   onClose: () => void;
-  onExport: (format: ExportFormat, scope: ExportScope) => void;
+  onExport: (format: ExportFormat, scope: ExportScope, options?: { unstyled?: boolean }) => void;
 }
 
 export function ExportDialog({ open, title, selection, busy, onClose, onExport }: Props) {
   const [format, setFormat] = useState<ExportFormat>(initialFormat);
   const [scope, setScope] = useState<ExportScope>("all");
+  const [unstyled, setUnstyled] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
 
   const hasSelection = Boolean(selection && selection.to > selection.from);
@@ -84,6 +87,7 @@ export function ExportDialog({ open, title, selection, busy, onClose, onExport }
   useEffect(() => {
     if (!open) return;
     setScope("all");
+    setUnstyled(false);
     setFormat(initialFormat());
   }, [open]);
 
@@ -179,6 +183,29 @@ export function ExportDialog({ open, title, selection, busy, onClose, onExport }
           </button>
         </div>
 
+        {format === "html" && (
+          <label className="export-extra">
+            <input
+              type="checkbox"
+              checked={unstyled}
+              onChange={(e) => setUnstyled(e.target.checked)}
+            />
+            <span>{t("export.unstyled")}</span>
+          </label>
+        )}
+
+        {format === "pdf" && (
+          <p className="export-page-summary">
+            {t("export.pageSummary", {
+              paper: paperSizeCss(loadSettings().exportPage.paper),
+              margin: loadSettings().exportPage.marginMm,
+              theme: loadSettings().exportPage.darkPrint
+                ? t("export.page.dark")
+                : t("export.page.light"),
+            })}
+          </p>
+        )}
+
         <p className="export-note">
           {format === "pdf" ? t("export.note.pdf") : t("export.note.save")}
         </p>
@@ -189,7 +216,7 @@ export function ExportDialog({ open, title, selection, busy, onClose, onExport }
           </button>
           <button
             className="service-btn primary"
-            onClick={() => onExport(format, scope)}
+            onClick={() => onExport(format, scope, { unstyled })}
             disabled={busy}
           >
             {busy ? t("export.busy") : t("export.confirm")}

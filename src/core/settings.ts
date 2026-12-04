@@ -14,6 +14,11 @@ import { DEFAULT_FONT_FAMILY, fontStack, normalizeFontFamily, type FontFamilyId 
 import { normalizeAssetFolder } from "./asset";
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
 import { createStore } from "./persist";
+import {
+  DEFAULT_EXPORT_PAGE,
+  normalizeExportPage,
+  type ExportPageOptions,
+} from "./export/page-options";
 
 export type ThemeMode = "light" | "dark" | "system";
 
@@ -56,6 +61,8 @@ export interface Settings {
   smartPunctuation: boolean;
   /** Browser spellcheck in the WYSIWYG view (the source view stays clean on purpose). */
   spellcheck: boolean;
+  /** Paper size, margins, header/footer and dark printing. */
+  exportPage: ExportPageOptions;
 }
 
 export const LIMITS = {
@@ -87,6 +94,7 @@ export const DEFAULT_SETTINGS: Settings = {
   plantUmlServer: "",
   smartPunctuation: false,
   spellcheck: true,
+  exportPage: { ...DEFAULT_EXPORT_PAGE },
 };
 
 const STORAGE_KEY = "vellink-settings:v1";
@@ -161,6 +169,7 @@ export function normalizeSettings(raw: unknown): Settings {
     smartPunctuation: Boolean(input.smartPunctuation),
     spellcheck:
       input.spellcheck === undefined ? DEFAULT_SETTINGS.spellcheck : Boolean(input.spellcheck),
+    exportPage: normalizeExportPage(input.exportPage),
   };
 }
 

@@ -10,7 +10,6 @@
 import { windowChrome } from "./core/desktop/platform";
 import { isDesktop } from "./core/desktop/bridge";
 import { goalProgress, dayKey, streakOf } from "./core/goals";
-import { docCss } from "./core/export/html";
 import { TabBar } from "./ui/TabBar";
 import { TitleBar } from "./ui/TitleBar";
 import { FileDrawer } from "./ui/FileDrawer";
@@ -20,6 +19,7 @@ import { StatusBar } from "./ui/StatusBar";
 import { UpdateNotice } from "./ui/UpdateNotice";
 import { CommandPalette } from "./ui/CommandPalette";
 import { ExportDialog } from "./ui/ExportDialog";
+import { PrintSheet } from "./ui/PrintSheet";
 import { TableDialog } from "./ui/TableDialog";
 import { IconSprite } from "./ui/Icon";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
@@ -372,7 +372,7 @@ export default function App() {
         selection={exportSelection}
         busy={exporting}
         onClose={() => setExportOpen(false)}
-        onExport={(format, scope) => void runExport(format, scope)}
+        onExport={(format, scope, options) => void runExport(format, scope, options)}
       />
       <AppDialogs
         settingsOpen={settingsOpen}
@@ -395,13 +395,7 @@ export default function App() {
       <HelpDialogs state={app} version={updater.currentVersion} />
 
       <TableDialog open={tableOpen} onClose={() => setTableOpen(false)} onInsert={insertTable} />
-      {printSheet && (
-        <>
-          {/* Print sheet styles are isolated from the app: every selector is scoped under .print-sheet */}
-          <style>{docCss(".print-sheet", { dark: false })}</style>
-          <div className="print-sheet" dangerouslySetInnerHTML={{ __html: printSheet.html }} />
-        </>
-      )}
+      <PrintSheet sheet={printSheet} page={settings.exportPage} customCss={settings.customCss} />
 
       <div className={`hint ${toast ? "show" : ""}`}>{toast}</div>
     </div>
