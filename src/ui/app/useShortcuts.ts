@@ -159,6 +159,13 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         }
         return;
       }
+      if (e.key === "Home" || e.key === "End") {
+        // Jump to document start/end in either view (Typora: Ctrl+Home / Ctrl+End).
+        e.preventDefault();
+        const length = activeId ? (app.workspaceRef.current?.get(activeId)?.source.length ?? 0) : 0;
+        editorRef.current?.seek(e.key === "Home" ? 0 : length);
+        return;
+      }
       // ⌘⇧P must be tested before the plain ⌘P branch: both lower-case to "p", and the
       // palette branch used to swallow it, making the properties shortcut unreachable.
       if (key === "p" && e.shiftKey) {
@@ -198,6 +205,11 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         } else {
           void saveNow();
         }
+      } else if (key === "e" && e.shiftKey) {
+        // ⌘E is Export; ⌘⇧E selects the contiguous run with the same inline style.
+        e.preventDefault();
+        if (!editorRef.current?.runFormat("select-style-range"))
+          showToast(t("toast.formatNotApplicable"));
       } else if (key === "e") {
         e.preventDefault();
         openExport();
@@ -499,6 +511,21 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         showToast(t("toast.wordCount", { words, chars: source.replace(/\s/g, "").length }));
         break;
       }
+      case "delete-word":
+        if (!editorRef.current?.runFormat("delete-word")) showToast(t("toast.formatNotApplicable"));
+        break;
+      case "select-style-range":
+        if (!editorRef.current?.runFormat("select-style-range"))
+          showToast(t("toast.formatNotApplicable"));
+        break;
+      case "jump-top":
+        editorRef.current?.seek(0);
+        break;
+      case "jump-bottom":
+        editorRef.current?.seek(
+          activeId ? (app.workspaceRef.current?.get(activeId)?.source.length ?? 0) : 0,
+        );
+        break;
       case "find-replace":
         editorRef.current?.openFind();
         break;

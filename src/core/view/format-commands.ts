@@ -18,6 +18,7 @@ import {
 import { liftListItem, sinkListItem } from "prosemirror-schema-list";
 import { vellinkSchema as S, M, T } from "./schema";
 import { convertListCommand, type ListKind } from "./list-type";
+import { deleteWord, selectStyleRange } from "./edit-commands";
 
 /** Actions that only toggle a mark on the current selection. */
 export const MARK_ACTIONS = {
@@ -207,6 +208,9 @@ export const formatCommands: Record<string, FormatCommand> = {
   "math-block": { command: insertMathBlock },
   "horizontal-rule": { command: insertRule },
   "select-all": { command: selectAll },
+  "delete-word": { command: deleteWord(-1), wysiwygOnly: true },
+  "delete-word-forward": { command: deleteWord(1), wysiwygOnly: true },
+  "select-style-range": { command: selectStyleRange, wysiwygOnly: true },
   "select-word": { command: selectWord, wysiwygOnly: true },
   "select-line": { command: selectLine, wysiwygOnly: true },
   "select-sentence": { command: selectSentence, wysiwygOnly: true },

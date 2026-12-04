@@ -45,6 +45,9 @@ const SHORTCUTS: Array<{ group: string; items: Array<[string, string]> }> = [
       ["⌘F", "cmd.find"],
       ["⌘⇧F", "cmd.searchLibrary"],
       ["⌘⇧C", "cmd.copySource"],
+      ["⌘⌫", "cmd.deleteWord"],
+      ["⌘Home / ⌘End", "cmd.jumpTop"],
+      ["⌘⇧E", "cmd.selectStyleRange"],
     ],
   },
   {

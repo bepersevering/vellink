@@ -31,6 +31,7 @@ import {
 import { undoInputRule } from "prosemirror-inputrules";
 import { convertListCommand, exitEmptyListItem } from "../core/view/list-type";
 import { runFormatCommand } from "../core/view/format-commands";
+import { wordDeleteKeymap } from "../core/view/edit-commands";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
@@ -1005,6 +1006,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           // 刚被输入规则改写的块（比如刚打出 `## `）按退格可退回原样；
           // 标题行首退格先退回普通段落，再按一次才与上一段合并
           Backspace: chainCommands(undoInputRule, demoteHeadingOnBackspace()),
+          ...wordDeleteKeymap,
           // 表格内 Alt + 方向键移动当前行 / 列（Markdown 无列宽概念，改成列顺序）
           "Alt-ArrowUp": moveTableCell("row", -1),
           "Alt-ArrowDown": moveTableCell("row", 1),
