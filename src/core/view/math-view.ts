@@ -13,20 +13,52 @@
  */
 
 import katex from "katex";
+import { prepareMath, type MathRenderOptions } from "../math-options";
 
 const RENDERED = "data-math-rendered";
+const OPTIONS_VERSION = "data-math-options-version";
 
-/** Render all unprocessed math placeholders in a container. Idempotent: already-rendered ones are skipped. */
+/**
+ * Presentation options are injected by the settings layer instead of passed through the editor,
+ * which is already at its line-count ceiling. Each rendered element records the version it used,
+ * so switching a setting re-renders on the next PM transaction without an editor change.
+ */
+let currentOptions: MathRenderOptions = {
+  displaylines: false,
+  physics: false,
+  physicsDiv: false,
+};
+let optionsVersion = 0;
+
+export function setMathOptions(options: MathRenderOptions): void {
+  if (
+    options.displaylines === currentOptions.displaylines &&
+    options.physics === currentOptions.physics &&
+    options.physicsDiv === currentOptions.physicsDiv
+  )
+    return;
+  currentOptions = { ...options };
+  optionsVersion += 1;
+}
+
+/** Render all unprocessed math placeholders in a container. Idempotent. */
 export function renderMath(host: HTMLElement): void {
+  const options = currentOptions;
+  for (const el of host.querySelectorAll<HTMLElement>("[" + RENDERED + "]")) {
+    if (Number(el.getAttribute(OPTIONS_VERSION)) !== optionsVersion) el.removeAttribute(RENDERED);
+  }
   const inline = host.querySelectorAll<HTMLElement>("span[data-math]:not([" + RENDERED + "])");
   for (const el of Array.from(inline)) {
     const value = el.getAttribute("data-math") ?? "";
     el.setAttribute(RENDERED, "1");
+    el.setAttribute(OPTIONS_VERSION, String(optionsVersion));
     try {
-      katex.render(value, el, {
+      const prepared = prepareMath(value, false, options);
+      katex.render(prepared.source, el, {
         throwOnError: false,
         output: "htmlAndMathml",
         strict: "ignore",
+        macros: prepared.macros,
       });
     } catch {
       el.textContent = `$${value}$`;
@@ -39,12 +71,15 @@ export function renderMath(host: HTMLElement): void {
   for (const el of Array.from(blocks)) {
     const value = el.getAttribute("data-math-block") ?? "";
     el.setAttribute(RENDERED, "1");
+    el.setAttribute(OPTIONS_VERSION, String(optionsVersion));
     try {
-      katex.render(value, el, {
+      const prepared = prepareMath(value, true, options);
+      katex.render(prepared.source, el, {
         throwOnError: false,
         displayMode: true,
         output: "htmlAndMathml",
         strict: "ignore",
+        macros: prepared.macros,
       });
       // Numbering is a render-layer concern: the label lives in a span the source view never sees.
       // Visibility is toggled by `body.number-math` so switching the setting needs no PM transaction.

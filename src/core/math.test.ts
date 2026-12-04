@@ -79,6 +79,20 @@ describe("math export", () => {
     expect(() => renderBody(ir)).not.toThrow();
   });
 
+  it("applies displaylines and physics switches to exported formulas", () => {
+    const { ir } = parseMarkdown({ source: "$$a\\\\b$$\n\n$$\\dv{f}{x}$$" });
+    const plain = renderHtmlDocument(ir, { title: "F" });
+    expect(plain).not.toContain("aligned");
+    const styled = renderHtmlDocument(ir, {
+      title: "F",
+      mathOptions: { displaylines: true, physics: true, physicsDiv: false },
+    });
+    expect(styled).toContain("aligned");
+    expect(styled).toContain("<mfrac>");
+    // MathML keeps the original TeX in <annotation>, but the visible tree must be resolved.
+    expect(styled).not.toContain("katex-error");
+  });
+
   it("numbers block formulas only when enabled", () => {
     const { ir } = parseMarkdown({ source: "Inline $a$\n\n$$x$$\n\n$$y$$" });
     const plain = renderHtmlDocument(ir, { title: "F" });

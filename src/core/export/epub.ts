@@ -8,6 +8,7 @@
  */
 
 import type { BlockNode, DocumentIR } from "../ir/types";
+import type { MathRenderOptions } from "../math-options";
 import { renderBody } from "./html";
 import { createZip, textEntry } from "./zip";
 import { xmlAttr } from "../text/escape";
@@ -68,6 +69,7 @@ export async function renderEpub(
     title: string;
     lang?: string;
     numberMath?: boolean;
+    mathOptions?: MathRenderOptions;
     tableWidths?: ReadonlyArray<readonly number[]>;
   } = { title: "Untitled" },
 ): Promise<Uint8Array> {
@@ -75,6 +77,7 @@ export async function renderEpub(
   const lang = options.lang ?? "zh-CN";
   const body = renderBody(ir, "", {
     numberMath: options.numberMath,
+    mathOptions: options.mathOptions,
     tableWidths: options.tableWidths,
   });
   return createZip([

@@ -316,6 +316,42 @@ export function SettingsDialog({
           <label className="set-toggle">
             <input
               type="checkbox"
+              checked={settings.mathDisplaylines}
+              onChange={(e) => patch({ mathDisplaylines: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.mathDisplaylines")}</span>
+          </label>
+          <p className="set-hint">{t("settings.mathDisplaylinesHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.mathPhysics}
+              onChange={(e) => patch({ mathPhysics: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.mathPhysics")}</span>
+          </label>
+          <p className="set-hint">{t("settings.mathPhysicsHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
+              checked={settings.mathPhysicsDiv}
+              onChange={(e) => patch({ mathPhysicsDiv: e.target.checked })}
+            />
+            <span className="set-label">{t("settings.mathPhysicsDiv")}</span>
+          </label>
+          <p className="set-hint">{t("settings.mathPhysicsDivHint")}</p>
+        </section>
+
+        <section className="set-row set-toggle-row">
+          <label className="set-toggle">
+            <input
+              type="checkbox"
               checked={settings.focusLines}
               onChange={(e) => patch({ focusLines: e.target.checked })}
             />

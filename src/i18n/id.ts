@@ -857,4 +857,13 @@ export const id: Record<string, string> = {
   "settings.export.imageHint":
     "CSS width before scaling; higher values produce wider single-page images.",
   "settings.export.imageScale": "Image export scale",
+  "settings.mathDisplaylines": "Auto-apply displaylines environment",
+  "settings.mathDisplaylinesHint":
+    "Block formulas containing line breaks are wrapped in \\begin{aligned}; the Markdown source is unchanged.",
+  "settings.mathPhysics": "Enable physics package macros",
+  "settings.mathPhysicsHint":
+    "Adds \\dv, \\dd, \\grad, \\ket and other physics shortcuts to KaTeX.",
+  "settings.mathPhysicsDiv": "Redefine \\div as divergence",
+  "settings.mathPhysicsDivHint":
+    "With the physics package on, \\div becomes \\nabla\\cdot instead of the division symbol.",
 };

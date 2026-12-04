@@ -12,6 +12,7 @@ import { themeCssFor, composeStyles } from "../../core/theme-pack";
 import { removeThemePack, saveThemePacks, upsertThemePack } from "../../core/theme-pack-store";
 import type { ThemePack } from "../../core/theme-pack";
 import { normalizePlantUmlServer } from "../../core/view/plantuml-view";
+import { setMathOptions } from "../../core/view/math-view";
 import type { AppModel } from "./model";
 
 export function useThemeSettings(app: AppModel) {
@@ -42,6 +43,14 @@ export function useThemeSettings(app: AppModel) {
   useEffect(() => {
     runtimeConfig.smartPunctuation = settings.smartPunctuation;
   }, [runtimeConfig, settings.smartPunctuation]);
+
+  useEffect(() => {
+    setMathOptions({
+      displaylines: settings.mathDisplaylines,
+      physics: settings.mathPhysics,
+      physicsDiv: settings.mathPhysicsDiv,
+    });
+  }, [settings.mathDisplaylines, settings.mathPhysics, settings.mathPhysicsDiv]);
 
   const importThemePack = useCallback((pack: ThemePack) => {
     setUserPacks((previous) => {

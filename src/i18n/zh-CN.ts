@@ -838,4 +838,10 @@ export const zhCN: Record<string, string> = {
   "settings.export.imageWidth": "图片导出宽度",
   "settings.export.imageHint": "缩放前的 CSS 宽度；越大生成的整页图片越宽。",
   "settings.export.imageScale": "图片导出倍率",
+  "settings.mathDisplaylines": "自动应用 displaylines 环境",
+  "settings.mathDisplaylinesHint": "含换行的块公式自动包进 \\begin{aligned}；Markdown 源文件不变。",
+  "settings.mathPhysics": "启用物理包宏",
+  "settings.mathPhysicsHint": "为 KaTeX 增加 \\dv、\\dd、\\grad、\\ket 等物理常用命令。",
+  "settings.mathPhysicsDiv": "把 \\div 重定义为散度",
+  "settings.mathPhysicsDivHint": "启用物理包后，\\div 显示为 \\nabla\\cdot，不再是除号。",
 };

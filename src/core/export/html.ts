@@ -21,18 +21,25 @@ import { renderBlockExport } from "../view/block-renderers";
 import { resolveImageBase } from "./image-base";
 import { DEFAULT_EXPORT_PAGE, paperSizeCss, type ExportPageOptions } from "./page-options";
 import { htmlText } from "../text/escape";
+import { prepareMath, type MathRenderOptions } from "../math-options";
 
 /** Historical name kept for existing callers; the implementation lives in core/text/escape. */
 export { htmlText as escapeHtml };
 
 /** Math rendering: MathML output is pure markup with no font dependencies, so the exported single file is truly self-contained. */
-function mathHtml(value: string, displayMode: boolean): string {
+function mathHtml(
+  value: string,
+  displayMode: boolean,
+  options: MathRenderOptions | undefined,
+): string {
   try {
-    return katex.renderToString(value, {
+    const prepared = prepareMath(value, displayMode, options);
+    return katex.renderToString(prepared.source, {
       throwOnError: false,
       output: "mathml",
       displayMode,
       strict: "ignore",
+      macros: prepared.macros,
     });
   } catch {
     // Fall back to readable source for extreme invalid input; never let a formula break the whole export
@@ -83,6 +90,7 @@ let footnoteNumbers: Map<string, number> | null = null;
 /** Render-layer formula counter, reset at each renderBody call like footnoteNumbers. */
 let mathCounter = 0;
 let mathNumbering = false;
+let mathOptions: MathRenderOptions | undefined;
 /** Locally stored column widths, walked in document order like mathCounter. */
 let tableWidths: ReadonlyArray<readonly number[]> = [];
 let tableCounter = 0;
@@ -149,7 +157,7 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       return `<img src="${htmlText(safeImageUrl(resolveImageBase(node.url, imageBase)))}" alt="${htmlText(node.alt)}"${title}${size}${align} loading="lazy">`;
     }
     case "inlineMath":
-      return mathHtml(node.value, false);
+      return mathHtml(node.value, false, mathOptions);
     case "footnoteRef": {
       const number = footnoteNumbers?.get(node.label);
       return `<sup class="fn-ref"><a href="#fn-${htmlText(node.label)}">${number ?? htmlText(node.label)}</a></sup>`;
@@ -206,7 +214,7 @@ function renderBlock(
     }
     case "mathBlock": {
       const num = mathNumbering ? `(${++mathCounter})` : "";
-      return `<div class="math-block">${mathHtml(node.value, true)}${num ? `<span class="math-num">${num}</span>` : ""}</div>`;
+      return `<div class="math-block">${mathHtml(node.value, true, mathOptions)}${num ? `<span class="math-num">${num}</span>` : ""}</div>`;
     }
     case "frontmatter": {
       // Frontmatter card: render each `key: value` line as a definition list; don't parse complex YAML
@@ -311,6 +319,8 @@ export interface BodyOptions {
   tocTitle?: string;
   /** Number block formulas (1), (2) … in document order; inline formulas are never numbered. */
   numberMath?: boolean;
+  /** KaTeX presentation switches shared with the editor (displaylines / physics). */
+  mathOptions?: MathRenderOptions;
   /** Local-only column widths by table order; exported as percentages, never into Markdown. */
   tableWidths?: ReadonlyArray<readonly number[]>;
 }
@@ -323,6 +333,7 @@ export function renderBody(
   const blocks: readonly BlockNode[] = "children" in ir ? ir.children : ir;
   mathCounter = 0;
   mathNumbering = options.numberMath === true;
+  mathOptions = options.mathOptions;
   tableWidths = options.tableWidths ?? [];
   tableCounter = 0;
   // [TOC] needs every heading in the document: scan first, then add anchors to heading nodes for in-page links
@@ -665,6 +676,8 @@ export interface HtmlDocumentOptions {
   imageBase?: string;
   /** Number block formulas (1), (2) … in document order. */
   numberMath?: boolean;
+  /** KaTeX presentation switches shared with the editor (displaylines / physics). */
+  mathOptions?: MathRenderOptions;
   /** Local-only column widths by table order. */
   tableWidths?: ReadonlyArray<readonly number[]>;
   /** Emit semantic HTML without the inlined stylesheet. */
@@ -714,6 +727,7 @@ ${sanitizeCss(options.extraCss)}`
 <body>
 ${renderBody(ir, options.imageBase, {
   numberMath: options.numberMath,
+  mathOptions: options.mathOptions,
   tableWidths: options.tableWidths,
 })}
 </body>

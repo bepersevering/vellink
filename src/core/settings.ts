@@ -47,6 +47,12 @@ export interface Settings {
   headingNumbers: boolean;
   /** Auto-number block formulas (1), (2) …; render layer only, source untouched. */
   mathNumbering: boolean;
+  /** Auto-wrap multi-line block formulas with `aligned`; render layer only, source untouched. */
+  mathDisplaylines: boolean;
+  /** Inject KaTeX macros for the physics package (\dv, \dd, \grad …). */
+  mathPhysics: boolean;
+  /** With physics on, redefine \div as the divergence operator. */
+  mathPhysicsDiv: boolean;
   /** Root directory for relative image paths when exporting HTML; empty means no rewriting. */
   imageBase: string;
   /** Folder below the workspace root where pasted/localised images are written. */
@@ -90,6 +96,9 @@ export const DEFAULT_SETTINGS: Settings = {
   maxImageEdge: 2048,
   headingNumbers: false,
   mathNumbering: false,
+  mathDisplaylines: false,
+  mathPhysics: false,
+  mathPhysicsDiv: false,
   imageBase: "",
   imageFolder: ".vellink-assets",
   imageHost: { ...DEFAULT_IMAGE_HOST },
@@ -160,6 +169,9 @@ export function normalizeSettings(raw: unknown): Settings {
     maxImageEdge: clampNumber(input.maxImageEdge, 0, 4096, DEFAULT_SETTINGS.maxImageEdge),
     headingNumbers: input.headingNumbers === true,
     mathNumbering: input.mathNumbering === true,
+    mathDisplaylines: input.mathDisplaylines === true,
+    mathPhysics: input.mathPhysics === true,
+    mathPhysicsDiv: input.mathPhysicsDiv === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
     imageFolder: normalizeAssetFolder(input.imageFolder),
     imageHost: normalizeImageHost(input.imageHost),

@@ -14,6 +14,7 @@
  */
 
 import type { FontFamilyId } from "../fonts";
+import type { MathRenderOptions } from "../math-options";
 import type { DocumentIR } from "../ir/types";
 import { parseMarkdown } from "../parser/markdown";
 import { renderBody, renderHtmlDocument } from "./html";
@@ -69,6 +70,8 @@ export interface ExportRequest {
   tocTitle?: string;
   /** Number block formulas (1), (2) … in HTML/PDF/EPUB exports. */
   numberMath?: boolean;
+  /** KaTeX presentation switches shared with the editor (displaylines / physics). */
+  mathOptions?: MathRenderOptions;
   /** Local-only column widths, by table order. Never written into Markdown. */
   tableWidths?: ReadonlyArray<readonly number[]>;
   /** Page setup: paper, margins, header/footer, dark printing. */
@@ -203,6 +206,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       lang: request.lang,
       fontFamily: request.fontFamily,
       numberMath: request.numberMath,
+      mathOptions: request.mathOptions,
       tableWidths: request.tableWidths,
       extraCss: request.customCss,
       unstyled: request.unstyled,
@@ -216,6 +220,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       lang: request.lang,
       fontFamily: request.fontFamily,
       numberMath: request.numberMath,
+      mathOptions: request.mathOptions,
       tableWidths: request.tableWidths,
       extraCss: request.customCss,
       printDark: request.page?.darkPrint,
@@ -231,6 +236,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       title,
       lang: request.lang,
       numberMath: request.numberMath,
+      mathOptions: request.mathOptions,
       tableWidths: request.tableWidths,
     });
   } else if (request.format === "odt") {
@@ -245,6 +251,7 @@ export async function buildExport(request: ExportRequest): Promise<ExportPayload
       autoToc: Boolean(request.tocTitle),
       tocTitle: request.tocTitle,
       numberMath: request.numberMath,
+      mathOptions: request.mathOptions,
       tableWidths: request.tableWidths,
     });
     // The system print dialog owns page numbers; these strips are document-level text.
