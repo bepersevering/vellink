@@ -24,7 +24,13 @@ import { Icon } from "./Icon";
 import { ThemePicker } from "./ThemePicker";
 import { PluginSettings } from "./PluginSettings";
 import type { PluginSettingField } from "../core/plugin/runtime";
-import { exportConfig, importConfig, normalizeShortcut } from "../core/preferences";
+import {
+  exportConfig,
+  importConfig,
+  normalizeShortcut,
+  REBINDABLE_ACTIONS,
+  REBINDABLE_LABELS,
+} from "../core/preferences";
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
   { id: "light", label: "settings.theme.light" },
@@ -821,10 +827,10 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.startupHint")}</p>
         </section>
 
-        {(["find", "palette", "settings", "typewriter"] as const).map((action) => (
+        {REBINDABLE_ACTIONS.map((action) => (
           <section className="set-row" key={action}>
             <div className="set-head">
-              <span className="set-label">{t(`cmd.${action}`)}</span>
+              <span className="set-label">{t(REBINDABLE_LABELS[action])}</span>
             </div>
             <input
               className="set-text"
@@ -838,7 +844,7 @@ export function SettingsDialog({
                 else delete next[action];
                 patch({ preferences: { ...settings.preferences, keybindings: next } });
               }}
-              aria-label={t(`cmd.${action}`)}
+              aria-label={t(REBINDABLE_LABELS[action])}
             />
           </section>
         ))}

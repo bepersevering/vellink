@@ -18,12 +18,29 @@ export const REBINDABLE_ACTIONS = [
   "settings",
   "source",
   "typewriter",
-  "focus-mode",
+  "toggle-focus",
   "export",
   "print",
 ] as const;
 
 export type RebindableAction = (typeof REBINDABLE_ACTIONS)[number];
+
+/**
+ * i18n key for each action, taken from the shared command table. Kept here as an explicit
+ * map (rather than deriving `cmd.${action}`) because several action ids and label keys differ.
+ */
+export const REBINDABLE_LABELS: Readonly<Record<RebindableAction, string>> = {
+  find: "cmd.find",
+  "find-replace": "cmd.findReplace",
+  "search-library": "cmd.searchLibrary",
+  palette: "cmd.palette",
+  settings: "cmd.settings",
+  source: "cmd.toggleSource",
+  typewriter: "cmd.typewriter",
+  "toggle-focus": "cmd.toggleFocusMode",
+  export: "cmd.export",
+  print: "cmd.print",
+};
 
 export type KeyBindings = Partial<Record<RebindableAction, string>>;
 
@@ -71,7 +88,11 @@ export function normalizePreferences(raw: unknown): Preferences {
   const source =
     input.keybindings && typeof input.keybindings === "object" ? input.keybindings : {};
   for (const action of REBINDABLE_ACTIONS) {
-    const key = normalizeShortcut((source as Record<string, unknown>)[action]);
+    // Early config files used `focus-mode`; accept it as an alias of the command-table id.
+    const raw =
+      (source as Record<string, unknown>)[action] ??
+      (action === "toggle-focus" ? (source as Record<string, unknown>)["focus-mode"] : undefined);
+    const key = normalizeShortcut(raw);
     if (key) bindings[action] = key;
   }
   return { startup, keybindings: bindings };

@@ -7,6 +7,8 @@ import {
   importConfig,
   normalizePreferences,
   normalizeShortcut,
+  REBINDABLE_ACTIONS,
+  REBINDABLE_LABELS,
 } from "./preferences";
 
 describe("key binding grammar", () => {
@@ -61,6 +63,38 @@ describe("preferences normalisation", () => {
   it("ignores bindings for unknown actions", () => {
     const prefs = normalizePreferences({ keybindings: { "not-an-action": "Mod+x" } });
     expect(prefs.keybindings).toEqual({});
+  });
+});
+
+describe("all rebindable actions", () => {
+  it("exposes exactly ten actions with a label for each", () => {
+    expect(REBINDABLE_ACTIONS).toHaveLength(10);
+    for (const action of REBINDABLE_ACTIONS) {
+      expect(REBINDABLE_LABELS[action]).toMatch(/^cmd\./);
+    }
+  });
+
+  it("normalises a binding for every action", () => {
+    const bindings = Object.fromEntries(
+      REBINDABLE_ACTIONS.map((action) => [action, `mod+${action[0]}`]),
+    );
+    const prefs = normalizePreferences({ keybindings: bindings });
+    for (const action of REBINDABLE_ACTIONS) {
+      expect(prefs.keybindings[action]).toBe(`Mod+${action[0]}`);
+    }
+  });
+
+  it("accepts the legacy focus-mode alias", () => {
+    const prefs = normalizePreferences({ keybindings: { "focus-mode": "Mod+f" } });
+    expect(prefs.keybindings["toggle-focus"]).toBe("Mod+f");
+  });
+
+  it("round-trips ten bindings through the config file", () => {
+    const bindings = Object.fromEntries(
+      REBINDABLE_ACTIONS.map((action, i) => [action, `alt+f${i + 1}`]),
+    );
+    const prefs = normalizePreferences({ keybindings: bindings });
+    expect(importConfig(exportConfig(prefs))).toEqual(prefs);
   });
 });
 

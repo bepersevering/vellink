@@ -5,7 +5,7 @@
  * callbacks it captures are all stable for the lifetime of the app.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { t } from "../../i18n";
 import { openSingleFile, switchToFolderRoot } from "../../core/workspace-env";
 import { desktopFs, desktopWindow, isDesktop } from "../../core/desktop/bridge";
@@ -13,7 +13,7 @@ import { requestDiagnostics } from "../../core/diagnostics";
 import { copyText } from "../../core/copy-source";
 import { beautifyTableBlock, findTableRange } from "../../core/table-source";
 import { LIMITS } from "../../core/settings";
-import type { CommandItem } from "../data";
+import { commands, type CommandItem } from "../data";
 import { actionForBinding } from "../../core/preferences";
 import { rememberRecent, type AppModel } from "./model";
 import { usePeriodic } from "./usePeriodic";
@@ -47,6 +47,8 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   const { openNoteHit, closeDoc } = domains.tabs;
   const { openExport, runExport } = domains.exportFlow;
   const { copySource, copyHtml, runAIEdit, snapshotNow } = domains.library;
+  /** Forward to the freshest command dispatcher without re-registering the keydown listener. */
+  const runCommandRef = useRef<(cmd: CommandItem) => void>(() => undefined);
   const createPeriodic = usePeriodic(createDoc, (title) =>
     app.docs.some((doc) => doc.title === title),
   );
@@ -139,12 +141,12 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       // Custom bindings take precedence over the defaults; an unknown action is ignored.
       const custom = actionForBinding(settings.preferences, e);
       if (custom) {
-        e.preventDefault();
-        if (custom === "find") editorRef.current?.openFind();
-        else if (custom === "palette") setPaletteOpen((v) => !v);
-        else if (custom === "settings") setSettingsOpen((v) => !v);
-        else if (custom === "typewriter") setSettings((s) => ({ ...s, typewriter: !s.typewriter }));
-        return;
+        const item = commands.find((cmd) => cmd.action === custom);
+        if (item) {
+          e.preventDefault();
+          runCommandRef.current(item);
+          return;
+        }
       }
       const mod = e.metaKey || e.ctrlKey;
       if (!mod) {
@@ -662,6 +664,8 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         showToast(label);
     }
   };
+
+  runCommandRef.current = runCommand;
 
   return { runCommand };
 }
