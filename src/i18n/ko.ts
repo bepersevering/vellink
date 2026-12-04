@@ -505,7 +505,8 @@ export const ko: Record<string, string> = {
   "settings.reset": "초기화",
   "settings.done": "완료",
   "settings.imageHost.enable": "이미지 호스트 사용",
-  "settings.imageHost.hint": "붙여넣은 이미지를 로컬 대신 원격 호스트에 업로드",
+  "settings.imageHost.hint":
+    "Upload pasted images to the configured host instead of the local folder",
   "settings.imageHost.provider": "서비스 유형",
   "settings.imageHost.kind.post": "사용자 정의 POST",
   "settings.imageHost.kind.s3": "S3 호환",
@@ -517,7 +518,7 @@ export const ko: Record<string, string> = {
   "settings.imageHost.headers": "추가 요청 헤더 (JSON)",
   "settings.imageHost.headersHint": "선택 사항. JSON이 잘못되면 무시",
   "settings.imageHost.note":
-    "여기서 호스트를 설정한 뒤 이미지 붙여넣기 메뉴에서 선택하세요. 서비스는 포함되지 않습니다.",
+    "Configure a host here; right-click an image to upload it or copy it locally. No service is bundled — you need your own endpoint. S3 signing and local upload services are desktop-only.",
   "settings.language": "인터페이스 언어",
   "settings.languageHint": "인터페이스 언어를 선택하세요. 변경 사항은 즉시 적용됩니다.",
   "cmd.settings": "설정 열기",
@@ -805,4 +806,17 @@ export const ko: Record<string, string> = {
   "toast.copiedLink": "Link address copied",
   "toast.unsafeLink": "This link cannot be opened safely",
   "toast.mathUpdated": "Formula updated",
+  "settings.imageFolder": "Image folder",
+  "settings.imageFolderHint":
+    "Folder below the workspace root for pasted and localised images. One name only; invalid values revert to .vellink-assets.",
+  "settings.imageHost.autoUpload": "Upload on paste and drop",
+  "settings.imageHost.autoUploadHint":
+    "Off = upload only from the image right-click menu. Single documents can override these settings in frontmatter with imageHost / imageFolder.",
+  "settings.imageHost.kind.local": "Local upload service",
+  "toast.imageAlreadyLocal": "Image is already stored locally",
+  "toast.imageCopiedLocal": "Image copied to the local asset folder",
+  "toast.imageHostNotConfigured": "Configure an image host first",
+  "toast.imageHostUnsupported": "This provider needs a host-supplied signer",
+  "toast.imageHostDesktopOnly": "Local upload services require the desktop app",
+  "toast.imageUploadFailed": "Image upload failed",
 };

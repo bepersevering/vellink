@@ -46,9 +46,14 @@ export function findImageAt(source: string, caret: number): ImageSourceRef | nul
   return null;
 }
 
+/** Markdown for one image with a new target, keeping suffix and alt text. */
+export function imageSnippet(ref: ImageSourceRef, target: string): string {
+  return `![${ref.alt}](${target}${ref.suffix})`;
+}
+
 /** Replace only the target of one image, keeping alt text, size, alignment and title. */
 export function replaceImageTarget(source: string, ref: ImageSourceRef, target: string): string {
-  return source.slice(0, ref.from) + `![${ref.alt}](${target}${ref.suffix})` + source.slice(ref.to);
+  return source.slice(0, ref.from) + imageSnippet(ref, target) + source.slice(ref.to);
 }
 
 /** Decode a `data:image/...;base64,...` URI. Returns null for anything else. */

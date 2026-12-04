@@ -396,11 +396,27 @@ pub fn fs_read_image(path: String) -> Result<Vec<u8>, String> {
 /// The name comes from the frontend's slug + content hash, but anything arriving over IPC is
 /// untrusted: separators or `..` could escape the asset directory, a leading dot makes a hidden
 /// file, and SVGs can carry scripts, so they are rejected too.
-fn asset_target(root: &str, name: &str) -> Result<PathBuf, String> {
+/// A configured folder is one safe path segment below the workspace root.
+fn asset_folder(folder: Option<&str>) -> Result<&str, String> {
+    let value = folder.unwrap_or(ASSET_DIR);
+    if value.is_empty()
+        || value.len() > 64
+        || value.contains('/')
+        || value.contains('\\')
+        || value.contains("..")
+        || value.chars().any(|c| c.is_control())
+    {
+        return Err(format!("invalid asset folder: {value}"));
+    }
+    Ok(value)
+}
+
+fn asset_target(root: &str, name: &str, folder: Option<&str>) -> Result<PathBuf, String> {
     let dir = PathBuf::from(root);
     if !dir.is_absolute() {
         return Err(format!("workspace path must be absolute: {root}"));
     }
+    let folder = asset_folder(folder)?;
     if name.is_empty()
         || name.len() > 128
         || name.starts_with('.')
@@ -418,31 +434,37 @@ fn asset_target(root: &str, name: &str) -> Result<PathBuf, String> {
     if !ASSET_EXTS.contains(&ext.as_str()) {
         return Err(format!("unsupported image format: {name}"));
     }
-    Ok(dir.join(ASSET_DIR).join(name))
+    Ok(dir.join(folder).join(name))
 }
 
 /// Write an image and return the relative path used in Markdown.
 #[tauri::command]
-pub fn fs_write_asset(root: String, name: String, data: Vec<u8>) -> Result<String, String> {
+pub fn fs_write_asset(
+    root: String,
+    name: String,
+    data: Vec<u8>,
+    folder: Option<String>,
+) -> Result<String, String> {
     if data.len() > MAX_ASSET_BYTES {
         return Err(format!("image exceeds 20 MB ({} bytes)", data.len()));
     }
-    let target = asset_target(&root, &name)?;
+    let folder = asset_folder(folder.as_deref())?;
+    let target = asset_target(&root, &name, Some(folder))?;
     write_atomic_bytes(&target, &data)?;
-    Ok(format!("{ASSET_DIR}/{name}"))
+    Ok(format!("{folder}/{name}"))
 }
 
 /// Read an image back when exporting HTML / PDF, handing it to the frontend to convert to a data URI.
 #[tauri::command]
-pub fn fs_read_asset(root: String, name: String) -> Result<Vec<u8>, String> {
-    let target = asset_target(&root, &name)?;
+pub fn fs_read_asset(root: String, name: String, folder: Option<String>) -> Result<Vec<u8>, String> {
+    let target = asset_target(&root, &name, folder.as_deref())?;
     fs::read(&target).map_err(|err| format!("failed to read image {}: {err}", to_string_path(&target)))
 }
 
 /// List filenames in the workspace asset directory (names only, no content).
 #[tauri::command]
-pub fn fs_list_assets(root: String) -> Result<Vec<String>, String> {
-    let dir = PathBuf::from(&root).join(".vellink-assets");
+pub fn fs_list_assets(root: String, folder: Option<String>) -> Result<Vec<String>, String> {
+    let dir = PathBuf::from(&root).join(asset_folder(folder.as_deref())?);
     if !dir.exists() {
         return Ok(vec![]);
     }
@@ -460,8 +482,13 @@ pub fn fs_list_assets(root: String) -> Result<Vec<String>, String> {
 
 /// Move orphaned assets to the trash (rather than deleting them, so they can be recovered).
 #[tauri::command(rename_all = "snake_case")]
-pub fn fs_trash_asset(root: String, name: String, trash_dir: String) -> Result<String, String> {
-    let asset = asset_target(&root, &name)?;
+pub fn fs_trash_asset(
+    root: String,
+    name: String,
+    trash_dir: String,
+    folder: Option<String>,
+) -> Result<String, String> {
+    let asset = asset_target(&root, &name, folder.as_deref())?;
     fs::create_dir_all(&trash_dir).map_err(|err| format!("failed to create trash directory: {err}"))?;
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -782,17 +809,19 @@ mod tests {
     fn asset_names_are_single_safe_files() {
         let dir = temp_dir("asset-name");
         let root = dir.to_str().unwrap();
-        assert!(asset_target(root, "shot-a1b2c3d4.png").is_ok());
-        assert!(asset_target(root, "photo.JPG").is_ok());
+        assert!(asset_target(root, "shot-a1b2c3d4.png", None).is_ok());
+        assert!(asset_target(root, "photo.JPG", None).is_ok());
         // Must not escape the asset directory or masquerade as a hidden file
-        assert!(asset_target(root, "../outside.png").is_err());
-        assert!(asset_target(root, "sub/shot.png").is_err());
-        assert!(asset_target(root, "..\\windows.png").is_err());
-        assert!(asset_target(root, ".hidden.png").is_err());
+        assert!(asset_target(root, "../outside.png", None).is_err());
+        assert!(asset_target(root, "sub/shot.png", None).is_err());
+        assert!(asset_target(root, "..\\windows.png", None).is_err());
+        assert!(asset_target(root, ".hidden.png", None).is_err());
         // SVGs can carry scripts, so they are not accepted as images
-        assert!(asset_target(root, "x.svg").is_err());
-        assert!(asset_target(root, "x.exe").is_err());
-        assert!(asset_target("relative/root", "x.png").is_err());
+        assert!(asset_target(root, "x.svg", None).is_err());
+        assert!(asset_target(root, "x.exe", None).is_err());
+        assert!(asset_target(root, "a.png", Some("../escape")).is_err());
+        assert!(asset_target(root, "a.png", Some("nested/folder")).is_err());
+        assert!(asset_target("relative/root", "x.png", None).is_err());
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -800,18 +829,31 @@ mod tests {
     fn writes_and_reads_an_asset_atomically() {
         let dir = temp_dir("asset-write");
         let root = dir.to_str().unwrap();
-        let rel = fs_write_asset(root.to_string(), "shot-1234abcd.png".into(), vec![1, 2, 3])
+        let rel = fs_write_asset(root.to_string(), "shot-1234abcd.png".into(), vec![1, 2, 3], None)
             .unwrap();
         assert_eq!(rel, ".vellink-assets/shot-1234abcd.png");
         assert_eq!(
-            fs_read_asset(root.to_string(), "shot-1234abcd.png".into()).unwrap(),
+            fs_read_asset(root.to_string(), "shot-1234abcd.png".into(), None).unwrap(),
             vec![1, 2, 3]
         );
         // Overwrite, and leave no temp files behind
-        fs_write_asset(root.to_string(), "shot-1234abcd.png".into(), vec![9, 8]).unwrap();
+        fs_write_asset(root.to_string(), "shot-1234abcd.png".into(), vec![9, 8], None).unwrap();
         assert_eq!(
-            fs_read_asset(root.to_string(), "shot-1234abcd.png".into()).unwrap(),
+            fs_read_asset(root.to_string(), "shot-1234abcd.png".into(), None).unwrap(),
             vec![9, 8]
+        );
+        let rel = fs_write_asset(
+            root.to_string(),
+            "other-1234abcd.png".into(),
+            vec![4, 5],
+            Some("images".into()),
+        )
+        .unwrap();
+        assert_eq!(rel, "images/other-1234abcd.png");
+        assert_eq!(
+            fs_read_asset(root.to_string(), "other-1234abcd.png".into(), Some("images".into()))
+                .unwrap(),
+            vec![4, 5]
         );
         let leftovers: Vec<_> = fs::read_dir(dir.join(ASSET_DIR))
             .unwrap()

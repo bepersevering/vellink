@@ -65,14 +65,16 @@ export const desktopExport = {
  * `Uint8Array` 要走 IPC 必须展开成普通数组，JSON 不会序列化 typed array 的字节。
  */
 export const desktopAssets = {
-  write: (root: string, name: string, bytes: Uint8Array) =>
-    call<string>("fs_write_asset", { root, name, data: Array.from(bytes) }),
-  read: (root: string, name: string) => call<number[]>("fs_read_asset", { root, name }),
+  /** `folder` defaults to `.vellink-assets` on the Rust side; pass the configured folder otherwise. */
+  write: (root: string, name: string, bytes: Uint8Array, folder?: string) =>
+    call<string>("fs_write_asset", { root, name, data: Array.from(bytes), folder }),
+  read: (root: string, name: string, folder?: string) =>
+    call<number[]>("fs_read_asset", { root, name, folder }),
   /** 导入 md 时读源文件旁边的图片（绝对路径 + 图片扩展名白名单）。 */
   readImage: (path: string) => call<number[]>("fs_read_image", { path }),
-  list: (root: string) => call<string[]>("fs_list_assets", { root }),
-  trash: (root: string, name: string, trashDir: string) =>
-    call<string>("fs_trash_asset", { root, name, trash_dir: trashDir }),
+  list: (root: string, folder?: string) => call<string[]>("fs_list_assets", { root, folder }),
+  trash: (root: string, name: string, trashDir: string, folder?: string) =>
+    call<string>("fs_trash_asset", { root, name, trash_dir: trashDir, folder }),
 };
 
 /** 监听器事件名，与 `src-tauri/src/fs.rs` 的 WATCH_EVENT 保持一致。 */

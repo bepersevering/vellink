@@ -514,7 +514,7 @@ export const fr: Record<string, string> = {
   "settings.done": "Terminé",
   "settings.imageHost.enable": "Activer l'hébergeur d'images",
   "settings.imageHost.hint":
-    "Les images collées sont envoyées sur un hôte distant au lieu du dossier local",
+    "Upload pasted images to the configured host instead of the local folder",
   "settings.imageHost.provider": "Type de service",
   "settings.imageHost.kind.post": "POST personnalisé",
   "settings.imageHost.kind.s3": "Compatible S3",
@@ -527,7 +527,7 @@ export const fr: Record<string, string> = {
   "settings.imageHost.headers": "En-têtes de requête supplémentaires (JSON)",
   "settings.imageHost.headersHint": "Facultatif ; ignoré si le JSON est invalide",
   "settings.imageHost.note":
-    "Configurez un hôte ici, puis choisissez-le dans le menu de collage d'image. Aucun service n'est fourni.",
+    "Configure a host here; right-click an image to upload it or copy it locally. No service is bundled — you need your own endpoint. S3 signing and local upload services are desktop-only.",
   "settings.language": "Langue",
   "settings.languageHint":
     "Choisissez la langue de l'interface. Les changements s'appliquent immédiatement.",
@@ -817,4 +817,17 @@ export const fr: Record<string, string> = {
   "toast.copiedLink": "Link address copied",
   "toast.unsafeLink": "This link cannot be opened safely",
   "toast.mathUpdated": "Formula updated",
+  "settings.imageFolder": "Image folder",
+  "settings.imageFolderHint":
+    "Folder below the workspace root for pasted and localised images. One name only; invalid values revert to .vellink-assets.",
+  "settings.imageHost.autoUpload": "Upload on paste and drop",
+  "settings.imageHost.autoUploadHint":
+    "Off = upload only from the image right-click menu. Single documents can override these settings in frontmatter with imageHost / imageFolder.",
+  "settings.imageHost.kind.local": "Local upload service",
+  "toast.imageAlreadyLocal": "Image is already stored locally",
+  "toast.imageCopiedLocal": "Image copied to the local asset folder",
+  "toast.imageHostNotConfigured": "Configure an image host first",
+  "toast.imageHostUnsupported": "This provider needs a host-supplied signer",
+  "toast.imageHostDesktopOnly": "Local upload services require the desktop app",
+  "toast.imageUploadFailed": "Image upload failed",
 };

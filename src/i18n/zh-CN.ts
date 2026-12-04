@@ -494,7 +494,7 @@ export const zhCN: Record<string, string> = {
   "settings.reset": "恢复默认",
   "settings.done": "完成",
   "settings.imageHost.enable": "启用图床",
-  "settings.imageHost.hint": "粘贴图片时上传到远程图床，而不是存到本地文件夹",
+  "settings.imageHost.hint": "粘贴图片时上传到图床，而不是存到本地文件夹",
   "settings.imageHost.provider": "服务类型",
   "settings.imageHost.kind.post": "自定义 POST",
   "settings.imageHost.kind.s3": "S3 兼容",
@@ -506,7 +506,7 @@ export const zhCN: Record<string, string> = {
   "settings.imageHost.headers": "额外请求头（JSON）",
   "settings.imageHost.headersHint": "可选；JSON 无效时忽略",
   "settings.imageHost.note":
-    "在此配置图床后，从图片粘贴菜单中选择。应用不内置任何服务——你需要自己的地址和凭据。",
+    "在此配置图床；右键图片可上传或复制到本地。应用不内置服务，需要你自己的地址。S3 签名与本地上传服务仅桌面端可用。",
   "settings.language": "界面语言",
   "settings.languageHint": "选择界面语言，切换后立即生效。",
   "cmd.settings": "打开设置",
@@ -794,4 +794,17 @@ export const zhCN: Record<string, string> = {
   "toast.copiedLink": "链接地址已复制",
   "toast.unsafeLink": "该链接无法安全打开",
   "toast.mathUpdated": "公式已更新",
+  "settings.imageFolder": "图片文件夹",
+  "settings.imageFolderHint":
+    "工作区内保存粘贴与本地化图片的文件夹名，只能是单层目录；不合法时回退到 .vellink-assets。",
+  "settings.imageHost.autoUpload": "粘贴/拖入时自动上传",
+  "settings.imageHost.autoUploadHint":
+    "关闭后只在图片右键菜单里上传。单篇文档可在 frontmatter 用 imageHost / imageFolder 覆盖这些设置。",
+  "settings.imageHost.kind.local": "本地上传服务",
+  "toast.imageAlreadyLocal": "图片已在本地资源目录",
+  "toast.imageCopiedLocal": "图片已复制到本地资源目录",
+  "toast.imageHostNotConfigured": "请先配置图床",
+  "toast.imageHostUnsupported": "该图床需要宿主提供签名器",
+  "toast.imageHostDesktopOnly": "本地上传服务需要桌面端",
+  "toast.imageUploadFailed": "图片上传失败",
 };

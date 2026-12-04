@@ -536,8 +536,8 @@ export function useWorkspace(app: AppModel) {
                 const mime = mimeFromAssetPath(ref.fileName);
                 const name = assetName(ref.fileName, mime ?? "image/png", bytes);
                 if (!name || bytes.length > MAX_IMAGE_BYTES) return null;
-                await desktopAssets.write(files.root, name, bytes);
-                return assetRelativePath(name);
+                await desktopAssets.write(files.root, name, bytes, settingsRef.current.imageFolder);
+                return assetRelativePath(name, settingsRef.current.imageFolder);
               } catch {
                 return null;
               }
@@ -732,14 +732,19 @@ export function useWorkspace(app: AppModel) {
       if (files?.root) {
         void (async () => {
           try {
-            const names = await desktopAssets.list(files.root);
+            const names = await desktopAssets.list(files.root, settingsRef.current.imageFolder);
             if (!names.length) return;
             const sources = workspace
               .summaries()
               .map((summary) => workspace.get(summary.id)?.source ?? "");
-            const orphans = findOrphanAssets(sources, names);
+            const orphans = findOrphanAssets(sources, names, settingsRef.current.imageFolder);
             for (const name of orphans) {
-              await desktopAssets.trash(files.root, name, `${files.root}/.vellink-trash/assets`);
+              await desktopAssets.trash(
+                files.root,
+                name,
+                `${files.root}/.vellink-trash/assets`,
+                settingsRef.current.imageFolder,
+              );
             }
           } catch {
             // Cleanup failure shouldn't override the primary result: the document was deleted

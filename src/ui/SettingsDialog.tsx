@@ -347,6 +347,21 @@ export function SettingsDialog({
 
         <section className="set-row">
           <div className="set-head">
+            <span className="set-label">{t("settings.imageFolder")}</span>
+          </div>
+          <input
+            className="set-text"
+            type="text"
+            value={settings.imageFolder}
+            onChange={(e) => patch({ imageFolder: e.target.value })}
+            placeholder=".vellink-assets"
+            aria-label={t("settings.imageFolder")}
+          />
+          <p className="set-hint">{t("settings.imageFolderHint")}</p>
+        </section>
+
+        <section className="set-row">
+          <div className="set-head">
             <span className="set-label">{t("settings.imageBase")}</span>
           </div>
           <input
@@ -405,6 +420,24 @@ export function SettingsDialog({
         </section>
 
         {settings.imageHost.enabled && (
+          <section className="set-row set-toggle-row">
+            <label className="set-toggle">
+              <input
+                type="checkbox"
+                checked={settings.imageHost.autoUpload}
+                onChange={(e) =>
+                  patch({
+                    imageHost: { ...settings.imageHost, autoUpload: e.target.checked },
+                  })
+                }
+              />
+              <span className="set-label">{t("settings.imageHost.autoUpload")}</span>
+            </label>
+            <p className="set-hint">{t("settings.imageHost.autoUploadHint")}</p>
+          </section>
+        )}
+
+        {settings.imageHost.enabled && (
           <div className="image-host-config">
             <section className="set-row">
               <div className="set-head">
@@ -425,6 +458,7 @@ export function SettingsDialog({
               >
                 <option value="post">{t("settings.imageHost.kind.post")}</option>
                 <option value="s3">{t("settings.imageHost.kind.s3")}</option>
+                <option value="local">{t("settings.imageHost.kind.local")}</option>
               </select>
             </section>
 

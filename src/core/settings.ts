@@ -11,6 +11,7 @@
  */
 
 import { DEFAULT_FONT_FAMILY, fontStack, normalizeFontFamily, type FontFamilyId } from "./fonts";
+import { normalizeAssetFolder } from "./asset";
 import { DEFAULT_IMAGE_HOST, normalizeImageHost, type ImageHostSettings } from "./image-host";
 import { createStore } from "./persist";
 
@@ -43,6 +44,8 @@ export interface Settings {
   mathNumbering: boolean;
   /** Root directory for relative image paths when exporting HTML; empty means no rewriting. */
   imageBase: string;
+  /** Folder below the workspace root where pasted/localised images are written. */
+  imageFolder: string;
   /** Optional image host (C8). Disabled by default; secrets live in CredentialStore, not here. */
   imageHost: ImageHostSettings;
   /** Daily writing goal in characters; 0 disables the feature and the status bar widget. */
@@ -78,6 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   headingNumbers: false,
   mathNumbering: false,
   imageBase: "",
+  imageFolder: ".vellink-assets",
   imageHost: { ...DEFAULT_IMAGE_HOST },
   dailyGoal: LIMITS.dailyGoal.default,
   plantUmlServer: "",
@@ -144,6 +148,7 @@ export function normalizeSettings(raw: unknown): Settings {
     headingNumbers: input.headingNumbers === true,
     mathNumbering: input.mathNumbering === true,
     imageBase: typeof input.imageBase === "string" ? input.imageBase.slice(0, 200) : "",
+    imageFolder: normalizeAssetFolder(input.imageFolder),
     imageHost: normalizeImageHost(input.imageHost),
     dailyGoal: clampNumber(
       input.dailyGoal,

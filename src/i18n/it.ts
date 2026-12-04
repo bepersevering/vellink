@@ -510,7 +510,7 @@ export const it: Record<string, string> = {
   "settings.done": "Fine",
   "settings.imageHost.enable": "Abilita host immagini",
   "settings.imageHost.hint":
-    "Le immagini incollate vengono caricate su un host remoto invece della cartella locale",
+    "Upload pasted images to the configured host instead of the local folder",
   "settings.imageHost.provider": "Tipo di servizio",
   "settings.imageHost.kind.post": "POST personalizzato",
   "settings.imageHost.kind.s3": "Compatibile S3",
@@ -523,7 +523,7 @@ export const it: Record<string, string> = {
   "settings.imageHost.headers": "Header di richiesta aggiuntivi (JSON)",
   "settings.imageHost.headersHint": "Facoltativo; ignorato se il JSON non è valido",
   "settings.imageHost.note":
-    "Configura un host qui, poi sceglilo dal menu di incollaggio immagini. Nessun servizio è incluso.",
+    "Configure a host here; right-click an image to upload it or copy it locally. No service is bundled — you need your own endpoint. S3 signing and local upload services are desktop-only.",
   "settings.language": "Lingua",
   "settings.languageHint": "Scegli la lingua dell'interfaccia. Le modifiche si applicano subito.",
   "cmd.settings": "Apri impostazioni",
@@ -812,4 +812,17 @@ export const it: Record<string, string> = {
   "toast.copiedLink": "Link address copied",
   "toast.unsafeLink": "This link cannot be opened safely",
   "toast.mathUpdated": "Formula updated",
+  "settings.imageFolder": "Image folder",
+  "settings.imageFolderHint":
+    "Folder below the workspace root for pasted and localised images. One name only; invalid values revert to .vellink-assets.",
+  "settings.imageHost.autoUpload": "Upload on paste and drop",
+  "settings.imageHost.autoUploadHint":
+    "Off = upload only from the image right-click menu. Single documents can override these settings in frontmatter with imageHost / imageFolder.",
+  "settings.imageHost.kind.local": "Local upload service",
+  "toast.imageAlreadyLocal": "Image is already stored locally",
+  "toast.imageCopiedLocal": "Image copied to the local asset folder",
+  "toast.imageHostNotConfigured": "Configure an image host first",
+  "toast.imageHostUnsupported": "This provider needs a host-supplied signer",
+  "toast.imageHostDesktopOnly": "Local upload services require the desktop app",
+  "toast.imageUploadFailed": "Image upload failed",
 };
