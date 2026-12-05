@@ -143,8 +143,11 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
     }
     case "wikiLink":
       // A wiki link points to another note in the workspace, which may not travel with the
-      // export: keep the readable text plus an underline, don't emit a link that would 404
-      return `<span class="wl">${htmlText(node.target)}</span>`;
+      // export: keep the readable text plus an underline, don't emit a link that would 404.
+      // Embeds keep their `![[ ]]` spelling so the exported source stays recognisable.
+      return node.embed
+        ? `<span class="wl" data-embed>${htmlText(`![[${node.target}]]`)}</span>`
+        : `<span class="wl">${htmlText(node.target)}</span>`;
     case "image": {
       const title = node.title ? ` title="${htmlText(node.title)}"` : "";
       const size =

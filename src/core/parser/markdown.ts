@@ -481,6 +481,21 @@ function mapInline(
         target,
       };
     }
+    // `![[Note]]` 被 Lezer 当成 Image（alt="[Note"、url 为空），先截获为嵌入链接，
+    // 否则双链嵌入会退化成一张坏图，作者点不开也跳不过去。span 含前导 `!`。
+    const embedMatch =
+      /^!\[\[(.+)\]\]$/.exec(raw) ?? /^!\[\[(.+)\]\]$/.exec(source.slice(node.from, node.to));
+    if (name === "Image" && embedMatch) {
+      const target = embedMatch[1].trim();
+      const embedSpan: SourceSpan = extra?.span ?? { start: node.from, end: node.to };
+      return {
+        type: "wikiLink",
+        id: ids.next(fingerprint("wikiLink", `!${target}`)),
+        span: embedSpan,
+        target,
+        embed: true,
+      };
+    }
     if (name === "Image") {
       const alt = raw.match(/^!\[([^\]]*)\]/)?.[1] ?? "";
       // A target containing spaces (size/align suffixes) isn't a Lezer URL node; use the

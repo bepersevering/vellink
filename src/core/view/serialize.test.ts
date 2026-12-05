@@ -33,7 +33,7 @@ function inlineFP(n: InlineNode): FP {
     case "link":
       return ["link", n.url, n.title ?? null, n.children.map(inlineFP)];
     case "wikiLink":
-      return ["wiki", n.target];
+      return ["wiki", n.target, Boolean(n.embed)];
     case "image":
       return [
         "image",
@@ -115,6 +115,16 @@ describe("PM → Markdown 往返语义一致性", () => {
     expect(fp(ir2)).toEqual(fp(ir1));
     expect(markdown).toContain("**粗体**");
     expect(markdown).toContain("[[双链笔记]]");
+  });
+
+  it("双链锚点与只读嵌入 ![[note]] 无损往返（G5）", () => {
+    const src =
+      "链接 [[Alpha#Setup Guide]] 与 [[Alpha#^step-1]]。\n\n" + "嵌入 ![[Beta]] 继续写作。\n";
+    const { markdown, ir1, ir2 } = roundtrip(src);
+    expect(fp(ir2)).toEqual(fp(ir1));
+    expect(markdown).toContain("[[Alpha#Setup Guide]]");
+    expect(markdown).toContain("[[Alpha#^step-1]]");
+    expect(markdown).toContain("![[Beta]]");
   });
 
   it("无序/有序/任务列表", () => {

@@ -87,20 +87,31 @@ export function slugifyTitle(title: string, fallback = "untitled"): string {
   return cleaned.length > 0 ? cleaned : fallback;
 }
 
+/**
+ * Tauri passes POSIX-style paths on every platform, but Node's path.join (used by the
+ * real-disk integration tests and by any host adapter) emits `\` on Windows. Keep the
+ * workspace ids in the caller's own separator style instead of forcing one: the id is
+ * the path, so a mixed `C:\root/new.md` would no longer match `parentOf`/`fileNameOf`
+ * comparisons and title renames would silently target the wrong directory.
+ */
+function separatorOf(path: string): string {
+  return path.includes("\\") && !path.includes("/") ? "\\" : "/";
+}
+
 function joinPath(root: string, name: string): string {
   const base = root.replace(/[\\/]+$/, "");
-  return `${base}/${name}`;
+  return `${base}${separatorOf(root)}${name}`;
 }
 
 /** Get the parent directory (`/docs/notes/a.md` → `/docs/notes`). */
 export function parentOf(path: string): string {
-  const index = path.lastIndexOf("/");
+  const index = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
   return index > 0 ? path.slice(0, index) : "/";
 }
 
 /** Get the filename (`/docs/a.md` → `a.md`). */
 export function fileNameOf(path: string): string {
-  const index = path.lastIndexOf("/");
+  const index = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
   return index >= 0 ? path.slice(index + 1) : path;
 }
 
@@ -109,7 +120,7 @@ export function createFileWorkspaceBackend(
   deps: FileBackendDeps,
 ): FileWorkspaceBackend {
   const trashDir = joinPath(root, ".vellink-trash");
-  const fallbackName = root.split("/").filter(Boolean).pop() ?? "Untitled";
+  const fallbackName = root.split(/[\\/]/).filter(Boolean).pop() ?? "Untitled";
   /** Paths already issued but not yet written: pressing ⌘N twice won't produce the same filename. */
   const reserved = new Set<string>();
 

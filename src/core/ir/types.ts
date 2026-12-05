@@ -86,6 +86,8 @@ export interface LinkNode extends NodeBase {
 export interface WikiLinkNode extends NodeBase {
   type: "wikiLink";
   target: string;
+  /** `![[...]]` 只读嵌入：源码 span 含前导 `!`，序列化时由 mark 还原。 */
+  embed?: boolean;
 }
 
 export interface ImageNode extends NodeBase {

@@ -95,12 +95,16 @@ function inlineToPM(nodes: InlineNode[], spans: WeakMap<PMNode, SourceSpan>): PM
         }
         break;
       }
-      case "wikiLink":
-        node = vellinkSchema.text(n.target, [M.wikiLink.create({ target: n.target })]);
-        // The wikiLink span already includes the outer [[ ]]; PM shows only the target text, so trim 2 chars at each end
-        spans.set(node, { start: n.span.start + 2, end: n.span.end - 2 });
+      case "wikiLink": {
+        // The span includes `[[ ]]` (and the leading `!` of an embed); PM shows only the target.
+        const open = n.embed ? 3 : 2;
+        node = vellinkSchema.text(n.target, [
+          M.wikiLink.create({ target: n.target, embed: Boolean(n.embed) }),
+        ]);
+        spans.set(node, { start: n.span.start + open, end: n.span.end - 2 });
         out.push(node);
         break;
+      }
       case "image":
         // The atom node maps as a whole to the `![alt](url)` span in the source
         node = T.image.create({

@@ -88,7 +88,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         out += `<text:a xlink:href="${xmlAttr(n.url)}">${inline(n.children, ctx)}</text:a>`;
         break;
       case "wikiLink":
-        out += `[[${xmlAttr(n.target)}]]`;
+        out += `[[${n.embed ? "!" : ""}${xmlAttr(n.target)}]]`;
         break;
       case "footnoteRef": {
         const body = ctx.footnoteDefs.get(n.label);

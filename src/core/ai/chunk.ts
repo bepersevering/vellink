@@ -33,7 +33,7 @@ function inlineText(nodes: InlineNode[]): string {
         case "underline":
           return node.value;
         case "wikiLink":
-          return `[[${node.target}]]`;
+          return `[[${node.embed ? "!" : ""}${node.target}]]`;
         case "inlineMath":
           return `$${node.value}$`;
         case "htmlInline":

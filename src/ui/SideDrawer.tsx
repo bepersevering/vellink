@@ -223,6 +223,8 @@ export function SideDrawer({
             >
               <Icon name="left" />
               <span className="link-item-text">{link.fromTitle}</span>
+              {link.anchor && <span className="link-anchor">#{link.anchor}</span>}
+              {link.embed && <span className="link-anchor">!</span>}
             </button>
           ))}
         </div>
@@ -241,6 +243,7 @@ export function SideDrawer({
             >
               <Icon name="right" />
               <span className="link-item-text">{link.target}</span>
+              {link.anchor && <span className="link-anchor">#{link.anchor}</span>}
             </button>
           ))}
         </div>

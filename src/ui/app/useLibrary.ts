@@ -13,6 +13,7 @@ import { copyHtmlText, copySlice, copyText } from "../../core/copy-source";
 import { renderBody } from "../../core/export/html";
 import { addCustomTemplate, saveCustomTemplates } from "../../core/templates";
 import { backlinksFor, buildLinkIndex, outgoingFor } from "../../core/links";
+import { parseRefTarget, resolveRef, type RefDoc } from "../../core/block-refs";
 import type { Revision } from "../../core/revisions";
 import type { LibraryDoc, ReplacePlan } from "../../core/library-search";
 import type { AppModel } from "./model";
@@ -229,15 +230,26 @@ export function useLibrary(app: AppModel, tabs: ReturnType<typeof useTabs>) {
 
   const backlinks = activeId ? backlinksFor(linkIndex, activeId) : [];
   const outgoing = activeId ? outgoingFor(linkIndex, activeId) : [];
-  /** Open a linked document by id or title (outgoing targets may be a title). */
+  /** Open a linked document by id or title; `[[note#anchor]]` also jumps to the heading/block. */
   const openLinkTarget = useCallback(
     (target: string, offset?: number) => {
       const ws = workspaceRef.current;
       if (!ws) return;
-      const direct = ws.get(target);
-      const byTitle = ws.summaries().find((d) => d.title.toLowerCase() === target.toLowerCase());
-      const id = direct ? target : byTitle?.id;
-      if (id) openNoteHit(id, offset ?? 0, 0);
+      const parsed = parseRefTarget(target);
+      const docTarget = parsed?.doc ?? target;
+      const direct = ws.get(docTarget);
+      const byTitle = ws.summaries().find((d) => d.title.toLowerCase() === docTarget.toLowerCase());
+      const id = direct ? docTarget : byTitle?.id;
+      if (!id) return;
+      let hit = offset ?? 0;
+      if (parsed?.anchor && offset === undefined) {
+        const docs: RefDoc[] = ws
+          .summaries()
+          .map((doc) => ({ id: doc.id, title: doc.title, source: ws.get(doc.id)?.source ?? "" }));
+        const resolved = resolveRef(parsed, docs);
+        if (resolved?.docId === id) hit = resolved.offset;
+      }
+      openNoteHit(id, hit, 0);
     },
     [openNoteHit],
   );

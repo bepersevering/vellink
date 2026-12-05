@@ -44,6 +44,12 @@ describe("Cursor round-trip consistency", () => {
   const ir = parseMarkdown({ source: DOC }).ir;
   const view = buildPMView(ir);
 
+  it("keeps exact source anchors for embedded and anchored wiki links (G5)", () => {
+    const src = "A ![[Beta]] and [[Alpha#Heading]] with ^block-1\n";
+    const embedView = buildPMView(parseMarkdown({ source: src }).ir);
+    expect(validateAnchors(embedView, src)).toEqual([]);
+  });
+
   it("matches text anchors character by character with the source", () => {
     const errors = validateAnchors(view, DOC);
     if (errors.length) console.log("Anchor errors:\n" + errors.slice(0, 20).join("\n"));

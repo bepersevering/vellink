@@ -9,7 +9,13 @@
  * fallback to the document id for file-backed workspaces. Unresolved targets
  * are kept: a link to a document that does not exist yet is still useful
  * information ("create this note"), and the panel shows it as pending.
+ *
+ * G5 anchors (`[[Note#Heading]]`, `[[Note#^id]]`) and embeds (`![[Note]]`) keep
+ * the raw text in `target` for display/jump, while `docTarget` / `anchor` /
+ * `embed` carry the parsed parts used for resolution and block-level backlinks.
  */
+
+import { parseRefTarget } from "./block-refs";
 
 export interface LinkDoc {
   id: string;
@@ -21,10 +27,16 @@ export interface LinkOccurrence {
   /** Document the link was found in. */
   fromId: string;
   fromTitle: string;
-  /** Raw target text inside `[[ ]]`, trimmed. */
+  /** Raw target text inside `[[ ]]`, trimmed (includes `#anchor` when present). */
   target: string;
   /** Offset of the target text in the source (after the `[[`), for jump-to. */
   offset: number;
+  /** Document part before `#`; this is what resolves to another note. */
+  docTarget: string;
+  /** Heading label or block id after `#`, without the leading `#` / `^`. */
+  anchor: string | null;
+  /** True for `![[...]]` embeds. */
+  embed: boolean;
 }
 
 export interface LinkIndex {
@@ -36,9 +48,11 @@ export interface LinkIndex {
   unresolved: string[];
 }
 
-/** Extract `[[...]]` targets from Markdown source with exact offsets. */
-export function findWikiLinks(source: string): Array<{ target: string; offset: number }> {
-  const out: Array<{ target: string; offset: number }> = [];
+/** Extract `[[...]]` / `![[...]]` targets from Markdown source with exact offsets. */
+export function findWikiLinks(
+  source: string,
+): Array<{ target: string; offset: number; embed: boolean }> {
+  const out: Array<{ target: string; offset: number; embed: boolean }> = [];
   for (let i = 0; i < source.length - 1; i += 1) {
     if (source[i] !== "[" || source[i + 1] !== "[") continue;
     // Ignore escaped [[ and already-opened pairs
@@ -46,7 +60,10 @@ export function findWikiLinks(source: string): Array<{ target: string; offset: n
     const close = source.indexOf("]]", i + 2);
     if (close < 0) break;
     const target = source.slice(i + 2, close).trim();
-    if (target) out.push({ target, offset: i + 2 });
+    if (target) {
+      const embed = i > 0 && source[i - 1] === "!" && (i < 2 || source[i - 2] !== "\\");
+      out.push({ target, offset: i + 2, embed });
+    }
     i = close + 1;
   }
   return out;
@@ -76,24 +93,29 @@ export function buildLinkIndex(docs: readonly LinkDoc[]): LinkIndex {
     if (!links.length) continue;
     const occurrences: LinkOccurrence[] = [];
     for (const link of links) {
+      const parsed = parseRefTarget(link.target, link.embed);
+      const docTarget = parsed?.doc ?? link.target;
       const occurrence: LinkOccurrence = {
         fromId: doc.id,
         fromTitle: doc.title,
         target: link.target,
         offset: link.offset,
+        docTarget,
+        anchor: parsed?.anchor ?? null,
+        embed: link.embed,
       };
       occurrences.push(occurrence);
 
-      const targetDoc = byTitle.get(link.target.toLowerCase()) ?? byId.get(link.target);
+      const targetDoc = byTitle.get(docTarget.toLowerCase()) ?? byId.get(docTarget);
       if (targetDoc) {
         const key = targetDoc.id;
         const list = incoming.get(key) ?? [];
         // A document linking to itself is not a useful backlink entry
         if (targetDoc.id !== doc.id) list.push(occurrence);
         incoming.set(key, list);
-      } else if (!seenUnresolved.has(link.target.toLowerCase())) {
-        seenUnresolved.add(link.target.toLowerCase());
-        unresolved.push(link.target);
+      } else if (!seenUnresolved.has(docTarget.toLowerCase())) {
+        seenUnresolved.add(docTarget.toLowerCase());
+        unresolved.push(docTarget);
       }
     }
     outgoing.set(doc.id, occurrences);

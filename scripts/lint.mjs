@@ -24,8 +24,11 @@
 
 import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+// fileURLToPath, not URL.pathname: on Windows the latter keeps a leading `/E:/`
+// and path.join then produces `E:\E:\...`, so the guard scripts cannot find src/.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(ROOT, "src");
 const BASELINE_FILE = join(ROOT, "scripts", "lint-baseline.json");
 const UPDATE = process.argv.includes("--update");

@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { memoryBackend } from "../persist";
 import { createPersistentStorage } from "./storage";
 
-const ROOT = new URL("../../..", import.meta.url).pathname;
+// URL.pathname keeps a leading `/E:/` on Windows; fileURLToPath gives a real path.
+const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 
 describe("persistent plugin storage", () => {
   it("keeps values across store instances (survives reload)", () => {
@@ -62,7 +65,7 @@ describe("persistent plugin storage", () => {
   it("wires persistent storage into the production plugin runtime", () => {
     // loader.ts is the only place the app creates a PluginRuntime; if this injection is
     // dropped, every plugin config silently falls back to memory and "Save" stops working.
-    const loader = readFileSync(`${ROOT}/src/plugins/loader.ts`, "utf8");
+    const loader = readFileSync(join(ROOT, "src", "plugins", "loader.ts"), "utf8");
     expect(loader).toMatch(/storage:\s*createPersistentStorage\(\)/);
   });
 });

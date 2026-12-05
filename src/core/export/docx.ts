@@ -81,7 +81,7 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
         break;
       }
       case "wikiLink":
-        out += `<w:r><w:t>[[${ooxmlText(n.target)}]]</w:t></w:r>`;
+        out += `<w:r><w:t>[[${n.embed ? "!" : ""}${ooxmlText(n.target)}]]</w:t></w:r>`;
         break;
       case "inlineMath":
         // Native Word equation (OMML), not "$…$" text: the formula stays selectable and editable

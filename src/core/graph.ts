@@ -84,7 +84,10 @@ export function graphEdges(
     edges.set(k, edge);
   };
   for (const [fromId, occurrences] of index.outgoing) {
-    for (const occurrence of occurrences) add(fromId, canonical(occurrence.target), "out");
+    for (const occurrence of occurrences) {
+      // Anchored links carry `[[Note#Heading]]` in `target`; the graph only needs the note.
+      add(fromId, canonical(occurrence.docTarget ?? occurrence.target), "out");
+    }
   }
   for (const [toId, occurrences] of index.incoming) {
     // The incoming map is already keyed by the resolved target document id; only the source

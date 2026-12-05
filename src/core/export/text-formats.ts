@@ -52,7 +52,7 @@ function texInline(nodes: readonly InlineNode[]): string {
         out += `\\href{${n.url.replace(/ /g, "%20")}}{${texInline(n.children)}}`;
         break;
       case "wikiLink":
-        out += texEscape(n.target);
+        out += texEscape(n.embed ? `![[${n.target}]]` : n.target);
         break;
       case "image": {
         const body = `\\includegraphics{${n.url}}`;
@@ -193,7 +193,7 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         out += `[${n.url} ${wikiInline(n.children)}]`;
         break;
       case "wikiLink":
-        out += `[[${n.target}]]`;
+        out += `[[${n.embed ? "!" : ""}${n.target}]]`;
         break;
       case "image":
         out += `[[File:${n.url}|${n.align ? `${n.align}|` : ""}${n.alt}]]`;

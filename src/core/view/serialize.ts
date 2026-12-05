@@ -194,7 +194,7 @@ function inlineToMarkdown(parent: PMNode, w: Writer, inTableCell = false): void 
     const link = span.marks.find((m) => m.type === M.link);
     const wiki = span.marks.find((m) => m.type === M.wikiLink);
 
-    if (wiki) w.emit("[[");
+    if (wiki) w.emit(wiki.attrs.embed ? "![[" : "[[");
     else if (link) w.emit("[");
     if (strong) w.emit("**");
     if (em) w.emit("*");

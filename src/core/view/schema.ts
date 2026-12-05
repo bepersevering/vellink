@@ -370,10 +370,29 @@ export const vellinkSchema = new Schema({
       ],
     },
     wikiLink: {
-      attrs: { target: {} },
+      attrs: { target: {}, embed: { default: false } },
       inclusive: false,
-      parseDOM: [{ tag: "span[data-wikilink]" }],
-      toDOM: (mark) => ["span", { "data-wikilink": mark.attrs.target }, 0],
+      parseDOM: [
+        {
+          tag: "span[data-wikilink]",
+          getAttrs: (dom) => ({
+            target: (dom as HTMLElement).getAttribute("data-wikilink") ?? "",
+            embed: (dom as HTMLElement).getAttribute("data-embed") === "true",
+          }),
+        },
+      ],
+      toDOM: (mark) =>
+        mark.attrs.embed
+          ? [
+              "span",
+              {
+                "data-wikilink": mark.attrs.target,
+                "data-embed": "true",
+                contenteditable: "false",
+              },
+              0,
+            ]
+          : ["span", { "data-wikilink": mark.attrs.target }, 0],
     },
   },
   topNode: "doc",

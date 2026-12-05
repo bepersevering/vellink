@@ -25,8 +25,10 @@
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+// See scripts/lint.mjs: URL.pathname yields `E:\E:\...` once joined on Windows.
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SRC = join(ROOT, "src");
 const VERBOSE = process.argv.includes("--verbose");
 

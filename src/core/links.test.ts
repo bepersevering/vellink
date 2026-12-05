@@ -20,6 +20,15 @@ describe("findWikiLinks", () => {
   it("ignores an unclosed pair", () => {
     expect(findWikiLinks("[[never closed")).toEqual([]);
   });
+
+  it("flags embeds and keeps anchored targets intact", () => {
+    const links = findWikiLinks("![[Alpha#^b1]] [[Beta#Heading]]");
+    expect(links.map((l) => [l.target, l.embed])).toEqual([
+      ["Alpha#^b1", true],
+      ["Beta#Heading", false],
+    ]);
+    expect(links[0].offset).toBe(3);
+  });
 });
 
 describe("buildLinkIndex", () => {
@@ -64,6 +73,27 @@ describe("buildLinkIndex", () => {
       { id: "b.md", title: "Different title", source: "# Different title" },
     ]);
     expect(backlinksFor(index, "b.md")).toHaveLength(1);
+  });
+
+  it("resolves anchored links by their document part and keeps block-level hits", () => {
+    const index = buildLinkIndex([
+      { id: "a.md", title: "Alpha", source: "[[Beta#Setup]] and [[Beta#^block-1]]" },
+      { id: "b.md", title: "Beta", source: "# Beta\n\n## Setup\n\nText ^block-1" },
+    ]);
+    expect(index.unresolved).toEqual([]);
+    expect(backlinksFor(index, "b.md")).toHaveLength(1);
+    const outgoing = outgoingFor(index, "a.md");
+    expect(outgoing.map((l) => [l.docTarget, l.anchor])).toEqual([
+      ["Beta", "Setup"],
+      ["Beta", "block-1"],
+    ]);
+  });
+
+  it("does not let an anchored missing note pollute the unresolved list twice", () => {
+    const index = buildLinkIndex([
+      { id: "a.md", title: "Alpha", source: "[[Ghost#One]] [[Ghost#^two]]" },
+    ]);
+    expect(index.unresolved).toEqual(["Ghost"]);
   });
 
   it("returns empty arrays for unknown documents", () => {
