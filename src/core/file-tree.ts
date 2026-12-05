@@ -33,14 +33,24 @@ export interface TreeDocNode {
 
 export type TreeNode = TreeFolder | TreeDocNode;
 
+/** Normalise separators: the file backend hands us native Windows paths (`C:\root\sub`). */
+const normPath = (path: string): string => path.replace(/\\/g, "/");
+
+/** Windows paths are case-insensitive (including the drive letter); POSIX paths are not. */
+const isWindowsPath = (path: string): boolean => /^[A-Za-z]:\//.test(path) || path.startsWith("//");
+
 /** Strip the workspace root prefix from an absolute path; "" means the root itself. */
 export function relDirOf(id: string, rootDir: string | null): string {
   if (!rootDir) return "";
-  const normRoot = rootDir.replace(/[\\/]+$/, "");
-  if (id === normRoot) return "";
-  const prefix = `${normRoot}/`;
-  if (!id.startsWith(prefix)) return "";
-  const rel = id.slice(prefix.length);
+  const root = normPath(rootDir).replace(/\/+$/, "");
+  const path = normPath(id);
+  if (path === root) return "";
+  const prefix = `${root}/`;
+  const matches = isWindowsPath(root)
+    ? path.toLowerCase().startsWith(prefix.toLowerCase())
+    : path.startsWith(prefix);
+  if (!matches) return "";
+  const rel = path.slice(prefix.length);
   const slash = rel.lastIndexOf("/");
   return slash === -1 ? "" : rel.slice(0, slash);
 }
@@ -48,6 +58,17 @@ export function relDirOf(id: string, rootDir: string | null): string {
 function nameOf(id: string, doc: TreeDoc): string {
   const base = id.split(/[\\/]/).filter(Boolean).pop() ?? "";
   return base || doc.title;
+}
+
+/**
+ * Resolve a tree node's relative folder back to a native absolute path.
+ * The file backend compares paths literally, so a mixed `C:\root/sub` would
+ * never match `C:\root\sub` and new documents could collide with existing ones.
+ */
+export function absoluteDir(root: string, rel: string): string {
+  const base = root.replace(/[\\/]+$/, "");
+  const sep = root.includes("\\") && !root.includes("/") ? "\\" : "/";
+  return rel ? `${base}${sep}${rel.replace(/\//g, sep)}` : base;
 }
 
 /** Locale-aware name compare, digits sorted naturally (notes2 before notes10). */

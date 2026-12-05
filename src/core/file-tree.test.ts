@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildFileTree, relDirOf, type TreeDoc } from "./file-tree";
+import { absoluteDir, buildFileTree, relDirOf, type TreeDoc } from "./file-tree";
 
 const doc = (id: string, title = id): TreeDoc => ({ id, uid: id, title, dirty: false });
 
@@ -17,6 +17,40 @@ describe("relDirOf", () => {
   });
   it("browser backend (no root) always reports the root", () => {
     expect(relDirOf("doc-1", null)).toBe("");
+  });
+});
+
+describe("relDirOf with native Windows paths", () => {
+  const WIN = "C:\\Users\\me\\Documents\\Vellink";
+
+  it("understands backslash roots and mixed separators", () => {
+    expect(relDirOf(`${WIN}\\a.md`, WIN)).toBe("");
+    expect(relDirOf(`${WIN}\\sub\\a.md`, WIN)).toBe("sub");
+    expect(relDirOf(`${WIN}\\sub\\deep\\a.md`, WIN)).toBe("sub/deep");
+    expect(relDirOf(`${WIN}/sub/a.md`, `${WIN}\\`)).toBe("sub");
+    expect(relDirOf("D:\\elsewhere\\a.md", WIN)).toBe("");
+  });
+
+  it("compares drive letters case-insensitively", () => {
+    expect(relDirOf("c:\\users\\me\\documents\\vellink\\sub\\a.md", WIN)).toBe("sub");
+  });
+
+  it("builds a nested tree instead of flattening Windows documents", () => {
+    const tree = buildFileTree(
+      [doc(`${WIN}\\work\\plan.md`), doc(`${WIN}\\work\\deep\\note.md`), doc(`${WIN}\\alpha.md`)],
+      WIN,
+    );
+    expect(tree.map((n) => n.type)).toEqual(["folder", "doc"]);
+    const work = tree[0];
+    expect(work.type === "folder" && work.name).toBe("work");
+    expect(work.type === "folder" && work.rel).toBe("work");
+    expect(work.type === "folder" && work.children.map((n) => n.type)).toEqual(["folder", "doc"]);
+  });
+
+  it("maps a tree folder back to a native path (no mixed separators)", () => {
+    expect(absoluteDir(WIN, "work/deep")).toBe(`${WIN}\\work\\deep`);
+    expect(absoluteDir(`${WIN}\\`, "work")).toBe(`${WIN}\\work`);
+    expect(absoluteDir("/srv/notes", "work/deep")).toBe("/srv/notes/work/deep");
   });
 });
 

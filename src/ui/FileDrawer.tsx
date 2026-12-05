@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { storage } from "../core/persist";
 import { Icon } from "./Icon";
 import { t } from "../i18n";
-import { buildFileTree, type TreeNode } from "../core/file-tree";
+import { absoluteDir, buildFileTree, relDirOf, type TreeNode } from "../core/file-tree";
 import { DrawerGrip } from "./DrawerGrip";
 import type { TagNode } from "../core/tags";
 
@@ -364,7 +364,7 @@ export function FileDrawer({
 
   function renderNode(node: TreeNode, depth: number) {
     if (node.type === "folder") {
-      const absDir = `${(workspaceDir ?? "").replace(/[\\/]+$/, "")}/${node.rel}`;
+      const absDir = absoluteDir(workspaceDir ?? "", node.rel);
       const isCollapsed = collapsedDirs.has(node.rel);
       const dropKey = `dir:${node.rel}`;
       const pending = pendingDirDelete === node.rel;
@@ -529,13 +529,9 @@ export function FileDrawer({
     );
   }
 
+  /** 与建树共用同一套路径归一：Windows 反斜杠路径也要算出文档所在目录。 */
   function relOfDoc(doc: FileItem): string {
-    if (!workspaceDir) return "";
-    const normRoot = workspaceDir.replace(/[\\/]+$/, "");
-    if (!doc.id.startsWith(normRoot)) return "";
-    const rel = doc.id.slice(normRoot.length + 1);
-    const slash = rel.lastIndexOf("/");
-    return slash === -1 ? "" : rel.slice(0, slash);
+    return relDirOf(doc.id, workspaceDir);
   }
 
   /** 浏览器平铺模式：保持原有拖拽排序行为。 */

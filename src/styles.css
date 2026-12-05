@@ -4330,7 +4330,9 @@ body[data-t="dark"] .find-hit-on {
 .menu-group { position: relative; }
 .menu-trigger { padding: 3px 8px; border: 0; border-radius: 5px; background: transparent; color: var(--text-sub); font-size: 12px; cursor: pointer; }
 .menu-trigger:hover, .menu-trigger.on { background: var(--accent-soft); color: var(--accent-text); }
-.menu-popup { position: absolute; top: calc(100% + 4px); left: 0; z-index: 80; min-width: 210px; padding: 5px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }
+/* Popovers sit one elevation above the page: derive a soft grey from the theme tokens
+   instead of pure white, so the light theme menu is not a glaring white slab. */
+.menu-popup { position: absolute; top: calc(100% + 4px); left: 0; z-index: 80; min-width: 210px; padding: 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-sub); background: color-mix(in srgb, var(--bg) 58%, var(--border)); box-shadow: var(--shadow-lg); }
 .menu-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 6px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-size: 12px; text-align: left; cursor: pointer; white-space: nowrap; }
 .menu-item:hover { background: var(--accent-soft); color: var(--accent-text); }
 .menu-item kbd { font-family: var(--font-mono, monospace); font-size: 10px; color: var(--text-hint); }
@@ -4490,7 +4492,7 @@ body.number-math .doc-body .math-num {
   min-width: 180px;
 }
 .markdown-ref { white-space: pre-wrap; font-family: var(--font-mono, monospace); font-size: 12px; line-height: 1.8; }
-.context-menu { position: fixed; z-index: 120; min-width: 210px; max-height: 70vh; overflow-y: auto; padding: 5px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg); box-shadow: var(--shadow-lg); }
+.context-menu { position: fixed; z-index: 120; min-width: 210px; max-height: 70vh; overflow-y: auto; padding: 5px; border: 1px solid var(--border-strong); border-radius: var(--radius-md); background: var(--bg-sub); background: color-mix(in srgb, var(--bg) 58%, var(--border)); box-shadow: var(--shadow-lg); }
 .ctx-group + .ctx-group { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--border); }
 .ctx-label { padding: 4px 9px 2px; font-size: 10px; color: var(--text-hint); }
 .ctx-item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 18px; padding: 5px 9px; border: 0; border-radius: 5px; background: transparent; color: var(--text); font-size: 12px; text-align: left; cursor: pointer; white-space: nowrap; }
