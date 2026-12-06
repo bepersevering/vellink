@@ -130,7 +130,7 @@ function groupsFor(target: ContextTarget): Group[] {
   groups.push({
     label: "menu.insert",
     items: [
-      item("insert:link", "format.insertLink", "⌘K"),
+      item("insert:link", "format.insertLink", "⌘⌥K"),
       item("insert:image", "format.insertImage"),
       item("insert:table", "cmd.insertTable"),
       item("insert:footnote", "format.insertFootnote"),

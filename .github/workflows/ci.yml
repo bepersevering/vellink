@@ -54,6 +54,43 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # G23: the ten-case smoke suite runs on every PR, not only on releases. It drives the
+  # browser bundle through the full open → edit → save → export → reload chain.
+  e2e:
+    name: Browser smoke (10 cases)
+    needs: frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Install Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check E2E suite
+        run: npm run typecheck:e2e
+
+      - name: Run browser smoke tests
+        run: npm run test:e2e
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failure
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
   shell:
     name: Tauri Rust shell compile check and tests
     runs-on: macos-latest

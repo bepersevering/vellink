@@ -74,7 +74,7 @@ const SHORTCUTS: Array<{ group: string; items: Array<[string, string]> }> = [
     items: [
       ["⌘1–⌘6", "menu.heading"],
       ["⌘0", "format.paragraph"],
-      ["⌘K", "format.insertLink"],
+      ["⌘⌥K", "format.insertLink"],
       ["⌘B / ⌘I / ⌘U", "menu.format"],
     ],
   },

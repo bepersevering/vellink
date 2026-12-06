@@ -797,7 +797,7 @@ export const ms: Record<string, string> = {
   "cmd.quickStart": "Quick Start",
   "help.quickStartTitle": "Quick Start",
   "help.quickStartBody":
-    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+K to add a link.",
+    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+Alt+K to add a link.",
   "cmd.deleteWord": "Delete Word",
   "cmd.jumpTop": "Jump to Top",
   "cmd.jumpBottom": "Jump to Bottom",
@@ -909,6 +909,6 @@ export const ms: Record<string, string> = {
   "quick.remove": "Buang tanda buku",
   "quick.command": "Tukar pantas (fail, tanda buku, terkini)",
   "quick.bookmarkCommand": "Tandakan nota ini",
-  "quick.bookmarkAdded": "\"{title}\" ditandakan",
-  "quick.bookmarkRemoved": "Tanda buku \"{title}\" dibuang",
+  "quick.bookmarkAdded": '"{title}" ditandakan',
+  "quick.bookmarkRemoved": 'Tanda buku "{title}" dibuang',
 };

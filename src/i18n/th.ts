@@ -787,7 +787,7 @@ export const th: Record<string, string> = {
   "cmd.quickStart": "Quick Start",
   "help.quickStartTitle": "Quick Start",
   "help.quickStartBody":
-    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+K to add a link.",
+    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+Alt+K to add a link.",
   "cmd.deleteWord": "Delete Word",
   "cmd.jumpTop": "Jump to Top",
   "cmd.jumpBottom": "Jump to Bottom",
@@ -899,6 +899,6 @@ export const th: Record<string, string> = {
   "quick.remove": "ลบบุ๊กมาร์ก",
   "quick.command": "สลับอย่างรวดเร็ว (ไฟล์ บุ๊กมาร์ก ล่าสุด)",
   "quick.bookmarkCommand": "บุ๊กมาร์กโน้ตนี้",
-  "quick.bookmarkAdded": "บุ๊กมาร์ก \"{title}\" แล้ว",
-  "quick.bookmarkRemoved": "ลบบุ๊กมาร์ก \"{title}\" แล้ว",
+  "quick.bookmarkAdded": 'บุ๊กมาร์ก "{title}" แล้ว',
+  "quick.bookmarkRemoved": 'ลบบุ๊กมาร์ก "{title}" แล้ว',
 };

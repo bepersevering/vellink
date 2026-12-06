@@ -251,10 +251,12 @@ export function useShortcuts(app: AppModel, domains: Domains) {
         e.preventDefault();
         openExport();
       } else if (key === "k") {
-        // ⌘K inserts a link; ⌘⇧K is the paragraph-menu code block.
-        e.preventDefault();
-        if (e.shiftKey) editorRef.current?.runFormat("code-block");
-        else insertSnippet("insert-link");
+        // ⌘K belongs to G6 quick switch (registered in useQuickSwitch). Keep link insertion
+        // reachable from the keyboard, but one modifier away: ⌘⌥K. ⌘⇧K stays the code block.
+        if (e.altKey) {
+          e.preventDefault();
+          insertSnippet("insert-link");
+        }
       } else if (key === "m" && e.shiftKey) {
         e.preventDefault();
         editorRef.current?.runFormat("math-block");

@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Playwright tests and its config run in Node; app code still has no Node types.
+    "types": ["node"]
+  },
+  "include": ["playwright.config.ts", "e2e"]
+}

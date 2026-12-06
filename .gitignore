@@ -5,6 +5,11 @@ node_modules/
 dist/
 src-tauri/target/
 
+# Playwright G23 artifacts
+test-results/
+playwright-report/
+blob-report/
+
 # logs
 *.log
 npm-debug.log*

@@ -52,6 +52,7 @@ npm install
 npm run dev            # browser dev server (quick UI verification)
 npm run tauri dev      # desktop app
 npm test               # run unit tests (539 tests)
+npm run test:e2e       # 10 browser smoke cases (needs: npx playwright install chromium)
 npx tsc --noEmit       # type check
 ```
 

@@ -796,7 +796,7 @@ export const en: Record<string, string> = {
   "cmd.quickStart": "Quick Start",
   "help.quickStartTitle": "Quick Start",
   "help.quickStartBody":
-    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+K to add a link.",
+    "Write in the editor on the right; click a heading or a line to jump there. Use the File, Edit, Paragraph and Format menus (or the command palette, Ctrl+P) for every command. Documents are saved automatically; on desktop they live as plain .md files in your workspace folder. Switch between the visual and source views with Ctrl+1 / Ctrl+2. Plugins, themes and services are configured in Settings. Press Ctrl+F to find and replace, Ctrl+T to insert a table, and Ctrl+Alt+K to add a link.",
   "cmd.deleteWord": "Delete Word",
   "cmd.jumpTop": "Jump to Top",
   "cmd.jumpBottom": "Jump to Bottom",
@@ -908,6 +908,6 @@ export const en: Record<string, string> = {
   "quick.remove": "Remove bookmark",
   "quick.command": "Quick switch (files, bookmarks, recent)",
   "quick.bookmarkCommand": "Bookmark this note",
-  "quick.bookmarkAdded": "Bookmarked \"{title}\"",
-  "quick.bookmarkRemoved": "Removed bookmark \"{title}\"",
+  "quick.bookmarkAdded": 'Bookmarked "{title}"',
+  "quick.bookmarkRemoved": 'Removed bookmark "{title}"',
 };

@@ -52,6 +52,7 @@ npm install
 npm run dev            # 浏览器热更新（快速验收 UI）
 npm run tauri dev      # 启动桌面应用
 npm test               # 运行核心单测（539 项）
+npm run test:e2e       # 运行 10 条浏览器冒烟（首次需 npx playwright install chromium）
 npx tsc --noEmit       # 类型检查
 ```
 
