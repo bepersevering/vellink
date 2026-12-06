@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   blockAnchors,
   expandEmbed,
+  insertBlockIdAt,
   matchesRefAnchor,
+  newBlockId,
   parseRefTarget,
   resolveRef,
   type RefDoc,
@@ -135,5 +137,40 @@ describe("matchesRefAnchor", () => {
     expect(matchesRefAnchor("step-1", "A numbered note", docs, "a.md")).toBe(true);
     expect(matchesRefAnchor("step-1", "other")).toBe(false);
     expect(matchesRefAnchor(null, "")).toBe(true);
+  });
+});
+
+describe("newBlockId", () => {
+  it("matches the ^id grammar and is deterministic with injected inputs", () => {
+    const id = newBlockId(1_700_000_000_000, 0.5);
+    expect(id).toMatch(/^b[\da-z]+$/);
+    expect(id).toBe(newBlockId(1_700_000_000_000, 0.5));
+  });
+
+  it("varies with time so repeated inserts do not collide", () => {
+    expect(newBlockId(1, 0.5)).not.toBe(newBlockId(2, 0.5));
+  });
+});
+
+describe("insertBlockIdAt", () => {
+  it("appends ^id at the end of the line holding the caret", () => {
+    const source = "first line\nsecond line\nthird line";
+    const result = insertBlockIdAt(source, 14, "b123")!;
+    expect(result.source).toBe("first line\nsecond line ^b123\nthird line");
+    expect(result.source.slice(result.caret - 4, result.caret)).toBe("b123");
+  });
+
+  it("trims trailing whitespace before the marker", () => {
+    expect(insertBlockIdAt("a line   ", 2, "x")!.source).toBe("a line ^x");
+  });
+
+  it("refuses blank lines and lines that already carry a block id", () => {
+    expect(insertBlockIdAt("\n   \n", 2, "x")).toBeNull();
+    expect(insertBlockIdAt("text ^already", 3, "x")).toBeNull();
+  });
+
+  it("clamps an out-of-range offset", () => {
+    expect(insertBlockIdAt("text", 999, "x")!.source).toBe("text ^x");
+    expect(insertBlockIdAt("text", -1, "x")!.source).toBe("text ^x");
   });
 });

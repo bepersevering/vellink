@@ -185,6 +185,41 @@ export function expandEmbed(
   };
 }
 
+/**
+ * Generate a fresh block id for insertion. Uses a short timestamp + random suffix so ids are
+ * unique across documents without coordination, and match the `^id` syntax (letters/digits/_-).
+ * `now` / `random` are injectable for deterministic tests.
+ */
+export function newBlockId(now = Date.now(), random = Math.random()): string {
+  const stamp = now.toString(36);
+  const salt = Math.floor(random * 0xffffff)
+    .toString(36)
+    .padStart(5, "0");
+  return `b${stamp}${salt}`;
+}
+
+/**
+ * Append ` ^id` at the end of the line holding `offset` (Obsidian-style block id).
+ * Returns null for a blank line or when the line already carries a block id, so the command
+ * never produces a duplicate marker. `caret` sits just after the inserted id.
+ */
+export function insertBlockIdAt(
+  source: string,
+  offset: number,
+  id: string,
+): { source: string; caret: number } | null {
+  const at = Math.max(0, Math.min(offset, source.length));
+  const lineStart = source.lastIndexOf("\n", at - 1) + 1;
+  const nextBreak = source.indexOf("\n", at);
+  const lineEnd = nextBreak < 0 ? source.length : nextBreak;
+  const line = source.slice(lineStart, lineEnd);
+  if (!line.trim() || BLOCK_ID.test(line)) return null;
+  const trimmedEnd = lineStart + line.replace(/\s+$/, "").length;
+  const insertion = ` ^${id}`;
+  const next = source.slice(0, trimmedEnd) + insertion + source.slice(lineEnd);
+  return { source: next, caret: trimmedEnd + insertion.length };
+}
+
 /** Anchor badges in backlink/outgoing panels: match by id (block) or label (heading). */
 export function matchesRefAnchor(
   anchor: string | null,

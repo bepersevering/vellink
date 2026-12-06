@@ -258,7 +258,9 @@ export default function App() {
               typewriter={settings.typewriter}
               focusLines={settings.focusLines}
               settingsVersion={rendererVersion}
+              locale={app.locale}
               tableWidthStore={app.tableWidthStoreRef.current ?? undefined}
+              getEmbedDocs={getLibraryDocs}
               onNotify={showToast}
               onImages={(files) => void handleImages(files)}
               onEditProperties={() => setPropsOpen(true)}

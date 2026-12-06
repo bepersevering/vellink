@@ -14,8 +14,10 @@ import { isImageType } from "../core/asset";
 import { diagnostics } from "../core/diagnostics";
 import { lineAt, TextStats } from "../core/text/stats";
 import { renderMath } from "../core/view/math-view";
+import type { RefDoc } from "../core/block-refs";
+import { useEmbedCards } from "./useEmbedCards";
 import { renderExtSyntax } from "../core/view/ext-view";
-import { renderFrontmatter } from "../core/view/frontmatter-view";
+import { renderFrontmatterCards } from "./frontmatter-cards";
 import { renderExtensionBlocks, resetExtensionBlocks } from "../core/view/block-renderers";
 import { registerBuiltinBlockRenderers } from "../core/view/builtin-renderers";
 import { clipboardHtml, htmlToMarkdown } from "../core/paste-html";
@@ -108,18 +110,6 @@ export interface EditorHandle {
   setScrollTop(value: number): void;
 }
 
-/**
- * 文档属性卡片：把 frontmatter 摘要画进 atom 占位 DOM（与公式/图表同一套「渲染器只改 DOM」策略）。
- * t() 在调用时读取当前语言，所以切换语言后下一次渲染即生效。
- */
-function renderFrontmatterCards(host: HTMLElement): void {
-  renderFrontmatter(host, {
-    title: (count) => t("props.cardTitle", { count }),
-    empty: t("props.cardEmpty"),
-    hint: t("props.clickToEdit"),
-  });
-}
-
 interface Props {
   /** 显式运行上下文：编辑器、渲染器与插件宿主共用同一份配置快照。 */
   config: RuntimeConfig;
@@ -148,8 +138,12 @@ interface Props {
   focusLines?: boolean;
   /** Bumped when plugin/built-in renderer settings change, so rendered blocks refresh. */
   settingsVersion?: number;
+  /** Active locale: widget cards are rebuilt when it changes. */
+  locale?: string;
   /** Local-only column widths; Markdown itself has no syntax for them. */
   tableWidthStore?: TableWidthStore;
+  /** G5: library snapshots used to expand `![[note]]` embeds into read-only cards. */
+  getEmbedDocs?: () => readonly RefDoc[];
 }
 
 /* ------------------------------ 查找高亮（PM 侧） ------------------------------ */
@@ -229,7 +223,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onEditProperties,
     spellcheck = true,
     settingsVersion,
+    locale,
     tableWidthStore,
+    getEmbedDocs,
   },
   ref,
 ) {
@@ -239,6 +235,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   widthStoreRef.current = tableWidthStore;
   const widthDocIdRef = useRef(docId);
   widthDocIdRef.current = docId;
+  const embed = useEmbedCards(getEmbedDocs, docId);
+
   const hostRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   /** 光标是否在表格内 + 当前列对齐，用来显示表格工具条。 */
@@ -291,12 +289,14 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const modeRef = useRef(mode);
   modeRef.current = mode;
   useEffect(() => {
-    // Renderer settings changed: drop previous results and let the generic layer re-render.
+    // Renderer settings / locale changed: drop previous results and let the generic layer re-render.
     const host = hostRef.current;
     if (!host) return;
     resetExtensionBlocks(host);
     void renderExtensionBlocks(host, runtime);
-  }, [settingsVersion]);
+    // G5: refresh embed-card widgets (labels may have changed with the locale).
+    embed.refresh(viewRef.current);
+  }, [settingsVersion, locale]);
 
   const initialSource = store?.getDocument().source ?? "";
   const [source, setSource] = useState(initialSource);
@@ -1016,6 +1016,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         }),
         keymap(baseKeymap),
         findPlugin,
+        embed.plugin,
         ...(widthStoreRef.current
           ? [createTableWidthPlugin(() => widthStoreRef.current!.get(widthDocIdRef.current))]
           : []),

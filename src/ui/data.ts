@@ -788,6 +788,13 @@ export const commands: CommandItem[] = [
     action: "format:insert-link-ref",
   },
   {
+    id: "c-fmt-insert-block-id",
+    label: "format.insertBlockId",
+    icon: "edit",
+    group: "group.format",
+    action: "format:insert-block-id",
+  },
+  {
     id: "c-save-as",
     label: "cmd.saveAs",
     icon: "file",

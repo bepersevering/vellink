@@ -13,6 +13,7 @@ import { requestDiagnostics } from "../../core/diagnostics";
 import { copyText } from "../../core/copy-source";
 import { beautifyTableBlock, findTableRange } from "../../core/table-source";
 import { LIMITS } from "../../core/settings";
+import { insertBlockIdAt, newBlockId } from "../../core/block-refs";
 import { commands, type CommandItem } from "../data";
 import { actionForBinding } from "../../core/preferences";
 import { rememberRecent, type AppModel } from "./model";
@@ -92,6 +93,18 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       }
       case "insert-comment":
         return editor.insertMarkdown("<!--  -->");
+      case "insert-block-id": {
+        const at = range?.from ?? source.length;
+        const result = insertBlockIdAt(source, at, newBlockId());
+        if (!result) {
+          showToast(t("toast.formatNotApplicable"));
+          return false;
+        }
+        // One undo step: replace the whole line region, then place the caret after the id.
+        editor.replaceRange(0, source.length, result.source);
+        editor.seek(result.caret);
+        return true;
+      }
       default:
         return false;
     }
