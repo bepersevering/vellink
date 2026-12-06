@@ -906,4 +906,15 @@ export const de: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Dateien",
+  "quick.bookmarks": "Lesezeichen",
+  "quick.recents": "Zuletzt",
+  "quick.placeholder": "Unscharfe Suche: Dateien, Lesezeichen, letzte Notizen…",
+  "quick.search": "Schnellwechsel",
+  "quick.noMatch": "Keine Treffer",
+  "quick.remove": "Lesezeichen entfernen",
+  "quick.command": "Schnellwechsel (Dateien, Lesezeichen, Zuletzt)",
+  "quick.bookmarkCommand": "Diese Notiz markieren",
+  "quick.bookmarkAdded": "\"{title}\" markiert",
+  "quick.bookmarkRemoved": "Markierung von \"{title}\" entfernt",
 };

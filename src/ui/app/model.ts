@@ -28,6 +28,8 @@ import { FileChangeDetector } from "../../core/file-changes";
 import { createRevisionStore, type RevisionStore } from "../../core/revision-store";
 import { createTableWidthStore, type TableWidthStore } from "../../core/table-width-store";
 import { EMPTY_TABS, type TabsState } from "../../core/tabs";
+import { createBookmarksStore, type BookmarksState } from "../../core/bookmarks";
+import { createRecentsStore, type RecentsState } from "../../core/recents";
 import { useUpdater } from "../useUpdater";
 import { useLocale } from "../../i18n";
 import { t } from "../../i18n";
@@ -206,6 +208,12 @@ export function useAppModel() {
   const [revisionOpen, setRevisionOpen] = useState(false);
   const [propsOpen, setPropsOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  /** G6 quick switch (fuzzy files / bookmarks / recents). */
+  const [quickOpen, setQuickOpen] = useState(false);
+  const bookmarksStoreRef = useRef(createBookmarksStore());
+  const recentsStoreRef = useRef(createRecentsStore());
+  const [bookmarks, setBookmarks] = useState<BookmarksState>(() => bookmarksStoreRef.current.get());
+  const [recents, setRecents] = useState<RecentsState>(() => recentsStoreRef.current.get());
   /** 标签筛选：null 表示不过滤文件树。 */
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [tagIndex, setTagIndex] = useState<{ tree: TagNode[]; perDoc: Map<string, string[]> }>({
@@ -402,6 +410,14 @@ export function useAppModel() {
     setPropsOpen,
     searchOpen,
     setSearchOpen,
+    quickOpen,
+    setQuickOpen,
+    bookmarks,
+    setBookmarks,
+    bookmarksStoreRef,
+    recents,
+    setRecents,
+    recentsStoreRef,
     tagFilter,
     setTagFilter,
     tagIndex,

@@ -156,8 +156,9 @@ const FAN_IN_ALLOWED = new Map([
   // Every host-rendered dialog and panel imports the translation leaf directly; G15/G16 added
   // the AI and sync surfaces, so the ceiling tracks the number of UI surfaces rather than modules.
   // The help dialogs and language picker add two more host-rendered surfaces; G5 added the
-  // frontmatter-card and embed-card render helpers, each reading t() live for locale switches.
-  ["src/i18n/index.ts", 49],
+  // frontmatter-card and embed-card render helpers; G6 added the quick-switch dialog and its
+  // wiring hook, both reading t() live. Each is a distinct host-rendered surface.
+  ["src/i18n/index.ts", 51],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
   // The persistence port is a legitimate hub: every module that stores anything imports it,

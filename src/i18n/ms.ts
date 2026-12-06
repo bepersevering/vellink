@@ -900,4 +900,15 @@ export const ms: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Fail",
+  "quick.bookmarks": "Tanda buku",
+  "quick.recents": "Terkini",
+  "quick.placeholder": "Carian kabur: fail, tanda buku dan nota terkini…",
+  "quick.search": "Tukar pantas",
+  "quick.noMatch": "Tiada hasil",
+  "quick.remove": "Buang tanda buku",
+  "quick.command": "Tukar pantas (fail, tanda buku, terkini)",
+  "quick.bookmarkCommand": "Tandakan nota ini",
+  "quick.bookmarkAdded": "\"{title}\" ditandakan",
+  "quick.bookmarkRemoved": "Tanda buku \"{title}\" dibuang",
 };

@@ -906,4 +906,15 @@ export const fil: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Mga file",
+  "quick.bookmarks": "Mga bookmark",
+  "quick.recents": "Kamakailan",
+  "quick.placeholder": "Fuzzy search: mga file, bookmark at kamakailang notes…",
+  "quick.search": "Mabilis na paglipat",
+  "quick.noMatch": "Walang resulta",
+  "quick.remove": "Alisin ang bookmark",
+  "quick.command": "Mabilis na paglipat (mga file, bookmark, kamakailan)",
+  "quick.bookmarkCommand": "I-bookmark ang note na ito",
+  "quick.bookmarkAdded": "Na-bookmark ang \"{title}\"",
+  "quick.bookmarkRemoved": "Inalis ang bookmark ng \"{title}\"",
 };

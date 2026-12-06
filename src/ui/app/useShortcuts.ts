@@ -32,6 +32,11 @@ interface Domains {
   tabs: ReturnType<typeof useTabs>;
   exportFlow: ReturnType<typeof useExportFlow>;
   library: ReturnType<typeof useLibrary>;
+  /** G6 quick switch; optional so tests/partial hosts need no wiring. */
+  quick?: {
+    commands: CommandItem[];
+    runAction: (action: string) => boolean;
+  };
 }
 
 export function useShortcuts(app: AppModel, domains: Domains) {
@@ -332,6 +337,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   ]);
 
   const runCommand = (cmd: CommandItem) => {
+    if (domains.quick?.runAction(cmd.action)) return;
     /** Command labels/groups hold i18n keys; plugin command titles are passed through verbatim. */
     const label = cmd.label.includes(".") && !cmd.label.includes(" ") ? t(cmd.label) : cmd.label;
     // Library search hit: the last segment of the id is the offset (paths may contain colons)

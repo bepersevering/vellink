@@ -1584,6 +1584,59 @@ body.number-headings .doc-body h6::before {
   color: var(--text-hint);
 }
 
+/* G6 快速切换：tab + fuzzy 命中高亮 + 书签删除，全部用主题变量。 */
+.quick-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.quick-tabs button {
+  padding: 6px 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-sub);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.quick-tabs button:hover {
+  color: var(--text);
+}
+.quick-tabs button.on {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+}
+.quick-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.quick-label .hit {
+  color: var(--accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.quick-remove {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  color: var(--text-hint);
+  cursor: pointer;
+  opacity: 0;
+}
+.palette-item:hover .quick-remove,
+.palette-item.sel .quick-remove {
+  opacity: 1;
+}
+.quick-remove:hover {
+  color: var(--danger, var(--accent-text));
+}
+
 /* ---------- toast ---------- */
 .hint {
   position: fixed;

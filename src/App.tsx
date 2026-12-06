@@ -43,6 +43,8 @@ import { useImages } from "./ui/app/useImages";
 import { useExportFlow } from "./ui/app/useExportFlow";
 import { useLibrary } from "./ui/app/useLibrary";
 import { useShortcuts } from "./ui/app/useShortcuts";
+import { useQuickSwitch } from "./ui/app/useQuickSwitch";
+import { QuickSwitchHost } from "./ui/QuickSwitchHost";
 
 export default function App() {
   // Order matters: later hooks capture actions from earlier ones, all of which are stable.
@@ -55,7 +57,8 @@ export default function App() {
   const images = useImages(app);
   const exportFlow = useExportFlow(app, images);
   const library = useLibrary(app, tabs);
-  const shortcuts = useShortcuts(app, { workspace, tabs, exportFlow, library });
+  const quick = useQuickSwitch(app);
+  const shortcuts = useShortcuts(app, { workspace, tabs, exportFlow, library, quick });
 
   const {
     mode,
@@ -311,11 +314,12 @@ export default function App() {
 
       <CommandPalette
         open={paletteOpen}
-        commands={paletteCommands}
+        commands={[...paletteCommands, ...quick.commands]}
         onClose={() => setPaletteOpen(false)}
         onRun={runCommand}
         searchNotes={searchNotes}
       />
+      <QuickSwitchHost quick={quick} onOpen={openNoteHit} />
 
       <UpdateNotice updater={updater} />
       {aiWorking && (

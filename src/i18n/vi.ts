@@ -898,4 +898,15 @@ export const vi: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Tệp",
+  "quick.bookmarks": "Dấu trang",
+  "quick.recents": "Gần đây",
+  "quick.placeholder": "Tìm mờ: tệp, dấu trang và ghi chú gần đây…",
+  "quick.search": "Chuyển nhanh",
+  "quick.noMatch": "Không có kết quả",
+  "quick.remove": "Xóa dấu trang",
+  "quick.command": "Chuyển nhanh (tệp, dấu trang, gần đây)",
+  "quick.bookmarkCommand": "Đánh dấu ghi chú này",
+  "quick.bookmarkAdded": "Đã đánh dấu \"{title}\"",
+  "quick.bookmarkRemoved": "Đã xóa dấu trang \"{title}\"",
 };

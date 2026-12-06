@@ -901,4 +901,15 @@ export const id: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Berkas",
+  "quick.bookmarks": "Markah",
+  "quick.recents": "Terbaru",
+  "quick.placeholder": "Pencarian kabur: berkas, markah, dan catatan terbaru…",
+  "quick.search": "Beralih cepat",
+  "quick.noMatch": "Tidak ada hasil",
+  "quick.remove": "Hapus markah",
+  "quick.command": "Beralih cepat (berkas, markah, terbaru)",
+  "quick.bookmarkCommand": "Markahi catatan ini",
+  "quick.bookmarkAdded": "\"{title}\" ditandai",
+  "quick.bookmarkRemoved": "Markah \"{title}\" dihapus",
 };

@@ -901,4 +901,15 @@ export const ja: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "ファイル",
+  "quick.bookmarks": "ブックマーク",
+  "quick.recents": "最近",
+  "quick.placeholder": "ファイル・ブックマーク・最近をあいまい検索…",
+  "quick.search": "クイック切替",
+  "quick.noMatch": "一致なし",
+  "quick.remove": "ブックマークを削除",
+  "quick.command": "クイック切替（ファイル・ブックマーク・最近）",
+  "quick.bookmarkCommand": "このノートをブックマーク",
+  "quick.bookmarkAdded": "「{title}」をブックマークしました",
+  "quick.bookmarkRemoved": "「{title}」のブックマークを削除しました",
 };

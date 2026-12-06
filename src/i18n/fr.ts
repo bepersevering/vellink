@@ -909,4 +909,15 @@ export const fr: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Fichiers",
+  "quick.bookmarks": "Favoris",
+  "quick.recents": "Récents",
+  "quick.placeholder": "Recherche floue : fichiers, favoris, notes récentes…",
+  "quick.search": "Navigation rapide",
+  "quick.noMatch": "Aucun résultat",
+  "quick.remove": "Retirer le favori",
+  "quick.command": "Navigation rapide (fichiers, favoris, récents)",
+  "quick.bookmarkCommand": "Favoriser cette note",
+  "quick.bookmarkAdded": "« {title} » ajouté aux favoris",
+  "quick.bookmarkRemoved": "« {title} » retiré des favoris",
 };

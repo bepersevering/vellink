@@ -890,4 +890,15 @@ export const th: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "ไฟล์",
+  "quick.bookmarks": "บุ๊กมาร์ก",
+  "quick.recents": "ล่าสุด",
+  "quick.placeholder": "ค้นหาแบบคลุมเครือ: ไฟล์ บุ๊กมาร์ก และโน้ตล่าสุด…",
+  "quick.search": "สลับอย่างรวดเร็ว",
+  "quick.noMatch": "ไม่พบผลลัพธ์",
+  "quick.remove": "ลบบุ๊กมาร์ก",
+  "quick.command": "สลับอย่างรวดเร็ว (ไฟล์ บุ๊กมาร์ก ล่าสุด)",
+  "quick.bookmarkCommand": "บุ๊กมาร์กโน้ตนี้",
+  "quick.bookmarkAdded": "บุ๊กมาร์ก \"{title}\" แล้ว",
+  "quick.bookmarkRemoved": "ลบบุ๊กมาร์ก \"{title}\" แล้ว",
 };

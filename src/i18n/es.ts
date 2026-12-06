@@ -908,4 +908,15 @@ export const es: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "Archivos",
+  "quick.bookmarks": "Marcadores",
+  "quick.recents": "Recientes",
+  "quick.placeholder": "Búsqueda difusa: archivos, marcadores y notas recientes…",
+  "quick.search": "Cambio rápido",
+  "quick.noMatch": "Sin coincidencias",
+  "quick.remove": "Quitar marcador",
+  "quick.command": "Cambio rápido (archivos, marcadores, recientes)",
+  "quick.bookmarkCommand": "Marcar esta nota",
+  "quick.bookmarkAdded": "\"{title}\" marcado",
+  "quick.bookmarkRemoved": "Marcador de \"{title}\" eliminado",
 };

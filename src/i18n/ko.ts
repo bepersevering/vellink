@@ -898,4 +898,15 @@ export const ko: Record<string, string> = {
   "settings.configHint":
     "Save or restore startup behaviour and custom key bindings as a portable file.",
   "toast.configImported": "Configuration imported",
+  "quick.files": "파일",
+  "quick.bookmarks": "북마크",
+  "quick.recents": "최근",
+  "quick.placeholder": "파일·북마크·최근 검색…",
+  "quick.search": "빠른 전환",
+  "quick.noMatch": "일치 없음",
+  "quick.remove": "북마크 삭제",
+  "quick.command": "빠른 전환 (파일·북마크·최근)",
+  "quick.bookmarkCommand": "이 노트 북마크",
+  "quick.bookmarkAdded": "\"{title}\" 북마크됨",
+  "quick.bookmarkRemoved": "\"{title}\" 북마크 해제됨",
 };
