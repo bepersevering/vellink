@@ -12,6 +12,11 @@
  */
 
 import { PluginTimeoutError } from "./guard";
+import {
+  sanitizePluginAttributes,
+  sanitizePluginClasses,
+  sanitizePluginHtml,
+} from "../text/sanitize";
 
 export interface SandboxWorker {
   postMessage(data: unknown): void;
@@ -137,10 +142,16 @@ export async function sandboxValue(options: Omit<SandboxOptions, "mode">): Promi
   return (await run({ ...options, mode: "value" })) as string | null;
 }
 
-/** Apply the captured sandbox state to a live element. */
+/**
+ * Apply the captured sandbox state to a live element.
+ *
+ * The worker isolates execution, not the markup it returns: sanitise before touching innerHTML
+ * so a plugin cannot inject scripts, event handlers or credential-exfiltrating URLs.
+ */
 export function replay(host: HTMLElement, result: SandboxRenderResult, fallback: string): void {
-  host.innerHTML = result.html || result.textContent || fallback;
-  for (const [name, value] of Object.entries(result.attributes ?? {}))
-    host.setAttribute(name, value);
-  for (const name of result.classes ?? []) host.classList.add(name);
+  const html = result.html || result.textContent || fallback;
+  host.innerHTML = sanitizePluginHtml(html);
+  const attrs = sanitizePluginAttributes(result.attributes);
+  for (const [name, value] of Object.entries(attrs)) host.setAttribute(name, value);
+  for (const name of sanitizePluginClasses(result.classes)) host.classList.add(name);
 }
