@@ -26,9 +26,10 @@ interface MenuDef {
 const fmt = (id: string) => `format:${id}`;
 
 /**
- * Seven menus, matching the traditional writing-app layout: file / edit / paragraph /
- * format / view / theme / help. Entries are action ids from the shared command table; an
- * unknown id is hidden, so adding a menu never duplicates behaviour.
+ * Six menus, matching a focused writing app: file / edit / paragraph / format / view / help.
+ * Theme, advanced tooling and window controls live in the command palette (`>`) and Settings
+ * instead of the main menu. Entries are action ids from the shared command table; an unknown
+ * id is hidden, so adding a menu never duplicates behaviour.
  */
 const MENUS: MenuDef[] = [
   {
@@ -150,23 +151,11 @@ const MENUS: MenuDef[] = [
       "typewriter",
       "toggle-focus",
       "fullscreen",
-      "new-window",
-      "always-on-top",
-      "devtools",
       "zoom-in",
       "zoom-out",
-      "webview-zoom-in",
-      "webview-zoom-out",
-      "webview-zoom-reset",
       "actual-size",
-      "diagnostics",
       "revisions",
     ],
-  },
-  {
-    id: "theme",
-    label: "menu.theme",
-    entries: ["theme:light", "theme:dark", "theme:system", "theme:manage", "theme:more"],
   },
   {
     id: "help",
