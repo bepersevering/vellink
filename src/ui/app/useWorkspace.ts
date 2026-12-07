@@ -12,6 +12,7 @@ import { storage as persist } from "../../core/persist";
 import { Workspace, type ExternalFile } from "../../core/workspace";
 import { seedDocuments, fallbackDocument } from "../../core/seed";
 import { periodTitle } from "../../core/periodic";
+import { registerLifecycleFlush } from "../../core/lifecycle-flush";
 import { parseTabs, reconcileTabs, rekeyTab, serializeTabs } from "../../core/tabs";
 import { openSingleFile, resolveWorkspaceEnv, switchToFolderRoot } from "../../core/workspace-env";
 import {
@@ -342,6 +343,17 @@ export function useWorkspace(app: AppModel) {
       detectorRef.current = null;
     };
   }, [ready, storage.kind, showToast]);
+
+  // Never lose the last keystrokes: flush pending autosave / renames before the page goes away.
+  useEffect(() => {
+    if (!ready) return;
+    return registerLifecycleFlush({
+      flush: () => {
+        void renamerRef.current?.flush();
+        void autosaveRef.current?.flush();
+      },
+    });
+  }, [ready]);
 
   // Follow title changes with file renames (file backend only; debouncing is inside TitleRenamer)
   useEffect(() => {
