@@ -4,39 +4,28 @@
 
 [中文文档](./README.zh-CN.md)
 
-> A Markdown editor built for writers: an immersive, distraction-free writing surface plus extensible knowledge management — and every capability is a plugin.
+> A quiet Markdown editor with the most faithful exports. Write without distraction, keep your files as plain `.md`, and export to Word, EPUB, PDF or HTML without losing formulas, footnotes or tables.
 
-Vellink puts two usually mutually exclusive things together: **the UI disappears while you write, and everything is at hand when you manage**. By default you only see the editor and a minimal toolbar; the file tree, outline, plugins, AI assistant and backlink panel all live in drawers, one click away. More importantly, cloud sync, AI knowledge base, and syntax extensions all exist as plugins — nothing is hard-wired into the kernel.
+Vellink keeps the writing surface calm: the file tree, outline and advanced tools stay out of the way until you need them. Its focus is the document that leaves the editor intact — not the editor itself.
 
 ## Why
 
-Most Markdown editors force a trade-off. The ones that write beautifully tend to be closed and unextendable — no plugin system, little knowledge management. The ones with rich plugin ecosystems keep the interface permanently crowded, so focus is the first thing you lose.
+Most writing tools make you choose between a clean surface and a usable export. Beautiful editors often export messy files; format-rich converters are painful to write in. Vellink is built around one document model so the two views stay in sync and every exporter works from the same source.
 
-Vellink's answer: **a unified document model (IR) as the kernel, with everything above it built as plugins**. The writing surface stays as clean as a plain sheet of paper; extensibility is owned by the community. Under one architecture, the two no longer conflict.
+The kernel is a document IR with bidirectional source maps. It is not a selling point on its own — it is the reason switching views never rewrites your text, and the reason a Word export keeps a real equation instead of a screenshot.
 
 ## Core Features
 
-- **Dual modes**: Focus mode hides the UI completely; Manage mode unfolds the file tree, outline, plugin panel, AI assistant and backlink panel
-- **WYSIWYG + source dual view**: both views share cursor position and undo stack via a unified document IR
-- **Unified document IR**: an AST with bidirectional source maps — the common foundation for the editor, AI rewriting, plugins and collaboration
-- **Plugin-first**: eight contribution points (commands, menus, view panels, settings forms, block renderers, syntax, providers, theme packs); plugins are written in TypeScript
-- **Your files stay yours**: the desktop app reads and writes a regular folder of `.md` files — nothing is locked in a database; the file name follows the first heading, deletions move to `.vellink-trash`, and a filesystem watcher reloads external edits the moment they land
-- **Local-first sync**: the VFS abstraction unifies local and remote storage; WebDAV is the first storage plugin, and other backends can plug into the same interface. Offline edits are preserved as conflict copies rather than silently overwritten
-- **AI assistant**: structure-aware chunking and lexical vector retrieval for the active document, streamed answers with selection-based continue / polish / translate, swappable AI providers (DeepSeek / Ollama / any OpenAI-compatible endpoint)
-- **MCP bridging (planned)**: act as an MCP client calling external tools, and as an MCP server exposing documents and retrieval to other agents
-- **Find & replace**: both views search the text you actually see (WYSIWYG text vs raw Markdown), highlight every hit, and replace one or all in a single undo step
-- **Search everything**: the command palette (`⌘P`) searches every document's title and body as you type, shows a snippet per hit, and jumps straight to the word — title hits rank first
-- **Export**: `⌘E` exports the whole document or just the selection — Markdown stays byte-for-byte as written, HTML is one self-contained styled file, PDF goes through the system print panel so pagination and CJK fonts are the OS's job. Native save dialog + atomic write on desktop; selection exports get an "excerpt" suffix so they never overwrite the full document
-- **Settings**: `⌘,` opens a panel for text size, column width, theme, autosave interval, typewriter mode and focus paragraph — applied and saved as you change them
-- **Images**: paste or drop a screenshot into the workspace's `.vellink-assets/`; both views render it, HTML / PDF exports embed the bytes, Markdown exports keep the relative path
-- **Import**: `⌘⇧O` imports several `.md` files at once — copied into the workspace on the desktop, into localStorage in the browser; titles come from the first heading, duplicates get a suffix
-- **Math**: `$E=mc^2$` and `$$...$$` render as KaTeX in WYSIWYG while the source view keeps the original syntax; exports use self-contained MathML
-- **Mermaid**: ` ```mermaid ` blocks render as SVG in WYSIWYG (flowcharts, sequences, Gantt); syntax errors show the reason
-- **Code highlight**: WYSIWYG code blocks colour keywords, strings, numbers and comments; the source view and HTML exports use the same palette
-- **Extended syntax**: YAML frontmatter, `[TOC]`, heading anchors, footnotes, heading numbers and image sizing
-- **Web paste**: content copied from a browser is converted to Markdown on paste (headings, lists, emphasis, links, code, tables, images)
-- **i18n**: 13 locale packs (English, Simplified Chinese, Japanese, Korean, French, Spanish, German, Italian, Thai, Vietnamese, Indonesian, Malay, Filipino) with a key-parity test
-- **Three platforms**: macOS / Windows / Linux
+- **Distraction-free writing**: focus mode hides the UI; the command palette (`⌘P`) keeps advanced tools one keystroke away
+- **WYSIWYG + source dual view**: shared cursor and a single undo stack, so switching never rewrites your text
+- **Faithful export**: `⌘E` writes Markdown, HTML, PDF, DOCX, EPUB, ODT, LaTeX and MediaWiki — formulas become real Word/ODF equations, footnotes stay footnotes, images keep their size
+- **Your files stay yours**: a folder of plain `.md` files you choose; no database, no lock-in, renames follow the first heading, deletions go to `.vellink-trash`
+- **Local-first**: built-in filesystem watcher reloads external edits; WebDAV and Git are optional plugins, offline edits are never silently overwritten
+- **Markdown that types itself**: headings, lists, task items, emphasis, code fences and URLs format as you write; KaTeX math and Mermaid diagrams render inline
+- **Find and search everywhere**: in-document replace in both views, full-library search with tag filters and per-document undo
+- **Images and paste**: screenshots go into `.vellink-assets/` and are embedded on export; browser HTML pastes convert to clean Markdown
+- **Make it yours**: themes, custom CSS, 13 locales, ten rebindable shortcuts and a portable JSON config
+- **Three platforms**: macOS / Windows / Linux, with in-app updates
 
 ## Getting Started
 
@@ -102,7 +91,7 @@ Eight contribution points are declared: commands, menus, views, settings, block 
 
 1. **The IR is the single source of truth**; every view is a projection of it. The IR never crosses IPC, avoiding AST serialization on the Rust side.
 2. **Storage and AI are always plugins**; host code knows no concrete cloud drive or model.
-3. **Local-first**: fully functional offline; CRDT merges when back online.
+3. **Local-first**: fully functional offline; optional sync plugins reconcile changes without silent overwrites.
 4. **Contracts first**: humans review core types; AI produces the boilerplate.
 
 ## License
