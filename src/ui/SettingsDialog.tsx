@@ -5,7 +5,7 @@
  * 理由是这个面板里每一项都能当场看见结果（字变大、栏变窄、主题切换），
  * 让用户先试再确认，比「改完发现没保存」更符合预期；「恢复默认」负责兜底。
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_SETTINGS,
   LIMITS,
@@ -31,6 +31,16 @@ import {
   REBINDABLE_ACTIONS,
   REBINDABLE_LABELS,
 } from "../core/preferences";
+
+type SettingsTab = "writing" | "appearance" | "files" | "export" | "advanced";
+
+const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTab; label: string }> = [
+  { id: "writing", label: "settings.tab.writing" },
+  { id: "appearance", label: "settings.tab.appearance" },
+  { id: "files", label: "settings.tab.files" },
+  { id: "export", label: "settings.tab.export" },
+  { id: "advanced", label: "settings.tab.advanced" },
+];
 
 const THEMES: ReadonlyArray<{ id: ThemeMode; label: string }> = [
   { id: "light", label: "settings.theme.light" },
@@ -69,6 +79,7 @@ export function SettingsDialog({
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const configInputRef = useRef<HTMLInputElement>(null);
+  const [tab, setTab] = useState<SettingsTab>("writing");
   const { locale } = useLocale();
 
   const downloadConfig = () => {
@@ -116,6 +127,7 @@ export function SettingsDialog({
         aria-modal="true"
         aria-label={t("settings.title")}
         tabIndex={-1}
+        data-settings-tab={tab}
         onMouseDown={(event) => event.stopPropagation()}
       >
         <header className="export-head">
@@ -133,7 +145,21 @@ export function SettingsDialog({
           </button>
         </header>
 
-        <section className="set-row">
+        <nav className="set-tabs" aria-label={t("settings.tabLabel")}>
+          {SETTINGS_TABS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`set-tab ${tab === item.id ? "on" : ""}`}
+              onClick={() => setTab(item.id)}
+              aria-pressed={tab === item.id}
+            >
+              {t(item.label)}
+            </button>
+          ))}
+        </nav>
+
+        <section className="set-row" data-tab="writing">
           <div className="set-head">
             <span className="set-label">{t("settings.fontSize")}</span>
             <span className="set-value">{t("settings.px", { value: settings.fontSize })}</span>
@@ -151,7 +177,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.fontSizeHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="writing">
           <div className="set-head">
             <span className="set-label">{t("settings.fontFamily")}</span>
           </div>
@@ -179,7 +205,7 @@ export function SettingsDialog({
           </p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="writing">
           <div className="set-head">
             <span className="set-label">{t("settings.lineWidth")}</span>
             <span className="set-value">{t("settings.px", { value: settings.lineWidth })}</span>
@@ -197,7 +223,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.lineWidthHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="appearance">
           <div className="set-head">
             <span className="set-label">{t("settings.theme")}</span>
           </div>
@@ -217,7 +243,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.themeHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="appearance">
           <div className="set-head">
             <span className="set-label">{t("settings.themePack")}</span>
           </div>
@@ -237,7 +263,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.themePackHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="files">
           <div className="set-head">
             <span className="set-label">{t("settings.autosave")}</span>
             <span className="set-value">
@@ -257,7 +283,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.autosaveHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="writing">
           <div className="set-head">
             <span className="set-label">{t("settings.dailyGoal")}</span>
             <span className="set-value">
@@ -387,7 +413,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.focusLinesHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="files">
           <div className="set-head">
             <span className="set-label">{t("settings.maxImageEdge")}</span>
             <span className="set-value">
@@ -409,7 +435,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.maxImageEdgeHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="files">
           <div className="set-head">
             <span className="set-label">{t("settings.imageFolder")}</span>
           </div>
@@ -424,7 +450,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.imageFolderHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="files">
           <div className="set-head">
             <span className="set-label">{t("settings.imageBase")}</span>
           </div>
@@ -439,7 +465,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.imageBaseHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="files">
           <div className="set-head">
             <span className="set-label">{t("settings.plantUmlServer")}</span>
           </div>
@@ -454,7 +480,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.plantUmlServerHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="appearance">
           <div className="set-head">
             <span className="set-label">{t("settings.customCss")}</span>
           </div>
@@ -503,7 +529,7 @@ export function SettingsDialog({
 
         {settings.imageHost.enabled && (
           <div className="image-host-config">
-            <section className="set-row">
+            <section className="set-row" data-tab="files">
               <div className="set-head">
                 <span className="set-label">{t("settings.imageHost.provider")}</span>
               </div>
@@ -526,7 +552,7 @@ export function SettingsDialog({
               </select>
             </section>
 
-            <section className="set-row">
+            <section className="set-row" data-tab="files">
               <div className="set-head">
                 <span className="set-label">{t("settings.imageHost.endpoint")}</span>
               </div>
@@ -542,7 +568,7 @@ export function SettingsDialog({
               />
             </section>
 
-            <section className="set-row">
+            <section className="set-row" data-tab="files">
               <div className="set-head">
                 <span className="set-label">{t("settings.imageHost.bucket")}</span>
               </div>
@@ -558,7 +584,7 @@ export function SettingsDialog({
               />
             </section>
 
-            <section className="set-row">
+            <section className="set-row" data-tab="files">
               <div className="set-head">
                 <span className="set-label">{t("settings.imageHost.urlTemplate")}</span>
               </div>
@@ -575,7 +601,7 @@ export function SettingsDialog({
               <p className="set-hint">{t("settings.imageHost.urlTemplateHint")}</p>
             </section>
 
-            <section className="set-row">
+            <section className="set-row" data-tab="files">
               <div className="set-head">
                 <span className="set-label">{t("settings.imageHost.headers")}</span>
               </div>
@@ -596,7 +622,7 @@ export function SettingsDialog({
           </div>
         )}
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.paper")}</span>
           </div>
@@ -621,7 +647,7 @@ export function SettingsDialog({
           </select>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.margin")}</span>
             <span className="set-value">
@@ -685,7 +711,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.export.includeCssHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.imageWidth")}</span>
             <span className="set-value">
@@ -705,7 +731,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.export.imageHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.imageScale")}</span>
             <span className="set-value">×{settings.imageExportScale}</span>
@@ -722,7 +748,7 @@ export function SettingsDialog({
           />
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.imageFormat")}</span>
           </div>
@@ -741,7 +767,7 @@ export function SettingsDialog({
         </section>
 
         {settings.imageExportFormat === "jpeg" && (
-          <section className="set-row">
+          <section className="set-row" data-tab="export">
             <div className="set-head">
               <span className="set-label">{t("settings.export.imageQuality")}</span>
               <span className="set-value">{Math.round(settings.imageExportQuality * 100)}%</span>
@@ -760,7 +786,7 @@ export function SettingsDialog({
           </section>
         )}
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.header")}</span>
           </div>
@@ -781,7 +807,7 @@ export function SettingsDialog({
           />
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="export">
           <div className="set-head">
             <span className="set-label">{t("settings.export.footer")}</span>
           </div>
@@ -803,7 +829,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.export.headerHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="advanced">
           <div className="set-head">
             <span className="set-label">{t("settings.startup")}</span>
           </div>
@@ -828,7 +854,7 @@ export function SettingsDialog({
         </section>
 
         {REBINDABLE_ACTIONS.map((action) => (
-          <section className="set-row" key={action}>
+          <section className="set-row" data-tab="advanced" key={action}>
             <div className="set-head">
               <span className="set-label">{t(REBINDABLE_LABELS[action])}</span>
             </div>
@@ -850,7 +876,7 @@ export function SettingsDialog({
         ))}
         <p className="set-hint">{t("settings.keybindingsHint")}</p>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="advanced">
           <div className="set-head">
             <span className="set-label">{t("settings.configFile")}</span>
           </div>
@@ -879,7 +905,7 @@ export function SettingsDialog({
           <p className="set-hint">{t("settings.configHint")}</p>
         </section>
 
-        <section className="set-row">
+        <section className="set-row" data-tab="advanced">
           <div className="set-head">
             <span className="set-label">{t("settings.language")}</span>
           </div>
@@ -900,7 +926,7 @@ export function SettingsDialog({
 
         {/* The panel itself lives outside <App> (it has to survive a crashed app tree); this is
             only the second entry point, next to ⌘⌥D. */}
-        <section className="set-row">
+        <section className="set-row" data-tab="advanced">
           <div className="set-head">
             <span className="set-label">{t("settings.diagnostics")}</span>
           </div>

@@ -915,4 +915,10 @@ export const ms: Record<string, string> = {
   "group.document": "Dokumen",
   "group.advanced": "Lanjutan",
   "palette.advancedHint": "Taip > untuk arahan lanjutan",
+  "settings.tab.writing": "Penulisan",
+  "settings.tab.appearance": "Penampilan",
+  "settings.tab.files": "Fail dan imej",
+  "settings.tab.export": "Eksport",
+  "settings.tab.advanced": "Lanjutan",
+  "settings.tabLabel": "Bahagian tetapan",
 };

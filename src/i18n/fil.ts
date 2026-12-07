@@ -921,4 +921,10 @@ export const fil: Record<string, string> = {
   "group.document": "Dokumento",
   "group.advanced": "Advanced",
   "palette.advancedHint": "I-type ang > para sa advanced na command",
+  "settings.tab.writing": "Pagsusulat",
+  "settings.tab.appearance": "Itsura",
+  "settings.tab.files": "Mga file at larawan",
+  "settings.tab.export": "I-export",
+  "settings.tab.advanced": "Advanced",
+  "settings.tabLabel": "Mga seksyon ng setting",
 };

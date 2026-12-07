@@ -916,4 +916,10 @@ export const id: Record<string, string> = {
   "group.document": "Dokumen",
   "group.advanced": "Lanjutan",
   "palette.advancedHint": "Ketik > untuk perintah lanjutan",
+  "settings.tab.writing": "Menulis",
+  "settings.tab.appearance": "Tampilan",
+  "settings.tab.files": "File dan gambar",
+  "settings.tab.export": "Ekspor",
+  "settings.tab.advanced": "Lanjutan",
+  "settings.tabLabel": "Bagian pengaturan",
 };

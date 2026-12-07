@@ -5293,3 +5293,17 @@ body.number-math .doc-body .math-num {
 }
 
 .palette-hint { padding: 4px 14px 8px; font-size: 11px; color: var(--text-hint); border-bottom: 1px solid var(--border); }
+
+.set-tabs { display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); }
+.set-tab { padding: 7px 13px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-mid); font-size: 12px; cursor: pointer; }
+.set-tab:hover { color: var(--text); }
+.set-tab.on { color: var(--accent-text); border-bottom-color: var(--accent); }
+
+.settings-dialog [data-tab] { display: none; }
+.settings-dialog[data-settings-tab="writing"] [data-tab="writing"],
+.settings-dialog[data-settings-tab="appearance"] [data-tab="appearance"],
+.settings-dialog[data-settings-tab="files"] [data-tab="files"],
+.settings-dialog[data-settings-tab="export"] [data-tab="export"],
+.settings-dialog[data-settings-tab="advanced"] [data-tab="advanced"] { display: block; }
+.settings-dialog[data-settings-tab="files"] .image-host-config { display: block; }
+.settings-dialog:not([data-settings-tab="files"]) .image-host-config { display: none; }

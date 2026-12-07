@@ -923,4 +923,10 @@ export const es: Record<string, string> = {
   "group.document": "Documento",
   "group.advanced": "Avanzado",
   "palette.advancedHint": "Escribe > para ver comandos avanzados",
+  "settings.tab.writing": "Escritura",
+  "settings.tab.appearance": "Apariencia",
+  "settings.tab.files": "Archivos e imágenes",
+  "settings.tab.export": "Exportar",
+  "settings.tab.advanced": "Avanzado",
+  "settings.tabLabel": "Secciones de ajustes",
 };

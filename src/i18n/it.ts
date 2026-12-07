@@ -919,4 +919,10 @@ export const it: Record<string, string> = {
   "group.document": "Documento",
   "group.advanced": "Avanzate",
   "palette.advancedHint": "Digita > per i comandi avanzati",
+  "settings.tab.writing": "Scrittura",
+  "settings.tab.appearance": "Aspetto",
+  "settings.tab.files": "File e immagini",
+  "settings.tab.export": "Esporta",
+  "settings.tab.advanced": "Avanzate",
+  "settings.tabLabel": "Sezioni delle impostazioni",
 };

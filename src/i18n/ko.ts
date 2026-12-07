@@ -913,4 +913,10 @@ export const ko: Record<string, string> = {
   "group.document": "문서",
   "group.advanced": "고급",
   "palette.advancedHint": "> 를 입력하면 고급 명령 표시",
+  "settings.tab.writing": "작성",
+  "settings.tab.appearance": "외관",
+  "settings.tab.files": "파일 및 이미지",
+  "settings.tab.export": "내보내기",
+  "settings.tab.advanced": "고급",
+  "settings.tabLabel": "설정 섹션",
 };

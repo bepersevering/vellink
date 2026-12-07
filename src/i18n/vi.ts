@@ -913,4 +913,10 @@ export const vi: Record<string, string> = {
   "group.document": "Tài liệu",
   "group.advanced": "Nâng cao",
   "palette.advancedHint": "Gõ > để xem lệnh nâng cao",
+  "settings.tab.writing": "Viết",
+  "settings.tab.appearance": "Giao diện",
+  "settings.tab.files": "Tệp và ảnh",
+  "settings.tab.export": "Xuất",
+  "settings.tab.advanced": "Nâng cao",
+  "settings.tabLabel": "Các mục cài đặt",
 };

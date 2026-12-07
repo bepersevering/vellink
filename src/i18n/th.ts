@@ -905,4 +905,10 @@ export const th: Record<string, string> = {
   "group.document": "เอกสาร",
   "group.advanced": "ขั้นสูง",
   "palette.advancedHint": "พิมพ์ > เพื่อดูคำสั่งขั้นสูง",
+  "settings.tab.writing": "การเขียน",
+  "settings.tab.appearance": "ลักษณะ",
+  "settings.tab.files": "ไฟล์และภาพ",
+  "settings.tab.export": "ส่งออก",
+  "settings.tab.advanced": "ขั้นสูง",
+  "settings.tabLabel": "หมวดการตั้งค่า",
 };

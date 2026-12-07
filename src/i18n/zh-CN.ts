@@ -890,4 +890,10 @@ export const zhCN: Record<string, string> = {
   "group.document": "文档管理",
   "group.advanced": "高级工具",
   "palette.advancedHint": "输入 > 显示高级命令",
+  "settings.tab.writing": "写作",
+  "settings.tab.appearance": "外观",
+  "settings.tab.files": "文件与图片",
+  "settings.tab.export": "导出",
+  "settings.tab.advanced": "高级",
+  "settings.tabLabel": "设置分类",
 };

@@ -921,4 +921,10 @@ export const de: Record<string, string> = {
   "group.document": "Dokument",
   "group.advanced": "Erweitert",
   "palette.advancedHint": "> eingeben für erweiterte Befehle",
+  "settings.tab.writing": "Schreiben",
+  "settings.tab.appearance": "Darstellung",
+  "settings.tab.files": "Dateien und Bilder",
+  "settings.tab.export": "Export",
+  "settings.tab.advanced": "Erweitert",
+  "settings.tabLabel": "Einstellungsbereiche",
 };

@@ -916,4 +916,10 @@ export const ja: Record<string, string> = {
   "group.document": "ドキュメント",
   "group.advanced": "詳細設定",
   "palette.advancedHint": "> で詳細コマンドを表示",
+  "settings.tab.writing": "執筆",
+  "settings.tab.appearance": "外観",
+  "settings.tab.files": "ファイルと画像",
+  "settings.tab.export": "エクスポート",
+  "settings.tab.advanced": "詳細",
+  "settings.tabLabel": "設定セクション",
 };
