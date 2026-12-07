@@ -24,7 +24,13 @@ describe("lifecycle flush", () => {
   it("flushes on pagehide", () => {
     const target = fakeTarget();
     let calls = 0;
-    registerLifecycleFlush({ target, flush: () => calls++, hidden: () => false });
+    registerLifecycleFlush({
+      target,
+      flush: () => {
+        calls++;
+      },
+      hidden: () => false,
+    });
     target.fire("pagehide");
     expect(calls).toBe(1);
   });
@@ -32,7 +38,13 @@ describe("lifecycle flush", () => {
   it("flushes when the document becomes hidden", () => {
     const target = fakeTarget();
     let calls = 0;
-    registerLifecycleFlush({ target, flush: () => calls++, hidden: () => true });
+    registerLifecycleFlush({
+      target,
+      flush: () => {
+        calls++;
+      },
+      hidden: () => true,
+    });
     target.fire("visibilitychange");
     expect(calls).toBe(1);
   });
@@ -40,7 +52,13 @@ describe("lifecycle flush", () => {
   it("does not flush when the document is visible", () => {
     const target = fakeTarget();
     let calls = 0;
-    registerLifecycleFlush({ target, flush: () => calls++, hidden: () => false });
+    registerLifecycleFlush({
+      target,
+      flush: () => {
+        calls++;
+      },
+      hidden: () => false,
+    });
     target.fire("visibilitychange");
     expect(calls).toBe(0);
   });
@@ -48,7 +66,13 @@ describe("lifecycle flush", () => {
   it("flushes once on dispose and detaches listeners", () => {
     const target = fakeTarget();
     let calls = 0;
-    const dispose = registerLifecycleFlush({ target, flush: () => calls++, hidden: () => false });
+    const dispose = registerLifecycleFlush({
+      target,
+      flush: () => {
+        calls++;
+      },
+      hidden: () => false,
+    });
     dispose();
     expect(calls).toBe(1);
     target.fire("pagehide");
