@@ -167,4 +167,4 @@ Eight contribution points are declared: commands, menus, views, settings, block 
 
 ## License
 
-MIT
+[VNSL-1.0](./LICENSE) — a non-commercial, source-available license. You may read, study, modify and share the source for personal, educational and research use; commercial use, hosted services, rebranding and AI-training use are not permitted. Chinese translation: [LICENSE.zh-CN.md](./LICENSE.zh-CN.md).

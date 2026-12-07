@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "A Markdown editor with distraction-free writing and plugin-based extensibility"
 authors = ["bepersevering"]
 edition = "2021"
+license = "SEE-LICENSE-IN-LICENSE"
 
 [lib]
 name = "vellink_lib"
