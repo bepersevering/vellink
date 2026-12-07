@@ -38,6 +38,7 @@ import { TABS_KEY, errorMessage, readStoredTabs, rememberRecent, type AppModel }
 
 export function useWorkspace(app: AppModel) {
   const {
+    locale,
     settingsRef,
     ready,
     setReady,
@@ -130,7 +131,7 @@ export function useWorkspace(app: AppModel) {
           initial = [fallbackDocument(now, pathFor(title), title)];
         } else {
           initial = env.fresh
-            ? seedDocuments(now, pathFor)
+            ? seedDocuments(now, pathFor, locale)
             : [fallbackDocument(now, pathFor(t("doc.untitled")), t("doc.untitled"))];
         }
         for (const doc of initial) await env.backend.save(doc);

@@ -1,101 +1,176 @@
 /**
- * 首次启动的种子文档。
+ * First-run seed documents.
  *
- * 只做两件事：让新用户一进来就有内容可读，同时把解析器/视图支持的语法
- * 全部摆在一篇里（标题、引用、列表、任务项、表格、代码、双向链接），
- * 任何一处渲染退化都能立刻看见。
+ * Two documents, both written for a new writer rather than for the implementation:
+ * the first is a three-step start (type / switch view / export); the second is a sample that
+ * shows what export fidelity means. No source-map or parser code in either — the architecture
+ * belongs in the docs, not in the first thing a person reads.
+ *
+ * This module is an arch leaf: it takes a locale id as a plain string and never imports i18n.
+ * Locales without a dedicated seed fall back to English.
  */
 
 import type { WorkspaceDoc } from "./workspace";
 
-const WELCOME = `# Welcome to Vellink
+interface SeedCopy {
+  welcomeTitle: string;
+  welcome: string;
+  sampleTitle: string;
+  sample: string;
+}
 
-Vellink is a local-first Markdown editor built around a single document IR. The source view and the WYSIWYG view are two projections of the same tree, so switching between them never rewrites your text.
+const EN: SeedCopy = {
+  welcomeTitle: "Welcome to Vellink",
+  welcome: `# Welcome to Vellink
 
-## Try the basics
+A quiet Markdown editor. Write in the moment, switch views without losing your place, and export to the format your reader needs.
 
-- **Cmd/Ctrl + 1** switches to the source view, **Cmd/Ctrl + 2** returns to WYSIWYG
-- **Cmd/Ctrl + N** creates a document, **Cmd/Ctrl + S** saves immediately
-- **Cmd/Ctrl + P** opens the command palette
-- **Cmd/Ctrl + Z** undoes, add **Shift** to redo
+## Start in three steps
 
-## What lands where
+1. **Just type.** Markdown shortcuts work as you write: \`# \` makes a heading, \`- \` a list, \`**bold**\` bold.
+2. **Switch views.** Cmd/Ctrl + 1 shows the source, Cmd/Ctrl + 2 returns to the visual view. Your cursor stays where you left it.
+3. **Export.** Cmd/Ctrl + E offers Markdown, HTML, PDF, Word, EPUB and more. Selections export on their own.
 
-| You type | Vellink stores |
-| --- | --- |
-| A heading | A block node with a stable id |
-| A link | Inline node plus source offset |
-| A task item | List item with checked state |
+## Where things live
 
-> Every edit goes through an invertible op, so undo, plugins, and the AI assistant all share one history.
+- Your notes are plain \`.md\` files in a folder you choose — no database, no lock-in.
+- Renaming a heading renames the file after a short pause.
+- Deleted files go to \`.vellink-trash\`, so you can get them back.
+
+> Press Cmd/Ctrl + P for the command palette. Type \`>\` to see advanced tools.
+
+Open the second note for a sample of what exports look like.
+`,
+  sampleTitle: "Export fidelity sample",
+  sample: `# Export fidelity sample
+
+This note exists to be exported. Open the export dialog (Cmd/Ctrl + E) and compare the result with the original — every element below should survive.
+
+## Inline formatting
+
+**Bold**, *italic*, ~~strikethrough~~, ==highlight==, \`inline code\`, and a [link](https://example.com).
+
+## A table
+
+| Item | Qty | Note |
+| :--- | ---: | :---: |
+| Pencil | 3 | with eraser |
+| Paper | 12 | A4 |
+
+## Math
+
+Inline: $E = mc^2$. Display:
+
+$$
+\\int_0^1 x^2\\,dx = \\frac{1}{3}
+$$
+
+## Footnote
+
+A claim with a source[^1].
+
+[^1]: The footnote text is written once and numbered in export.
+
+## Code
 
 \`\`\`ts
-// The IR is the only source of truth
 const { ir } = parseMarkdown({ source });
-const view = buildPMView(ir);
 \`\`\`
 
-Backlinks use double brackets, for example [[Second Brain]] — the graph panel resolves them later.
-`;
+> The point of a writing tool is not the editor. It is the document that leaves it intact.
+`,
+};
 
-const GUIDE = `# 如何建立自己的知识体系
+const ZH: SeedCopy = {
+  welcomeTitle: "欢迎使用 Vellink",
+  welcome: `# 欢迎使用 Vellink
 
-我们每天都在接收大量信息，但真正能沉淀下来的少之又少。**知识体系的价值，不在于存了多少，而在于能否在需要时被重新调用。** 这正是写作与笔记的区别：笔记是记录，写作是思考的压缩。
+一个安静的 Markdown 编辑器。专注写下想法，切换视图不丢位置，导出成读者需要的格式。
 
-> 知识不是被拥有的，而是被不断重建的。每一次表达，都是一次重建。
+## 三步开始
 
-## 从收集到连接
+1. **直接打字。** Markdown 快捷输入随写随成型：\`# \` 变标题，\`- \` 变列表，\`**粗体**\` 变粗体。
+2. **切换视图。** Cmd/Ctrl + 1 看源码，Cmd/Ctrl + 2 回到可视化视图。光标留在原处。
+3. **导出。** Cmd/Ctrl + E 提供 Markdown、HTML、PDF、Word、EPUB 等格式；选中内容可单独导出。
 
-大多数人卡在第一步——收集。收藏夹越来越满，大脑却越来越空。真正的转折点发生在你开始**连接**：把一条新信息和已有认知挂上钩，它才从“信息”变成“知识”。
+## 文件放在哪里
 
-- **原子化**：一条笔记只讲一件事，能被独立引用
-- **用自己的话**：复述过的才真正理解
-- **双向链接**：让笔记之间形成网络，而非孤岛
+- 笔记就是你选定文件夹里的 \`.md\` 文件——没有数据库，不锁定。
+- 改标题后文件名会自动跟随。
+- 删除的文件进 \`.vellink-trash\`，还能找回来。
 
-## 一个最小可行流程
+> 按 Cmd/Ctrl + P 打开命令面板，输入 \`>\` 可查看高级工具。
 
-不要一开始就设计复杂的分类系统。先用最简单的流程跑起来，让系统随使用自然生长：
+打开第二篇笔记，看看导出效果的样子。
+`,
+  sampleTitle: "导出保真样张",
+  sample: `# 导出保真样张
+
+这篇笔记是用来导出的。打开导出对话框（Cmd/Ctrl + E），把结果和原文对照——下面的每个元素都应该保留下来。
+
+## 行内格式
+
+**粗体**、*斜体*、~~删除线~~、==高亮==、\`行内代码\`，以及一个[链接](https://example.com)。
+
+## 表格
+
+| 项目 | 数量 | 备注 |
+| :--- | ---: | :---: |
+| 铅笔 | 3 | 带橡皮 |
+| 纸 | 12 | A4 |
+
+## 公式
+
+行内：$E = mc^2$。独立成段：
+
+$$
+\\int_0^1 x^2\\,dx = \\frac{1}{3}
+$$
+
+## 脚注
+
+一句带出处的话[^1]。
+
+[^1]: 脚注只写一次，导出时自动编号。
+
+## 代码
 
 \`\`\`ts
-// 每日写作的最小闭环
-capture  →  随手记下闪念，不分类
-connect  →  写入时链接到已有笔记
-distill  →  一周后回看，压缩成一段结论
-publish  →  把结论写成文章，接受反馈
+const { ir } = parseMarkdown({ source });
 \`\`\`
 
-这个流程里最容易被跳过的是 \`distill\`。恰恰是它，把散落的记录变成了可复用的判断。
+> 写作工具的价值不在编辑器本身，而在于文档离开它时依然完整。
+`,
+};
 
----
-
-### 写在最后
-
-工具会变，方法会变，但有一件事不变：**你必须亲手把想法写成句子**。剩下的，交给时间。
-`;
+function copyFor(locale: string | undefined): SeedCopy {
+  return locale === "zh-CN" ? ZH : EN;
+}
 
 /**
- * 首次启动写入的两篇文档。
- *
- * `idFor` 让文件后端把 id 绑成磁盘路径；不传时用内存 id（浏览器 browser storage 后端）。
+ * First-run documents. `idFor` binds ids to disk paths on the file backend; without it the
+ * browser backend gets in-memory ids.
  */
 export function seedDocuments(
   now: number,
   idFor: (title: string, index: number) => string = defaultSeedId,
+  locale?: string,
 ): WorkspaceDoc[] {
+  const copy = copyFor(locale);
   return [
     {
-      id: idFor("Welcome to Vellink", 0),
-      title: "Welcome to Vellink",
-      source: WELCOME,
-      savedSource: WELCOME,
+      id: idFor(copy.welcomeTitle, 0),
+      title: copy.welcomeTitle,
+      source: copy.welcome,
+      savedSource: copy.welcome,
       createdAt: now,
       updatedAt: now,
     },
     {
-      id: idFor("如何建立自己的知识体系", 1),
-      title: "如何建立自己的知识体系",
-      source: GUIDE,
-      savedSource: GUIDE,
+      id: idFor(copy.sampleTitle, 1),
+      title: copy.sampleTitle,
+      source: copy.sample,
+      savedSource: copy.sample,
       createdAt: now - 1000,
       updatedAt: now - 1000,
     },
@@ -106,7 +181,7 @@ function defaultSeedId(_title: string, index: number): string {
   return index === 0 ? "seed-welcome" : "seed-guide";
 }
 
-/** 只用于空工作区的兜底文档。 */
+/** Fallback document for an empty workspace. */
 export function fallbackDocument(
   now: number,
   id = "doc-fallback",
