@@ -91,9 +91,9 @@ test("05 reload restores the active document, tabs and edited text", async ({ pa
 
   await showFileTree(page);
   await page.locator(".tree .doc-row").nth(1).click();
-  await expect(page.locator(".doc-name")).toHaveText(/如何建立自己的知识体系\.md/);
+  await expect(page.locator(".doc-name")).toHaveText(/Export fidelity sample\.md/);
   await page.reload();
-  await expect(page.locator(".doc-name")).toHaveText(/如何建立自己的知识体系\.md/);
+  await expect(page.locator(".doc-name")).toHaveText(/Export fidelity sample\.md/);
   await expect(page.locator(".doc-tab")).toHaveCount(2);
 
   await page.locator(".doc-tab", { hasText: "Welcome to Vellink" }).first().click();
@@ -142,7 +142,7 @@ test("08 quick switch fuzzy-navigates and records recents without a link prompt"
 
   await showFileTree(page);
   await page.locator(".tree .doc-row").nth(1).click();
-  await expect(page.locator(".doc-name")).toHaveText(/如何建立自己的知识体系\.md/);
+  await expect(page.locator(".doc-name")).toHaveText(/Export fidelity sample\.md/);
 
   await page.keyboard.press("Control+k");
   const quick = page.locator(".palette.quick-switch");
