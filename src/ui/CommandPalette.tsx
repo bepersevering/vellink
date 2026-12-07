@@ -33,12 +33,18 @@ export function CommandPalette({ open, commands, onClose, onRun, searchNotes }: 
   }, [query, searchNotes]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const raw = query.trim();
+    const showAll = raw.startsWith(">");
+    const q = (showAll ? raw.slice(1) : raw).trim().toLowerCase();
+    // Default view hides advanced tooling: the first user is a writer, not a plugin author.
+    const visible = showAll
+      ? commands
+      : commands.filter((c) => c.group === "group.writing" || c.group === "group.document");
     const matched = q
-      ? commands.filter(
+      ? visible.filter(
           (c) => tr(c.label).toLowerCase().includes(q) || tr(c.group).toLowerCase().includes(q),
         )
-      : commands;
+      : visible;
     // 笔记命中在前：搜索时通常先想找内容，再找命令
     return q ? [...notes, ...matched] : matched;
   }, [commands, notes, query]);
@@ -94,6 +100,7 @@ export function CommandPalette({ open, commands, onClose, onRun, searchNotes }: 
           />
           <span className="kbd">esc</span>
         </div>
+        <div className="palette-hint">{t("palette.advancedHint")}</div>
         <div className="palette-list">
           {filtered.length === 0 && <div className="palette-group">{t("palette.noMatch")}</div>}
           {filtered.map((c, i) => {

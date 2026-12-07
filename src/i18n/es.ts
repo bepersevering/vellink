@@ -919,4 +919,8 @@ export const es: Record<string, string> = {
   "quick.bookmarkCommand": "Marcar esta nota",
   "quick.bookmarkAdded": '"{title}" marcado',
   "quick.bookmarkRemoved": 'Marcador de "{title}" eliminado',
+  "group.writing": "Escritura",
+  "group.document": "Documento",
+  "group.advanced": "Avanzado",
+  "palette.advancedHint": "Escribe > para ver comandos avanzados",
 };

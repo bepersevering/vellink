@@ -915,4 +915,8 @@ export const it: Record<string, string> = {
   "quick.bookmarkCommand": "Aggiungi nota ai preferiti",
   "quick.bookmarkAdded": '"{title}" aggiunto ai preferiti',
   "quick.bookmarkRemoved": '"{title}" rimosso dai preferiti',
+  "group.writing": "Scrittura",
+  "group.document": "Documento",
+  "group.advanced": "Avanzate",
+  "palette.advancedHint": "Digita > per i comandi avanzati",
 };

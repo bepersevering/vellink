@@ -909,4 +909,8 @@ export const ko: Record<string, string> = {
   "quick.bookmarkCommand": "이 노트 북마크",
   "quick.bookmarkAdded": '"{title}" 북마크됨',
   "quick.bookmarkRemoved": '"{title}" 북마크 해제됨',
+  "group.writing": "작성",
+  "group.document": "문서",
+  "group.advanced": "고급",
+  "palette.advancedHint": "> 를 입력하면 고급 명령 표시",
 };

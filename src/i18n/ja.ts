@@ -912,4 +912,8 @@ export const ja: Record<string, string> = {
   "quick.bookmarkCommand": "このノートをブックマーク",
   "quick.bookmarkAdded": "「{title}」をブックマークしました",
   "quick.bookmarkRemoved": "「{title}」のブックマークを削除しました",
+  "group.writing": "執筆",
+  "group.document": "ドキュメント",
+  "group.advanced": "詳細設定",
+  "palette.advancedHint": "> で詳細コマンドを表示",
 };

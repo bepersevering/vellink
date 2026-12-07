@@ -917,4 +917,8 @@ export const de: Record<string, string> = {
   "quick.bookmarkCommand": "Diese Notiz markieren",
   "quick.bookmarkAdded": '"{title}" markiert',
   "quick.bookmarkRemoved": 'Markierung von "{title}" entfernt',
+  "group.writing": "Schreiben",
+  "group.document": "Dokument",
+  "group.advanced": "Erweitert",
+  "palette.advancedHint": "> eingeben für erweiterte Befehle",
 };

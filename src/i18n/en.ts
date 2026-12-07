@@ -910,4 +910,8 @@ export const en: Record<string, string> = {
   "quick.bookmarkCommand": "Bookmark this note",
   "quick.bookmarkAdded": 'Bookmarked "{title}"',
   "quick.bookmarkRemoved": 'Removed bookmark "{title}"',
+  "group.writing": "Writing",
+  "group.document": "Document",
+  "group.advanced": "Advanced",
+  "palette.advancedHint": "Type > to show advanced commands",
 };

@@ -901,4 +901,8 @@ export const th: Record<string, string> = {
   "quick.bookmarkCommand": "บุ๊กมาร์กโน้ตนี้",
   "quick.bookmarkAdded": 'บุ๊กมาร์ก "{title}" แล้ว',
   "quick.bookmarkRemoved": 'ลบบุ๊กมาร์ก "{title}" แล้ว',
+  "group.writing": "การเขียน",
+  "group.document": "เอกสาร",
+  "group.advanced": "ขั้นสูง",
+  "palette.advancedHint": "พิมพ์ > เพื่อดูคำสั่งขั้นสูง",
 };

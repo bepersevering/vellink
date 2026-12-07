@@ -920,4 +920,8 @@ export const fr: Record<string, string> = {
   "quick.bookmarkCommand": "Favoriser cette note",
   "quick.bookmarkAdded": "« {title} » ajouté aux favoris",
   "quick.bookmarkRemoved": "« {title} » retiré des favoris",
+  "group.writing": "Écriture",
+  "group.document": "Document",
+  "group.advanced": "Avancé",
+  "palette.advancedHint": "Tapez > pour afficher les commandes avancées",
 };

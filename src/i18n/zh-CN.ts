@@ -886,4 +886,8 @@ export const zhCN: Record<string, string> = {
   "quick.bookmarkCommand": "收藏当前笔记",
   "quick.bookmarkAdded": "已收藏「{title}」",
   "quick.bookmarkRemoved": "已取消收藏「{title}」",
+  "group.writing": "写作",
+  "group.document": "文档管理",
+  "group.advanced": "高级工具",
+  "palette.advancedHint": "输入 > 显示高级命令",
 };

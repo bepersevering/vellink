@@ -912,4 +912,8 @@ export const id: Record<string, string> = {
   "quick.bookmarkCommand": "Markahi catatan ini",
   "quick.bookmarkAdded": '"{title}" ditandai',
   "quick.bookmarkRemoved": 'Markah "{title}" dihapus',
+  "group.writing": "Menulis",
+  "group.document": "Dokumen",
+  "group.advanced": "Lanjutan",
+  "palette.advancedHint": "Ketik > untuk perintah lanjutan",
 };

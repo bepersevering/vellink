@@ -911,4 +911,8 @@ export const ms: Record<string, string> = {
   "quick.bookmarkCommand": "Tandakan nota ini",
   "quick.bookmarkAdded": '"{title}" ditandakan',
   "quick.bookmarkRemoved": 'Tanda buku "{title}" dibuang',
+  "group.writing": "Penulisan",
+  "group.document": "Dokumen",
+  "group.advanced": "Lanjutan",
+  "palette.advancedHint": "Taip > untuk arahan lanjutan",
 };

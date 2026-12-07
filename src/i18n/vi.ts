@@ -909,4 +909,8 @@ export const vi: Record<string, string> = {
   "quick.bookmarkCommand": "Đánh dấu ghi chú này",
   "quick.bookmarkAdded": 'Đã đánh dấu "{title}"',
   "quick.bookmarkRemoved": 'Đã xóa dấu trang "{title}"',
+  "group.writing": "Viết",
+  "group.document": "Tài liệu",
+  "group.advanced": "Nâng cao",
+  "palette.advancedHint": "Gõ > để xem lệnh nâng cao",
 };

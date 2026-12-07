@@ -917,4 +917,8 @@ export const fil: Record<string, string> = {
   "quick.bookmarkCommand": "I-bookmark ang note na ito",
   "quick.bookmarkAdded": 'Na-bookmark ang "{title}"',
   "quick.bookmarkRemoved": 'Inalis ang bookmark ng "{title}"',
+  "group.writing": "Pagsusulat",
+  "group.document": "Dokumento",
+  "group.advanced": "Advanced",
+  "palette.advancedHint": "I-type ang > para sa advanced na command",
 };

@@ -5291,3 +5291,5 @@ body.number-math .doc-body .math-num {
   padding: 6px 10px;
   white-space: pre-wrap;
 }
+
+.palette-hint { padding: 4px 14px 8px; font-size: 11px; color: var(--text-hint); border-bottom: 1px solid var(--border); }
