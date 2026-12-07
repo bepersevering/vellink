@@ -78,7 +78,8 @@ export function useQuickSwitch(app: AppModel) {
   // Ctrl/Cmd+K opens quick switch; registered here so the composition root stays small.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      // Cmd/Ctrl+Alt+K inserts a link (handled by useShortcuts); don't double-fire here.
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setQuickOpen((open) => !open);
       }

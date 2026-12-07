@@ -16,6 +16,7 @@ import { LIMITS } from "../../core/settings";
 import { insertBlockIdAt, newBlockId } from "../../core/block-refs";
 import { commands, type CommandItem } from "../data";
 import { actionForBinding } from "../../core/preferences";
+import { shouldIgnoreGlobalShortcut } from "../../core/shortcut-target";
 import { rememberRecent, type AppModel } from "./model";
 import { usePeriodic } from "./usePeriodic";
 import type { Period } from "../../core/periodic";
@@ -156,6 +157,8 @@ export function useShortcuts(app: AppModel, domains: Domains) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Let text fields own their own keys (Cmd+Z in a search box undoes typing, not the doc).
+      if (shouldIgnoreGlobalShortcut(e)) return;
       // Custom bindings take precedence over the defaults; an unknown action is ignored.
       const custom = actionForBinding(settings.preferences, e);
       if (custom) {
