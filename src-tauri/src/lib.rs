@@ -1,4 +1,5 @@
 mod fs;
+mod git;
 mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -34,6 +35,14 @@ pub fn run() {
             window::window_is_always_on_top,
             window::window_open_devtools,
             window::window_set_zoom,
+            git::git_status,
+            git::git_read,
+            git::git_write,
+            git::git_list,
+            git::git_remove,
+            git::git_commit,
+            git::git_push,
+            git::git_pull,
         ])
         .run(tauri::generate_context!())
         .expect("error while running vellink");
