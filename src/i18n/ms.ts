@@ -921,4 +921,9 @@ export const ms: Record<string, string> = {
   "settings.tab.export": "Eksport",
   "settings.tab.advanced": "Lanjutan",
   "settings.tabLabel": "Bahagian tetapan",
+  "service.sync.merge": "{count} penggabungan",
+  "service.sync.choice.merge": "Gabungkan",
+  "service.sync.diffLocal": "Perubahan tempatan",
+  "service.sync.diffRemote": "Perubahan jauh",
+  "service.sync.mergedText": "Teks gabungan (boleh disunting)",
 };

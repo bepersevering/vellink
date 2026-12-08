@@ -927,4 +927,9 @@ export const fil: Record<string, string> = {
   "settings.tab.export": "I-export",
   "settings.tab.advanced": "Advanced",
   "settings.tabLabel": "Mga seksyon ng setting",
+  "service.sync.merge": "{count} pagsasanib",
+  "service.sync.choice.merge": "Pagsanib",
+  "service.sync.diffLocal": "Mga lokal na pagbabago",
+  "service.sync.diffRemote": "Mga remote na pagbabago",
+  "service.sync.mergedText": "Pinagsamang teksto (nae-edit)",
 };

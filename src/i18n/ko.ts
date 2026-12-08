@@ -919,4 +919,9 @@ export const ko: Record<string, string> = {
   "settings.tab.export": "내보내기",
   "settings.tab.advanced": "고급",
   "settings.tabLabel": "설정 섹션",
+  "service.sync.merge": "{count}건 병합",
+  "service.sync.choice.merge": "병합",
+  "service.sync.diffLocal": "로컬 변경",
+  "service.sync.diffRemote": "원격 변경",
+  "service.sync.mergedText": "병합 결과 (편집 가능)",
 };

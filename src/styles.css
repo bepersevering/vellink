@@ -5307,3 +5307,10 @@ body.number-math .doc-body .math-num {
 .settings-dialog[data-settings-tab="advanced"] [data-tab="advanced"] { display: block; }
 .settings-dialog[data-settings-tab="files"] .image-host-config { display: block; }
 .settings-dialog:not([data-settings-tab="files"]) .image-host-config { display: none; }
+
+.sync-diff-label { font-size: 11px; color: var(--text-mid); margin: 10px 0 4px; }
+.sync-diff { max-height: 150px; overflow: auto; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
+.sync-diff-add { color: var(--success); }
+.sync-diff-remove { color: var(--danger); }
+.sync-diff-context { color: var(--text-hint); }
+.sync-merge-editor { width: 100%; min-height: 110px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; }

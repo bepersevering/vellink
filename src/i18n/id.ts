@@ -922,4 +922,9 @@ export const id: Record<string, string> = {
   "settings.tab.export": "Ekspor",
   "settings.tab.advanced": "Lanjutan",
   "settings.tabLabel": "Bagian pengaturan",
+  "service.sync.merge": "{count} penggabungan",
+  "service.sync.choice.merge": "Gabungkan",
+  "service.sync.diffLocal": "Perubahan lokal",
+  "service.sync.diffRemote": "Perubahan jarak jauh",
+  "service.sync.mergedText": "Teks gabungan (dapat diedit)",
 };

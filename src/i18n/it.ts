@@ -925,4 +925,9 @@ export const it: Record<string, string> = {
   "settings.tab.export": "Esporta",
   "settings.tab.advanced": "Avanzate",
   "settings.tabLabel": "Sezioni delle impostazioni",
+  "service.sync.merge": "{count} unioni",
+  "service.sync.choice.merge": "Unisci",
+  "service.sync.diffLocal": "Modifiche locali",
+  "service.sync.diffRemote": "Modifiche remote",
+  "service.sync.mergedText": "Testo unito (modificabile)",
 };

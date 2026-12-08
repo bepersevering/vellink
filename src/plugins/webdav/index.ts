@@ -39,6 +39,7 @@ export interface WebDavService {
     plan: LibraryPlan,
     docs: readonly LibraryDoc[],
     choices: Record<string, ConflictChoice>,
+    edits?: Record<string, string>,
   ): Promise<LibraryPlan>;
 }
 
@@ -147,7 +148,7 @@ function createService(ctx: PluginContext): WebDavService {
       });
       return planLibrarySync(withBaseline, remote);
     },
-    async applyPlan(plan, docs, choices) {
+    async applyPlan(plan, docs, choices, edits) {
       if (!provider) throw new Error("尚未配置 WebDAV 连接");
       const byPath = new Map(docs.map((doc) => [normalizePath(doc.path), doc]));
       const applied: LibraryAction[] = [];
@@ -167,11 +168,13 @@ function createService(ctx: PluginContext): WebDavService {
             await local.write(path, remote.content);
             baselines.record(path, remote.content, remote.etag);
             applied.push({ ...action, type: "download", reason: "conflict resolved: remote" });
-          } else if (resolution.type === "merge" && resolution.merged !== undefined) {
-            const stat = await provider.write(path, resolution.merged);
-            await local.write(path, resolution.merged);
-            baselines.record(path, resolution.merged, stat.etag);
-            applied.push({ ...action, type: "merge", merged: resolution.merged });
+          } else if (resolution.type === "merge") {
+            const merged = edits?.[path] ?? resolution.merged;
+            if (merged === undefined) continue;
+            const stat = await provider.write(path, merged);
+            await local.write(path, merged);
+            baselines.record(path, merged, stat.etag);
+            applied.push({ ...action, type: "merge", merged });
           } else if (resolution.copyPath) {
             const doc = byPath.get(path);
             if (doc) {

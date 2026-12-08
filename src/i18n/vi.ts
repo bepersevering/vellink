@@ -919,4 +919,9 @@ export const vi: Record<string, string> = {
   "settings.tab.export": "Xuất",
   "settings.tab.advanced": "Nâng cao",
   "settings.tabLabel": "Các mục cài đặt",
+  "service.sync.merge": "{count} hợp nhất",
+  "service.sync.choice.merge": "Hợp nhất",
+  "service.sync.diffLocal": "Thay đổi cục bộ",
+  "service.sync.diffRemote": "Thay đổi từ xa",
+  "service.sync.mergedText": "Văn bản đã hợp nhất (có thể sửa)",
 };

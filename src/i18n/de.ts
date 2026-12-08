@@ -927,4 +927,9 @@ export const de: Record<string, string> = {
   "settings.tab.export": "Export",
   "settings.tab.advanced": "Erweitert",
   "settings.tabLabel": "Einstellungsbereiche",
+  "service.sync.merge": "{count} Zusammenführungen",
+  "service.sync.choice.merge": "Zusammenführen",
+  "service.sync.diffLocal": "Lokale Änderungen",
+  "service.sync.diffRemote": "Entfernte Änderungen",
+  "service.sync.mergedText": "Zusammengeführter Text (bearbeitbar)",
 };

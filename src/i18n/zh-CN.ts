@@ -896,4 +896,9 @@ export const zhCN: Record<string, string> = {
   "settings.tab.export": "导出",
   "settings.tab.advanced": "高级",
   "settings.tabLabel": "设置分类",
+  "service.sync.merge": "{count} 处合并",
+  "service.sync.choice.merge": "自动合并",
+  "service.sync.diffLocal": "本地改动",
+  "service.sync.diffRemote": "远端改动",
+  "service.sync.mergedText": "合并结果（可编辑）",
 };

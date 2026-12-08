@@ -930,4 +930,9 @@ export const fr: Record<string, string> = {
   "settings.tab.export": "Export",
   "settings.tab.advanced": "Avancé",
   "settings.tabLabel": "Sections des réglages",
+  "service.sync.merge": "{count} fusions",
+  "service.sync.choice.merge": "Fusionner",
+  "service.sync.diffLocal": "Modifications locales",
+  "service.sync.diffRemote": "Modifications distantes",
+  "service.sync.mergedText": "Texte fusionné (modifiable)",
 };

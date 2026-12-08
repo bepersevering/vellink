@@ -922,4 +922,9 @@ export const ja: Record<string, string> = {
   "settings.tab.export": "エクスポート",
   "settings.tab.advanced": "詳細",
   "settings.tabLabel": "設定セクション",
+  "service.sync.merge": "{count} 件のマージ",
+  "service.sync.choice.merge": "マージ",
+  "service.sync.diffLocal": "ローカルの変更",
+  "service.sync.diffRemote": "リモートの変更",
+  "service.sync.mergedText": "マージ結果（編集可）",
 };

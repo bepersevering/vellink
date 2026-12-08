@@ -911,4 +911,9 @@ export const th: Record<string, string> = {
   "settings.tab.export": "ส่งออก",
   "settings.tab.advanced": "ขั้นสูง",
   "settings.tabLabel": "หมวดการตั้งค่า",
+  "service.sync.merge": "{count} การผสาน",
+  "service.sync.choice.merge": "ผสาน",
+  "service.sync.diffLocal": "การเปลี่ยนแปลงในเครื่อง",
+  "service.sync.diffRemote": "การเปลี่ยนแปลงระยะไกล",
+  "service.sync.mergedText": "ข้อความที่ผสานแล้ว (แก้ไขได้)",
 };

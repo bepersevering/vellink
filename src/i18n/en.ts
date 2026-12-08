@@ -920,4 +920,9 @@ export const en: Record<string, string> = {
   "settings.tab.files": "Files & images",
   "settings.tab.export": "Export",
   "settings.tab.advanced": "Advanced",
+  "service.sync.merge": "{count} merges",
+  "service.sync.choice.merge": "Merge",
+  "service.sync.diffLocal": "Local changes",
+  "service.sync.diffRemote": "Remote changes",
+  "service.sync.mergedText": "Merged text (editable)",
 };
