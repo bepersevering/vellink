@@ -4,7 +4,8 @@
  */
 import type { PluginContext, PluginModule } from "../../core/plugin/runtime";
 import { parseMarkdown } from "../../core/parser/markdown";
-import { SyncEngine } from "../../core/sync/engine";
+import { SyncEngine, hashContent } from "../../core/sync/engine";
+import { defaultBaselineStore } from "../../core/sync/baseline";
 import { LocalVfs } from "../../core/vfs/local";
 import { WebDavProvider } from "../../core/vfs/webdav";
 import type { VfsProvider } from "../../core/vfs/types";
@@ -46,6 +47,7 @@ const CONFIG_KEY = "config";
 
 function createService(ctx: PluginContext): WebDavService {
   const local = new LocalVfs();
+  const baselines = defaultBaselineStore();
   let provider: WebDavProvider | undefined;
   let engine: SyncEngine | undefined;
 
@@ -113,15 +115,37 @@ function createService(ctx: PluginContext): WebDavService {
     },
     async planLibrary(docs) {
       const listing = provider ? await provider.list("/") : { entries: [] };
-      return planLibrarySync(
-        docs,
-        listing.entries
-          .filter((entry) => !entry.isDirectory)
-          .map((entry) => ({
+      const files = listing.entries.filter((entry) => !entry.isDirectory);
+      // Fetch bodies so the planner can show a real diff and attempt a three-way merge.
+      // A failed read degrades to an ETag-only stat: that path then becomes a conflict, never
+      // an silent overwrite.
+      const remote = await Promise.all(
+        files.map(async (entry) => {
+          const stat = {
             path: entry.path,
             ...(entry.etag ? { etag: entry.etag } : {}),
-          })),
+          };
+          if (!provider) return stat;
+          try {
+            const file = await provider.read(entry.path);
+            return { ...stat, content: file.content, hash: hashContent(file.content) };
+          } catch {
+            return stat;
+          }
+        }),
       );
+      const withBaseline = docs.map((doc) => {
+        const base = baselines.get(doc.path);
+        return base
+          ? {
+              ...doc,
+              baseEtag: base.etag,
+              baseHash: base.hash,
+              baseContent: base.content,
+            }
+          : doc;
+      });
+      return planLibrarySync(withBaseline, remote);
     },
     async applyPlan(plan, docs, choices) {
       if (!provider) throw new Error("尚未配置 WebDAV 连接");
@@ -133,30 +157,50 @@ function createService(ctx: PluginContext): WebDavService {
           const resolution = resolveConflict(action, choices[path] ?? "local");
           if (resolution.type === "upload") {
             const doc = byPath.get(path);
-            if (doc) await provider.write(path, doc.content);
-            applied.push({ ...action, type: "upload", reason: "conflict resolved: local" });
+            if (doc) {
+              const stat = await provider.write(path, doc.content);
+              baselines.record(path, doc.content, stat.etag);
+              applied.push({ ...action, type: "upload", reason: "conflict resolved: local" });
+            }
           } else if (resolution.type === "download") {
             const remote = await provider.read(path);
             await local.write(path, remote.content);
+            baselines.record(path, remote.content, remote.etag);
             applied.push({ ...action, type: "download", reason: "conflict resolved: remote" });
+          } else if (resolution.type === "merge" && resolution.merged !== undefined) {
+            const stat = await provider.write(path, resolution.merged);
+            await local.write(path, resolution.merged);
+            baselines.record(path, resolution.merged, stat.etag);
+            applied.push({ ...action, type: "merge", merged: resolution.merged });
           } else if (resolution.copyPath) {
             const doc = byPath.get(path);
-            if (doc) await provider.write(resolution.copyPath, doc.content);
-            applied.push({ ...action, copyPath: resolution.copyPath });
+            if (doc) {
+              const stat = await provider.write(resolution.copyPath, doc.content);
+              baselines.record(resolution.copyPath, doc.content, stat.etag);
+              applied.push({ ...action, copyPath: resolution.copyPath });
+            }
           }
           continue;
         }
         if (action.type === "upload") {
           const doc = byPath.get(path);
           if (!doc) continue;
-          await provider.write(path, doc.content);
+          const stat = await provider.write(path, doc.content);
+          baselines.record(path, doc.content, stat.etag);
           applied.push(action);
         } else if (action.type === "download") {
           const remote = await provider.read(path);
           await local.write(path, remote.content);
+          baselines.record(path, remote.content, remote.etag);
+          applied.push(action);
+        } else if (action.type === "merge" && action.merged !== undefined) {
+          const stat = await provider.write(path, action.merged);
+          await local.write(path, action.merged);
+          baselines.record(path, action.merged, stat.etag);
           applied.push(action);
         } else if (action.type === "delete") {
           await provider.delete(path);
+          baselines.forget(path);
           applied.push(action);
         } else {
           applied.push(action);

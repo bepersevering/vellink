@@ -12,6 +12,7 @@
  */
 
 import { hashContent } from "./engine";
+import { mergeThreeWay } from "./merge3";
 import { dirname, joinPath, normalizePath, type VfsPath } from "../vfs/types";
 
 export interface LibraryDoc {
@@ -21,22 +22,36 @@ export interface LibraryDoc {
   baseEtag?: string;
   /** Hash from the last successful sync; absent means the baseline is unknown. */
   baseHash?: string;
+  /** Ancestor text for a three-way merge; absent disables automatic merging. */
+  baseContent?: string;
 }
 
 export interface RemoteDoc {
   path: VfsPath;
   etag?: string;
   hash?: string;
+  /** Remote body, needed to show a real diff and to attempt a three-way merge. */
+  content?: string;
 }
 
-export type LibraryActionType = "upload" | "download" | "conflict" | "unchanged" | "delete";
+export type LibraryActionType =
+  "upload" | "download" | "conflict" | "unchanged" | "delete" | "merge";
 
 export interface LibraryAction {
   type: LibraryActionType;
   path: VfsPath;
   reason: string;
-  /** Present for conflicts: both sides' content so the UI can render a diff before resolving. */
-  conflict?: { local: string; remote: string; remoteEtag?: string };
+  /** Present for conflicts: both sides' real content so the UI can render a diff before resolving. */
+  conflict?: {
+    local: string;
+    remote: string;
+    base?: string;
+    remoteEtag?: string;
+    /** True when merge3 produced overlapping edits and conflict markers. */
+    unresolved?: boolean;
+  };
+  /** Present for a clean three-way merge: the merged body to write back. */
+  merged?: string;
   /** Set after a keep-both resolution: where the local copy was written. */
   copyPath?: VfsPath;
 }
@@ -47,7 +62,7 @@ export interface LibraryPlan {
 }
 
 export function emptyCounts(): Record<LibraryActionType, number> {
-  return { upload: 0, download: 0, conflict: 0, unchanged: 0, delete: 0 };
+  return { upload: 0, download: 0, conflict: 0, unchanged: 0, delete: 0, merge: 0 };
 }
 
 function finalize(actions: LibraryAction[]): LibraryPlan {
@@ -88,7 +103,12 @@ export function planLibrarySync(
         type: "conflict",
         path,
         reason: "remote copy exists but no baseline was recorded",
-        conflict: { local: doc.content, remote: "", remoteEtag: theirs.etag },
+        conflict: {
+          local: doc.content,
+          remote: theirs.content ?? "",
+          remoteEtag: theirs.etag,
+          unresolved: true,
+        },
       });
       continue;
     }
@@ -105,11 +125,43 @@ export function planLibrarySync(
       actions.push({ type: "download", path, reason: "local text unchanged since baseline" });
       continue;
     }
+    // Both sides edited. With a real ancestor and remote body, try a line-level merge first:
+    // disjoint edits become a normal write, only overlapping hunks remain a conflict.
+    if (doc.baseContent !== undefined && theirs.content !== undefined) {
+      const result = mergeThreeWay(doc.baseContent, doc.content, theirs.content);
+      if (result.clean) {
+        actions.push({
+          type: "merge",
+          path,
+          reason: "three-way merge succeeded",
+          merged: result.merged,
+        });
+        continue;
+      }
+      actions.push({
+        type: "conflict",
+        path,
+        reason: "both sides changed the same lines",
+        conflict: {
+          local: doc.content,
+          remote: theirs.content,
+          base: doc.baseContent,
+          remoteEtag: theirs.etag,
+          unresolved: true,
+        },
+      });
+      continue;
+    }
     actions.push({
       type: "conflict",
       path,
-      reason: "both sides changed since baseline",
-      conflict: { local: doc.content, remote: "", remoteEtag: theirs.etag },
+      reason: "both sides changed since baseline; merge needs an ancestor and remote text",
+      conflict: {
+        local: doc.content,
+        remote: theirs.content ?? "",
+        remoteEtag: theirs.etag,
+        unresolved: true,
+      },
     });
   }
 
@@ -121,13 +173,15 @@ export function planLibrarySync(
   return finalize(actions);
 }
 
-export type ConflictChoice = "local" | "remote" | "keep-both";
+export type ConflictChoice = "local" | "remote" | "keep-both" | "merge";
 
 export interface ConflictResolution {
-  type: "upload" | "download" | "conflict";
+  type: "upload" | "download" | "conflict" | "merge";
   path: VfsPath;
   /** For keep-both: the suffix used for the local copy, e.g. `.conflict-2026-12-02.md`. */
   copyPath?: VfsPath;
+  /** For merge: the merged text to write. */
+  merged?: string;
 }
 
 /**
@@ -143,6 +197,16 @@ export function resolveConflict(
     return { type: "conflict", path: action.path };
   if (choice === "local") return { type: "upload", path: action.path };
   if (choice === "remote") return { type: "download", path: action.path };
+  if (choice === "merge") {
+    const merged = mergeThreeWay(
+      action.conflict.base ?? "",
+      action.conflict.local,
+      action.conflict.remote,
+    );
+    return merged.clean
+      ? { type: "merge", path: action.path, merged: merged.merged }
+      : { type: "conflict", path: action.path };
+  }
   const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
   const name = action.path.split("/").filter(Boolean).pop() ?? "note.md";
   const dot = name.lastIndexOf(".");

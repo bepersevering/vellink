@@ -52,6 +52,43 @@ describe("library sync planning", () => {
     expect(emptyCounts().conflict).toBe(0);
   });
 
+  it("auto-merges disjoint edits when base and remote text are available", () => {
+    const base = "a\nb\nc\nd\n";
+    const plan = planLibrarySync(
+      [{ ...local("/doc.md", "A\nb\nc\nd\n", "r1", hashContent(base)), baseContent: base }],
+      [{ path: "/doc.md", etag: "r2", hash: hashContent("a\nb\nc\nD\n"), content: "a\nb\nc\nD\n" }],
+    );
+    const action = plan.actions[0];
+    expect(action.type).toBe("merge");
+    expect(action.merged).toBe("A\nb\nc\nD\n");
+    expect(plan.counts.merge).toBe(1);
+  });
+
+  it("keeps real remote text on an overlapping conflict", () => {
+    const base = "a\nb\nc\n";
+    const plan = planLibrarySync(
+      [
+        {
+          ...local("/doc.md", "a\nLOCAL\nc\n", "r1", hashContent(base)),
+          baseContent: base,
+        },
+      ],
+      [
+        {
+          path: "/doc.md",
+          etag: "r2",
+          hash: hashContent("a\nREMOTE\nc\n"),
+          content: "a\nREMOTE\nc\n",
+        },
+      ],
+    );
+    const action = plan.actions[0];
+    expect(action.type).toBe("conflict");
+    expect(action.conflict?.remote).toBe("a\nREMOTE\nc\n");
+    expect(action.conflict?.base).toBe(base);
+    expect(resolveConflict(action, "merge").type).toBe("conflict");
+  });
+
   it("never silently overwrites a two-sided conflict", () => {
     const plan = planLibrarySync(
       [local("/doc.md", "my edit", "r1", hashContent("base"))],
