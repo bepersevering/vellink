@@ -84,6 +84,8 @@ export interface PluginManifest {
   activationEvents?: ActivationEvent[];
   permissions?: PluginPermission[];
   contributes?: ManifestContributes;
+  /** Publisher signature, verified before any package code is imported. */
+  signature?: { signer: string; value: string };
 }
 
 export class PluginManifestError extends Error {
@@ -264,6 +266,18 @@ export function validateManifest(input: unknown): PluginManifest {
 
   const contributes = validateContributes(input.contributes, id);
 
+  let signature: PluginManifest["signature"];
+  if (input.signature !== undefined) {
+    if (!isRecord(input.signature)) throw new PluginManifestError("signature", "must be an object");
+    const signer = readString(input.signature, "signer", "signature.signer")!;
+    if (!/^[A-Za-z0-9._-]{1,64}$/.test(signer))
+      throw new PluginManifestError("signature.signer", "invalid signer id");
+    const value = readString(input.signature, "value", "signature.value")!;
+    if (!/^[A-Za-z0-9_-]{43,86}$/.test(value))
+      throw new PluginManifestError("signature.value", "must be a base64url Ed25519 signature");
+    signature = { signer, value };
+  }
+
   return {
     id,
     name,
@@ -276,6 +290,7 @@ export function validateManifest(input: unknown): PluginManifest {
     ...(activationEvents.length ? { activationEvents } : {}),
     ...(permissions ? { permissions } : {}),
     ...(contributes ? { contributes } : {}),
+    ...(signature ? { signature } : {}),
   };
 }
 

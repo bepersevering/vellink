@@ -25,6 +25,7 @@ import {
   type InstalledPlugin,
 } from "../core/plugin/installed";
 import type { PluginRuntime, PluginModule } from "../core/plugin/runtime";
+import { verifyPluginSignature } from "../core/plugin/signature";
 
 export { PluginPackageError };
 export type { PluginPackage };
@@ -60,12 +61,29 @@ export async function loadPluginModule(
 }
 
 /** Parse + permission-gate + persist + install. Returns the resulting plugin summary. */
+export interface InstallSecurity {
+  /** signer id → Ed25519 public key. Packages with a signature must verify against this list. */
+  trustedKeys?: Readonly<Record<string, string | CryptoKey>>;
+  /** Reject packages that carry no signature at all. Default false to keep self-built plugins usable. */
+  requireSignature?: boolean;
+  cryptoImpl?: Pick<Crypto, "subtle">;
+}
+
 export async function installPluginPackage(
   runtime: PluginRuntime,
   bytes: Uint8Array,
   ports: InstallPorts = browserInstallPorts,
+  security: InstallSecurity = {},
 ): Promise<{ id: string }> {
   const pkg = await inspectPluginPackage(bytes);
+  await verifyPluginSignature(
+    { manifest: pkg.manifest as unknown as Record<string, unknown>, files: pkg.files },
+    {
+      trustedKeys: security.trustedKeys ?? {},
+      allowUnsigned: !security.requireSignature,
+      cryptoImpl: security.cryptoImpl,
+    },
+  );
   const module = await loadPluginModule(pkg.entry, ports);
   // Install into the runtime first: if the id collides or a contribution is invalid, no bytes
   // are persisted. Persistence failure after a successful install is reported but non-fatal.
