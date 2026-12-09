@@ -279,8 +279,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const editPropsRef = useRef(onEditProperties);
   editPropsRef.current = onEditProperties;
   useEffect(() => {
-    viewRef.current?.setProps({ attributes: { spellcheck: spellcheck ? "true" : "false" } });
-  }, [spellcheck]);
+    viewRef.current?.setProps({
+      attributes: { spellcheck: spellcheck ? "true" : "false", lang: locale ?? "en" },
+    });
+  }, [spellcheck, locale]);
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
@@ -965,7 +967,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     sourceMode: () => modeRef.current === "source",
   });
 
-  // 挂载 ProseMirror；store 变化（切换文档）时整体重建视图
+  // 挂载 ProseMirror；切换文档时整体重建视图
   useEffect(() => {
     const host = hostRef.current;
     if (!host || !store) return;
@@ -1038,7 +1040,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     const view = new EditorView(host, {
       state,
       // 拼写检查由设置为准：PM 默认不声明该属性，不同 WebView 的默认值也不一致
-      attributes: { spellcheck: spellcheck ? "true" : "false" },
+      attributes: { spellcheck: spellcheck ? "true" : "false", lang: locale ?? "en" },
       dispatchTransaction(tr) {
         const next = view.state.apply(tr);
         view.updateState(next);
