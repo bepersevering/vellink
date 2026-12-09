@@ -36,6 +36,7 @@ import { wordDeleteKeymap } from "../core/view/edit-commands";
 import { codeBlockEnter } from "../core/view/code-indent-command";
 import { tableKeymap } from "../core/view/editor-keymap";
 import { multiCursorPlugin } from "../core/view/multi-cursor";
+import { useBreadcrumbs } from "./app/useBreadcrumbs";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
@@ -952,6 +953,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     view.focus();
   }, []);
 
+  const breadcrumbs = useBreadcrumbs(() => viewRef.current);
   const context = useEditorContextMenu({
     view: () => viewRef.current,
     source: () => bridgeRef.current?.source ?? "",
@@ -998,14 +1000,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           "Mod-0": runFormatCommand("paragraph")!,
           "Mod-=": runFormatCommand("heading-demote")!,
           "Mod--": runFormatCommand("heading-promote")!,
-          // 表格换格 / 代码块缩进 / 单元格换行 / 列表缩进，按光标所在域依次尝试
           ...tableKeymap,
           "Mod-Shift-7": convertListCommand("bullet"),
           "Mod-Shift-8": convertListCommand("ordered"),
           "Mod-Shift-9": convertListCommand("task"),
           Enter: chainCommands(codeBlockEnter, enterChain(exitEmptyListItem())),
-          // 刚被输入规则改写的块（比如刚打出 `## `）按退格可退回原样；
-          // 标题行首退格先退回普通段落，再按一次才与上一段合并
           Backspace: chainCommands(undoInputRule, demoteHeadingOnBackspace()),
           ...wordDeleteKeymap,
           // 表格内 Alt + 方向键移动当前行 / 列（Markdown 无列宽概念，改成列顺序）
@@ -1323,6 +1322,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         />
       )}
       <div className="editor" id="editor">
+        <div className="doc-breadcrumbs">{breadcrumbs.map((c) => c.label).join(" › ")}</div>
         <div ref={wrapRef} className="doc-wrap" data-editor-id={docId} data-editor-host={docName}>
           {!store && <div className="doc-empty">{t("editor.loading")}</div>}
           <div

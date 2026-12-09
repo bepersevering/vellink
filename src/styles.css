@@ -5434,3 +5434,6 @@ body.number-math .doc-body .math-num {
 
 .outline-item[draggable="true"] { cursor: grab; }
 .outline-item[draggable="true"]:active { cursor: grabbing; }
+
+.doc-breadcrumbs { padding: 4px 18px; font-size: 11px; color: var(--text-hint); border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.doc-breadcrumbs:empty { display: none; }
