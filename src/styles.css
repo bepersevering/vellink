@@ -5292,34 +5292,139 @@ body.number-math .doc-body .math-num {
   white-space: pre-wrap;
 }
 
-.palette-hint { padding: 4px 14px 8px; font-size: 11px; color: var(--text-hint); border-bottom: 1px solid var(--border); }
+.palette-hint {
+  padding: 4px 14px 8px;
+  font-size: 11px;
+  color: var(--text-hint);
+  border-bottom: 1px solid var(--border);
+}
 
-.set-tabs { display: flex; gap: 4px; padding: 10px 18px 0; border-bottom: 1px solid var(--border); }
-.set-tab { padding: 7px 13px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--text-mid); font-size: 12px; cursor: pointer; }
-.set-tab:hover { color: var(--text); }
-.set-tab.on { color: var(--accent-text); border-bottom-color: var(--accent); }
+.set-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 10px 18px 0;
+  border-bottom: 1px solid var(--border);
+}
+.set-tab {
+  padding: 7px 13px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--text-mid);
+  font-size: 12px;
+  cursor: pointer;
+}
+.set-tab:hover {
+  color: var(--text);
+}
+.set-tab.on {
+  color: var(--accent-text);
+  border-bottom-color: var(--accent);
+}
 
-.settings-dialog [data-tab] { display: none; }
+.settings-dialog [data-tab] {
+  display: none;
+}
 .settings-dialog[data-settings-tab="writing"] [data-tab="writing"],
 .settings-dialog[data-settings-tab="appearance"] [data-tab="appearance"],
 .settings-dialog[data-settings-tab="files"] [data-tab="files"],
 .settings-dialog[data-settings-tab="export"] [data-tab="export"],
-.settings-dialog[data-settings-tab="advanced"] [data-tab="advanced"] { display: block; }
-.settings-dialog[data-settings-tab="files"] .image-host-config { display: block; }
-.settings-dialog:not([data-settings-tab="files"]) .image-host-config { display: none; }
+.settings-dialog[data-settings-tab="advanced"] [data-tab="advanced"] {
+  display: block;
+}
+.settings-dialog[data-settings-tab="files"] .image-host-config {
+  display: block;
+}
+.settings-dialog:not([data-settings-tab="files"]) .image-host-config {
+  display: none;
+}
 
-.sync-diff-label { font-size: 11px; color: var(--text-mid); margin: 10px 0 4px; }
-.sync-diff { max-height: 150px; overflow: auto; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
-.sync-diff-add { color: var(--success); }
-.sync-diff-remove { color: var(--danger); }
-.sync-diff-context { color: var(--text-hint); }
-.sync-merge-editor { width: 100%; min-height: 110px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; }
+.sync-diff-label {
+  font-size: 11px;
+  color: var(--text-mid);
+  margin: 10px 0 4px;
+}
+.sync-diff {
+  max-height: 150px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+.sync-diff-add {
+  color: var(--success);
+}
+.sync-diff-remove {
+  color: var(--danger);
+}
+.sync-diff-context {
+  color: var(--text-hint);
+}
+.sync-merge-editor {
+  width: 100%;
+  min-height: 110px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+}
 
-.service-retrieval { font-size: 11px; padding: 6px 9px; border-radius: 6px; margin: 8px 0; }
-.service-retrieval.semantic { color: var(--success); background: var(--success-surface); }
-.service-retrieval.lexical { color: var(--warning); background: var(--warning-surface); }
+.service-retrieval {
+  font-size: 11px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  margin: 8px 0;
+}
+.service-retrieval.semantic {
+  color: var(--success);
+  background: var(--success-surface);
+}
+.service-retrieval.lexical {
+  color: var(--warning);
+  background: var(--warning-surface);
+}
 
-.prompt-manager { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
-.prompt-list { display: flex; flex-wrap: wrap; gap: 6px; }
-.prompt-editor { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; }
-.prompt-editor textarea { min-height: 60px; }
+.prompt-manager {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+.prompt-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prompt-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.prompt-editor textarea {
+  min-height: 60px;
+}
+
+.pm-multi-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  margin-left: -1px;
+  pointer-events: none;
+}
+
+.pm-multi-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.2em;
+  vertical-align: text-bottom;
+  background: var(--accent);
+  margin-left: -1px;
+  pointer-events: none;
+}

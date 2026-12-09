@@ -13,6 +13,7 @@ import { vellinkSchema } from "./schema";
 import { tableTab } from "./table-edit";
 import { codeBlockIndent } from "./code-indent-command";
 import { tableLineBreak } from "./table-line-break";
+import { clearMultiCursors, selectNextOccurrence } from "./multi-cursor";
 
 const listItem = vellinkSchema.nodes.listItem;
 
@@ -35,4 +36,6 @@ export const tableKeymap: Record<string, Command> = {
   Tab: tabCommand,
   "Shift-Tab": shiftTabCommand,
   "Shift-Enter": tableLineBreak,
+  "Mod-d": selectNextOccurrence,
+  Escape: clearMultiCursors,
 };

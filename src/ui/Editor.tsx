@@ -35,6 +35,7 @@ import { runFormatCommand } from "../core/view/format-commands";
 import { wordDeleteKeymap } from "../core/view/edit-commands";
 import { codeBlockEnter } from "../core/view/code-indent-command";
 import { tableKeymap } from "../core/view/editor-keymap";
+import { multiCursorPlugin } from "../core/view/multi-cursor";
 import { moveTableCell } from "../core/view/table-move";
 import {
   columnAlign,
@@ -1015,6 +1016,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         }),
         keymap(baseKeymap),
         findPlugin,
+        multiCursorPlugin(),
         embed.plugin,
         ...(widthStoreRef.current
           ? [createTableWidthPlugin(() => widthStoreRef.current!.get(widthDocIdRef.current))]
@@ -1039,13 +1041,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     };
     const view = new EditorView(host, {
       state,
-      // 拼写检查由设置为准：PM 默认不声明该属性，不同 WebView 的默认值也不一致
       attributes: { spellcheck: spellcheck ? "true" : "false", lang: locale ?? "en" },
       dispatchTransaction(tr) {
         const next = view.state.apply(tr);
         view.updateState(next);
         // PM 重绘 DOM 后把公式占位节点换成 KaTeX 输出；幂等，不会重复渲染
-        // 公式和代码高亮只改 DOM、不改 PM 文档；无条件调用保证外部回灌
         // （fromSourceRef 分支之前）和首次挂载也能着色。两个函数都幂等。
         syncTableState(next);
         refreshCodeBar(next, view);
