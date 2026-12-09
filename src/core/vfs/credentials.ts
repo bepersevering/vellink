@@ -1,4 +1,5 @@
 import { storage } from "../persist";
+import { desktopKeychain, isDesktop } from "../desktop/bridge";
 /**
  * 凭据抽象 — 插件永不接触明文密码，只拿到 service/account 句柄。
  *
@@ -54,6 +55,74 @@ export function createLocalCredentialStore(): CredentialStore {
       storage.remove(keyOf(service, account));
     },
   };
+}
+
+export interface CredentialStoreStatus {
+  /** True only when the OS keychain actually answered; never inferred from the platform. */
+  protected: boolean;
+  reason?: string;
+}
+
+/**
+ * Desktop store: OS keychain first, local storage only as an explicit fallback.
+ *
+ * A failed keychain call is reported through `status` so the UI can say plainly that the secret
+ * is not protected. Silent fallback is exactly the "keychain was never wired" problem this
+ * replaces.
+ */
+export function createDesktopCredentialStore(
+  observe?: (status: CredentialStoreStatus) => void,
+): CredentialStore & { status: CredentialStoreStatus } {
+  const local = createLocalCredentialStore();
+  const state: CredentialStoreStatus = {
+    protected: isDesktop(),
+    ...(isDesktop() ? {} : { reason: "Browser preview has no OS keychain" }),
+  };
+  const store = {
+    status: state,
+    async get(service: string, account: string) {
+      if (state.protected) {
+        try {
+          const value = await desktopKeychain.get(service, account);
+          return value === null || value === undefined
+            ? undefined
+            : { username: account, secret: value };
+        } catch (error) {
+          state.protected = false;
+          state.reason = error instanceof Error ? error.message : String(error);
+          observe?.(state);
+        }
+      }
+      return local.get(service, account);
+    },
+    async set(service: string, account: string, credential: Credential) {
+      if (state.protected) {
+        try {
+          await desktopKeychain.set(service, account, credential.secret);
+          return;
+        } catch (error) {
+          state.protected = false;
+          state.reason = error instanceof Error ? error.message : String(error);
+          observe?.(state);
+        }
+      }
+      await local.set(service, account, credential);
+    },
+    async delete(service: string, account: string) {
+      if (state.protected) {
+        try {
+          await desktopKeychain.delete(service, account);
+          return;
+        } catch (error) {
+          state.protected = false;
+          state.reason = error instanceof Error ? error.message : String(error);
+          observe?.(state);
+        }
+      }
+      await local.delete(service, account);
+    },
+  };
+  return store;
 }
 
 /** Basic Auth header；凭据从 store 取，调用方不接触明文。 */

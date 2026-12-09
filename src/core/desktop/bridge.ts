@@ -51,6 +51,15 @@ export const desktopFs = {
  * `writeText` 与工作区写入分开：工作区只认 `.md`（不允许编辑器把任意文件
  * 当笔记打开），导出则要写 `.html` 这类「给别人的文件」。
  */
+/** OS credential store — only available in the signed desktop shell. */
+export const desktopKeychain = {
+  get: (service: string, account: string) =>
+    call<string | null>("keychain_get", { service, account }),
+  set: (service: string, account: string, secret: string) =>
+    call<void>("keychain_set", { service, account, secret }),
+  delete: (service: string, account: string) => call<void>("keychain_delete", { service, account }),
+};
+
 export const desktopExport = {
   writeText: (path: string, contents: string) =>
     call<void>("export_write_text", { path, contents }),

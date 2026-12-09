@@ -1,5 +1,6 @@
 mod fs;
 mod git;
+mod keychain;
 mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -43,6 +44,9 @@ pub fn run() {
             git::git_commit,
             git::git_push,
             git::git_pull,
+            keychain::keychain_get,
+            keychain::keychain_set,
+            keychain::keychain_delete,
         ])
         .run(tauri::generate_context!())
         .expect("error while running vellink");

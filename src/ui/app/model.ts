@@ -15,7 +15,7 @@ import { createRegistry } from "../../core/command/registry";
 import { EventBus } from "../../core/event/bus";
 import { globalContributions } from "../../core/plugin/contributions";
 import { createRuntimeConfig, type RuntimeConfig } from "../../core/runtime-config";
-import { createLocalCredentialStore } from "../../core/vfs/credentials";
+import { createDesktopCredentialStore } from "../../core/vfs/credentials";
 import { loadSettings, resolveTheme, type Settings } from "../../core/settings";
 import { allThemePacks, effectivePack, loadThemePacks } from "../../core/theme-pack-store";
 import type { ThemePack } from "../../core/theme-pack";
@@ -272,7 +272,7 @@ export function useAppModel() {
       contributions: globalContributions,
       getStore: () => activeStoreRef.current,
       notify: (message) => showToast(message),
-      credentialStore: createLocalCredentialStore(),
+      credentialStore: createDesktopCredentialStore(),
     });
   }
   const runtimeConfig = runtimeConfigRef.current;
