@@ -164,9 +164,17 @@ function meaningful(text: string): boolean {
   return text.trim().length > 0;
 }
 
-/** Finish Markdown: strip trailing blank lines and add one newline (the POSIX text-file convention). */
+/**
+ * Finish Markdown: strip trailing blank lines and add one newline (the POSIX text-file
+ * convention). Two or more trailing spaces are a Markdown hard line break, so they are kept;
+ * only stray single spaces and tabs are removed. Dropping those spaces silently turns an
+ * intentional break into a soft wrap — a fidelity bug that only shows up in other renderers.
+ */
 function normalizeMarkdown(text: string): string {
-  return `${text.replace(/[ \t]+$/gm, "").replace(/\n+$/, "")}\n`;
+  const trimmed = text.replace(/[ \t]+$/gm, (spaces) =>
+    spaces.length >= 2 && !spaces.includes("\t") ? spaces : "",
+  );
+  return `${trimmed.replace(/\n+$/, "")}\n`;
 }
 
 /** Get the source and corresponding IR for this export. */

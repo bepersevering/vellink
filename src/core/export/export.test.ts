@@ -103,6 +103,22 @@ describe("Markdown export", () => {
     expect(payload.mime).toContain("text/markdown");
   });
 
+  it("keeps two-space hard breaks while stripping stray trailing spaces", async () => {
+    const source = "# a\n\nFirst line  \nSecond line   \nThird line \n";
+    const payload = await buildExport({ format: "markdown", title: "Title", source });
+    expect(payload.contents).toBe("# a\n\nFirst line  \nSecond line   \nThird line\n");
+  });
+
+  it("keeps the hard break when a selection ends at a line boundary", async () => {
+    const payload = await buildExport({
+      format: "markdown",
+      title: "Title",
+      source: "# a\n\nFirst  \nSecond\n",
+      range: { from: 5, to: 13 },
+    });
+    expect(payload.contents).toBe("First  \n");
+  });
+
   it("exports only the selected part without re-serializing it", async () => {
     const payload = await buildExport({
       format: "markdown",
