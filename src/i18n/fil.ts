@@ -946,4 +946,5 @@ export const fil: Record<string, string> = {
   "service.ai.completionPrefix": "Tekstong ipagpapatuloy…",
   "service.ai.complete": "Ipagpatuloy",
   "service.ai.completionAppend": "Idagdag sa dokumento",
+  "cmd.toggleSplit": "Split view",
 };

@@ -303,6 +303,11 @@ export function useAppModel() {
     showToast(next === "dark" ? t("toast.darkTheme") : t("toast.lightTheme"));
   }, [theme, showToast]);
 
+  /** Split the editor into two synchronized panes over the same document store. */
+  const toggleSplit = useCallback(() => {
+    setSettings((prev) => ({ ...prev, splitView: !prev.splitView }));
+  }, []);
+
   const changeMode = useCallback(
     (next: AppMode) => {
       setMode(next);
@@ -447,6 +452,7 @@ export function useAppModel() {
     runtimeConfig,
     recordDailyProgress,
     toggleTheme,
+    toggleSplit,
     changeMode,
   };
 }

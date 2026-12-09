@@ -129,6 +129,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
     mode,
     settings,
     setSettings,
+    toggleSplit,
     activeId,
     storage,
     editorMode,
@@ -310,6 +311,9 @@ export function useShortcuts(app: AppModel, domains: Domains) {
           setEditorMode("wysiwyg");
           showToast(t("toast.wysiwygMode"));
         }
+      } else if (e.key === "3" && !e.shiftKey) {
+        e.preventDefault();
+        toggleSplit();
       } else if (key === "\\") {
         // View panes: ⌘\ toggles the file tree, ⌘⇧\ toggles the side panel.
         e.preventDefault();
@@ -322,6 +326,7 @@ export function useShortcuts(app: AppModel, domains: Domains) {
   }, [
     showToast,
     locale,
+    toggleSplit,
     mode,
     settings,
     activeId,
@@ -400,6 +405,9 @@ export function useShortcuts(app: AppModel, domains: Domains) {
       case "source":
         setEditorMode((m) => (m === "wysiwyg" ? "source" : "wysiwyg"));
         showToast(editorMode === "wysiwyg" ? t("toast.sourceMode") : t("toast.wysiwygMode"));
+        break;
+      case "split":
+        toggleSplit();
         break;
       case "new-doc":
         void createDoc();

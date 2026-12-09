@@ -1,0 +1,45 @@
+/**
+ * The editing surface: one or two panes over the same document store.
+ * Split panes share the store, so they share the single undo stack and stay in sync;
+ * only the primary pane owns the imperative ref and reports stats.
+ */
+
+import { forwardRef } from "react";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { FaultProbe } from "./FaultProbe";
+import { t } from "../i18n";
+import { EditorPane, type EditorPaneProps } from "./EditorPane";
+import type { EditorHandle } from "./Editor";
+
+interface Props extends EditorPaneProps {
+  split: boolean;
+}
+
+export const EditorSurface = forwardRef<EditorHandle, Props>(function EditorSurface(
+  { split, ...paneProps },
+  ref,
+) {
+  const editor = (primary: boolean) => (
+    <EditorPane
+      {...paneProps}
+      key={primary ? "primary" : "secondary"}
+      ref={primary ? ref : undefined}
+      primary={primary}
+    />
+  );
+
+  return (
+    <ErrorBoundary
+      name="editor"
+      title={t("crash.editorTitle")}
+      variant="block"
+      resetKeys={[paneProps.docId, paneProps.mode, split]}
+    >
+      <FaultProbe slot="editor" />
+      <div className={split ? "editor-surface split" : "editor-surface"}>
+        {editor(true)}
+        {split && editor(false)}
+      </div>
+    </ErrorBoundary>
+  );
+});

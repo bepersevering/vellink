@@ -13,7 +13,6 @@ import { goalProgress, dayKey, streakOf } from "./core/goals";
 import { TabBar } from "./ui/TabBar";
 import { TitleBar } from "./ui/TitleBar";
 import { FileDrawer } from "./ui/FileDrawer";
-import { Editor } from "./ui/Editor";
 import { SideDrawer } from "./ui/SideDrawer";
 import { StatusBar } from "./ui/StatusBar";
 import { UpdateNotice } from "./ui/UpdateNotice";
@@ -22,8 +21,7 @@ import { ExportDialog } from "./ui/ExportDialog";
 import { PrintSheet } from "./ui/PrintSheet";
 import { TableDialog } from "./ui/TableDialog";
 import { IconSprite } from "./ui/Icon";
-import { ErrorBoundary } from "./ui/ErrorBoundary";
-import { FaultProbe } from "./ui/FaultProbe";
+import { EditorSurface } from "./ui/EditorSurface";
 import { RevisionDialog } from "./ui/RevisionDialog";
 import { TemplateDialog } from "./ui/TemplateDialog";
 import { PropertyDialog } from "./ui/PropertyDialog";
@@ -240,38 +238,28 @@ export default function App() {
               onMove={moveTabItem}
             />
           )}
-          {/* Editor failure stays inside the editing surface: the shell (tree, tabs, status bar,
-              settings) must survive so the user can switch documents or open source view. */}
-          <ErrorBoundary
-            name="editor"
-            title={t("crash.editorTitle")}
-            variant="block"
-            resetKeys={[activeId ?? "", editorMode]}
-          >
-            <FaultProbe slot="editor" />
-            <Editor
-              config={app.runtimeConfig}
-              key={activeSummary?.uid ?? "empty"}
-              ref={editorRef}
-              store={active && active.id === activeId ? active.store : null}
-              docId={activeId ?? ""}
-              docUid={activeSummary?.uid ?? ""}
-              docName={docTitle}
-              mode={editorMode}
-              onStats={handleStats}
-              typewriter={settings.typewriter}
-              focusLines={settings.focusLines}
-              settingsVersion={rendererVersion}
-              onRunPluginCommand={(id) => runtimeReady?.runCommand(id)}
-              locale={app.locale}
-              tableWidthStore={app.tableWidthStoreRef.current ?? undefined}
-              getEmbedDocs={getLibraryDocs}
-              onNotify={showToast}
-              onImages={(files) => void handleImages(files)}
-              onEditProperties={() => setPropsOpen(true)}
-              spellcheck={settings.spellcheck}
-            />
-          </ErrorBoundary>
+          <EditorSurface
+            config={app.runtimeConfig}
+            ref={editorRef}
+            store={active && active.id === activeId ? active.store : null}
+            docId={activeId ?? ""}
+            docUid={activeSummary?.uid ?? ""}
+            docName={docTitle}
+            mode={editorMode}
+            onStats={handleStats}
+            typewriter={settings.typewriter}
+            focusLines={settings.focusLines}
+            settingsVersion={rendererVersion}
+            onRunPluginCommand={(id) => runtimeReady?.runCommand(id)}
+            locale={app.locale}
+            tableWidthStore={app.tableWidthStoreRef.current ?? undefined}
+            getEmbedDocs={getLibraryDocs}
+            onNotify={showToast}
+            onImages={(files) => void handleImages(files)}
+            onEditProperties={() => setPropsOpen(true)}
+            spellcheck={settings.spellcheck}
+            split={settings.splitView}
+          />
         </div>
         <SideDrawer
           tab={activeTab}

@@ -929,4 +929,5 @@ export const th: Record<string, string> = {
   "service.ai.completionPrefix": "ข้อความที่ต้องการต่อ…",
   "service.ai.complete": "เขียนต่อ",
   "service.ai.completionAppend": "เพิ่มลงในเอกสาร",
+  "cmd.toggleSplit": "มุมมองแยก",
 };

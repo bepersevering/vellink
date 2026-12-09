@@ -941,4 +941,5 @@ export const id: Record<string, string> = {
   "service.ai.completionPrefix": "Teks untuk dilanjutkan…",
   "service.ai.complete": "Lanjutkan",
   "service.ai.completionAppend": "Tambahkan ke dokumen",
+  "cmd.toggleSplit": "Tampilan terbagi",
 };

@@ -940,4 +940,5 @@ export const ja: Record<string, string> = {
   "service.ai.completionPrefix": "続きを書く文章…",
   "service.ai.complete": "続きを書く",
   "service.ai.completionAppend": "文書に追加",
+  "cmd.toggleSplit": "分割表示",
 };

@@ -914,4 +914,5 @@ export const zhCN: Record<string, string> = {
   "service.ai.completionPrefix": "要续写的文字…",
   "service.ai.complete": "续写",
   "service.ai.completionAppend": "追加到文档",
+  "cmd.toggleSplit": "分屏",
 };

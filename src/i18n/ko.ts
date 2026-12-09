@@ -937,4 +937,5 @@ export const ko: Record<string, string> = {
   "service.ai.completionPrefix": "이어 쓸 텍스트…",
   "service.ai.complete": "이어 쓰기",
   "service.ai.completionAppend": "문서에 추가",
+  "cmd.toggleSplit": "분할 보기",
 };

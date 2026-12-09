@@ -938,4 +938,5 @@ export const vi: Record<string, string> = {
   "service.ai.completionPrefix": "Văn bản cần viết tiếp…",
   "service.ai.complete": "Viết tiếp",
   "service.ai.completionAppend": "Thêm vào tài liệu",
+  "cmd.toggleSplit": "Chia đôi",
 };

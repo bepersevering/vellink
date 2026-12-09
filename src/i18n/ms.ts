@@ -939,4 +939,5 @@ export const ms: Record<string, string> = {
   "service.ai.completionPrefix": "Teks untuk disambung…",
   "service.ai.complete": "Sambung tulis",
   "service.ai.completionAppend": "Tambah ke dokumen",
+  "cmd.toggleSplit": "Paparan belah",
 };

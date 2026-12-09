@@ -946,4 +946,5 @@ export const de: Record<string, string> = {
   "service.ai.completionPrefix": "Fortzusetzender Text…",
   "service.ai.complete": "Weiterschreiben",
   "service.ai.completionAppend": "Zum Dokument hinzufügen",
+  "cmd.toggleSplit": "Geteilte Ansicht",
 };

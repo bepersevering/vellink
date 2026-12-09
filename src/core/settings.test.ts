@@ -50,6 +50,12 @@ describe("settings bounds", () => {
     expect(junk.autosaveMs).toBe(DEFAULT_SETTINGS.autosaveMs);
   });
 
+  it("splitView only accepts a real boolean", () => {
+    expect(normalizeSettings({ splitView: true }).splitView).toBe(true);
+    expect(normalizeSettings({ splitView: "true" }).splitView).toBe(false);
+    expect(normalizeSettings({ splitView: 1 }).splitView).toBe(false);
+  });
+
   it("non-object input doesn't throw; theme only accepts three valid values", () => {
     expect(normalizeSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(normalizeSettings("dark")).toEqual(DEFAULT_SETTINGS);

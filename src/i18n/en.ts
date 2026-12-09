@@ -938,4 +938,5 @@ export const en: Record<string, string> = {
   "service.ai.completionPrefix": "Text to continue…",
   "service.ai.complete": "Continue writing",
   "service.ai.completionAppend": "Append to document",
+  "cmd.toggleSplit": "Split view",
 };

@@ -45,6 +45,8 @@ export interface Settings {
   typewriter: boolean;
   /** Focus paragraph: current paragraph stays clear, the rest fade out. */
   focusLines: boolean;
+  /** Split the writing surface into two panes of the same document. */
+  splitView: boolean;
   /** Active theme pack id (empty = built-in stylesheet). Packs themselves live in theme storage. */
   themePack: string;
   /** User-defined CSS (external links stripped), injected into the editor. Overrides the theme. */
@@ -103,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   autosaveMs: LIMITS.autosaveMs.default,
   typewriter: false,
   focusLines: false,
+  splitView: false,
   customCss: "",
   // Default compression to 2048: clear enough for text screenshots, yet shrinks 4K images to a fraction of their size
   maxImageEdge: 2048,
@@ -179,6 +182,7 @@ export function normalizeSettings(raw: unknown): Settings {
     ),
     typewriter: input.typewriter === true,
     focusLines: input.focusLines === true,
+    splitView: input.splitView === true,
     themePack: typeof input.themePack === "string" ? input.themePack.slice(0, 80) : "",
     customCss: typeof input.customCss === "string" ? input.customCss.slice(0, 20000) : "",
     maxImageEdge: clampNumber(input.maxImageEdge, 0, 4096, DEFAULT_SETTINGS.maxImageEdge),

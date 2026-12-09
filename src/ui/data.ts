@@ -52,6 +52,14 @@ export const commands: CommandItem[] = [
     action: "source",
   },
   {
+    id: "c-split",
+    label: "cmd.toggleSplit",
+    icon: "edit",
+    hint: "⌘3",
+    group: "group.writing",
+    action: "split",
+  },
+  {
     id: "c-new",
     label: "cmd.newDoc",
     icon: "file",
