@@ -19,9 +19,11 @@ interface Props {
   index: number;
   onIndex: (index: number) => void;
   onClose: () => void;
+  /** Optional annotation entry; opens the drawing overlay for the current image. */
+  onAnnotate?: () => void;
 }
 
-export function ImageLightbox({ images, index, onIndex, onClose }: Props) {
+export function ImageLightbox({ images, index, onIndex, onClose, onAnnotate }: Props) {
   const total = images.length;
   const image = images[index] ?? null;
   const [scale, setScale] = useState(1);
@@ -212,6 +214,17 @@ export function ImageLightbox({ images, index, onIndex, onClose }: Props) {
           >
             <Icon name="fit" />
           </button>
+          {onAnnotate && (
+            <button
+              type="button"
+              className="lightbox-btn lightbox-annotate"
+              onClick={onAnnotate}
+              title={t("annotate.title")}
+              aria-label={t("annotate.title")}
+            >
+              <Icon name="edit" />
+            </button>
+          )}
           <button
             type="button"
             className="lightbox-btn lightbox-close"

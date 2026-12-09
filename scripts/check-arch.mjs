@@ -158,8 +158,9 @@ const FAN_IN_ALLOWED = new Map([
   // The help dialogs and language picker add two more host-rendered surfaces; G5 added the
   // frontmatter-card and embed-card render helpers; G6 added the quick-switch dialog and its
   // wiring hook, both reading t() live. The custom prompt editor and the find/replace
-  // hook are two more such surfaces. Each is a distinct host-rendered surface.
-  ["src/i18n/index.ts", 55],
+  // hook, the split editor surface and the image annotator are more such surfaces.
+  // Each is a distinct host-rendered surface.
+  ["src/i18n/index.ts", 56],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
   // The persistence port is a legitimate hub: every module that stores anything imports it,

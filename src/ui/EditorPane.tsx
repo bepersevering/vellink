@@ -29,6 +29,7 @@ export interface EditorPaneProps {
   getEmbedDocs?: () => readonly RefDoc[];
   onNotify?: (message: string) => void;
   onImages?: (files: File[]) => void;
+  onAnnotateImage?: (blob: Blob, name: string) => void;
   onEditProperties?: () => void;
   spellcheck?: boolean;
   /** Only the primary pane reports stats and owns the imperative handle. */

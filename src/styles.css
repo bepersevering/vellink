@@ -5503,3 +5503,75 @@ body.number-math .doc-body .math-num {
 .editor-surface.split .doc-breadcrumbs {
   padding-left: 12px;
 }
+
+/* Image annotation overlay */
+.annotate-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 600;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.annotate-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.annotate-toolbar button {
+  padding: 5px 10px;
+  background: var(--bg-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.annotate-toolbar button.active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.annotate-toolbar button.primary {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.annotate-toolbar button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.annotate-toolbar input[type="range"] {
+  width: 90px;
+}
+.annotate-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
+.annotate-error {
+  padding: 6px 16px;
+  color: var(--danger);
+  font-size: 12px;
+}
+.annotate-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: 20px;
+}
+.annotate-stage canvas {
+  max-width: 100%;
+  max-height: 100%;
+  cursor: crosshair;
+  box-shadow: 0 8px 32px rgb(0 0 0 / 25%);
+}
+.lightbox-annotate {
+  color: var(--accent);
+}

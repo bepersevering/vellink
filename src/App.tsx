@@ -256,6 +256,9 @@ export default function App() {
             getEmbedDocs={getLibraryDocs}
             onNotify={showToast}
             onImages={(files) => void handleImages(files)}
+            onAnnotateImage={(blob, name) =>
+              void handleImages([new File([blob], name, { type: "image/png" })])
+            }
             onEditProperties={() => setPropsOpen(true)}
             spellcheck={settings.spellcheck}
             split={settings.splitView}

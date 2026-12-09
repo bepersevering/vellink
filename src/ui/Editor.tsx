@@ -53,6 +53,7 @@ import {
 import type { TableWidthStore } from "../core/table-width-store";
 import { CodeLangPicker, type CodeAnchor } from "./CodeLangPicker";
 import { ImageLightbox } from "./ImageLightbox";
+import { ImageAnnotator } from "./ImageAnnotator";
 import { collectImages, findImageIndex, type GalleryImage } from "../core/lightbox";
 import { t } from "../i18n";
 import { readText } from "../core/copy-source";
@@ -131,6 +132,8 @@ interface Props {
   spellcheck?: boolean;
   /** 粘进来 / 拖进来的图片，由 App 决定落盘方式，再回调本组件插入。 */
   onImages?: (files: File[]) => void;
+  /** Export an annotated image back through the app's image pipeline. */
+  onAnnotateImage?: (blob: Blob, name: string) => void;
   /** 打字机模式：当前行保持在窗口垂直中央。 */
   typewriter?: boolean;
   /** 聚焦段落：当前段落清晰，其余淡化。 */
@@ -165,6 +168,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onStats,
     onNotify,
     onImages,
+    onAnnotateImage,
     typewriter,
     focusLines,
     onEditProperties,
@@ -217,6 +221,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const hoverCodePosRef = useRef<number | null>(null);
   /** 图片预览（G9）：打开时冻结当时的图片列表与下标。 */
   const [lightbox, setLightbox] = useState<{ images: GalleryImage[]; index: number } | null>(null);
+  const [annotating, setAnnotating] = useState<{ src: string; alt: string } | null>(null);
   const sourceEditorRef = useRef<SourceEditorHandle>(null);
   const viewRef = useRef<EditorView | null>(null);
   const bridgeRef = useRef<ViewBridge | null>(null);
@@ -1042,6 +1047,27 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           index={Math.min(lightbox.index, lightbox.images.length - 1)}
           onIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : prev))}
           onClose={() => setLightbox(null)}
+          onAnnotate={
+            onAnnotateImage
+              ? () => {
+                  const image =
+                    lightbox.images[Math.min(lightbox.index, lightbox.images.length - 1)];
+                  setAnnotating({ src: image.src, alt: image.alt });
+                }
+              : undefined
+          }
+        />
+      )}
+      {annotating && onAnnotateImage && (
+        <ImageAnnotator
+          src={annotating.src}
+          alt={annotating.alt}
+          onClose={() => setAnnotating(null)}
+          onExport={(blob, name) => {
+            onAnnotateImage(blob, name);
+            setAnnotating(null);
+            setLightbox(null);
+          }}
         />
       )}
       <div className="editor" id="editor">
