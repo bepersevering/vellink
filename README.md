@@ -64,7 +64,7 @@ L1  Platform kernel   IR · commands · event bus · transactions
 L0  Host              Tauri 2 (Rust) · filesystem · atomic writes · OS dialogs
 ```
 
-Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + eight contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + in-memory vector retrieval (integrated); OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vector search runs in memory.
+Tech stack: TypeScript (primary) + Rust (Tauri host shell), React, ProseMirror (WYSIWYG, integrated), CodeMirror 6 (source view, integrated), Lezer Markdown parsing (shared by both views), ESM plugin runtime + eight contribution points (integrated), WebDAV VFS + ETag sync (integrated), OpenAI-compatible AIProvider + hybrid retrieval (integrated): real semantic embeddings when an embedding model is configured, local lexical n-gram recall otherwise; the panel always shows which mode is active. OS keychain, SQLite + sqlite-vec and Yjs are planned; today credentials are stored locally and vectors live in memory.
 
 ## Plugin Development
 

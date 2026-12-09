@@ -925,7 +925,7 @@ export const vi: Record<string, string> = {
   "service.sync.diffRemote": "Thay đổi từ xa",
   "service.sync.mergedText": "Văn bản đã hợp nhất (có thể sửa)",
   "service.ai.embeddingModel": "Mô hình embedding (tùy chọn)",
-  "service.ai.embeddingModelPlaceholder": "vd. text-embedding-3-small",
+  "service.ai.embeddingModelPlaceholder": "vd. embedding-v1",
   "service.ai.retrievalSemantic": "Tìm kiếm ngữ nghĩa: đang dùng mô hình embedding",
   "service.ai.retrievalLexical":
     "Chỉ tìm kiếm theo từ: hãy cấu hình embedding để tìm kiếm ngữ nghĩa",

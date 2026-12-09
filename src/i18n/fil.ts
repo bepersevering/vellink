@@ -933,7 +933,7 @@ export const fil: Record<string, string> = {
   "service.sync.diffRemote": "Mga remote na pagbabago",
   "service.sync.mergedText": "Pinagsamang teksto (nae-edit)",
   "service.ai.embeddingModel": "Embedding model (opsyon)",
-  "service.ai.embeddingModelPlaceholder": "hal. text-embedding-3-small",
+  "service.ai.embeddingModelPlaceholder": "hal. embedding-v1",
   "service.ai.retrievalSemantic": "Semantic retrieval: aktibong embedding model",
   "service.ai.retrievalLexical":
     "Lexical recall lang: magtakda ng embedding model para sa semantic search",

@@ -927,7 +927,7 @@ export const ms: Record<string, string> = {
   "service.sync.diffRemote": "Perubahan jauh",
   "service.sync.mergedText": "Teks gabungan (boleh disunting)",
   "service.ai.embeddingModel": "Model embedding (pilihan)",
-  "service.ai.embeddingModelPlaceholder": "cth. text-embedding-3-small",
+  "service.ai.embeddingModelPlaceholder": "cth. embedding-v1",
   "service.ai.retrievalSemantic": "Carian semantik: model embedding aktif",
   "service.ai.retrievalLexical": "Carian leksikal sahaja: tetapkan embedding untuk carian semantik",
 };

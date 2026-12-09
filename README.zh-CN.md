@@ -64,7 +64,7 @@ L1  平台内核       IR · 命令 · 事件总线 · 事务
 L0  宿主层         Tauri 2 (Rust) · 文件系统 · 原子写 · 系统对话框
 ```
 
-技术栈：TypeScript（主）+ Rust（Tauri 宿主壳）、React、ProseMirror（WYSIWYG，已接入）、CodeMirror 6（源码视图，已接入）、Lezer Markdown 解析（两视图同源）、ESM 插件运行时 + 八类贡献点（已接入）、WebDAV VFS + ETag 同步（已接入）、OpenAI 兼容 AIProvider + 内存向量检索（已接入）、OS 密钥链、SQLite + sqlite-vec 与 Yjs 为规划项；当前凭据存本地，向量检索在内存中运行。
+技术栈：TypeScript（主）+ Rust（Tauri 宿主壳）、React、ProseMirror（WYSIWYG，已接入）、CodeMirror 6（源码视图，已接入）、Lezer Markdown 解析（两视图同源）、ESM 插件运行时 + 八类贡献点（已接入）、WebDAV VFS + ETag 同步（已接入）、OpenAI 兼容 AIProvider + 混合检索（已接入）：配置嵌入模型时用真实语义向量，未配置时退回本地 n-gram 词法召回；面板始终标明当前模式。OS 密钥链、SQLite + sqlite-vec 与 Yjs 为规划项；当前凭据存本地，向量在内存中运行。
 
 ## 插件开发
 
