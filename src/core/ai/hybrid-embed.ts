@@ -37,7 +37,7 @@ export interface HybridOptions {
  */
 export async function createHybridEmbedder(options: HybridOptions = {}): Promise<HybridEmbedder> {
   const fallback = options.fallback ?? hashEmbed;
-  const degrade = (reason: string): HybridEmbedder => {
+  const degrade = async (reason: string): Promise<HybridEmbedder> => {
     options.onFallback?.(reason);
     const probe = await fallback("dimension-probe");
     return {
@@ -51,12 +51,12 @@ export async function createHybridEmbedder(options: HybridOptions = {}): Promise
   };
 
   const provider = options.provider;
-  if (!provider) return degrade("no embedding provider configured");
+  if (!provider) return await degrade("no embedding provider configured");
 
   try {
     // Probe with a fixed text: one request establishes dimensions and validates credentials.
     const [probe] = await provider.embedBatch(["dimension probe"]);
-    if (!Array.isArray(probe) || probe.length === 0) return degrade("empty embedding vector");
+    if (!Array.isArray(probe) || probe.length === 0) return await degrade("empty embedding vector");
     const dimensions = probe.length;
     const cache = new Map<string, number[]>([["dimension probe", probe]]);
 
@@ -75,6 +75,6 @@ export async function createHybridEmbedder(options: HybridOptions = {}): Promise
       },
     };
   } catch (error) {
-    return degrade(error instanceof Error ? error.message : String(error));
+    return await degrade(error instanceof Error ? error.message : String(error));
   }
 }
