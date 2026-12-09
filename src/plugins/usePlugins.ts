@@ -97,15 +97,22 @@ export function usePlugins(app: AppModel) {
         group: t("group.recents"),
         action: `open-recent:${entry.kind}:${entry.path}`,
       })),
-      ...pluginSummaries.flatMap((plugin) =>
-        plugin.commands.map((command) => ({
-          id: command.command,
-          label: command.title,
-          icon: "edit" as const,
-          group: t("group.plugins", { name: plugin.name }),
-          action: `plugin:${command.command}`,
-        })),
-      ),
+      ...pluginSummaries.flatMap((plugin) => {
+        // A plugin that declares menus opts into explicit placement: only commands listed under
+        // commandPalette appear here. Without a declaration, every command stays visible for
+        // backwards compatibility with plugins written before menus existed.
+        const declared = plugin.menus.find((menu) => menu.location === "commandPalette");
+        const allowed = declared ? new Set(declared.commands) : undefined;
+        return plugin.commands
+          .filter((command) => !allowed || allowed.has(command.command))
+          .map((command) => ({
+            id: command.command,
+            label: command.title,
+            icon: "edit" as const,
+            group: t("group.plugins", { name: plugin.name }),
+            action: `plugin:${command.command}`,
+          }));
+      }),
     ],
     // eslint-disable-next-line react-hooks/exhaustive-deps -- re-resolve copy when the locale changes
     [pluginSummaries, locale],

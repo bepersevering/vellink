@@ -24,18 +24,23 @@ interface Props {
   target: ContextTarget;
   onAction: (id: string) => void;
   onClose: () => void;
+  /** Plugin commands declared under `editorContext`, appended as their own group. */
+  pluginGroups?: readonly ContextMenuGroup[];
 }
 
-interface Item {
+export interface ContextMenuItem {
   id: string;
   label: string;
   hint?: string;
 }
 
-interface Group {
+export interface ContextMenuGroup {
   label: string;
-  items: Item[];
+  items: ContextMenuItem[];
 }
+
+type Item = ContextMenuItem;
+type Group = ContextMenuGroup;
 
 const item = (id: string, label: string, hint?: string): Item => ({ id, label, hint });
 
@@ -141,10 +146,10 @@ function groupsFor(target: ContextTarget): Group[] {
   return groups;
 }
 
-export function ContextMenu({ x, y, target, onAction, onClose }: Props) {
+export function ContextMenu({ x, y, target, onAction, onClose, pluginGroups }: Props) {
   const [active, setActive] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
-  const groups = groupsFor(target);
+  const groups = [...groupsFor(target), ...(pluginGroups ?? [])];
   const flat = groups.flatMap((group) => group.items);
 
   useEffect(() => {

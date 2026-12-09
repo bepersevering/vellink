@@ -43,6 +43,8 @@ export interface ContextDeps {
   mathTarget?: MathTarget | null;
   /** Translated prompt, so action ids never leak into the UI. */
   prompt?(labelKey: string, defaultValue?: string): string | null;
+  /** Execute a plugin command contributed under `editorContext`. */
+  runPlugin?(id: string): Promise<{ ok: boolean; notified: boolean }> | undefined;
 }
 
 /** Detect which optional groups the menu should show, and remember the right-clicked image. */
@@ -104,6 +106,12 @@ export async function runContextAction(id: string, deps: ContextDeps): Promise<v
   const view = deps.view();
   if (!view) return;
 
+  if (id.startsWith("plugin:")) {
+    const result = await deps.runPlugin?.(id.slice("plugin:".length));
+    if (result && !result.notified)
+      deps.notify(result.ok ? "toast.executed" : "toast.executeFailed");
+    return;
+  }
   if (id.startsWith("format:")) {
     const command = runFormatCommand(id.slice("format:".length));
     if (command) command(view.state, view.dispatch, view);

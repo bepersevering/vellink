@@ -59,6 +59,12 @@ export interface ManifestContributes {
   views?: ManifestView[];
   settings?: ManifestSetting[];
   blockRenderers?: Array<{ type: string; label?: string }>;
+  /**
+   * Declares which file extensions a plugin's language id applies to. This is metadata only:
+   * the editor does not load grammars from it, so it does not enable syntax highlighting by
+   * itself. A plugin needing real highlighting must contribute a block renderer or use the
+   * source view's built-in Markdown grammar.
+   */
   syntax?: Array<{ id: string; extensions?: string[] }>;
   providers?: Array<{ kind: "storage" | "vfs" | "ai" | "vector"; id: string }>;
   themes?: ManifestTheme[];

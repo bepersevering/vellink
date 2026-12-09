@@ -155,6 +155,8 @@ export interface PluginSummary {
   active: boolean;
   error?: string;
   commands: ManifestCommand[];
+  /** Declared menu locations; the host uses these to filter palette and context entries. */
+  menus: Array<{ location: "commandPalette" | "editorContext"; commands: string[] }>;
   views: Array<{ id: string; title: string; location: string }>;
   /** Declared settings count; the full field model comes from `listSettingFields()`. */
   settings: number;
@@ -297,14 +299,11 @@ export class PluginRuntime {
       }
 
       const contributes = manifest.contributes;
-      if (contributes?.menus)
+      // Each menu declaration gets its own id: a plugin may declare both a palette and a
+      // context entry, and a fixed key would silently replace the first with the second.
+      for (const [index, menu] of (contributes?.menus ?? []).entries())
         record.installDisposers.push(
-          this.contributions.register(
-            manifest.id,
-            "menus",
-            `${manifest.id}.menus`,
-            contributes.menus,
-          ),
+          this.contributions.register(manifest.id, "menus", `${manifest.id}.menus.${index}`, menu),
         );
       for (const view of contributes?.views ?? [])
         record.installDisposers.push(
@@ -574,6 +573,7 @@ export class PluginRuntime {
       active: record.active,
       error: record.error,
       commands: record.manifest.contributes?.commands ?? [],
+      menus: record.manifest.contributes?.menus ?? [],
       settings: record.manifest.contributes?.settings?.length ?? 0,
       views: (record.manifest.contributes?.views ?? []).map((v) => ({
         id: v.id,

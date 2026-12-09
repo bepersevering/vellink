@@ -159,7 +159,7 @@ const FAN_IN_ALLOWED = new Map([
   // frontmatter-card and embed-card render helpers; G6 added the quick-switch dialog and its
   // wiring hook, both reading t() live. The custom prompt editor is another such surface.
   // Each is a distinct host-rendered surface.
-  ["src/i18n/index.ts", 52],
+  ["src/i18n/index.ts", 53],
   ["src/ui/Icon.tsx", 30],
   ["src/core/ir/types.ts", 30],
   // The persistence port is a legitimate hub: every module that stores anything imports it,

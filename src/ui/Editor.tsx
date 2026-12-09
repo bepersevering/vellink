@@ -57,6 +57,7 @@ import { collectImages, findImageIndex, type GalleryImage } from "../core/lightb
 import { t } from "../i18n";
 import { readText } from "../core/copy-source";
 import { ContextMenu } from "./ContextMenu";
+import { pluginContextGroups } from "./editor-plugin-menus";
 import { useEditorContextMenu } from "./editor-context-actions";
 import { SourceEditor, type SourceEditorHandle } from "./SourceEditor";
 import { FindBar } from "./FindBar";
@@ -116,10 +117,7 @@ interface Props {
   /** 当前文档的撤销权威，由 Workspace 持有，切换文档时整体替换。 */
   store: DocumentStore | null;
   docId: string;
-  /**
-   * 稳定标识：改标题会重命名文件、`docId`（路径）随之变化，但 `docUid` 不变。
-   * 源码视图用它做 key，改名时不会重建 CodeMirror、光标不跳。
-   */
+  /** 稳定标识：改名只变 docId（路径）不变 docUid；源码视图用它做 key 以免重建 CodeMirror。 */
   docUid: string;
   docName: string;
   mode: EditorMode;
@@ -138,6 +136,7 @@ interface Props {
   focusLines?: boolean;
   /** Bumped when plugin/built-in renderer settings change, so rendered blocks refresh. */
   settingsVersion?: number;
+  onRunPluginCommand?: (id: string) => Promise<{ ok: boolean; notified: boolean }> | undefined;
   /** Active locale: widget cards are rebuilt when it changes. */
   locale?: string;
   /** Local-only column widths; Markdown itself has no syntax for them. */
@@ -170,7 +169,6 @@ const findPlugin = new Plugin<FindDecorState>({
     apply(tr, value) {
       const meta = tr.getMeta(findPluginKey) as FindDecorState | undefined;
       if (meta) return meta;
-      // 文档一变，旧偏移立即失效；上层算完新命中会再发一次 meta
       return tr.docChanged ? emptyFind : value;
     },
   },
@@ -200,12 +198,9 @@ interface Hit {
 
 /**
  * 编辑区：真实编辑器挂载点。
- *
- * IME 策略：composition 期间只更新视图，不序列化、不进撤销栈；
- * compositionend 后一次性提交最终文本。避免拼音中间态污染正文和撤销历史。
- *
- * 双来源刷新：本组件发起的事务直接更新视图；插件命令 / 撤销等外部写入
- * 由 store.subscribe 通知后回灌，两者用 internalRef 区分，避免自触发。
+ * IME：composition 期间只更新视图，结束后一次性提交，避免拼音中间态污染撤销历史。
+ * 双来源刷新：本组件事务直接更新视图；插件/撤销等外部写入经 store.subscribe 回灌，
+ * 用 internalRef 区分以避免自触发。
  */
 export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   {
@@ -223,6 +218,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     onEditProperties,
     spellcheck = true,
     settingsVersion,
+    onRunPluginCommand,
     locale,
     tableWidthStore,
     getEmbedDocs,
@@ -965,6 +961,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     openImage: () => {},
     uploadImage: () => {},
     prompt: (key, fallback) => window.prompt(t(key), fallback) ?? null,
+    runPlugin: onRunPluginCommand,
     sourceMode: () => modeRef.current === "source",
   });
 
@@ -1379,6 +1376,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           y={context.menu.y}
           target={context.menu.target}
           onAction={context.run}
+          pluginGroups={pluginContextGroups(config.contributions)}
           onClose={() => context.setMenu(null)}
         />
       )}

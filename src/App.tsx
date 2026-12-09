@@ -226,7 +226,6 @@ export default function App() {
           activeTag={tagFilter}
           onPickTag={setTagFilter}
         />
-
         <div className="editor-column">
           {/* Single-file mode shows exactly one document: a tab strip would be noise */}
           {!storage.singleFile && (
@@ -261,6 +260,7 @@ export default function App() {
               typewriter={settings.typewriter}
               focusLines={settings.focusLines}
               settingsVersion={rendererVersion}
+              onRunPluginCommand={(id) => runtimeReady?.runCommand(id)}
               locale={app.locale}
               tableWidthStore={app.tableWidthStoreRef.current ?? undefined}
               getEmbedDocs={getLibraryDocs}
