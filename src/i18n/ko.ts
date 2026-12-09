@@ -155,6 +155,8 @@ export const ko: Record<string, string> = {
 
   // 편집기
   "editor.loading": "문서를 불러오는 중…",
+  "pane.edit": "편집",
+  "pane.preview": "미리보기",
   "doc.untitled": "제목 없음",
 
   // 사이드 드로어

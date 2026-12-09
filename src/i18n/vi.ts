@@ -155,6 +155,8 @@ export const vi: Record<string, string> = {
 
   // Editor
   "editor.loading": "Đang tải tài liệu…",
+  "pane.edit": "Chỉnh sửa",
+  "pane.preview": "Xem trước",
   "doc.untitled": "Chưa đặt tên",
 
   // SideDrawer

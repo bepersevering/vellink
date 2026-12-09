@@ -36,11 +36,13 @@ export interface EditorPaneProps {
   primary?: boolean;
   /** Preview pane is a read-only rendered mirror: no editing, no focus stealing, no store writes. */
   readOnly?: boolean;
+  /** Split-view corner label ("Edit" / "Preview"); omitted when not split. */
+  badge?: string;
   onStats?: (stats: DocStats) => void;
 }
 
 export const EditorPane = forwardRef<EditorHandle, EditorPaneProps>(function EditorPane(
-  { primary = true, readOnly = false, onStats, ...rest },
+  { primary = true, readOnly = false, badge, onStats, ...rest },
   ref,
 ) {
   return (
@@ -52,6 +54,11 @@ export const EditorPane = forwardRef<EditorHandle, EditorPaneProps>(function Edi
       }
       aria-readonly={readOnly || undefined}
     >
+      {badge && (
+        <div className="pane-badge" data-pane-role={readOnly ? "preview" : "edit"}>
+          {badge}
+        </div>
+      )}
       <Editor
         {...rest}
         key={rest.docUid}

@@ -155,6 +155,8 @@ export const zhCN: Record<string, string> = {
 
   // Editor
   "editor.loading": "正在加载文档…",
+  "pane.edit": "编辑",
+  "pane.preview": "预览",
   "doc.untitled": "未命名文档",
 
   // SideDrawer

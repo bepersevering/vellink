@@ -155,6 +155,8 @@ export const ja: Record<string, string> = {
 
   // エディター
   "editor.loading": "ドキュメントを読み込み中…",
+  "pane.edit": "編集",
+  "pane.preview": "プレビュー",
   "doc.untitled": "無題",
 
   // サイドドロワー

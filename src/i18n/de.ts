@@ -156,6 +156,8 @@ export const de: Record<string, string> = {
 
   // Editor
   "editor.loading": "Dokument wird geladen…",
+  "pane.edit": "Bearbeiten",
+  "pane.preview": "Vorschau",
   "doc.untitled": "Unbenannt",
 
   // SideDrawer

@@ -5469,6 +5469,27 @@ body.number-math .doc-body .math-num {
   display: flex;
   flex-direction: column;
   border-right: 1px solid var(--border);
+  position: relative;
+}
+/* Split-view corner badge: names the pane without taking layout space or focus. */
+.pane-badge {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  z-index: 2;
+  padding: 2px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text-sub);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  pointer-events: none;
+  user-select: none;
+}
+.pane-badge[data-pane-role="preview"] {
+  color: var(--text-hint);
 }
 .editor-surface.split .editor-pane:last-child {
   border-right: none;

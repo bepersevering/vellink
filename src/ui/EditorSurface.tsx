@@ -29,6 +29,7 @@ export const EditorSurface = forwardRef<EditorHandle, Props>(function EditorSurf
         key={primary ? "primary" : "secondary"}
         ref={primary ? ref : undefined}
         primary={primary}
+        badge={split ? t(primary ? "pane.edit" : "pane.preview") : undefined}
       />
     );
   };

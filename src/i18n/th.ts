@@ -154,6 +154,8 @@ export const th: Record<string, string> = {
 
   // Editor
   "editor.loading": "กำลังโหลดเอกสาร…",
+  "pane.edit": "แก้ไข",
+  "pane.preview": "ดูตัวอย่าง",
   "doc.untitled": "ไม่ได้ตั้งชื่อ",
 
   // SideDrawer

@@ -155,6 +155,8 @@ export const id: Record<string, string> = {
 
   // Editor
   "editor.loading": "Memuat dokumen…",
+  "pane.edit": "Edit",
+  "pane.preview": "Pratinjau",
   "doc.untitled": "Tanpa judul",
 
   // SideDrawer

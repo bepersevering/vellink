@@ -155,6 +155,8 @@ export const ms: Record<string, string> = {
 
   // Editor
   "editor.loading": "Memuatkan dokumen…",
+  "pane.edit": "Edit",
+  "pane.preview": "Pratonton",
   "doc.untitled": "Tanpa tajuk",
 
   // SideDrawer

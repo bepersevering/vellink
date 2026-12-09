@@ -156,6 +156,8 @@ export const fil: Record<string, string> = {
 
   // Editor
   "editor.loading": "Nilo-load ang dokumento…",
+  "pane.edit": "I-edit",
+  "pane.preview": "Preview",
   "doc.untitled": "Walang pamagat",
 
   // SideDrawer

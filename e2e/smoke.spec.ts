@@ -222,6 +222,11 @@ test("11 split view renders a read-only preview beside the editor", async ({ pag
   await expect(panes.nth(0)).toContainText("Welcome to Vellink");
   await expect(panes.nth(1)).toContainText("Welcome to Vellink");
 
+  // Each pane carries a corner badge naming its role.
+  await expect(page.locator(".pane-badge")).toHaveCount(2);
+  await expect(page.locator('.pane-badge[data-pane-role="edit"]')).toHaveText("Edit");
+  await expect(page.locator('.pane-badge[data-pane-role="preview"]')).toHaveText("Preview");
+
   // Right pane is a rendered mirror: non-editable, no imperative handle, no focus of its own.
   await expect(page.locator(".editor-pane-preview")).toHaveCount(1);
   await expect(panes.nth(1)).toHaveAttribute("contenteditable", "false");
@@ -240,5 +245,6 @@ test("11 split view renders a read-only preview beside the editor", async ({ pag
   await page.keyboard.press("Control+2");
   await page.keyboard.press("Control+3");
   await expect(page.locator(".editor-pane")).toHaveCount(1);
+  await expect(page.locator(".pane-badge")).toHaveCount(0);
   await expect(wysiwyg(page)).toContainText("E2E-SPLIT-OK");
 });
