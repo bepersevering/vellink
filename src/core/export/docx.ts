@@ -11,6 +11,7 @@ import { createZip, textEntry, type ZipEntry } from "./zip";
 import { latexToOmml } from "./omml";
 import { fitWidth, imageSize, pxToEmu } from "./image-size";
 import { ooxmlText } from "../text/escape";
+import { isHardBreakText } from "./line-break";
 
 /** Widest a picture may get: 6 inches, i.e. the text column of a Letter page with 1" margins. */
 const MAX_IMAGE_EMU = pxToEmu(6 * 96);
@@ -31,7 +32,12 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += `<w:r><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        out += isHardBreakText(n.value)
+          ? "<w:r><w:br/></w:r>"
+          : `<w:r><w:t xml:space="preserve">${ooxmlText(n.value)}</w:t></w:r>`;
+        break;
+      case "lineBreak":
+        out += "<w:r><w:br/></w:r>";
         break;
       case "strong":
       case "emphasis":

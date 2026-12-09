@@ -12,6 +12,7 @@ import { createZip, textEntry } from "./zip";
 import { latexToOdfMath } from "./odf-math";
 import { fitWidth, imageSize, pxToCm } from "./image-size";
 import { xmlAttr } from "../text/escape";
+import { isHardBreakText } from "./line-break";
 
 /** Formulas live as separate OLE-ish subdocuments; this collects them while walking. */
 interface Ctx {
@@ -58,7 +59,10 @@ function inline(nodes: readonly InlineNode[], ctx: Ctx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += xmlAttr(n.value);
+        out += isHardBreakText(n.value) ? "<text:line-break/>" : xmlAttr(n.value);
+        break;
+      case "lineBreak":
+        out += "<text:line-break/>";
         break;
       case "strong":
         out += `<text:span text:style-name="Bold">${inline(n.children, ctx)}</text:span>`;

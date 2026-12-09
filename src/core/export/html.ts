@@ -14,6 +14,7 @@
 import { fontStack, MONO_STACK, type FontFamilyId } from "../fonts";
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 import katex from "katex";
+import { isHardBreakText } from "./line-break";
 import { highlightHtml } from "../view/code-highlight";
 import { headingAnchor } from "../ext-syntax";
 import { sanitizeCss } from "../custom-css";
@@ -118,7 +119,7 @@ function renderInlineNode(node: InlineNode, imageBase = ""): string {
       // A newline inside a paragraph is just a space in the editor (HTML collapses it too); a
       // text node consisting only of newlines is a Markdown hard break ("  \n") and must become
       // <br>, otherwise the two lines merge into one
-      if (node.value.trim() === "" && node.value.includes("\n")) return "<br>";
+      if (isHardBreakText(node.value)) return "<br>";
       return htmlText(node.value);
     }
     case "emphasis":

@@ -6,6 +6,7 @@
  */
 
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
+import { isHardBreakText } from "./line-break";
 
 /** Footnote bodies collected from `footnoteDef` blocks, keyed by label. */
 interface TextFootnoteCtx {
@@ -38,7 +39,10 @@ function texInline(nodes: readonly InlineNode[], ctx: InlineCtx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += texEscape(n.value);
+        out += isHardBreakText(n.value) ? "\\\\" : texEscape(n.value);
+        break;
+      case "lineBreak":
+        out += "\\\\";
         break;
       case "strong":
         out += `\\textbf{${texInline(n.children, ctx)}}`;
@@ -187,7 +191,10 @@ function wikiInline(nodes: readonly InlineNode[], ctx: InlineCtx): string {
   for (const n of nodes) {
     switch (n.type) {
       case "text":
-        out += n.value;
+        out += isHardBreakText(n.value) ? "<br/>" : n.value;
+        break;
+      case "lineBreak":
+        out += "<br/>";
         break;
       case "strong":
         out += `'''${wikiInline(n.children, ctx)}'''`;
