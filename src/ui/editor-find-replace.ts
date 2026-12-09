@@ -6,7 +6,6 @@ import { expandReplacement, findMatches } from "../core/find";
 import { buildPMTextMap, locateInPM } from "../core/find-pm";
 import type { ViewBridge } from "../core/view/sync";
 import type { SourceEditorHandle } from "./SourceEditor";
-import type { EditorMode } from "./Editor";
 import { t } from "../i18n";
 
 interface FindDecorState {
@@ -55,6 +54,8 @@ export interface Hit {
   text: string;
   groups: readonly string[];
 }
+
+type EditorMode = "wysiwyg" | "source";
 
 interface Box<T> {
   current: T;
