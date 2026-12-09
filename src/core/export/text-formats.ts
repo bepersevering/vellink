@@ -7,6 +7,22 @@
 
 import type { BlockNode, DocumentIR, InlineNode } from "../ir/types";
 
+/** Footnote bodies collected from `footnoteDef` blocks, keyed by label. */
+interface TextFootnoteCtx {
+  defs: Map<string, string>;
+}
+
+type InlineCtx = TextFootnoteCtx;
+
+/** Collect `[^label]: body` definitions wherever they sit in the IR tree. */
+function collectFootnotes(nodes: readonly BlockNode[], into: Map<string, string>): void {
+  for (const node of nodes) {
+    if (node.type === "footnoteDef") into.set(node.label, node.text);
+    if ("children" in node && Array.isArray(node.children))
+      collectFootnotes(node.children as readonly BlockNode[], into);
+  }
+}
+
 /* ------------------------------ LaTeX ------------------------------ */
 
 function texEscape(text: string): string {
@@ -17,7 +33,7 @@ function texEscape(text: string): string {
     .replace(/\^/g, "\\textasciicircum{}");
 }
 
-function texInline(nodes: readonly InlineNode[]): string {
+function texInline(nodes: readonly InlineNode[], ctx: InlineCtx): string {
   let out = "";
   for (const n of nodes) {
     switch (n.type) {
@@ -25,13 +41,13 @@ function texInline(nodes: readonly InlineNode[]): string {
         out += texEscape(n.value);
         break;
       case "strong":
-        out += `\\textbf{${texInline(n.children)}}`;
+        out += `\\textbf{${texInline(n.children, ctx)}}`;
         break;
       case "emphasis":
-        out += `\\emph{${texInline(n.children)}}`;
+        out += `\\emph{${texInline(n.children, ctx)}}`;
         break;
       case "strikethrough":
-        out += `\\sout{${texInline(n.children)}}`;
+        out += `\\sout{${texInline(n.children, ctx)}}`;
         break;
       case "inlineCode":
         out += `\\texttt{${texEscape(n.value)}}`;
@@ -49,7 +65,7 @@ function texInline(nodes: readonly InlineNode[]): string {
         out += `\\underline{${texEscape(n.value)}}`;
         break;
       case "link":
-        out += `\\href{${n.url.replace(/ /g, "%20")}}{${texInline(n.children)}}`;
+        out += `\\href{${n.url.replace(/ /g, "%20")}}{${texInline(n.children, ctx)}}`;
         break;
       case "wikiLink":
         out += texEscape(n.embed ? `![[${n.target}]]` : n.target);
@@ -65,15 +81,20 @@ function texInline(nodes: readonly InlineNode[]): string {
       case "inlineMath":
         out += `$${n.value}$`;
         break;
-      case "footnoteRef":
-        out += `\\footnote{${texEscape(n.label)}}`;
+      case "footnoteRef": {
+        const body = ctx.defs.get(n.label);
+        out +=
+          body === undefined
+            ? `\\footnote{[${texEscape(n.label)}: definition not found]}`
+            : `\\footnote{${texEscape(body)}}`;
         break;
+      }
     }
   }
   return out;
 }
 
-function texBlocks(nodes: readonly BlockNode[]): string {
+function texBlocks(nodes: readonly BlockNode[], ctx: InlineCtx): string {
   let out = "";
   for (const node of nodes) {
     switch (node.type) {
@@ -86,11 +107,11 @@ function texBlocks(nodes: readonly BlockNode[]): string {
           "paragraph",
           "subparagraph",
         ][Math.min(5, Math.max(0, node.depth - 1))];
-        out += `\\${env}{${texInline(node.children)}}\n`;
+        out += `\\${env}{${texInline(node.children, ctx)}}\n`;
         break;
       }
       case "paragraph":
-        out += `${texInline(node.children)}\n\n`;
+        out += `${texInline(node.children, ctx)}\n\n`;
         break;
       case "code":
         out += `\\begin{verbatim}\n${node.value}\n\\end{verbatim}\n\n`;
@@ -99,14 +120,14 @@ function texBlocks(nodes: readonly BlockNode[]): string {
         out += `\\[${node.value}\\]\n\n`;
         break;
       case "blockquote":
-        out += `\\begin{quote}\n${texBlocks(node.children)}\\end{quote}\n\n`;
+        out += `\\begin{quote}\n${texBlocks(node.children, ctx)}\\end{quote}\n\n`;
         break;
       case "list": {
         out += `\\begin{${node.ordered ? "enumerate" : "itemize"}}\n`;
         for (const item of node.children) {
           const text = item.children
             .filter((b) => b.type === "paragraph")
-            .map((b) => (b.type === "paragraph" ? texInline(b.children) : ""))
+            .map((b) => (b.type === "paragraph" ? texInline(b.children, ctx) : ""))
             .join("");
           const mark = item.checked === undefined ? "" : item.checked ? "[x] " : "[ ] ";
           out += `\\item ${mark}${text}\n`;
@@ -123,7 +144,7 @@ function texBlocks(nodes: readonly BlockNode[]): string {
           .join("");
         out += `\\begin{tabular}{${align || "l".repeat(cols)}}\n\\hline\n`;
         for (const row of rows) {
-          out += `${row.children.map((c) => texInline(c.children)).join(" & ")} \\\\\n`;
+          out += `${row.children.map((c) => texInline(c.children, ctx)).join(" & ")} \\\\\n`;
         }
         out += `\\hline\n\\end{tabular}\n\n`;
         break;
@@ -143,6 +164,9 @@ function texBlocks(nodes: readonly BlockNode[]): string {
 /** IR → 可编译的 LaTeX 源（带中文支持的文档模板）。 */
 export function renderLatex(ir: DocumentIR | readonly BlockNode[], title = "Untitled"): string {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
+  const defs = new Map<string, string>();
+  collectFootnotes(nodes, defs);
+  const ctx: InlineCtx = { defs };
   return `\\documentclass{article}
 \\usepackage{ctex}
 \\usepackage{graphicx}
@@ -152,13 +176,13 @@ export function renderLatex(ir: DocumentIR | readonly BlockNode[], title = "Unti
 \\title{${texEscape(title)}}
 \\begin{document}
 \\maketitle
-${texBlocks(nodes)}\\end{document}
+${texBlocks(nodes, ctx)}\\end{document}
 `;
 }
 
 /* ------------------------------ MediaWiki ------------------------------ */
 
-function wikiInline(nodes: readonly InlineNode[]): string {
+function wikiInline(nodes: readonly InlineNode[], ctx: InlineCtx): string {
   let out = "";
   for (const n of nodes) {
     switch (n.type) {
@@ -166,13 +190,13 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         out += n.value;
         break;
       case "strong":
-        out += `'''${wikiInline(n.children)}'''`;
+        out += `'''${wikiInline(n.children, ctx)}'''`;
         break;
       case "emphasis":
-        out += `''${wikiInline(n.children)}''`;
+        out += `''${wikiInline(n.children, ctx)}''`;
         break;
       case "strikethrough":
-        out += `<s>${wikiInline(n.children)}</s>`;
+        out += `<s>${wikiInline(n.children, ctx)}</s>`;
         break;
       case "inlineCode":
         out += `<code>${n.value}</code>`;
@@ -190,7 +214,7 @@ function wikiInline(nodes: readonly InlineNode[]): string {
         out += `<u>${n.value}</u>`;
         break;
       case "link":
-        out += `[${n.url} ${wikiInline(n.children)}]`;
+        out += `[${n.url} ${wikiInline(n.children, ctx)}]`;
         break;
       case "wikiLink":
         out += `[[${n.embed ? "!" : ""}${n.target}]]`;
@@ -201,23 +225,28 @@ function wikiInline(nodes: readonly InlineNode[]): string {
       case "inlineMath":
         out += `<math>${n.value}</math>`;
         break;
-      case "footnoteRef":
-        out += `<ref>${n.label}</ref>`;
+      case "footnoteRef": {
+        const body = ctx.defs.get(n.label);
+        out +=
+          body === undefined
+            ? `<ref>[${n.label}: definition not found]</ref>`
+            : `<ref>${body}</ref>`;
         break;
+      }
     }
   }
   return out;
 }
 
-function wikiBlocks(nodes: readonly BlockNode[]): string {
+function wikiBlocks(nodes: readonly BlockNode[], ctx: InlineCtx): string {
   let out = "";
   for (const node of nodes) {
     switch (node.type) {
       case "heading":
-        out += `${"=".repeat(Math.min(6, Math.max(1, node.depth)))} ${wikiInline(node.children)} ${"=".repeat(Math.min(6, Math.max(1, node.depth)))}\n\n`;
+        out += `${"=".repeat(Math.min(6, Math.max(1, node.depth)))} ${wikiInline(node.children, ctx)} ${"=".repeat(Math.min(6, Math.max(1, node.depth)))}\n\n`;
         break;
       case "paragraph":
-        out += `${wikiInline(node.children)}\n\n`;
+        out += `${wikiInline(node.children, ctx)}\n\n`;
         break;
       case "code":
         out += `<syntaxhighlight lang="${node.lang ?? "text"}">\n${node.value}\n</syntaxhighlight>\n\n`;
@@ -226,14 +255,14 @@ function wikiBlocks(nodes: readonly BlockNode[]): string {
         out += `<math display="block">${node.value}</math>\n\n`;
         break;
       case "blockquote":
-        out += `<blockquote>${wikiBlocks(node.children)}</blockquote>\n\n`;
+        out += `<blockquote>${wikiBlocks(node.children, ctx)}</blockquote>\n\n`;
         break;
       case "list":
         for (const item of node.children) {
           const marker = node.ordered ? "#" : "*";
           const text = item.children
             .filter((b) => b.type === "paragraph")
-            .map((b) => (b.type === "paragraph" ? wikiInline(b.children) : ""))
+            .map((b) => (b.type === "paragraph" ? wikiInline(b.children, ctx) : ""))
             .join("");
           out += `${marker} ${text}\n`;
         }
@@ -244,7 +273,7 @@ function wikiBlocks(nodes: readonly BlockNode[]): string {
         out += `{| class="wikitable"\n`;
         for (const [i, row] of node.children.entries()) {
           out += i === 0 ? "|-\n! " : "|-\n| ";
-          out += `${row.children.map((c) => wikiInline(c.children)).join("\n! ")}\n`;
+          out += `${row.children.map((c) => wikiInline(c.children, ctx)).join("\n! ")}\n`;
         }
         out += "|}\n\n";
         break;
@@ -264,5 +293,7 @@ function wikiBlocks(nodes: readonly BlockNode[]): string {
 /** IR → MediaWiki 源码。 */
 export function renderMediaWiki(ir: DocumentIR | readonly BlockNode[]): string {
   const nodes: readonly BlockNode[] = "children" in ir ? ir.children : ir;
-  return wikiBlocks(nodes);
+  const defs = new Map<string, string>();
+  collectFootnotes(nodes, defs);
+  return wikiBlocks(nodes, { defs });
 }

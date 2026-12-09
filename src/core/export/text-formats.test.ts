@@ -69,3 +69,30 @@ describe("格式注册", () => {
     }
   });
 });
+
+describe("footnote bodies in text exports", () => {
+  const source = `正文带脚注[^a]和另一处[^b]。
+
+[^a]: 这是第一条脚注正文
+[^b]: 第二条 **带格式** 的正文
+`;
+
+  it("LaTeX writes the footnote body, not just the label", () => {
+    const tex = renderLatex(parseMarkdown({ source }).ir);
+    expect(tex).toContain("\\footnote{这是第一条脚注正文}");
+    expect(tex).not.toContain("\\footnote{a}");
+    expect(tex).toContain("\\footnote{第二条");
+  });
+
+  it("MediaWiki puts the body inside <ref>", () => {
+    const wiki = renderMediaWiki(parseMarkdown({ source }).ir);
+    expect(wiki).toContain("<ref>这是第一条脚注正文</ref>");
+    expect(wiki).not.toContain("<ref>a</ref>");
+  });
+
+  it("keeps a visible marker for undefined labels instead of dropping them", () => {
+    const tex = renderLatex(parseMarkdown({ source: "孤立的引用[^missing]\n" }).ir);
+    expect(tex).toContain("definition not found");
+    expect(tex).toContain("missing");
+  });
+});
