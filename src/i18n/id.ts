@@ -927,4 +927,9 @@ export const id: Record<string, string> = {
   "service.sync.diffLocal": "Perubahan lokal",
   "service.sync.diffRemote": "Perubahan jarak jauh",
   "service.sync.mergedText": "Teks gabungan (dapat diedit)",
+  "service.ai.embeddingModel": "Model embedding (opsional)",
+  "service.ai.embeddingModelPlaceholder": "mis. text-embedding-3-small",
+  "service.ai.retrievalSemantic": "Pencarian semantik: model embedding aktif",
+  "service.ai.retrievalLexical":
+    "Hanya pencarian leksikal: atur embedding untuk pencarian semantik",
 };

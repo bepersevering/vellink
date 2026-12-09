@@ -5314,3 +5314,7 @@ body.number-math .doc-body .math-num {
 .sync-diff-remove { color: var(--danger); }
 .sync-diff-context { color: var(--text-hint); }
 .sync-merge-editor { width: 100%; min-height: 110px; font-family: var(--font-mono); font-size: 11px; line-height: 1.5; }
+
+.service-retrieval { font-size: 11px; padding: 6px 9px; border-radius: 6px; margin: 8px 0; }
+.service-retrieval.semantic { color: var(--success); background: var(--success-surface); }
+.service-retrieval.lexical { color: var(--warning); background: var(--warning-surface); }

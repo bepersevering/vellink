@@ -930,4 +930,9 @@ export const it: Record<string, string> = {
   "service.sync.diffLocal": "Modifiche locali",
   "service.sync.diffRemote": "Modifiche remote",
   "service.sync.mergedText": "Testo unito (modificabile)",
+  "service.ai.embeddingModel": "Modello di embedding (facoltativo)",
+  "service.ai.embeddingModelPlaceholder": "es. text-embedding-3-small",
+  "service.ai.retrievalSemantic": "Ricerca semantica: modello di embedding attivo",
+  "service.ai.retrievalLexical":
+    "Solo ricerca lessicale: configura un embedding per la ricerca semantica",
 };

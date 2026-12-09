@@ -925,4 +925,8 @@ export const en: Record<string, string> = {
   "service.sync.diffLocal": "Local changes",
   "service.sync.diffRemote": "Remote changes",
   "service.sync.mergedText": "Merged text (editable)",
+  "service.ai.embeddingModel": "Embedding model (optional)",
+  "service.ai.embeddingModelPlaceholder": "e.g. text-embedding-3-small",
+  "service.ai.retrievalSemantic": "Semantic retrieval: real embedding model active",
+  "service.ai.retrievalLexical": "Lexical recall only: set an embedding model for semantic search",
 };

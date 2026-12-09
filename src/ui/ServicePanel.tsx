@@ -17,12 +17,14 @@ interface AIConfig {
   baseUrl: string;
   model: string;
   account: string;
+  embeddingModel?: string;
 }
 interface AIService {
   configured(): boolean;
   config(): (AIConfig & { hasKey: boolean }) | undefined;
   configure(config: AIConfig, apiKey: string): Promise<void>;
   hasKey(): Promise<boolean>;
+  retrievalMode?: () => "semantic" | "lexical";
   reindex(): Promise<number>;
   ask(
     question: string,
@@ -72,6 +74,8 @@ export function ServicePanel({
   const [aiHasKey, setAiHasKey] = useState(false);
   const [baseUrl, setBaseUrl] = useState<string>(DEEPSEEK_DEFAULTS.baseUrl);
   const [model, setModel] = useState<string>(DEEPSEEK_DEFAULTS.model);
+  const [embeddingModel, setEmbeddingModel] = useState<string>("");
+  const [retrievalMode, setRetrievalMode] = useState<"semantic" | "lexical">("lexical");
   const [account, setAccount] = useState("default");
   const [apiKey, setApiKey] = useState("");
   const [question, setQuestion] = useState("");
@@ -110,6 +114,8 @@ export function ServicePanel({
     if (aiConfig) {
       setBaseUrl(aiConfig.baseUrl);
       setModel(aiConfig.model);
+      setEmbeddingModel(aiConfig.embeddingModel ?? "");
+      setRetrievalMode((aiValue as AIService).retrievalMode?.() ?? "lexical");
       setAccount(aiConfig.account);
       // hasKey in config() only reports "account exists"; ask the credential store for real.
       void (aiValue as AIService).hasKey().then(setAiHasKey);
@@ -125,10 +131,19 @@ export function ServicePanel({
   const saveAI = async () => {
     if (!ai) return;
     try {
-      await ai.configure({ baseUrl, model, account }, apiKey);
+      await ai.configure(
+        {
+          baseUrl,
+          model,
+          account,
+          ...(embeddingModel.trim() ? { embeddingModel: embeddingModel.trim() } : {}),
+        },
+        apiKey,
+      );
       setApiKey("");
       // Read the real credential state instead of assuming the save succeeded.
       setAiHasKey(await ai.hasKey());
+      setRetrievalMode(ai.retrievalMode?.() ?? "lexical");
       notify(t("service.ai.saved"));
     } catch (error) {
       notify(
@@ -253,6 +268,12 @@ export function ServicePanel({
                 placeholder={t("service.ai.modelPlaceholder")}
               />
               <input
+                value={embeddingModel}
+                onChange={(e) => setEmbeddingModel(e.target.value)}
+                aria-label={t("service.ai.embeddingModel")}
+                placeholder={t("service.ai.embeddingModelPlaceholder")}
+              />
+              <input
                 value={account}
                 onChange={(e) => setAccount(e.target.value)}
                 aria-label={t("service.ai.account")}
@@ -265,6 +286,13 @@ export function ServicePanel({
                 aria-label={t("service.ai.key")}
                 placeholder={aiHasKey ? t("service.ai.keySaved") : t("service.ai.key")}
               />
+            </div>
+            <div
+              className={`service-retrieval ${retrievalMode === "semantic" ? "semantic" : "lexical"}`}
+            >
+              {retrievalMode === "semantic"
+                ? t("service.ai.retrievalSemantic")
+                : t("service.ai.retrievalLexical")}
             </div>
             <button className="service-btn" onClick={saveAI} disabled={busy}>
               {t("service.ai.save")}

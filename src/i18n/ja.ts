@@ -927,4 +927,8 @@ export const ja: Record<string, string> = {
   "service.sync.diffLocal": "ローカルの変更",
   "service.sync.diffRemote": "リモートの変更",
   "service.sync.mergedText": "マージ結果（編集可）",
+  "service.ai.embeddingModel": "埋め込みモデル（任意）",
+  "service.ai.embeddingModelPlaceholder": "例: text-embedding-3-small",
+  "service.ai.retrievalSemantic": "セマンティック検索: 埋め込みモデル稼働中",
+  "service.ai.retrievalLexical": "語彙検索のみ: 埋め込みモデルを設定すると意味検索が有効になります",
 };

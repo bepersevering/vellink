@@ -916,4 +916,8 @@ export const th: Record<string, string> = {
   "service.sync.diffLocal": "การเปลี่ยนแปลงในเครื่อง",
   "service.sync.diffRemote": "การเปลี่ยนแปลงระยะไกล",
   "service.sync.mergedText": "ข้อความที่ผสานแล้ว (แก้ไขได้)",
+  "service.ai.embeddingModel": "โมเดลฝังตัว (ไม่บังคับ)",
+  "service.ai.embeddingModelPlaceholder": "เช่น text-embedding-3-small",
+  "service.ai.retrievalSemantic": "การค้นหาเชิงความหมาย: ใช้โมเดลฝังตัวแล้ว",
+  "service.ai.retrievalLexical": "การค้นหาตามคำเท่านั้น: ตั้งค่าโมเดลฝังตัวเพื่อใช้การค้นหาเชิงความหมาย",
 };

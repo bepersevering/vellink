@@ -924,4 +924,8 @@ export const ko: Record<string, string> = {
   "service.sync.diffLocal": "로컬 변경",
   "service.sync.diffRemote": "원격 변경",
   "service.sync.mergedText": "병합 결과 (편집 가능)",
+  "service.ai.embeddingModel": "임베딩 모델 (선택)",
+  "service.ai.embeddingModelPlaceholder": "예: text-embedding-3-small",
+  "service.ai.retrievalSemantic": "의미 검색: 실제 임베딩 모델 사용 중",
+  "service.ai.retrievalLexical": "어휘 검색만: 임베딩 모델을 설정하면 의미 검색 사용 가능",
 };
