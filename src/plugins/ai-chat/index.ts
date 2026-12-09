@@ -196,9 +196,7 @@ function createService(ctx: PluginContext): AIService {
 
       const matches = (
         await store.query(await (hybrid?.embedder ?? hashEmbed)(question), 4)
-      ).filter(
-        (match) => match.score > 0.02,
-      );
+      ).filter((match) => match.score > 0.02);
       const sources = matches.map((match) => ({
         text: match.text,
         headings: (match.metadata?.headings as string[] | undefined) ?? [],
@@ -226,9 +224,7 @@ function createService(ctx: PluginContext): AIService {
 
       const matches = (
         await store.query(await (hybrid?.embedder ?? hashEmbed)(question), 4)
-      ).filter(
-        (match) => match.score > 0.02,
-      );
+      ).filter((match) => match.score > 0.02);
       const sources = matches.map((match) => ({
         text: match.text,
         headings: (match.metadata?.headings as string[] | undefined) ?? [],
