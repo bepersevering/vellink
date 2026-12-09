@@ -905,4 +905,13 @@ export const zhCN: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "如 embedding-v1",
   "service.ai.retrievalSemantic": "语义检索：已启用真实嵌入模型",
   "service.ai.retrievalLexical": "当前仅词法召回：填写嵌入模型后可启用语义检索",
+  "service.ai.promptNew": "新建提示词",
+  "service.ai.promptTitle": "提示词标题",
+  "service.ai.promptSystem": "系统指令",
+  "service.ai.promptUser": "用户模板（可用 {{text}} / {{context}} / {{question}}）",
+  "service.ai.promptSave": "保存提示词",
+  "service.ai.promptCancel": "取消",
+  "service.ai.completionPrefix": "要续写的文字…",
+  "service.ai.complete": "续写",
+  "service.ai.completionAppend": "追加到文档",
 };

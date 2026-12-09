@@ -931,4 +931,13 @@ export const ja: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "例: embedding-v1",
   "service.ai.retrievalSemantic": "セマンティック検索: 埋め込みモデル稼働中",
   "service.ai.retrievalLexical": "語彙検索のみ: 埋め込みモデルを設定すると意味検索が有効になります",
+  "service.ai.promptNew": "新しいプロンプト",
+  "service.ai.promptTitle": "プロンプト名",
+  "service.ai.promptSystem": "システム指示",
+  "service.ai.promptUser": "ユーザーテンプレート（{{text}} / {{context}} / {{question}}）",
+  "service.ai.promptSave": "保存",
+  "service.ai.promptCancel": "キャンセル",
+  "service.ai.completionPrefix": "続きを書く文章…",
+  "service.ai.complete": "続きを書く",
+  "service.ai.completionAppend": "文書に追加",
 };

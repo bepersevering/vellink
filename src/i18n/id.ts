@@ -932,4 +932,13 @@ export const id: Record<string, string> = {
   "service.ai.retrievalSemantic": "Pencarian semantik: model embedding aktif",
   "service.ai.retrievalLexical":
     "Hanya pencarian leksikal: atur embedding untuk pencarian semantik",
+  "service.ai.promptNew": "Prompt baru",
+  "service.ai.promptTitle": "Judul prompt",
+  "service.ai.promptSystem": "Instruksi sistem",
+  "service.ai.promptUser": "Templat pengguna ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Simpan",
+  "service.ai.promptCancel": "Batal",
+  "service.ai.completionPrefix": "Teks untuk dilanjutkan…",
+  "service.ai.complete": "Lanjutkan",
+  "service.ai.completionAppend": "Tambahkan ke dokumen",
 };

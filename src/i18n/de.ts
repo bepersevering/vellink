@@ -937,4 +937,13 @@ export const de: Record<string, string> = {
   "service.ai.retrievalSemantic": "Semantische Suche: Embedding-Modell aktiv",
   "service.ai.retrievalLexical":
     "Nur lexikalische Suche: Embedding-Modell für semantische Suche konfigurieren",
+  "service.ai.promptNew": "Neuer Prompt",
+  "service.ai.promptTitle": "Prompt-Titel",
+  "service.ai.promptSystem": "Systemanweisungen",
+  "service.ai.promptUser": "Benutzervorlage ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Speichern",
+  "service.ai.promptCancel": "Abbrechen",
+  "service.ai.completionPrefix": "Fortzusetzender Text…",
+  "service.ai.complete": "Weiterschreiben",
+  "service.ai.completionAppend": "Zum Dokument hinzufügen",
 };

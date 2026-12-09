@@ -935,4 +935,13 @@ export const it: Record<string, string> = {
   "service.ai.retrievalSemantic": "Ricerca semantica: modello di embedding attivo",
   "service.ai.retrievalLexical":
     "Solo ricerca lessicale: configura un embedding per la ricerca semantica",
+  "service.ai.promptNew": "Nuovo prompt",
+  "service.ai.promptTitle": "Titolo del prompt",
+  "service.ai.promptSystem": "Istruzioni di sistema",
+  "service.ai.promptUser": "Modello utente ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Salva",
+  "service.ai.promptCancel": "Annulla",
+  "service.ai.completionPrefix": "Testo da continuare…",
+  "service.ai.complete": "Continua",
+  "service.ai.completionAppend": "Aggiungi al documento",
 };

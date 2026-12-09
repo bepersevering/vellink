@@ -928,4 +928,13 @@ export const ko: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "예: embedding-v1",
   "service.ai.retrievalSemantic": "의미 검색: 실제 임베딩 모델 사용 중",
   "service.ai.retrievalLexical": "어휘 검색만: 임베딩 모델을 설정하면 의미 검색 사용 가능",
+  "service.ai.promptNew": "새 프롬프트",
+  "service.ai.promptTitle": "프롬프트 제목",
+  "service.ai.promptSystem": "시스템 지시",
+  "service.ai.promptUser": "사용자 템플릿 ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "저장",
+  "service.ai.promptCancel": "취소",
+  "service.ai.completionPrefix": "이어 쓸 텍스트…",
+  "service.ai.complete": "이어 쓰기",
+  "service.ai.completionAppend": "문서에 추가",
 };

@@ -929,4 +929,13 @@ export const vi: Record<string, string> = {
   "service.ai.retrievalSemantic": "Tìm kiếm ngữ nghĩa: đang dùng mô hình embedding",
   "service.ai.retrievalLexical":
     "Chỉ tìm kiếm theo từ: hãy cấu hình embedding để tìm kiếm ngữ nghĩa",
+  "service.ai.promptNew": "Prompt mới",
+  "service.ai.promptTitle": "Tiêu đề prompt",
+  "service.ai.promptSystem": "Hướng dẫn hệ thống",
+  "service.ai.promptUser": "Mẫu người dùng ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Lưu",
+  "service.ai.promptCancel": "Hủy",
+  "service.ai.completionPrefix": "Văn bản cần viết tiếp…",
+  "service.ai.complete": "Viết tiếp",
+  "service.ai.completionAppend": "Thêm vào tài liệu",
 };

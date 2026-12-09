@@ -53,7 +53,7 @@ export interface AIService {
   retrievalMode(): RetrievalMode;
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
-  ask(question: string): Promise<AskResult>;
+  ask(question: string, promptId?: string): Promise<AskResult>;
   /**
    * Streaming variant of ask(): onDelta fires per text chunk for progressive rendering.
    * Same retrieval + answer pipeline as ask().
@@ -62,6 +62,7 @@ export interface AIService {
     question: string,
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
+    promptId?: string,
   ): Promise<AskResult>;
   appendToDocument(result: AskResult): void;
   /**
@@ -78,13 +79,21 @@ export interface AIService {
   /** G15: custom prompt templates, map/reduce summary, library retrieval and inline completion. */
   listPrompts(): PromptTemplate[];
   upsertPrompt(prompt: PromptTemplate): PromptTemplate[];
-  summarize(signal?: AbortSignal): Promise<string>;
+  /** Render a saved template with free-form slots and stream the result. */
+  runPrompt(
+    promptId: string,
+    slots: ReadonlyArray<{ name: string; value: string }>,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<string>;
+  summarize(signal?: AbortSignal, promptId?: string): Promise<string>;
   indexLibrary(docs: readonly LibraryDoc[]): Promise<number>;
   askLibrary(question: string, topK?: number): Promise<LibraryMatch[]>;
   inlineComplete(
     prefix: string,
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
+    promptId?: string,
   ): Promise<string>;
 }
 
@@ -152,6 +161,10 @@ function createService(ctx: PluginContext): AIService {
     return chunks.length;
   };
 
+  /** Resolve a saved template by id; unknown ids fall back to the built-in ask template. */
+  const templateFor = (id?: string) =>
+    allPrompts(prompts).find((p) => p.id === id) ?? BUILTIN_PROMPTS[0];
+
   const requireProvider = async () => {
     if (!provider) await rebuildProvider();
     if (!provider) throw new Error("尚未配置 AI 模型与 Key");
@@ -189,7 +202,7 @@ function createService(ctx: PluginContext): AIService {
       ctx.notify("AI 配置已保存");
     },
     reindex,
-    async ask(question) {
+    async ask(question, promptId) {
       if (!provider) throw new Error("尚未配置 AI 模型与 Key");
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
@@ -206,18 +219,20 @@ function createService(ctx: PluginContext): AIService {
         ? sources.map((s) => `[${s.headings.join(" > ") || "正文"}]\n${s.text}`).join("\n\n")
         : "（未召回相关内容）";
 
+      const template = templateFor(promptId);
+      const prompt = renderPrompt(template, [
+        { name: "context", value: context },
+        { name: "question", value: question },
+        { name: "text", value: question },
+      ]);
       const messages: ChatMessage[] = [
-        {
-          role: "system",
-          content:
-            "你是文档助手。只根据提供的文档片段回答用户问题；引用片段标题，不编造内容。若片段不足以回答，明确说明。",
-        },
-        { role: "user", content: `文档片段：\n${context}\n\n问题：${question}` },
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user },
       ];
       const answer = await provider.chat(messages, { temperature: 0.2 });
       return { answer, sources };
     },
-    async askStream(question, onDelta, signal) {
+    async askStream(question, onDelta, signal, promptId) {
       if (!provider) throw new Error("尚未配置 AI 模型与 Key");
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
@@ -234,13 +249,15 @@ function createService(ctx: PluginContext): AIService {
         ? sources.map((s) => `[${s.headings.join(" > ") || "正文"}]\n${s.text}`).join("\n\n")
         : "（未召回相关内容）";
 
+      const template = templateFor(promptId);
+      const prompt = renderPrompt(template, [
+        { name: "context", value: context },
+        { name: "question", value: question },
+        { name: "text", value: question },
+      ]);
       const messages: ChatMessage[] = [
-        {
-          role: "system",
-          content:
-            "你是文档助手。只根据提供的文档片段回答用户问题；引用片段标题，不编造内容。若片段不足以回答，明确说明。",
-        },
-        { role: "user", content: `文档片段：\n${context}\n\n问题：${question}` },
+        { role: "system", content: prompt.system },
+        { role: "user", content: prompt.user },
       ];
       const answer = await provider.chatStream(messages, {
         temperature: 0.2,
@@ -283,12 +300,26 @@ function createService(ctx: PluginContext): AIService {
       savePrompts(prompts);
       return allPrompts(prompts);
     },
-    async summarize(signal) {
+    async runPrompt(promptId, slots, onDelta, signal) {
+      const model = await requireProvider();
+      const template = templateFor(promptId);
+      const prompt = renderPrompt(template, slots);
+      return model.chatStream(
+        [
+          { role: "system", content: prompt.system },
+          { role: "user", content: prompt.user },
+        ],
+        { temperature: 0.4, onDelta, signal },
+      );
+    },
+    async summarize(signal, promptId) {
       const model = await requireProvider();
       const doc = ctx.documents.getDocument();
       const calls = planSummary(chunkDocument(doc));
       if (calls.length === 0) return "";
-      const template = BUILTIN_PROMPTS.find((p) => p.id === "builtin.summary")!;
+      const template = promptId
+        ? templateFor(promptId)
+        : BUILTIN_PROMPTS.find((p) => p.id === "builtin.summary")!;
       const partials: string[] = [];
       for (const call of calls) {
         const prompt = renderPrompt(template, [{ name: "text", value: call.text }]);
@@ -339,9 +370,11 @@ function createService(ctx: PluginContext): AIService {
       }
       return library.search(question, topK);
     },
-    async inlineComplete(prefix, onDelta, signal) {
+    async inlineComplete(prefix, onDelta, signal, promptId) {
       const model = await requireProvider();
-      const template = BUILTIN_PROMPTS.find((p) => p.id === "builtin.continue")!;
+      const template = promptId
+        ? templateFor(promptId)
+        : BUILTIN_PROMPTS.find((p) => p.id === "builtin.continue")!;
       const prompt = renderPrompt(template, [{ name: "text", value: prefix }]);
       return model.chatStream(
         [

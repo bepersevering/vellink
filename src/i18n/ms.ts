@@ -930,4 +930,13 @@ export const ms: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "cth. embedding-v1",
   "service.ai.retrievalSemantic": "Carian semantik: model embedding aktif",
   "service.ai.retrievalLexical": "Carian leksikal sahaja: tetapkan embedding untuk carian semantik",
+  "service.ai.promptNew": "Prompt baharu",
+  "service.ai.promptTitle": "Tajuk prompt",
+  "service.ai.promptSystem": "Arahan sistem",
+  "service.ai.promptUser": "Templat pengguna ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Simpan",
+  "service.ai.promptCancel": "Batal",
+  "service.ai.completionPrefix": "Teks untuk disambung…",
+  "service.ai.complete": "Sambung tulis",
+  "service.ai.completionAppend": "Tambah ke dokumen",
 };

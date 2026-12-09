@@ -12,6 +12,7 @@ import type { LibraryMatch } from "../core/ai/library-index";
 import { SyncDialog } from "./SyncDialog";
 import { useSyncFlow } from "./app/useSyncFlow";
 import { ServiceGuide } from "./ServiceGuide";
+import { PromptManager } from "./PromptManager";
 
 interface AIConfig {
   baseUrl: string;
@@ -28,18 +29,33 @@ interface AIService {
   reindex(): Promise<number>;
   ask(
     question: string,
+    promptId?: string,
   ): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
   askStream(
     question: string,
     onDelta: (delta: string) => void,
     signal?: AbortSignal,
+    promptId?: string,
   ): Promise<{ answer: string; sources: Array<{ headings: string[]; score: number }> }>;
   appendToDocument(result: {
     answer: string;
     sources: Array<{ headings: string[]; score: number }>;
   }): void;
   listPrompts?(): PromptTemplate[];
-  summarize?(signal?: AbortSignal): Promise<string>;
+  upsertPrompt?(prompt: PromptTemplate): PromptTemplate[];
+  runPrompt?(
+    promptId: string,
+    slots: ReadonlyArray<{ name: string; value: string }>,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+  ): Promise<string>;
+  summarize?(signal?: AbortSignal, promptId?: string): Promise<string>;
+  inlineComplete?(
+    prefix: string,
+    onDelta: (delta: string) => void,
+    signal?: AbortSignal,
+    promptId?: string,
+  ): Promise<string>;
   indexLibrary?(docs: readonly { id: string; title: string; source: string }[]): Promise<number>;
   askLibrary?(question: string, topK?: number): Promise<LibraryMatch[]>;
 }
@@ -87,6 +103,9 @@ export function ServicePanel({
   const [davPath, setDavPath] = useState("");
   const [davSecret, setDavSecret] = useState("");
   const [promptId, setPromptId] = useState("");
+  const [promptRevision, setPromptRevision] = useState(0);
+  const [completionPrefix, setCompletionPrefix] = useState("");
+  const [completion, setCompletion] = useState("");
   const [summary, setSummary] = useState("");
   const [libraryQuery, setLibraryQuery] = useState("");
   const [libraryMatches, setLibraryMatches] = useState<LibraryMatch[]>([]);
@@ -169,6 +188,7 @@ export function ServicePanel({
             prev ? { ...prev, text: prev.text + delta } : { text: delta, sources: [] },
           ),
         controller.signal,
+        promptId || undefined,
       );
       setAnswer({
         text: result.answer,
@@ -333,6 +353,67 @@ export function ServicePanel({
                 </select>
               </div>
             )}
+            {ai.upsertPrompt && (
+              <PromptManager
+                // prompts live inside the plugin; the revision forces a fresh list after save.
+                key={promptRevision}
+                prompts={ai.listPrompts?.() ?? []}
+                onSave={(prompt) => {
+                  const next = ai.upsertPrompt?.(prompt) ?? [];
+                  setPromptId(prompt.id || next[next.length - 1]?.id || "");
+                  setPromptRevision((value) => value + 1);
+                }}
+              />
+            )}
+            {ai.inlineComplete && (
+              <div className="service-fields">
+                <textarea
+                  value={completionPrefix}
+                  onChange={(event) => setCompletionPrefix(event.target.value)}
+                  aria-label={t("service.ai.completionPrefix")}
+                  placeholder={t("service.ai.completionPrefix")}
+                />
+                <button
+                  className="service-btn"
+                  disabled={busy || !aiHasKey || !completionPrefix.trim()}
+                  onClick={async () => {
+                    setBusy(true);
+                    setCompletion("");
+                    try {
+                      const text = await ai.inlineComplete?.(
+                        completionPrefix.trim(),
+                        (delta) => setCompletion((prev) => prev + delta),
+                        undefined,
+                        promptId || undefined,
+                      );
+                      setCompletion(text ?? "");
+                    } catch (error) {
+                      notify(
+                        t("service.askFailed", {
+                          message: error instanceof Error ? error.message : String(error),
+                        }),
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  }}
+                >
+                  {t("service.ai.complete")}
+                </button>
+                {completion && (
+                  <button
+                    className="service-btn primary"
+                    onClick={() => {
+                      ai.appendToDocument({ answer: completion, sources: [] });
+                      setCompletion("");
+                    }}
+                  >
+                    {t("service.ai.completionAppend")}
+                  </button>
+                )}
+              </div>
+            )}
+            {completion && <div className="service-answer">{completion}</div>}
             <div className="service-actions">
               <button
                 className="service-btn"
@@ -340,7 +421,7 @@ export function ServicePanel({
                 onClick={async () => {
                   setBusy(true);
                   try {
-                    setSummary((await ai.summarize?.()) ?? "");
+                    setSummary((await ai.summarize?.(undefined, promptId || undefined)) ?? "");
                   } catch (error) {
                     notify(
                       t("service.askFailed", {

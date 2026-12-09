@@ -920,4 +920,13 @@ export const th: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "เช่น embedding-v1",
   "service.ai.retrievalSemantic": "การค้นหาเชิงความหมาย: ใช้โมเดลฝังตัวแล้ว",
   "service.ai.retrievalLexical": "การค้นหาตามคำเท่านั้น: ตั้งค่าโมเดลฝังตัวเพื่อใช้การค้นหาเชิงความหมาย",
+  "service.ai.promptNew": "พร้อมท์ใหม่",
+  "service.ai.promptTitle": "ชื่อพร้อมท์",
+  "service.ai.promptSystem": "คำสั่งระบบ",
+  "service.ai.promptUser": "แม่แบบผู้ใช้ ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "บันทึก",
+  "service.ai.promptCancel": "ยกเลิก",
+  "service.ai.completionPrefix": "ข้อความที่ต้องการต่อ…",
+  "service.ai.complete": "เขียนต่อ",
+  "service.ai.completionAppend": "เพิ่มลงในเอกสาร",
 };

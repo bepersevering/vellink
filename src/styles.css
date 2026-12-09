@@ -5318,3 +5318,8 @@ body.number-math .doc-body .math-num {
 .service-retrieval { font-size: 11px; padding: 6px 9px; border-radius: 6px; margin: 8px 0; }
 .service-retrieval.semantic { color: var(--success); background: var(--success-surface); }
 .service-retrieval.lexical { color: var(--warning); background: var(--warning-surface); }
+
+.prompt-manager { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.prompt-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.prompt-editor { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--border); border-radius: 6px; }
+.prompt-editor textarea { min-height: 60px; }

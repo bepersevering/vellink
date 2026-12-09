@@ -937,4 +937,13 @@ export const fil: Record<string, string> = {
   "service.ai.retrievalSemantic": "Semantic retrieval: aktibong embedding model",
   "service.ai.retrievalLexical":
     "Lexical recall lang: magtakda ng embedding model para sa semantic search",
+  "service.ai.promptNew": "Bagong prompt",
+  "service.ai.promptTitle": "Pamagat ng prompt",
+  "service.ai.promptSystem": "Mga tagubilin ng system",
+  "service.ai.promptUser": "Template ng user ({{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "I-save",
+  "service.ai.promptCancel": "Kanselahin",
+  "service.ai.completionPrefix": "Tekstong ipagpapatuloy…",
+  "service.ai.complete": "Ipagpatuloy",
+  "service.ai.completionAppend": "Idagdag sa dokumento",
 };

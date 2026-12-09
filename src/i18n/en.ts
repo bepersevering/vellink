@@ -929,4 +929,13 @@ export const en: Record<string, string> = {
   "service.ai.embeddingModelPlaceholder": "e.g. embedding-v1",
   "service.ai.retrievalSemantic": "Semantic retrieval: real embedding model active",
   "service.ai.retrievalLexical": "Lexical recall only: set an embedding model for semantic search",
+  "service.ai.promptNew": "New prompt",
+  "service.ai.promptTitle": "Prompt title",
+  "service.ai.promptSystem": "System instructions",
+  "service.ai.promptUser": "User template (use {{text}} / {{context}} / {{question}})",
+  "service.ai.promptSave": "Save prompt",
+  "service.ai.promptCancel": "Cancel",
+  "service.ai.completionPrefix": "Text to continue…",
+  "service.ai.complete": "Continue writing",
+  "service.ai.completionAppend": "Append to document",
 };
