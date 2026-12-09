@@ -34,18 +34,31 @@ export interface EditorPaneProps {
   spellcheck?: boolean;
   /** Only the primary pane reports stats and owns the imperative handle. */
   primary?: boolean;
+  /** Preview pane is a read-only rendered mirror: no editing, no focus stealing, no store writes. */
+  readOnly?: boolean;
   onStats?: (stats: DocStats) => void;
 }
 
 export const EditorPane = forwardRef<EditorHandle, EditorPaneProps>(function EditorPane(
-  { primary = true, onStats, ...rest },
+  { primary = true, readOnly = false, onStats, ...rest },
   ref,
 ) {
   return (
     <div
-      className={primary ? "editor-pane editor-pane-primary" : "editor-pane editor-pane-secondary"}
+      className={
+        primary
+          ? "editor-pane editor-pane-primary"
+          : `editor-pane editor-pane-secondary${readOnly ? " editor-pane-preview" : ""}`
+      }
+      aria-readonly={readOnly || undefined}
     >
-      <Editor {...rest} key={rest.docUid} ref={ref} onStats={primary ? onStats : undefined} />
+      <Editor
+        {...rest}
+        key={rest.docUid}
+        ref={ref}
+        readOnly={readOnly}
+        onStats={primary ? onStats : undefined}
+      />
     </div>
   );
 });

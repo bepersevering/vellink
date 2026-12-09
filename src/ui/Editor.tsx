@@ -147,6 +147,11 @@ interface Props {
   tableWidthStore?: TableWidthStore;
   /** G5: library snapshots used to expand `![[note]]` embeds into read-only cards. */
   getEmbedDocs?: () => readonly RefDoc[];
+  /**
+   * Split-view preview: rendered mirror of the shared store. PM is non-editable, the source
+   * editor is hidden, and no path writes back to the store; focus stays with the primary pane.
+   */
+  readOnly?: boolean;
 }
 
 /* ------------------------------ 查找高亮（PM 侧） ------------------------------ */
@@ -178,6 +183,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     locale,
     tableWidthStore,
     getEmbedDocs,
+    readOnly = false,
   },
   ref,
 ) {
@@ -243,6 +249,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
   const modeRef = useRef(mode);
   modeRef.current = mode;
+  /** 预览窗格永不写 store；ref 让挂载时创建的 PM 视图也能读到最新值。 */
+  const readOnlyRef = useRef(readOnly);
+  readOnlyRef.current = readOnly;
   useEffect(() => {
     // Renderer settings / locale changed: drop previous results and let the generic layer re-render.
     const host = hostRef.current;
@@ -269,10 +278,10 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     }
   };
 
-  /** PM 变更 → 源码/IR/撤销栈。组合输入期间由调用方跳过。 */
+  /** PM 变更 → 源码/IR/撤销栈。组合输入期间由调用方跳过。预览窗格永不写回。 */
   const commitPM = (state: EditorState, docChanged: boolean) => {
     const bridge = bridgeRef.current;
-    if (!bridge) return;
+    if (!bridge || readOnlyRef.current) return;
 
     const before = bridge.source;
     const snap = bridge.fromPM(state, docChanged);
@@ -294,11 +303,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     sourceEditorRef.current?.setDocument(snap.source, snap.cursor.source);
   };
 
-  /** 源码变更 → PM 文档/IR/撤销栈。重复值直接忽略（IME 结束后的 onChange）。 */
+  /** 源码变更 → PM 文档/IR/撤销栈。重复值直接忽略（IME 结束后的 onChange）。预览窗格永不写回。 */
   const commitSource = (next: string, caret: number) => {
     const bridge = bridgeRef.current;
     const view = viewRef.current;
-    if (!bridge || !view) return;
+    if (!bridge || !view || readOnlyRef.current) return;
 
     if (next === bridge.source) {
       const c = { ...cursorRef.current, source: caret };
@@ -541,6 +550,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     if (!el) return;
 
     const onPaste = (event: ClipboardEvent) => {
+      if (readOnlyRef.current) return;
       // 网页复制的内容带 text/html：转成 Markdown 再插入，避免把网页样式
       // 直接灌进编辑器。纯文本或没有 HTML 时交给 PM / CM 原生处理。
       const html = clipboardHtml(event);
@@ -566,7 +576,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       onImages(files);
     };
     const onDrop = (event: DragEvent) => {
-      if (!onImages) return;
+      if (readOnlyRef.current || !onImages) return;
       const files = Array.from(event.dataTransfer?.files ?? []).filter((file) =>
         isImageType(file.type),
       );
@@ -769,6 +779,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
     const view = new EditorView(host, {
       state,
       attributes: { spellcheck: spellcheck ? "true" : "false", lang: locale ?? "en" },
+      // Preview pane: PM keeps rendering and accepts programmatic dispatch (store 回灌),
+      // but the DOM is read-only so no typing, pasting or drag can start a transaction.
+      editable: () => !readOnlyRef.current,
       dispatchTransaction(tr) {
         const next = view.state.apply(tr);
         view.updateState(next);
@@ -817,6 +830,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       }, 0);
     };
     const onCardClick = (event: MouseEvent) => {
+      if (readOnlyRef.current) return;
       const target = event.target as HTMLElement | null;
       if (!target?.closest(".vellink-frontmatter")) return;
       event.preventDefault();
@@ -915,8 +929,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
       );
       tr.setSelection(TextSelection.create(tr.doc, tr.doc.content.size - 1));
       view.dispatch(tr);
-      if (modeRef.current === "wysiwyg") view.focus();
-      else sourceEditorRef.current?.focusAt(initial.source.length);
+      // Preview must never take focus away from the pane the user is typing in.
+      if (!readOnlyRef.current) {
+        if (modeRef.current === "wysiwyg") view.focus();
+        else sourceEditorRef.current?.focusAt(initial.source.length);
+      }
     }
 
     return () => {
@@ -942,6 +959,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
 
   // 切换视图时把光标带到另一侧：同一份映射，不重新解析、不重排文档。
   useEffect(() => {
+    if (readOnlyRef.current) return;
     if (mode === "source") {
       // 切到源码视图时语言菜单没有意义（chip 靠 WYSIWYG 的块位置定位），顺手收起
       if (codeOpenRef.current) {
@@ -1017,7 +1035,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   return (
     <main className="editor-shell">
       <TableToolbar
-        visible={mode === "wysiwyg" && tableState.active}
+        visible={!readOnly && mode === "wysiwyg" && tableState.active}
         align={tableState.align}
         onAction={runTableAction}
         onResetWidths={
@@ -1034,9 +1052,9 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         }
       />
       <CodeLangPicker
-        anchor={mode === "wysiwyg" ? (codeState?.anchor ?? null) : null}
+        anchor={!readOnly && mode === "wysiwyg" ? (codeState?.anchor ?? null) : null}
         lang={codeState?.lang ?? ""}
-        open={codeOpen && Boolean(codeState)}
+        open={!readOnly && codeOpen && Boolean(codeState)}
         onToggle={() => setCodeMenu(!codeOpenRef.current)}
         onPick={pickCodeLang}
         onClose={() => setCodeMenu(false)}
@@ -1048,7 +1066,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
           onIndex={(index) => setLightbox((prev) => (prev ? { ...prev, index } : prev))}
           onClose={() => setLightbox(null)}
           onAnnotate={
-            onAnnotateImage
+            !readOnly && onAnnotateImage
               ? () => {
                   const image =
                     lightbox.images[Math.min(lightbox.index, lightbox.images.length - 1)];
@@ -1079,7 +1097,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
             className={`doc-body pm-host ${mode === "wysiwyg" ? "" : "hidden"}`}
             data-view="wysiwyg"
             aria-hidden={mode !== "wysiwyg"}
-            onContextMenu={context.onContextMenu}
+            onContextMenu={readOnly ? undefined : context.onContextMenu}
           />
           <div className={`source-wrap ${mode === "source" ? "" : "hidden"}`}>
             <SourceEditor
@@ -1097,8 +1115,8 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
         </div>
       </div>
 
-      {find.open && <FindBar {...find.bar} />}
-      {context.menu && (
+      {find.open && !readOnly && <FindBar {...find.bar} />}
+      {context.menu && !readOnly && (
         <ContextMenu
           x={context.menu.x}
           y={context.menu.y}

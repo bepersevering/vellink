@@ -213,7 +213,7 @@ test("10 export downloads the edited document as Markdown and HTML", async ({ pa
   expect(await readFile(htmlPath!, "utf8")).toContain("E2E-EXPORT-OK");
 });
 
-test("11 split view mirrors edits between two panes", async ({ page }) => {
+test("11 split view renders a read-only preview beside the editor", async ({ page }) => {
   await expect(page.locator(".editor-pane")).toHaveCount(1);
   await page.keyboard.press("Control+3");
   await expect(page.locator(".editor-surface.split .editor-pane")).toHaveCount(2);
@@ -222,10 +222,22 @@ test("11 split view mirrors edits between two panes", async ({ page }) => {
   await expect(panes.nth(0)).toContainText("Welcome to Vellink");
   await expect(panes.nth(1)).toContainText("Welcome to Vellink");
 
-  await panes.nth(1).click();
-  await typeAtEnd(page, " E2E-SPLIT-OK");
-  await expect(panes.nth(0)).toContainText("E2E-SPLIT-OK");
+  // Right pane is a rendered mirror: non-editable, no imperative handle, no focus of its own.
+  await expect(page.locator(".editor-pane-preview")).toHaveCount(1);
+  await expect(panes.nth(1)).toHaveAttribute("contenteditable", "false");
 
+  // Typing in the primary pane flows into the preview through the shared store.
+  await panes.nth(0).click();
+  await typeAtEnd(page, " E2E-SPLIT-OK");
+  await expect(panes.nth(1)).toContainText("E2E-SPLIT-OK");
+
+  // The same holds in source mode: primary shows Markdown, preview stays rendered.
+  await page.keyboard.press("Control+1");
+  await expect(page.locator(".editor-pane-primary .source-wrap .cm-content")).toBeVisible();
+  await expect(page.locator(".editor-pane-preview .doc-body.pm-host")).toBeVisible();
+  await expect(panes.nth(1)).toContainText("E2E-SPLIT-OK");
+
+  await page.keyboard.press("Control+2");
   await page.keyboard.press("Control+3");
   await expect(page.locator(".editor-pane")).toHaveCount(1);
   await expect(wysiwyg(page)).toContainText("E2E-SPLIT-OK");

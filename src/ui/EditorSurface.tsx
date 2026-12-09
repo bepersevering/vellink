@@ -9,6 +9,7 @@ import { ErrorBoundary } from "./ErrorBoundary";
 import { FaultProbe } from "./FaultProbe";
 import { t } from "../i18n";
 import { EditorPane, type EditorPaneProps } from "./EditorPane";
+import { panePolicy } from "./editor-pane-policy";
 import type { EditorHandle } from "./Editor";
 
 interface Props extends EditorPaneProps {
@@ -19,14 +20,18 @@ export const EditorSurface = forwardRef<EditorHandle, Props>(function EditorSurf
   { split, ...paneProps },
   ref,
 ) {
-  const editor = (primary: boolean) => (
-    <EditorPane
-      {...paneProps}
-      key={primary ? "primary" : "secondary"}
-      ref={primary ? ref : undefined}
-      primary={primary}
-    />
-  );
+  const editor = (primary: boolean) => {
+    const policy = panePolicy(primary, paneProps.mode);
+    return (
+      <EditorPane
+        {...paneProps}
+        {...policy}
+        key={primary ? "primary" : "secondary"}
+        ref={primary ? ref : undefined}
+        primary={primary}
+      />
+    );
+  };
 
   return (
     <ErrorBoundary
