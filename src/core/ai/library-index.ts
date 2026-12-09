@@ -7,7 +7,13 @@
  * a caller injects a real embedder.
  */
 
-import { hashEmbed, MemoryVectorStore, type Embedder, type VectorStore } from "./vector";
+import {
+  hashEmbed,
+  MemoryVectorStore,
+  type BatchEmbedder,
+  type Embedder,
+  type VectorStore,
+} from "./vector";
 import type { DocChunk } from "./chunk";
 
 export interface LibraryDoc {
@@ -40,9 +46,16 @@ export class LibraryIndex {
   private readonly embedder: Embedder;
   private readonly docs = new Map<string, LibraryDoc>();
 
-  constructor(store: VectorStore = new MemoryVectorStore(), embedder: Embedder = hashEmbed) {
+  private readonly batch?: BatchEmbedder;
+
+  constructor(
+    store: VectorStore = new MemoryVectorStore(),
+    embedder: Embedder = hashEmbed,
+    batch?: BatchEmbedder,
+  ) {
     this.store = store;
     this.embedder = embedder;
+    this.batch = batch;
   }
 
   get size(): number {
@@ -58,21 +71,25 @@ export class LibraryIndex {
     // Remove the old records first: ids embed the doc id, so a short document cannot leave stale
     // chunks behind after being shortened.
     this.docs.set(doc.id, doc);
-    const records = await Promise.all(
-      doc.chunks.map(async (chunk) => ({
-        id: recordId(doc.id, chunk.id),
-        vector: await this.embedder(`${doc.title} ${chunk.headings.join(" ")} ${chunk.text}`),
-        text: chunk.text,
-        metadata: {
-          docId: doc.id,
-          title: doc.title,
-          chunkId: chunk.id,
-          headings: chunk.headings,
-          start: chunk.start,
-          end: chunk.end,
-        } satisfies Record<string, unknown>,
-      })),
+    const texts = doc.chunks.map(
+      (chunk) => `${doc.title} ${chunk.headings.join(" ")} ${chunk.text}`,
     );
+    const vectors = this.batch
+      ? await this.batch.embedBatch(texts)
+      : await Promise.all(texts.map((text) => this.embedder(text)));
+    const records = doc.chunks.map((chunk, i) => ({
+      id: recordId(doc.id, chunk.id),
+      vector: vectors[i],
+      text: chunk.text,
+      metadata: {
+        docId: doc.id,
+        title: doc.title,
+        chunkId: chunk.id,
+        headings: chunk.headings,
+        start: chunk.start,
+        end: chunk.end,
+      } satisfies Record<string, unknown>,
+    }));
     // Upsert overwrites by id, so identical chunk ids across edits settle to one record.
     await this.store.upsert(records);
   }

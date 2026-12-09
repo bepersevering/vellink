@@ -6,6 +6,12 @@
  */
 import type { PluginContext, PluginModule } from "../../core/plugin/runtime";
 import { OpenAICompatProvider, type AIProvider, type ChatMessage } from "../../core/ai/provider";
+import { OpenAIEmbeddingProvider } from "../../core/ai/embedding";
+import {
+  createHybridEmbedder,
+  type HybridEmbedder,
+  type RetrievalMode,
+} from "../../core/ai/hybrid-embed";
 import { MemoryVectorStore, hashEmbed, indexChunks, type VectorStore } from "../../core/ai/vector";
 import { parseMarkdown } from "../../core/parser/markdown";
 import {
@@ -25,6 +31,11 @@ export interface AIConfig {
   baseUrl: string;
   model: string;
   account: string;
+  /**
+   * Embedding model name. When present, retrieval uses real semantic vectors from the same
+   * OpenAI-compatible endpoint; when absent, retrieval is lexical hashing only.
+   */
+  embeddingModel?: string;
 }
 
 export interface AskResult {
@@ -38,6 +49,8 @@ export interface AIService {
   config(): (AIConfig & { hasKey: boolean }) | undefined;
   /** Real key presence, read from the credential store (not inferred from account). */
   hasKey(): Promise<boolean>;
+  /** Whether retrieval currently uses a real embedding model or local lexical hashing. */
+  retrievalMode(): RetrievalMode;
   configure(config: AIConfig, apiKey: string): Promise<void>;
   reindex(): Promise<number>;
   ask(question: string): Promise<AskResult>;
@@ -79,10 +92,11 @@ const SERVICE = "vellink:ai";
 const CONFIG_KEY = "config";
 
 function createService(ctx: PluginContext): AIService {
-  const store: VectorStore = new MemoryVectorStore();
-  const library = new LibraryIndex();
+  let store: VectorStore = new MemoryVectorStore();
+  let library = new LibraryIndex();
   let prompts = loadPrompts();
   let provider: AIProvider | undefined;
+  let hybrid: HybridEmbedder | undefined;
   let indexedVersion = -1;
 
   const readConfig = () => ctx.storage.get<AIConfig>(CONFIG_KEY);
@@ -105,13 +119,35 @@ function createService(ctx: PluginContext): AIService {
       apiKey: credential.secret,
       fetch: (input, init) => ctx.net.fetch(input, init),
     });
+
+    let embeddingProvider: OpenAIEmbeddingProvider | undefined;
+    if (config.embeddingModel) {
+      embeddingProvider = new OpenAIEmbeddingProvider({
+        baseUrl: config.baseUrl,
+        model: config.embeddingModel,
+        apiKey: credential.secret,
+        fetch: (input, init) => ctx.net.fetch(input, init),
+      });
+    }
+    const nextHybrid = await createHybridEmbedder({
+      provider: embeddingProvider,
+      onFallback: (reason) => ctx.log(`Semantic retrieval unavailable: ${reason}`),
+    });
+    // A vector store cannot mix 256-dim hashes with 1536-dim embeddings. Changing mode or
+    // model means throwing away both indices; the next ask/reindex rebuilds them.
+    if (!hybrid || hybrid.dimensions !== nextHybrid.dimensions || hybrid.mode !== nextHybrid.mode) {
+      store = new MemoryVectorStore(nextHybrid.dimensions);
+      library = new LibraryIndex(store, nextHybrid.embedder, nextHybrid);
+      indexedVersion = -1;
+    }
+    hybrid = nextHybrid;
   };
   void rebuildProvider();
 
   const reindex = async (): Promise<number> => {
     const doc = ctx.documents.getDocument();
     const chunks = chunkDocument(doc);
-    await indexChunks(store, chunks, hashEmbed);
+    await indexChunks(store, chunks, hybrid?.embedder ?? hashEmbed, hybrid);
     indexedVersion = doc.version;
     return chunks.length;
   };
@@ -134,6 +170,9 @@ function createService(ctx: PluginContext): AIService {
       if (!config?.account) return false;
       return Boolean(await ctx.credentials.get(SERVICE, config.account));
     },
+    retrievalMode() {
+      return hybrid?.mode ?? "lexical";
+    },
     async configure(config, apiKey) {
       if (!/^https?:\/\//.test(config.baseUrl)) throw new Error("接口地址必须是 http(s) URL");
       if (!config.model || !config.account) throw new Error("模型与账号不能为空");
@@ -155,7 +194,9 @@ function createService(ctx: PluginContext): AIService {
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
 
-      const matches = (await store.query(hashEmbed(question), 4)).filter(
+      const matches = (
+        await store.query(await (hybrid?.embedder ?? hashEmbed)(question), 4)
+      ).filter(
         (match) => match.score > 0.02,
       );
       const sources = matches.map((match) => ({
@@ -183,7 +224,9 @@ function createService(ctx: PluginContext): AIService {
       const doc = ctx.documents.getDocument();
       if (indexedVersion !== doc.version || store.size() === 0) await reindex();
 
-      const matches = (await store.query(hashEmbed(question), 4)).filter(
+      const matches = (
+        await store.query(await (hybrid?.embedder ?? hashEmbed)(question), 4)
+      ).filter(
         (match) => match.score > 0.02,
       );
       const sources = matches.map((match) => ({

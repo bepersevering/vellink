@@ -98,24 +98,34 @@ export class MemoryVectorStore implements VectorStore {
   }
 }
 
+export interface BatchEmbedder {
+  embedBatch(texts: readonly string[]): Promise<number[][]>;
+}
+
 /** Convenience helper that indexes chunks into a store; uses the built-in hash embedder by default. */
 export async function indexChunks(
   store: VectorStore,
   chunks: Array<{ id: string; text: string; headings?: string[]; start?: number; end?: number }>,
   embedder: Embedder = hashEmbed,
+  batch?: BatchEmbedder,
 ): Promise<void> {
   await store.clear();
-  const dimensions = chunks.length ? (await embedder(chunks[0].text)).length : DIMENSIONS;
+  const texts = chunks.map((chunk) => `${chunk.headings?.join(" ") ?? ""} ${chunk.text}`);
+  const vectors = batch
+    ? await batch.embedBatch(texts)
+    : await Promise.all(texts.map((text) => embedder(text)));
+  const dimensions = vectors.length ? vectors[0].length : DIMENSIONS;
   const records: VectorRecord[] = [];
-  for (const chunk of chunks) {
-    const vector = await embedder(`${chunk.headings?.join(" ") ?? ""} ${chunk.text}`);
-    if (vector.length !== dimensions) throw new Error("embedder returned inconsistent dimensions");
+  chunks.forEach((chunk, i) => {
+    const vector = vectors[i];
+    if (!vector || vector.length !== dimensions)
+      throw new Error("embedder returned inconsistent dimensions");
     records.push({
       id: chunk.id,
       vector,
       text: chunk.text,
       metadata: { headings: chunk.headings ?? [], start: chunk.start ?? 0, end: chunk.end ?? 0 },
     });
-  }
+  });
   await store.upsert(records);
 }

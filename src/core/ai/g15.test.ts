@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { parseMarkdown } from "../parser/markdown";
 import { chunkDocument, type DocChunk } from "./chunk";
 import { LibraryIndex } from "./library-index";
+import { MemoryVectorStore } from "./vector";
 import { BUILTIN_PROMPTS, normalizePrompts, renderPrompt, upsertPrompt } from "./prompts";
 import { planSummary, reduceInput, summaryPreview } from "./summarize";
 
@@ -99,5 +100,38 @@ describe("library semantic index", () => {
     expect((await index.search("unified IR", 4)).length).toBeGreaterThan(0);
     index.remove("gone");
     expect(await index.search("unified IR", 4)).toEqual([]);
+  });
+});
+
+describe("batch embeddings in retrieval", () => {
+  it("uses the injected batch embedder once per index operation", async () => {
+    let calls = 0;
+    const batch = {
+      embedBatch: async (texts: readonly string[]) => {
+        calls++;
+        return texts.map((text) => [text.length, text.includes("kepler") ? 1 : 0]);
+      },
+    };
+    const matchingEmbedder = (text: string) => [text.length, text.includes("kepler") ? 1 : 0];
+    const index = new LibraryIndex(new MemoryVectorStore(2), matchingEmbedder, batch);
+    await index.upsert({
+      id: "doc-1",
+      title: "Astro",
+      source: "",
+      chunks: [chunk("c1", "kepler laws"), chunk("c2", "orbital mechanics")],
+    });
+    expect(calls).toBe(1);
+    expect((await index.search("kepler", 4)).length).toBeGreaterThan(0);
+  });
+
+  it("still supports the per-text embedder when no batch is provided", async () => {
+    const index = new LibraryIndex();
+    await index.upsert({
+      id: "doc-2",
+      title: "Notes",
+      source: "",
+      chunks: [chunk("c1", "writing tools")],
+    });
+    expect((await index.search("writing", 4)).length).toBeGreaterThan(0);
   });
 });
