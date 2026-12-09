@@ -212,3 +212,21 @@ test("10 export downloads the edited document as Markdown and HTML", async ({ pa
   expect(htmlPath).not.toBeNull();
   expect(await readFile(htmlPath!, "utf8")).toContain("E2E-EXPORT-OK");
 });
+
+test("11 split view mirrors edits between two panes", async ({ page }) => {
+  await expect(page.locator(".editor-pane")).toHaveCount(1);
+  await page.keyboard.press("Control+3");
+  await expect(page.locator(".editor-surface.split .editor-pane")).toHaveCount(2);
+  const panes = page.locator(".editor-pane .ProseMirror");
+  await expect(panes).toHaveCount(2);
+  await expect(panes.nth(0)).toContainText("Welcome to Vellink");
+  await expect(panes.nth(1)).toContainText("Welcome to Vellink");
+
+  await panes.nth(1).click();
+  await typeAtEnd(page, " E2E-SPLIT-OK");
+  await expect(panes.nth(0)).toContainText("E2E-SPLIT-OK");
+
+  await page.keyboard.press("Control+3");
+  await expect(page.locator(".editor-pane")).toHaveCount(1);
+  await expect(wysiwyg(page)).toContainText("E2E-SPLIT-OK");
+});
