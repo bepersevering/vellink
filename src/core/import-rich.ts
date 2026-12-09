@@ -8,6 +8,7 @@
  * Unsupported constructs degrade to plain text rather than being dropped.
  */
 import { htmlToMarkdown } from "./paste-html";
+import { clipHtml } from "./web-clipper";
 import { readZip } from "./plugin/package";
 
 export type RichImportResult = { markdown: string; images: string[] };
@@ -51,7 +52,11 @@ export async function richFileToMarkdown(
 ): Promise<RichImportResult> {
   const lower = fileName.toLowerCase();
   if (lower.endsWith(".html") || lower.endsWith(".htm")) {
-    return htmlToMarkdown(decoder.decode(bytes), doc);
+    const html = decoder.decode(bytes);
+    // Saved web pages carry a lot of chrome; clip to the article when one is present.
+    const { markdown, images } = htmlToMarkdown(html, doc);
+    const clipped = clipHtml(html, { doc });
+    return clipped.extracted ? { markdown: clipped.markdown, images } : { markdown, images };
   }
   if (lower.endsWith(".docx")) {
     const entries = await readZip(bytes);
