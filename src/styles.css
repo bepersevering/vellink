@@ -5428,3 +5428,9 @@ body.number-math .doc-body .math-num {
   margin-left: -1px;
   pointer-events: none;
 }
+
+.outline-item[draggable="true"] { cursor: grab; }
+.outline-item[draggable="true"]:active { cursor: grabbing; }
+
+.outline-item[draggable="true"] { cursor: grab; }
+.outline-item[draggable="true"]:active { cursor: grabbing; }

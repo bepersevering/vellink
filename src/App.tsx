@@ -43,6 +43,7 @@ import { useImages } from "./ui/app/useImages";
 import { useExportFlow } from "./ui/app/useExportFlow";
 import { useLibrary } from "./ui/app/useLibrary";
 import { useShortcuts } from "./ui/app/useShortcuts";
+import { useOutlineReorder } from "./ui/app/useOutlineReorder";
 import { useQuickSwitch } from "./ui/app/useQuickSwitch";
 import { QuickSwitchHost } from "./ui/QuickSwitchHost";
 
@@ -176,6 +177,7 @@ export default function App() {
   const extras = drawerExtras(activeId, linkIndex, docs, getLibraryDocs, openNoteHit);
 
   const activeSummary = activeId ? docs.find((doc) => doc.id === activeId) : undefined;
+  const reorderOutline = useOutlineReorder(editorRef, activeDoc?.source ?? "", outline);
   const docTitle = activeDoc?.title ?? "Vellink";
 
   return (
@@ -271,13 +273,13 @@ export default function App() {
             />
           </ErrorBoundary>
         </div>
-
         <SideDrawer
           tab={activeTab}
           collapsed={mode === "focus" || !rightOpen}
           onTabChange={setActiveTab}
           outline={outline}
           onJump={jumpTo}
+          onReorderOutline={reorderOutline}
           backlinks={backlinks}
           outgoing={outgoing}
           unresolved={linkIndex.unresolved}
@@ -295,7 +297,6 @@ export default function App() {
           {...extras}
         />
       </div>
-
       <StatusBar
         pluginCount={pluginList.filter((p) => p.enabled).length}
         stats={stats}
@@ -311,7 +312,6 @@ export default function App() {
         streak={streakOf(dailyLog, new Date())}
         onCheckUpdate={() => void updater.check(true)}
       />
-
       <CommandPalette
         open={paletteOpen}
         commands={[...paletteCommands, ...quick.commands]}

@@ -22,6 +22,7 @@ interface Props {
   onTabChange: (t: PanelTab) => void;
   outline: OutlineEntry[];
   onJump: (offset: number) => void;
+  onReorderOutline?: (fromId: string, toId: string) => boolean;
   /** Real wiki-link data for the graph tab. */
   linkIndex: LinkIndex;
   docSummaries: readonly DocSummary[];
@@ -59,6 +60,7 @@ export function SideDrawer({
   onTabChange,
   outline,
   onJump,
+  onReorderOutline,
   backlinks,
   outgoing,
   unresolved,
@@ -79,6 +81,7 @@ export function SideDrawer({
   getLibraryDocs,
   onOpenMatch,
 }: Props) {
+  const [dragOutlineId, setDragOutlineId] = useState<string | null>(null);
   const [graphDepth, setGraphDepth] = useState<1 | 2>(1);
   const [hideUnresolved, setHideUnresolved] = useState(false);
   return (
@@ -108,6 +111,15 @@ export function SideDrawer({
           <button
             key={item.id}
             className={`outline-item lv${item.level}`}
+            draggable={Boolean(onReorderOutline)}
+            onDragStart={() => setDragOutlineId(item.id)}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (dragOutlineId) onReorderOutline?.(dragOutlineId, item.id);
+              setDragOutlineId(null);
+            }}
+            onDragEnd={() => setDragOutlineId(null)}
             onClick={() => onJump(item.offset)}
             title={item.label}
           >
