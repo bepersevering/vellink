@@ -1442,7 +1442,9 @@ body.number-headings .doc-body h6::before {
   border-top: 1px solid var(--border);
   background: var(--bg-sub);
   font-size: 11px;
-  color: var(--text-hint);
+  /* --text-hint is only 2.4:1 on --bg-sub in light mode; --text-sub keeps the
+     subdued look while reaching 4.7:1 (WCAG AA) and still tracking every theme pack. */
+  color: var(--text-sub);
 }
 .statusbar .sp {
   flex: 1;
@@ -2116,7 +2118,7 @@ button.outline-item {
   background: transparent;
   font-family: inherit;
   font-size: 11px;
-  color: var(--text-hint);
+  color: var(--text-sub);
   cursor: pointer;
   padding: 1px 4px;
   border-radius: 4px;
