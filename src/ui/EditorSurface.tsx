@@ -26,6 +26,9 @@ export const EditorSurface = forwardRef<EditorHandle, Props>(function EditorSurf
       <EditorPane
         {...paneProps}
         {...policy}
+        // The policy forces the split preview read-only; the primary pane must still honour a
+        // caller-supplied lock (spreading `policy` alone would overwrite it with `false`).
+        readOnly={Boolean(paneProps.readOnly) || policy.readOnly}
         key={primary ? "primary" : "secondary"}
         ref={primary ? ref : undefined}
         primary={primary}

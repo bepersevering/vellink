@@ -2,6 +2,7 @@ import { Icon, type IconName } from "./Icon";
 import { t, getLocale } from "../i18n";
 import type { DocStats } from "./Editor";
 import type { SaveState } from "../core/workspace-storage";
+import type { LockView } from "../core/file-lock";
 import type { GoalProgress } from "../core/goals";
 
 interface Props {
@@ -17,6 +18,10 @@ interface Props {
   storagePath: string | null;
   /** 目录实时监听是否可用（不可用时退回定时检查）。 */
   liveWatch?: boolean;
+  /** 当前文档的文件锁状态。 */
+  lockView?: LockView;
+  /** 点击锁徽标重新尝试获取。 */
+  onRetryLock?: () => void;
   /** 当前构建版本号，显示在右下角，点一下手动检查更新。 */
   version: string;
   /** 今日写作目标进度；goal 为 0 时不显示该组件。 */
@@ -50,6 +55,8 @@ export function StatusBar({
   storageKind,
   storagePath,
   liveWatch = false,
+  lockView,
+  onRetryLock,
   version,
   goal,
   streak,
@@ -57,6 +64,14 @@ export function StatusBar({
 }: Props) {
   const icon: IconName = saveState === "error" ? "cloud" : "check";
   const goalOn = goal.goal > 0;
+  const lockLabel =
+    !lockView || lockView.state === "idle"
+      ? null
+      : lockView.state === "held"
+        ? t("status.lockHeld", { owner: lockView.info?.owner ?? "unknown" })
+        : lockView.state === "owned"
+          ? t("status.lockOwned")
+          : t("status.lockUnavailable");
   return (
     <footer className="statusbar">
       <div className={`status-i ${saveState}`}>
@@ -76,6 +91,16 @@ export function StatusBar({
           <Icon name="eye" />
           {liveWatch ? t("status.watchLive") : t("status.watchPoll")}
         </div>
+      )}
+      {lockLabel && (
+        <button
+          className={`status-i lock ${lockView?.state ?? "idle"}`}
+          onClick={onRetryLock}
+          title={t("status.lockRetry")}
+        >
+          <Icon name="lock" />
+          {lockLabel}
+        </button>
       )}
       <div className="sp" />
       {goalOn && (

@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * G23 — ten browser smoke cases over the main chain:
+ * G23 — thirteen browser smoke cases over the main chain:
  * open library → edit → save → export → restart recovery.
  *
  * Every test gets a fresh browser context (therefore fresh localStorage) and pins the UI to
@@ -280,4 +280,49 @@ test("12 status bar stays on top in single and split views", async ({ page }) =>
   await page.keyboard.press("Control+3");
   await expect(page.locator(".editor-pane")).toHaveCount(1);
   await expectStatusBarOnTop(page);
+});
+
+/**
+ * M6.64: the browser backend uses the same lock contract with an expiring lease, so two pages in
+ * one context can prove the holder/editable → contender/read-only → released/editable sequence.
+ * The native backend is covered by Rust unit tests on all CI platforms.
+ */
+test("13 a second window is read-only until the lock holder releases it", async ({
+  context,
+  page,
+}) => {
+  const docId = await activeDocId(page);
+  await expect(page.locator(".status-i.lock.owned")).toBeVisible();
+
+  const second = await context.newPage();
+  await second.addInitScript(() => {
+    if (!localStorage.getItem("vellink-locale")) localStorage.setItem("vellink-locale", "en");
+  });
+  await second.goto("/");
+  const secondId = await second.locator(".doc-wrap").getAttribute("data-editor-id");
+  expect(secondId).toBe(docId);
+
+  const dialog = second.getByRole("alertdialog", { name: "Document locked" });
+  await expect(dialog).toBeVisible();
+  await expect(second.locator(".status-i.lock.held")).toContainText("Locked by");
+  await expect(second.locator(".editor-pane-primary")).toHaveAttribute("aria-readonly", "true");
+  await expect(wysiwyg(second)).toHaveAttribute("contenteditable", "false");
+
+  // The dialog is modal; a user chooses "Read only" before inspecting the locked document.
+  await dialog.locator(".service-btn", { hasText: "Read only" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(wysiwyg(second)).toHaveAttribute("contenteditable", "false");
+
+  const before = await storedSource(second, docId);
+  await wysiwyg(second).click();
+  await second.keyboard.type("E2E-LOCK-MUST-NOT-WRITE");
+  expect(await storedSource(second, docId)).toBe(before);
+
+  // pagehide releases the browser lease; Rust's window-destroy hook is the native backstop.
+  await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
+  await second.locator(".status-i.lock.held").click();
+  await expect(second.locator(".status-i.lock.owned")).toBeVisible();
+  await expect(wysiwyg(second)).toHaveAttribute("contenteditable", "true");
+
+  await second.close();
 });

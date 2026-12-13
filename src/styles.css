@@ -1465,6 +1465,20 @@ body.number-headings .doc-body h6::before {
 .status-i.sync {
   color: var(--green);
 }
+.status-i.lock {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.status-i.lock:hover {
+  color: var(--text);
+}
+.status-i.lock.held {
+  color: var(--amber);
+}
 
 /* ---------- daily writing goal (status bar) ---------- */
 .goal {

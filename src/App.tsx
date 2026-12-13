@@ -45,6 +45,7 @@ import { useOutlineReorder } from "./ui/app/useOutlineReorder";
 import { useQuickSwitch } from "./ui/app/useQuickSwitch";
 import { QuickSwitchHost } from "./ui/QuickSwitchHost";
 import { ConflictHost } from "./ui/ConflictHost";
+import { LockHost } from "./ui/LockHost";
 
 export default function App() {
   // Order matters: later hooks capture actions from earlier ones, all of which are stable.
@@ -248,6 +249,7 @@ export default function App() {
             docUid={activeSummary?.uid ?? ""}
             docName={docTitle}
             mode={editorMode}
+            readOnly={app.locks[activeId ?? ""]?.state === "held"}
             onStats={handleStats}
             typewriter={settings.typewriter}
             focusLines={settings.focusLines}
@@ -300,6 +302,8 @@ export default function App() {
         storageKind={storage.kind}
         storagePath={storage.root}
         liveWatch={liveWatch}
+        lockView={activeId ? app.locks[activeId] : undefined}
+        onRetryLock={() => app.setLockRetry((n) => n + 1)}
         version={updater.currentVersion}
         goal={goalProgress(dailyLog[dayKey(new Date())] ?? 0, settings.dailyGoal)}
         streak={streakOf(dailyLog, new Date())}
@@ -314,6 +318,7 @@ export default function App() {
       />
       <QuickSwitchHost quick={quick} onOpen={openNoteHit} />
       <ConflictHost app={app} resolve={resolveConflict} />
+      <LockHost app={app} editCopy={workspace.editLockCopy} closeDoc={tabs.closeDoc} />
 
       <UpdateNotice updater={updater} />
       {aiWorking && (

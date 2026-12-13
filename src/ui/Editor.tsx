@@ -253,6 +253,11 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor(
   const readOnlyRef = useRef(readOnly);
   readOnlyRef.current = readOnly;
   useEffect(() => {
+    // A lock can be acquired or lost while the editor stays mounted. Refresh PM's DOM state,
+    // otherwise `contenteditable` would keep the value from view creation.
+    viewRef.current?.setProps({ editable: () => !readOnlyRef.current });
+  }, [readOnly]);
+  useEffect(() => {
     // Renderer settings / locale changed: drop previous results and let the generic layer re-render.
     const host = hostRef.current;
     if (!host) return;

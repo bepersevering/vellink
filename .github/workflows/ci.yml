@@ -57,7 +57,7 @@ jobs:
   # G23: the ten-case smoke suite runs on every PR, not only on releases. It drives the
   # browser bundle through the full open → edit → save → export → reload chain.
   e2e:
-    name: Browser smoke (10 cases)
+    name: Browser smoke (13 cases)
     needs: frontend
     runs-on: ubuntu-latest
     steps:

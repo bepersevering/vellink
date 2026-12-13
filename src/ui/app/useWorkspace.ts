@@ -43,6 +43,7 @@ import { findRelativeImages, rewriteImagePaths } from "../../core/import-images"
 import { findOrphanAssets } from "../../core/orphan-assets";
 import { MAX_IMAGE_BYTES, assetName, assetRelativePath, mimeFromAssetPath } from "../../core/asset";
 import { TABS_KEY, errorMessage, readStoredTabs, rememberRecent, type AppModel } from "./model";
+import { useFileLocks } from "./useFileLocks";
 
 export function useWorkspace(app: AppModel) {
   const {
@@ -83,6 +84,9 @@ export function useWorkspace(app: AppModel) {
     setConflict,
     locksRef,
   } = app;
+
+  // Lock lifecycle shares the workspace hook's lifetime: one active lock per app instance.
+  useFileLocks(app);
 
   /* ------------------------------ Workspace startup ------------------------------ */
 
