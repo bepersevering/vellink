@@ -54,7 +54,9 @@ fn is_markdown(path: &Path) -> bool {
 /// Noise we create ourselves: the trash directory, atomic-write temp files, and hidden files.
 fn is_ignored(path: &Path) -> bool {
     if path.components().any(|part| {
-        part.as_os_str() == ".vellink-trash" || part.as_os_str() == ".vellink-conflicts"
+        part.as_os_str() == ".vellink-trash"
+            || part.as_os_str() == ".vellink-conflicts"
+            || part.as_os_str() == ".vellink-locks"
     }) {
         return true;
     }
@@ -91,7 +93,7 @@ fn entry_of(path: &Path) -> FsEntry {
 }
 
 /// Validate and normalize a Markdown file path; reject directories and non-Markdown files.
-fn markdown_path(raw: &str) -> Result<PathBuf, String> {
+pub(crate) fn markdown_path(raw: &str) -> Result<PathBuf, String> {
     let path = PathBuf::from(raw);
     if !path.is_absolute() {
         return Err(format!("path must be absolute: {raw}"));
@@ -872,6 +874,7 @@ mod tests {
     #[test]
     fn ignores_own_noise() {
         assert!(is_ignored(Path::new("/docs/.vellink-trash/1-a.md")));
+        assert!(is_ignored(Path::new("/docs/.vellink-locks/ab12.lock")));
         assert!(is_ignored(Path::new("/docs/.a.md.vellink.tmp")));
         assert!(is_ignored(Path::new("/docs/.hidden.md")));
         assert!(!is_ignored(Path::new("/docs/a.md")));

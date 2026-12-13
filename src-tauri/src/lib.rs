@@ -1,6 +1,7 @@
 mod fs;
 mod git;
 mod keychain;
+mod lock;
 mod window;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -11,6 +12,16 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .manage(fs::WatchState::default())
+        .manage(lock::LockState::default())
+        // Release on window destroy so a second window or a page reload does not wait for process
+        // exit. Process crashes are handled by the OS dropping the file handle anyway.
+        .on_window_event(|window, event| {
+            if matches!(event, tauri::WindowEvent::Destroyed) {
+                let owner = window.label().to_string();
+                let state = window.app_handle().state::<lock::LockState>();
+                lock::release_all_in(&state, &owner);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             fs::fs_default_root,
             fs::fs_ensure_dir,
@@ -23,6 +34,10 @@ pub fn run() {
             fs::fs_watch_start,
             fs::fs_watch_stop,
             fs::fs_reveal,
+            lock::fs_lock_acquire,
+            lock::fs_lock_release,
+            lock::fs_lock_renew,
+            lock::fs_lock_release_all,
             fs::export_write_text,
             fs::export_write_bytes,
             fs::export_print,
