@@ -254,6 +254,7 @@ export const id: Record<string, string> = {
   "toast.cannotDeleteLast": "Simpan setidaknya satu dokumen",
   "toast.savedNow": "Tersimpan",
   "toast.saveFailed": "Gagal menyimpan — penyimpanan mungkin penuh",
+  "toast.externalConflict": "File di disk berubah — suntingan Anda disimpan dalam salinan konflik",
   "toast.copiedSource": "Sumber Markdown disalin",
   "toast.copyFailed": "Tidak dapat mengakses papan klip",
   "toast.imageUploaded": "Gambar diunggah dan disisipkan",

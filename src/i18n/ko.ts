@@ -254,6 +254,8 @@ export const ko: Record<string, string> = {
   "toast.cannotDeleteLast": "문서는 최소 한 개 이상 남겨 주세요",
   "toast.savedNow": "저장했습니다",
   "toast.saveFailed": "저장 실패 — 저장 공간이 가득 찼을 수 있습니다",
+  "toast.externalConflict":
+    "디스크의 파일이 변경되었습니다 — 편집 내용은 충돌 사본에 보관되었습니다",
   "toast.copiedSource": "Markdown 소스를 복사했습니다",
   "toast.copyFailed": "클립보드에 접근할 수 없습니다",
   "toast.imageUploaded": "이미지를 업로드하고 삽입했습니다",

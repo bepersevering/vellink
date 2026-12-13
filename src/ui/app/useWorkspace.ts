@@ -80,6 +80,8 @@ export function useWorkspace(app: AppModel) {
   useEffect(() => {
     let cancelled = false;
     let unsubscribe = () => undefined as void;
+    // A conflicted document retries on every autosave cycle; don't toast on every keystroke.
+    let lastConflictToast = 0;
 
     void (async () => {
       // Desktop reads/writes a local folder; the browser falls back to browser storage; all backends expose the same methods
@@ -104,12 +106,21 @@ export function useWorkspace(app: AppModel) {
             revisionStoreRef.current?.record(id, source);
             recordDailyProgress(id, source.length);
           },
-          onError: (error: unknown) =>
+          onError: (error: unknown) => {
+            // Name-based check keeps the core error class out of the UI's import graph.
+            if (error instanceof Error && error.name === "ExternalConflictError") {
+              const now = Date.now();
+              if (now - lastConflictToast < 30_000) return;
+              lastConflictToast = now;
+              showToast(t("toast.externalConflict"));
+              return;
+            }
             showToast(
               error instanceof Error && /quota|storage/i.test(error.name + error.message)
                 ? t("toast.storageFull")
                 : t("toast.saveFailed"),
-            ),
+            );
+          },
         },
         // Read through the ref: this effect runs once, so closing over settings would capture a stale first-frame value
         settingsRef.current.autosaveMs,

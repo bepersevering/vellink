@@ -253,6 +253,7 @@ export const th: Record<string, string> = {
   "toast.cannotDeleteLast": "ต้องมีเอกสารอย่างน้อยหนึ่งฉบับ",
   "toast.savedNow": "บันทึกแล้ว",
   "toast.saveFailed": "บันทึกไม่สำเร็จ — พื้นที่เก็บข้อมูลอาจเต็ม",
+  "toast.externalConflict": "ไฟล์ในดิสก์เปลี่ยนแล้ว — การแก้ไขของคุณถูกเก็บในสำเนาความขัดแย้ง",
   "toast.copiedSource": "คัดลอกซอร์ส Markdown แล้ว",
   "toast.copyFailed": "ไม่สามารถเข้าถึงคลิปบอร์ด",
   "toast.imageUploaded": "อัปโหลดและแทรกรูปภาพแล้ว",

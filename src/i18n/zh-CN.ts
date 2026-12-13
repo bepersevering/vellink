@@ -254,6 +254,7 @@ export const zhCN: Record<string, string> = {
   "toast.cannotDeleteLast": "至少保留一篇文档",
   "toast.savedNow": "已保存",
   "toast.saveFailed": "保存失败，存储空间可能已满",
+  "toast.externalConflict": "磁盘文件已变更，你的修改已存入冲突副本，原文件未被覆盖",
   "toast.copiedSource": "已复制 Markdown 源码",
   "toast.copyFailed": "无法访问剪贴板",
   "toast.imageUploaded": "图片已上传并插入",

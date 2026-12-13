@@ -254,6 +254,7 @@ export const en: Record<string, string> = {
   "toast.cannotDeleteLast": "Keep at least one document",
   "toast.savedNow": "Saved",
   "toast.saveFailed": "Save failed — storage may be full",
+  "toast.externalConflict": "File changed on disk — your edit was kept in a conflict copy",
   "toast.copiedSource": "Markdown source copied",
   "toast.copyFailed": "Could not access the clipboard",
   "toast.imageUploaded": "Image uploaded and inserted",

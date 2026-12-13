@@ -255,6 +255,8 @@ export const ms: Record<string, string> = {
   "toast.cannotDeleteLast": "Simpan sekurang-kurangnya satu dokumen",
   "toast.savedNow": "Disimpan",
   "toast.saveFailed": "Gagal menyimpan — storan mungkin penuh",
+  "toast.externalConflict":
+    "Fail pada cakera telah berubah — suntingan anda disimpan dalam salinan konflik",
   "toast.copiedSource": "Sumber Markdown disalin",
   "toast.copyFailed": "Tidak dapat mengakses papan keratan",
   "toast.imageUploaded": "Imej dimuat naik dan disisipkan",

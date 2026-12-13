@@ -43,6 +43,10 @@ function nodeDisk(): FileBackendDeps {
     list: (root) => walk(root),
     read: (path) => readFile(path, "utf8"),
     async write(path, contents) {
+      // Tauri's write_atomic creates parent directories; mirror that so hidden bookkeeping
+      // directories (conflict copies) behave the same in this integration test.
+      const { mkdir } = await import("node:fs/promises");
+      await mkdir(join(path, ".."), { recursive: true });
       await writeFile(path, contents, "utf8");
       return entryOf(path);
     },
@@ -184,5 +188,36 @@ describe("本地文件后端（真磁盘）", () => {
 
     autosave.dispose();
     renamer.dispose();
+  });
+
+  it("外部改动后保存：原文件不被吞掉，用户的稿子落进隐藏冲突副本", async () => {
+    const file = join(dir, "note.md");
+    await writeFile(file, "# 原始\n", "utf8");
+
+    const backend = createFileWorkspaceBackend(dir, nodeDisk());
+    const workspace = new Workspace((await backend.load())!);
+    // 外部工具改写磁盘，但编辑器还不知道（dirty 会被自动保存覆盖的场景）
+    await writeFile(file, "# VS Code 改的\n", "utf8");
+
+    const doc = workspace.summaries()[0];
+    await expect(
+      backend.save({
+        id: doc.id,
+        title: "# 我在编辑器里写的",
+        source: "# 我在编辑器里写的\n",
+        savedSource: "# 原始\n",
+        createdAt: 0,
+        updatedAt: 0,
+      }),
+    ).rejects.toMatchObject({ name: "ExternalConflictError" });
+
+    expect(await readFile(file, "utf8")).toBe("# VS Code 改的\n");
+    const copies = await readdir(join(dir, ".vellink-conflicts"));
+    expect(copies).toHaveLength(1);
+    expect(await readFile(join(dir, ".vellink-conflicts", copies[0]), "utf8")).toBe(
+      "# 我在编辑器里写的\n",
+    );
+    // 冲突副本是隐藏目录，不会被当作笔记列出
+    expect((await backend.listMeta()).map((entry) => entry.path)).toEqual([file]);
   });
 });

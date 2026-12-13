@@ -256,6 +256,8 @@ export const fil: Record<string, string> = {
   "toast.cannotDeleteLast": "Panatilihin ang hindi bababa sa isang dokumento",
   "toast.savedNow": "Nai-save",
   "toast.saveFailed": "Nabigo ang pag-save — baka puno na ang storage",
+  "toast.externalConflict":
+    "Nagbago ang file sa disk — napanatili ang iyong edit sa isang conflict copy",
   "toast.copiedSource": "Nakopya ang Markdown source",
   "toast.copyFailed": "Hindi ma-access ang clipboard",
   "toast.imageUploaded": "Na-upload at na-insert ang imahe",

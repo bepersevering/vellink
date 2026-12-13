@@ -254,6 +254,8 @@ export const vi: Record<string, string> = {
   "toast.cannotDeleteLast": "Phải giữ lại ít nhất một tài liệu",
   "toast.savedNow": "Đã lưu",
   "toast.saveFailed": "Lưu thất bại — bộ nhớ có thể đã đầy",
+  "toast.externalConflict":
+    "Tệp trên đĩa đã thay đổi — chỉnh sửa của bạn được lưu trong bản sao xung đột",
   "toast.copiedSource": "Đã sao chép nguồn Markdown",
   "toast.copyFailed": "Không thể truy cập bảng nhớ tạm",
   "toast.imageUploaded": "Đã tải lên và chèn ảnh",

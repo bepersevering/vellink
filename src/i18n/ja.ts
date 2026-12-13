@@ -254,6 +254,8 @@ export const ja: Record<string, string> = {
   "toast.cannotDeleteLast": "ドキュメントは 1 件以上残してください",
   "toast.savedNow": "保存しました",
   "toast.saveFailed": "保存に失敗しました — ストレージが満杯の可能性があります",
+  "toast.externalConflict":
+    "ディスク上のファイルが変更されました — 編集内容は競合コピーに保存されました",
   "toast.copiedSource": "Markdown ソースをコピーしました",
   "toast.copyFailed": "クリップボードにアクセスできません",
   "toast.imageUploaded": "画像をアップロードして挿入しました",

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   createFileWorkspaceBackend,
   createSingleFileBackend,
+  ExternalConflictError,
   slugifyTitle,
   type FileBackendDeps,
   type FileEntry,
@@ -163,6 +164,72 @@ describe("File backend", () => {
     expect(backend.trashDir).toBe(`${ROOT}/.vellink-trash`);
   });
 
+  it("refuses to overwrite a file changed by an outside editor, keeping the user's edit in a hidden copy", async () => {
+    const disk = fakeDisk({ [`${ROOT}/note.md`]: { content: "# Original", modified: 1 } });
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+    // VS Code / git pull / sync drive changed the file after our last read.
+    disk.store.get(`${ROOT}/note.md`)!.content = "# Changed outside";
+    const doc = {
+      id: `${ROOT}/note.md`,
+      title: "note",
+      source: "# My unsaved work",
+      savedSource: "# Original",
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    await expect(backend.save(doc)).rejects.toBeInstanceOf(ExternalConflictError);
+
+    // The outside edit is untouched, and our work is preserved outside the note tree.
+    expect(disk.store.get(`${ROOT}/note.md`)!.content).toBe("# Changed outside");
+    const copies = [...disk.store.entries()].filter(([path]) =>
+      path.includes("/.vellink-conflicts/"),
+    );
+    expect(copies).toHaveLength(1);
+    expect(copies[0][1].content).toBe("# My unsaved work");
+    expect(copies[0][0].endsWith(".md")).toBe(true);
+  });
+
+  it("refreshes one side copy across repeated refused saves instead of piling up files", async () => {
+    const disk = fakeDisk({ [`${ROOT}/note.md`]: { content: "# Original", modified: 1 } });
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+    disk.store.get(`${ROOT}/note.md`)!.content = "# Changed outside";
+    const doc = {
+      id: `${ROOT}/note.md`,
+      title: "note",
+      source: "# Work v1",
+      savedSource: "# Original",
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    await expect(backend.save(doc)).rejects.toBeInstanceOf(ExternalConflictError);
+    doc.source = "# Work v2";
+    await expect(backend.save(doc)).rejects.toBeInstanceOf(ExternalConflictError);
+
+    const copies = [...disk.store.entries()].filter(([path]) =>
+      path.includes("/.vellink-conflicts/"),
+    );
+    expect(copies).toHaveLength(1);
+    expect(copies[0][1].content).toBe("# Work v2");
+  });
+
+  it("allows the first save of a document that has no file on disk yet", async () => {
+    const disk = fakeDisk();
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+    const doc = {
+      id: `${ROOT}/fresh.md`,
+      title: "fresh",
+      source: "# Brand new",
+      savedSource: "",
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    await backend.save(doc);
+    expect(disk.store.get(`${ROOT}/fresh.md`)!.content).toBe("# Brand new");
+  });
+
   it("trashFolder moves the whole subfolder into the workspace trash directory", async () => {
     const disk = fakeDisk({
       [`${ROOT}/notes/a.md`]: { content: "# A", modified: 1 },
@@ -253,7 +320,9 @@ describe("createSingleFileBackend", () => {
       id: `${ROOT}/keep.md`,
       title: "Keep",
       source: "# Edited",
-      savedSource: "",
+      // load() always sets savedSource to the on-disk content; a hand-written "" would make this
+      // doc look externally modified even though nothing outside the app touched the file.
+      savedSource: "# Keep",
       createdAt: 1,
       updatedAt: 1,
     });

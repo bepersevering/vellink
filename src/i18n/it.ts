@@ -256,6 +256,8 @@ export const it: Record<string, string> = {
   "toast.cannotDeleteLast": "Deve restare almeno un documento",
   "toast.savedNow": "Salvato",
   "toast.saveFailed": "Salvataggio non riuscito — lo spazio di archiviazione potrebbe essere pieno",
+  "toast.externalConflict":
+    "Il file è cambiato su disco — le modifiche sono in una copia di conflitto",
   "toast.copiedSource": "Sorgente Markdown copiata",
   "toast.copyFailed": "Impossibile accedere agli appunti",
   "toast.imageUploaded": "Immagine caricata e inserita",

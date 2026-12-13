@@ -31,6 +31,22 @@ export interface ExternalFile {
   updatedAt: number;
 }
 
+/**
+ * A save was refused because the file changed on disk since we last read/wrote it.
+ *
+ * The user's work is NOT lost: it lives at `copyPath`, a hidden side copy outside the document
+ * tree, and the original file is left untouched. Never turn this into a silent overwrite.
+ */
+export class ExternalConflictError extends Error {
+  readonly name = "ExternalConflictError";
+  constructor(
+    readonly path: string,
+    readonly copyPath: string,
+  ) {
+    super(`external change detected for ${path}; user work preserved at ${copyPath}`);
+  }
+}
+
 /** Minimal native file I/O surface; tests inject an in-memory implementation, production injects Tauri commands. */
 export interface FileBackendDeps {
   list(root: string): Promise<FileEntry[]>;
@@ -120,9 +136,23 @@ export function createFileWorkspaceBackend(
   deps: FileBackendDeps,
 ): FileWorkspaceBackend {
   const trashDir = joinPath(root, ".vellink-trash");
+  /** Hidden directory: the file walker skips dot-directories, so conflict copies never become notes. */
+  const conflictDir = joinPath(root, ".vellink-conflicts");
   const fallbackName = root.split(/[\\/]/).filter(Boolean).pop() ?? "Untitled";
   /** Paths already issued but not yet written: pressing ⌘N twice won't produce the same filename. */
   const reserved = new Set<string>();
+  /** One side copy per document, refreshed on every refused save instead of piling up files. */
+  const conflictCopies = new Map<string, string>();
+
+  const conflictCopyPath = (path: string): string => {
+    const existing = conflictCopies.get(path);
+    if (existing) return existing;
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15);
+    const base = fileNameOf(path).replace(/\.(md|markdown)$/i, "");
+    const copy = joinPath(conflictDir, `${stamp}-${slugifyTitle(base)}.md`);
+    conflictCopies.set(path, copy);
+    return copy;
+  };
 
   const toDoc = (entry: FileEntry, source: string): WorkspaceDoc => ({
     id: entry.path,
@@ -220,7 +250,24 @@ export function createFileWorkspaceBackend(
     },
 
     async save(doc) {
+      // Compare-and-swap on content: the external-change detector deliberately lets dirty docs
+      // win, so a save is the only place where an outside edit (VS Code, git pull, sync drive,
+      // another window) could be silently swallowed. Refuse that instead.
+      let disk: string | null = null;
+      try {
+        disk = await deps.read(doc.id);
+      } catch {
+        // No file yet: the first write of a new document is always allowed.
+      }
+      if (disk !== null && disk !== doc.savedSource) {
+        // Preserve the user's work in a hidden side copy (refreshed on each refused save) and
+        // leave the original file exactly as the outside editor left it.
+        const copy = conflictCopyPath(doc.id);
+        await deps.write(copy, doc.source);
+        throw new ExternalConflictError(doc.id, copy);
+      }
       await deps.write(doc.id, doc.source);
+      conflictCopies.delete(doc.id);
       // After the write, the path appears in directory listings and the reservation can be released
       reserved.delete(doc.id);
     },

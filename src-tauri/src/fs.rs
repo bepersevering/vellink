@@ -9,9 +9,10 @@
 //! Also provides a directory watcher: changes from external editors, `git pull`, or sync drives are
 //! pushed to the frontend as events, replacing fixed-interval polling.
 
-use std::fs::{self, File};
+use std::fs::{self, File, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -52,10 +53,9 @@ fn is_markdown(path: &Path) -> bool {
 
 /// Noise we create ourselves: the trash directory, atomic-write temp files, and hidden files.
 fn is_ignored(path: &Path) -> bool {
-    if path
-        .components()
-        .any(|part| part.as_os_str() == ".vellink-trash")
-    {
+    if path.components().any(|part| {
+        part.as_os_str() == ".vellink-trash" || part.as_os_str() == ".vellink-conflicts"
+    }) {
         return true;
     }
     let Some(name) = path.file_name().map(|name| name.to_string_lossy()) else {
@@ -128,14 +128,17 @@ fn walk(dir: &Path, depth: usize, out: &mut Vec<FsEntry>) {
         if file_type.is_symlink() {
             continue;
         }
+        let name = item.file_name().to_string_lossy().to_string();
         if file_type.is_dir() {
-            let name = item.file_name().to_string_lossy().to_string();
             if name.starts_with('.') || SKIP_DIRS.contains(&name.as_str()) {
                 continue;
             }
             walk(&path, depth + 1, out);
         } else if is_markdown(&path) {
-            out.push(entry_of(&path));
+            // Hidden Markdown files are app bookkeeping (e.g. conflict side copies), not notes.
+            if !name.starts_with('.') {
+                out.push(entry_of(&path));
+            }
         }
     }
 }
@@ -176,24 +179,46 @@ pub fn fs_read_markdown(path: String) -> Result<String, String> {
     Ok(normalize_text(raw))
 }
 
-/// Atomic write: create a temp file in the same directory, fsync it, then rename over the target.
+/// Monotonic counter for atomic-write temp files. Combined with pid and a timestamp, it makes
+/// every in-flight write use a distinct path, so two windows of the app (or any other process
+/// using this function) can write the same document without clobbering each other's temp file.
+static WRITE_SEQ: AtomicU64 = AtomicU64::new(0);
+
+/// Atomic write: create a UNIQUE temp file in the same directory, fsync it, rename over the
+/// target, then fsync the parent directory.
 ///
 /// Users should never see a half-written file or data still sitting in the page cache: on a
-/// power loss or crash the target is either the old content or the new content.
+/// power loss or crash the target is either the old content or the new content. The parent fsync
+/// is what makes the rename itself durable — without it, the new content can be on disk while the
+/// directory entry still points at the old inode after a crash.
 fn write_atomic_bytes(target: &Path, bytes: &[u8]) -> Result<(), String> {
     let path = to_string_path(target);
-    if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent).map_err(|err| format!("failed to create directory: {err}"))?;
-    }
+    let parent = target
+        .parent()
+        .ok_or_else(|| format!("no parent directory for {path}"))?;
+    fs::create_dir_all(parent).map_err(|err| format!("failed to create directory: {err}"))?;
 
     let file_name = target
         .file_name()
         .map(|name| name.to_string_lossy().to_string())
         .unwrap_or_else(|| "document.md".to_string());
-    let temp = target.with_file_name(format!(".{file_name}.vellink.tmp"));
+    let pid = std::process::id();
+    let seq = WRITE_SEQ.fetch_add(1, Ordering::Relaxed);
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    // Keep the `.vellink.tmp` suffix so the directory watcher keeps ignoring our own noise.
+    let temp = target.with_file_name(format!(".{file_name}.{pid}-{seq}-{nanos}.vellink.tmp"));
 
     {
-        let mut file = File::create(&temp).map_err(|err| format!("failed to write {path}: {err}"))?;
+        // create_new (not create) guarantees we never reuse a temp file left by another writer,
+        // even if pid/seq/time ever collide — a failed write must fail loudly, not clobber data.
+        let mut file = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temp)
+            .map_err(|err| format!("failed to create temp file for {path}: {err}"))?;
         file.write_all(bytes)
             .map_err(|err| format!("failed to write {path}: {err}"))?;
         file.sync_all()
@@ -203,8 +228,29 @@ fn write_atomic_bytes(target: &Path, bytes: &[u8]) -> Result<(), String> {
     fs::rename(&temp, target).map_err(|err| {
         let _ = fs::remove_file(&temp);
         format!("failed to replace {path}: {err}")
-    })
+    })?;
+
+    sync_parent_dir(parent);
+    Ok(())
 }
+
+/// Persist the directory entry changed by `rename`. Best-effort: the file itself is already
+/// fsynced, and on Windows a directory handle cannot be fsynced portably, so failure here is
+/// logged in debug builds but never turns a successful write into an error.
+#[cfg(unix)]
+fn sync_parent_dir(parent: &Path) {
+    if let Ok(dir) = File::open(parent) {
+        if let Err(err) = dir.sync_all() {
+            #[cfg(debug_assertions)]
+            eprintln!("[vellink] parent dir fsync failed: {err}");
+            #[cfg(not(debug_assertions))]
+            let _ = err;
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn sync_parent_dir(_parent: &Path) {}
 
 fn write_atomic(target: &Path, contents: &str) -> Result<(), String> {
     write_atomic_bytes(target, contents.as_bytes())
@@ -645,6 +691,48 @@ mod tests {
             .filter(|entry| entry.file_name().to_string_lossy().ends_with(".vellink.tmp"))
             .collect();
         assert!(leftovers.is_empty());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn concurrent_writes_do_not_clobber_each_other() {
+        let dir = temp_dir("concurrent-atomic");
+        let target = dir.join("shared.md");
+
+        // Eight writers race on the same target. Each payload is internally consistent: if two
+        // writers shared a temp path, the final file would be a mix of two versions, or a writer
+        // would fail with "temp file in use" on Windows.
+        let mut handles = Vec::new();
+        for i in 0..8 {
+            let path = target.clone();
+            handles.push(std::thread::spawn(move || {
+                let body = format!("# version {i}\n{}", format!("line-{i}\n").repeat(500));
+                write_atomic(&path, &body)
+            }));
+        }
+        for handle in handles {
+            handle.join().expect("writer panicked").expect("writer failed");
+        }
+
+        let content = fs::read_to_string(&target).unwrap();
+        let version: usize = content
+            .lines()
+            .next()
+            .and_then(|line| line.strip_prefix("# version "))
+            .and_then(|value| value.parse().ok())
+            .expect("final file has a complete header");
+        let expected_line = format!("line-{version}");
+        assert!(
+            content.lines().skip(1).all(|line| line == expected_line),
+            "final file must come from a single writer, not interleaved temp writes"
+        );
+
+        let leftovers: Vec<_> = fs::read_dir(&dir)
+            .unwrap()
+            .flatten()
+            .filter(|entry| entry.file_name().to_string_lossy().ends_with(".vellink.tmp"))
+            .collect();
+        assert!(leftovers.is_empty(), "no temp files should survive concurrent writes");
         let _ = fs::remove_dir_all(&dir);
     }
 
