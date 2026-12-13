@@ -248,3 +248,36 @@ test("11 split view renders a read-only preview beside the editor", async ({ pag
   await expect(page.locator(".pane-badge")).toHaveCount(0);
   await expect(wysiwyg(page)).toContainText("E2E-SPLIT-OK");
 });
+
+/**
+ * The status bar must stay the topmost layer at its own row. A regression where
+ * `.editor-pane` lost its column-flex constraint let the long seed document grow
+ * past the viewport and paint over the left three status items (saved/docs/storage).
+ * Check both single and split panes: the fix moved the constraint to the shared class.
+ */
+async function expectStatusBarOnTop(page: Page) {
+  const geometry = await page.evaluate(() => {
+    const shell = document.querySelector(".editor-shell")!.getBoundingClientRect();
+    const bar = document.querySelector("footer.statusbar")!.getBoundingClientRect();
+    const y = Math.round(bar.top + bar.height / 2);
+    const covered = [40, 120, 240, 400].filter((x) => {
+      const el = document.elementFromPoint(x, y);
+      return !el?.closest("footer.statusbar");
+    });
+    return { shellBottom: shell.bottom, barTop: bar.top, covered };
+  });
+  expect(geometry.shellBottom, "editor must not extend under the status bar").toBeLessThanOrEqual(
+    geometry.barTop + 1,
+  );
+  expect(geometry.covered, "status bar left items must be the topmost layer").toEqual([]);
+}
+
+test("12 status bar stays on top in single and split views", async ({ page }) => {
+  await expectStatusBarOnTop(page);
+  await page.keyboard.press("Control+3");
+  await expect(page.locator(".editor-surface.split .editor-pane")).toHaveCount(2);
+  await expectStatusBarOnTop(page);
+  await page.keyboard.press("Control+3");
+  await expect(page.locator(".editor-pane")).toHaveCount(1);
+  await expectStatusBarOnTop(page);
+});
