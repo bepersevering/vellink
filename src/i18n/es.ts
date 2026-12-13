@@ -985,4 +985,18 @@ export const es: Record<string, string> = {
   "annotate.exportFailed": "Error al exportar",
   "annotate.crossOrigin": "Imagen de otro origen: no se puede exportar",
   "annotate.textPlaceholder": "Etiqueta",
+  "lock.title": "Documento bloqueado",
+  "lock.body":
+    "{owner} en {host} está editando este documento. Aquí es de solo lectura hasta que se libere el bloqueo.",
+  "lock.readonly": "Solo lectura",
+  "lock.editCopy": "Editar copia",
+  "lock.retry": "Reintentar",
+  "lock.close": "Cerrar documento",
+  "lock.copySuffix": "(copia)",
+  "status.lockOwned": "Bloqueado",
+  "status.lockHeld": "Bloqueado por {owner}",
+  "status.lockUnavailable": "Bloqueo no disponible",
+  "status.lockRetry": "Haga clic para reintentar",
+  "toast.lockBlocked": "Este documento se está editando en otra ventana",
+  "toast.lockCopyCreated": "Copia editable creada",
 };

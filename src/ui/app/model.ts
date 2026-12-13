@@ -39,6 +39,7 @@ import type { PluginRuntime, PluginSummary } from "../../core/plugin/runtime";
 import type { Autosave, SaveState, WorkspaceBackend } from "../../core/workspace-storage";
 import type { FileWorkspaceBackend } from "../../core/workspace-fs";
 import type { ConflictView } from "../../core/conflict-resolution";
+import type { LockView } from "../../core/file-lock";
 import type { OutlineEntry } from "../../core/outline";
 import type { TagNode } from "../../core/tags";
 import type { EditorHandle, DocStats, EditorMode } from "../Editor";
@@ -232,6 +233,15 @@ export function useAppModel() {
   );
   /** External-edit conflict awaiting the user's decision (file backend only). */
   const [conflict, setConflict] = useState<ConflictView | null>(null);
+  /** Advisory lock state per document; `held` means another window is editing it. */
+  const [locks, setLocks] = useState<Record<string, LockView>>({});
+  /** Ref mirror so the autosave effect can check the lock without rebuilding on every keystroke. */
+  const locksRef = useRef(locks);
+  locksRef.current = locks;
+  /** Document whose "locked by someone else" dialog should be visible. */
+  const [lockDialogFor, setLockDialogFor] = useState<string | null>(null);
+  /** Bumped by the dialog's Retry button to re-run the acquire effect. */
+  const [lockRetry, setLockRetry] = useState(0);
   /** Non-null while an AI selection op is in flight; shows a status chip. */
   const [aiWorking, setAiWorking] = useState<string | null>(null);
   const aiAbortRef = useRef<AbortController | null>(null);
@@ -437,6 +447,13 @@ export function useAppModel() {
     setCustomTemplates,
     conflict,
     setConflict,
+    locks,
+    setLocks,
+    locksRef,
+    lockDialogFor,
+    setLockDialogFor,
+    lockRetry,
+    setLockRetry,
     aiWorking,
     setAiWorking,
     aiAbortRef,

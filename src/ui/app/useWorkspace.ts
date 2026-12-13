@@ -20,6 +20,7 @@ import {
   type ConflictView,
 } from "../../core/conflict-resolution";
 import { parseTabs, reconcileTabs, rekeyTab, serializeTabs } from "../../core/tabs";
+import { canWriteLock } from "../../core/file-lock";
 import { openSingleFile, resolveWorkspaceEnv, switchToFolderRoot } from "../../core/workspace-env";
 import {
   desktopAssets,
@@ -80,6 +81,7 @@ export function useWorkspace(app: AppModel) {
     showToast,
     recordDailyProgress,
     setConflict,
+    locksRef,
   } = app;
 
   /* ------------------------------ Workspace startup ------------------------------ */
@@ -272,10 +274,12 @@ export function useWorkspace(app: AppModel) {
     if (!workspace || !autosave) return;
     for (const summary of docs) {
       if (!summary.dirty) continue;
+      // A document held by another window must never be written, even by a queued autosave.
+      if (!canWriteLock(locksRef.current[summary.id])) continue;
       const doc = workspace.get(summary.id);
       if (doc) autosave.schedule(doc);
     }
-  }, [docs]);
+  }, [docs, locksRef]);
 
   // Tab strip persistence: order, pins and the active document survive a restart.
   useEffect(() => {
@@ -810,6 +814,10 @@ export function useWorkspace(app: AppModel) {
     const autosave = autosaveRef.current;
     const id = activeIdRef.current;
     if (!workspace || !autosave || !id) return;
+    if (!canWriteLock(locksRef.current[id])) {
+      showToast(t("toast.lockBlocked"));
+      return;
+    }
     const doc = workspace.get(id);
     if (!doc) return;
     autosave.schedule(doc);
@@ -817,22 +825,46 @@ export function useWorkspace(app: AppModel) {
     // ⌘S also flushes pending renames: a manual save should align the file name immediately
     await renamerRef.current?.flush();
     showToast(t("toast.savedNow"));
-  }, [showToast]);
+  }, [locksRef, showToast]);
 
   /** Flush every open document (and pending rename), not just the active one. */
   const saveAll = useCallback(async () => {
     const workspace = workspaceRef.current;
     const autosave = autosaveRef.current;
     if (!workspace || !autosave) return;
+    let blocked = false;
     for (const summary of workspace.summaries()) {
       const doc = workspace.get(summary.id);
       if (!doc) continue;
+      if (!canWriteLock(locksRef.current[summary.id])) {
+        blocked = true;
+        continue;
+      }
       autosave.schedule(doc);
       await autosave.flush(summary.id);
     }
     await renamerRef.current?.flush();
-    showToast(t("toast.savedNow"));
-  }, [showToast]);
+    if (blocked) showToast(t("toast.lockBlocked"));
+    else showToast(t("toast.savedNow"));
+  }, [locksRef, showToast]);
+
+  /** "Edit a copy" from the lock dialog: keep the locked document untouched and open a writable twin. */
+  const editLockCopy = useCallback(
+    async (id: string) => {
+      const workspace = workspaceRef.current;
+      const files = filesRef.current;
+      if (!workspace) return;
+      const doc = workspace.get(id);
+      if (!doc) return;
+      const title = keepBothTitle(doc.title, t("lock.copySuffix"));
+      const path = files ? await files.newPath(title) : undefined;
+      const copy = workspace.create(title, path, doc.source);
+      // The copy starts with the locked draft's length: only new keystrokes count toward today's goal.
+      seenCharsRef.current.set(copy.id, doc.source.length);
+      showToast(t("toast.lockCopyCreated"));
+    },
+    [seenCharsRef, showToast],
+  );
 
   /**
    * Resolve an external-edit conflict. The view is passed in (rather than read from state) so this
@@ -905,5 +937,6 @@ export function useWorkspace(app: AppModel) {
     revealFolder,
     deleteDoc,
     saveNow,
+    editLockCopy,
   };
 }

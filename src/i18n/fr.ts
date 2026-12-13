@@ -988,4 +988,18 @@ export const fr: Record<string, string> = {
   "annotate.exportFailed": "Échec de l’export",
   "annotate.crossOrigin": "Image跨域 interdisant l’export",
   "annotate.textPlaceholder": "Libellé",
+  "lock.title": "Document verrouillé",
+  "lock.body":
+    "{owner} sur {host} modifie ce document. Il est en lecture seule ici jusqu'à la libération du verrou.",
+  "lock.readonly": "Lecture seule",
+  "lock.editCopy": "Modifier une copie",
+  "lock.retry": "Réessayer",
+  "lock.close": "Fermer le document",
+  "lock.copySuffix": "(copie)",
+  "status.lockOwned": "Verrouillé",
+  "status.lockHeld": "Verrouillé par {owner}",
+  "status.lockUnavailable": "Verrou indisponible",
+  "status.lockRetry": "Cliquez pour réessayer",
+  "toast.lockBlocked": "Ce document est modifié dans une autre fenêtre",
+  "toast.lockCopyCreated": "Copie modifiable créée",
 };

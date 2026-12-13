@@ -16,9 +16,26 @@ export interface FsEntry {
   modified: number;
 }
 
+/** Wire shape of `lock::LockInfo` from the Rust side. */
+export interface DesktopLockInfo {
+  path: string;
+  owner: string;
+  host: string;
+  pid: number;
+  since: number;
+  renewed: number;
+}
+
 /** 是否运行在 Tauri 壳里（桌面端）。 */
 export function isDesktop(): boolean {
   return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+}
+
+/** Window label used as the lock owner; browser mode returns null and the caller generates a tab id. */
+export async function currentWindowLabel(): Promise<string | null> {
+  if (!isDesktop()) return null;
+  const { getCurrentWindow } = await import("@tauri-apps/api/window");
+  return getCurrentWindow().label;
 }
 
 async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -47,6 +64,14 @@ export const desktopFs = {
     call<string>("fs_trash_folder", { path, trash_dir: trashDir }),
   rename: (from: string, to: string) => call<FsEntry>("fs_rename_markdown", { from, to }),
   reveal: (path: string) => call<void>("fs_reveal", { path }),
+  /** Advisory document lock; owner is the WebView window label. */
+  lock: (root: string, path: string, owner: string) =>
+    call<DesktopLockInfo>("fs_lock_acquire", { root, path, owner }),
+  unlock: (root: string, path: string, owner: string) =>
+    call<void>("fs_lock_release", { root, path, owner }),
+  renewLock: (root: string, path: string, owner: string) =>
+    call<DesktopLockInfo | null>("fs_lock_renew", { root, path, owner }),
+  unlockAll: (owner: string) => call<void>("fs_lock_release_all", { owner }),
   /** 递归监听目录；事件通过 onFsChanged 推回来。 */
   watch: (root: string) => call<void>("fs_watch_start", { root }),
   unwatch: () => call<void>("fs_watch_stop"),

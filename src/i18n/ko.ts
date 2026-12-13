@@ -973,4 +973,18 @@ export const ko: Record<string, string> = {
   "annotate.exportFailed": "내보내기 실패",
   "annotate.crossOrigin": "교차 출처 이미지는 내보낼 수 없습니다",
   "annotate.textPlaceholder": "레이블",
+  "lock.title": "문서가 잠겼습니다",
+  "lock.body":
+    "{owner}이(가) {host}에서 이 문서를 편집하고 있습니다. 잠금이 해제될 때까지 읽기 전용입니다.",
+  "lock.readonly": "읽기 전용",
+  "lock.editCopy": "사본 편집",
+  "lock.retry": "다시 시도",
+  "lock.close": "문서 닫기",
+  "lock.copySuffix": "(사본)",
+  "status.lockOwned": "잠김",
+  "status.lockHeld": "{owner} 편집 중",
+  "status.lockUnavailable": "잠금 사용 불가",
+  "status.lockRetry": "클릭하여 다시 시도",
+  "toast.lockBlocked": "다른 창에서 이 문서를 편집하고 있습니다",
+  "toast.lockCopyCreated": "편집 가능한 사본을 만들었습니다",
 };

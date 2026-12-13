@@ -973,4 +973,18 @@ export const en: Record<string, string> = {
   "annotate.exportFailed": "Could not export the image",
   "annotate.crossOrigin": "The image prevents canvas export (cross-origin)",
   "annotate.textPlaceholder": "Label",
+  "lock.title": "Document locked",
+  "lock.body":
+    "{owner} on {host} is editing this document. It is read-only here until the lock is released.",
+  "lock.readonly": "Read only",
+  "lock.editCopy": "Edit a copy",
+  "lock.retry": "Retry",
+  "lock.close": "Close document",
+  "lock.copySuffix": "(copy)",
+  "status.lockOwned": "Locked",
+  "status.lockHeld": "Locked by {owner}",
+  "status.lockUnavailable": "Lock unavailable",
+  "status.lockRetry": "Click to retry",
+  "toast.lockBlocked": "This document is being edited in another window",
+  "toast.lockCopyCreated": "Writable copy created",
 };

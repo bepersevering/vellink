@@ -984,4 +984,18 @@ export const de: Record<string, string> = {
   "annotate.exportFailed": "Export fehlgeschlagen",
   "annotate.crossOrigin": "Bild mit fremdem Ursprung: Export nicht möglich",
   "annotate.textPlaceholder": "Beschriftung",
+  "lock.title": "Dokument gesperrt",
+  "lock.body":
+    "{owner} auf {host} bearbeitet dieses Dokument. Hier ist es schreibgeschützt, bis die Sperre aufgehoben wird.",
+  "lock.readonly": "Schreibgeschützt",
+  "lock.editCopy": "Kopie bearbeiten",
+  "lock.retry": "Erneut versuchen",
+  "lock.close": "Dokument schließen",
+  "lock.copySuffix": "(Kopie)",
+  "status.lockOwned": "Gesperrt",
+  "status.lockHeld": "Gesperrt von {owner}",
+  "status.lockUnavailable": "Sperre nicht verfügbar",
+  "status.lockRetry": "Zum erneuten Versuch klicken",
+  "toast.lockBlocked": "Dieses Dokument wird in einem anderen Fenster bearbeitet",
+  "toast.lockCopyCreated": "Bearbeitbare Kopie erstellt",
 };

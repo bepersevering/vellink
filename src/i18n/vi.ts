@@ -975,4 +975,18 @@ export const vi: Record<string, string> = {
   "annotate.exportFailed": "Xuất ảnh thất bại",
   "annotate.crossOrigin": "Ảnh khác nguồn không thể xuất",
   "annotate.textPlaceholder": "Nhãn",
+  "lock.title": "Tài liệu đã bị khóa",
+  "lock.body":
+    "{owner} trên {host} đang chỉnh sửa tài liệu này. Chế độ chỉ đọc cho đến khi mở khóa.",
+  "lock.readonly": "Chỉ đọc",
+  "lock.editCopy": "Chỉnh sửa bản sao",
+  "lock.retry": "Thử lại",
+  "lock.close": "Đóng tài liệu",
+  "lock.copySuffix": "(bản sao)",
+  "status.lockOwned": "Đã khóa",
+  "status.lockHeld": "Được khóa bởi {owner}",
+  "status.lockUnavailable": "Không thể khóa",
+  "status.lockRetry": "Nhấn để thử lại",
+  "toast.lockBlocked": "Tài liệu đang được chỉnh sửa trong cửa sổ khác",
+  "toast.lockCopyCreated": "Đã tạo bản sao có thể chỉnh sửa",
 };

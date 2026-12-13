@@ -977,4 +977,18 @@ export const id: Record<string, string> = {
   "annotate.exportFailed": "Gagal mengekspor",
   "annotate.crossOrigin": "Gambar lintas asal tidak bisa diekspor",
   "annotate.textPlaceholder": "Label",
+  "lock.title": "Dokumen terkunci",
+  "lock.body":
+    "{owner} di {host} sedang mengedit dokumen ini. Bersifat hanya-baca sampai kunci dilepas.",
+  "lock.readonly": "Hanya baca",
+  "lock.editCopy": "Edit salinan",
+  "lock.retry": "Coba lagi",
+  "lock.close": "Tutup dokumen",
+  "lock.copySuffix": "(salinan)",
+  "status.lockOwned": "Terkunci",
+  "status.lockHeld": "Dikunci oleh {owner}",
+  "status.lockUnavailable": "Kunci tidak tersedia",
+  "status.lockRetry": "Klik untuk mencoba lagi",
+  "toast.lockBlocked": "Dokumen sedang diedit di jendela lain",
+  "toast.lockCopyCreated": "Salinan yang dapat diedit dibuat",
 };

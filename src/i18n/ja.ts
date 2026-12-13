@@ -976,4 +976,18 @@ export const ja: Record<string, string> = {
   "annotate.exportFailed": "書き出しに失敗しました",
   "annotate.crossOrigin": "別ドメインの画像は書き出せません",
   "annotate.textPlaceholder": "ラベル",
+  "lock.title": "ドキュメントはロック中",
+  "lock.body":
+    "{owner} が {host} でこのドキュメントを編集しています。ロックが解除されるまで読み取り専用です。",
+  "lock.readonly": "読み取り専用",
+  "lock.editCopy": "コピーを編集",
+  "lock.retry": "再試行",
+  "lock.close": "ドキュメントを閉じる",
+  "lock.copySuffix": "（コピー）",
+  "status.lockOwned": "ロック中",
+  "status.lockHeld": "{owner} が編集中",
+  "status.lockUnavailable": "ロック利用不可",
+  "status.lockRetry": "クリックして再試行",
+  "toast.lockBlocked": "このドキュメントは別のウィンドウで編集されています",
+  "toast.lockCopyCreated": "編集可能なコピーを作成しました",
 };
