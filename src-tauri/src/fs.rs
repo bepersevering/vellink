@@ -256,10 +256,47 @@ fn write_atomic(target: &Path, contents: &str) -> Result<(), String> {
     write_atomic_bytes(target, contents.as_bytes())
 }
 
+/// Error prefix returned when an `expected` snapshot in `fs_write_markdown` does not match disk.
+///
+/// The frontend compares by content, not mtime (`updatedAt` changes on every keystroke). The IPC
+/// layer repeats that check immediately before `rename` to close the TOCTOU window between the
+/// frontend's read and this write. A stable machine-readable prefix lets the caller tell a real
+/// conflict from any other I/O error without coupling to the message text.
+const CAS_CONFLICT_PREFIX: &str = "VELLINK_CAS_CONFLICT";
+
+/// Read the current on-disk text for a compare-and-swap check.
+///
+/// Missing files count as an empty document: a first write has no content to conflict with.
+/// Read failures are treated as "unknown", which is NOT a conflict — we would rather let the
+/// write proceed (and let the OS report a genuine I/O error) than silently discard user work
+/// because a transient read failed.
+fn disk_text_for_cas(target: &Path) -> Option<String> {
+    match fs::read_to_string(target) {
+        Ok(raw) => Some(normalize_text(raw)),
+        Err(_) => None,
+    }
+}
+
 /// Write Markdown: create parent directories if needed, write a temp file, then rename over the target.
+///
+/// `expected`, when present, is the text the caller last read/saved. It is checked against the
+/// actual disk contents immediately before the rename so an outside edit that landed after the
+/// frontend's own check can never be silently overwritten. Passing `None` keeps the plain
+/// "just write" behaviour used by imports, exports and document creation.
 #[tauri::command]
-pub fn fs_write_markdown(path: String, contents: String) -> Result<FsEntry, String> {
+pub fn fs_write_markdown(
+    path: String,
+    contents: String,
+    expected: Option<String>,
+) -> Result<FsEntry, String> {
     let target = markdown_path(&path)?;
+    if let Some(expected_text) = expected {
+        let expected_normalized = normalize_text(expected_text);
+        let disk = disk_text_for_cas(&target).unwrap_or_default();
+        if disk != expected_normalized {
+            return Err(format!("{CAS_CONFLICT_PREFIX}: {path}"));
+        }
+    }
     write_atomic(&target, &contents)?;
     Ok(entry_of(&target))
 }
@@ -761,7 +798,8 @@ mod tests {
     fn writes_lists_and_trashes() {
         let root = temp_dir("fs");
         let nested = root.join("notes").join("deep.md");
-        let entry = fs_write_markdown(to_string_path(&nested), "# Deep\n\nbody".into()).unwrap();
+        let entry =
+            fs_write_markdown(to_string_path(&nested), "# Deep\n\nbody".into(), None).unwrap();
         assert_eq!(entry.name, "deep.md");
         assert!(entry.modified > 0);
         assert_eq!(fs_read_markdown(to_string_path(&nested)).unwrap(), "# Deep\n\nbody");
@@ -784,6 +822,38 @@ mod tests {
         assert!(!nested.exists());
 
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cas_write_refuses_stale_expected_and_accepts_matching_one() {
+        let dir = temp_dir("cas");
+        let path = to_string_path(&dir.join("note.md"));
+
+        // First write (no file on disk) with an empty expected snapshot succeeds.
+        fs_write_markdown(path.clone(), "# v1".into(), Some(String::new())).unwrap();
+        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v1");
+
+        // A stale snapshot is refused with a machine-readable marker; the file is untouched.
+        let err = fs_write_markdown(path.clone(), "# v2 stale".into(), Some("# old".into()))
+            .expect_err("stale expected must be refused");
+        assert!(err.starts_with(CAS_CONFLICT_PREFIX), "unexpected error: {err}");
+        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v1");
+
+        // An outside edit between read and write is caught even though the caller "knows" v1.
+        fs::write(&dir.join("note.md"), "# outside\r\n").unwrap();
+        let err = fs_write_markdown(path.clone(), "# v2".into(), Some("# v1".into()))
+            .expect_err("outside edit must be refused");
+        assert!(err.starts_with(CAS_CONFLICT_PREFIX));
+        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# outside");
+
+        // Matching expected (CRLF on disk normalizes to LF, as the frontend sees it) succeeds.
+        fs_write_markdown(path.clone(), "# v2".into(), Some("# outside\n".into())).unwrap();
+        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v2");
+
+        // No expected means unconditional write (imports / creation / exports).
+        fs_write_markdown(path.clone(), "# v3".into(), None).unwrap();
+        assert_eq!(fs_read_markdown(path).unwrap(), "# v3");
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -837,7 +907,7 @@ mod tests {
     fn renames_and_refuses_occupied_target() {
         let root = temp_dir("rename");
         let source = root.join("old.md");
-        fs_write_markdown(to_string_path(&source), "# Old".into()).unwrap();
+        fs_write_markdown(to_string_path(&source), "# Old".into(), None).unwrap();
 
         let target = root.join("new.md");
         let entry = fs_rename_markdown(to_string_path(&source), to_string_path(&target)).unwrap();
@@ -846,7 +916,7 @@ mod tests {
         assert_eq!(fs_read_markdown(to_string_path(&target)).unwrap(), "# Old");
 
         // Reject an existing target; don't overwrite someone else's draft
-        fs_write_markdown(to_string_path(&source), "# Created another".into()).unwrap();
+        fs_write_markdown(to_string_path(&source), "# Created another".into(), None).unwrap();
         assert!(fs_rename_markdown(to_string_path(&source), to_string_path(&target)).is_err());
         assert_eq!(
             fs_read_markdown(to_string_path(&target)).unwrap(),

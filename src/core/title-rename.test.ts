@@ -63,6 +63,12 @@ function fakeFiles(options: { fail?: boolean; sameName?: boolean } = {}) {
     async read() {
       return "";
     },
+    async forceWrite() {
+      return undefined;
+    },
+    async discardConflictCopy() {
+      return undefined;
+    },
   } satisfies FileWorkspaceBackend;
   return { files, renamed };
 }

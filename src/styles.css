@@ -3219,6 +3219,64 @@ body[data-t="dark"] .find-hit-on {
   stroke-linecap: round;
 }
 
+/* --------------------- External-edit conflict resolver -------------------- */
+.conflict-dialog {
+  width: min(720px, 92vw);
+}
+.conflict-body {
+  padding: 16px 20px 6px;
+  overflow: auto;
+}
+.conflict-lead {
+  font-size: 13px;
+  color: var(--text);
+  line-height: 1.5;
+  margin: 0 0 14px;
+}
+.conflict-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.conflict-col {
+  min-width: 0;
+}
+.conflict-col h4 {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-sub);
+  margin: 0 0 6px;
+}
+.conflict-preview {
+  margin: 0;
+  padding: 10px 12px;
+  min-height: 120px;
+  max-height: 240px;
+  overflow: auto;
+  font: 12px/1.5 var(--mono, ui-monospace, SFMono-Regular, Consolas, monospace);
+  color: var(--doc-text, var(--text));
+  background: var(--bg-sub);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.conflict-copy-hint {
+  font-size: 11px;
+  color: var(--text-hint);
+  margin: 12px 0 0;
+}
+.conflict-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+}
+.conflict-foot .service-btn {
+  white-space: nowrap;
+}
+
 /* ------------------------------- Tags (G1) ------------------------------- */
 .drawer-seg {
   display: flex;

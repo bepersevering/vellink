@@ -258,6 +258,26 @@ export const de: Record<string, string> = {
   "toast.saveFailed": "Speichern fehlgeschlagen — Speicher ist möglicherweise voll",
   "toast.externalConflict":
     "Datei auf dem Datenträger geändert — deine Änderungen wurden in einer Konfliktkopie gesichert",
+  "conflict.title": "Datei außerhalb von Vellink geändert",
+  "conflict.subtitle": "{title} wurde während des Schreibens auf dem Datenträger geändert",
+  "conflict.lead":
+    "Deine Änderungen wurden nicht überschrieben. Wähle, was behalten wird — erst nach deiner Wahl wird etwas geschrieben.",
+  "conflict.mine": "Dein Entwurf (in Vellink)",
+  "conflict.disk": "Auf dem Datenträger (externe Änderung)",
+  "conflict.copyHint":
+    "Dein Entwurf bleibt bis zu deiner Entscheidung in einer versteckten Konfliktkopie erhalten.",
+  "conflict.useDisk": "Datenträgerversion verwenden",
+  "conflict.useDiskHint": "Entwurf verwerfen und die Version vom Datenträger laden",
+  "conflict.overwrite": "Datenträger überschreiben",
+  "conflict.overwriteHint": "Entwurf behalten und die Datei auf dem Datenträger ersetzen",
+  "conflict.keepBoth": "Beide behalten",
+  "conflict.keepBothHint":
+    "Hier die Datenträgerversion laden und den Entwurf als neue Notiz speichern",
+  "conflict.cancel": "Später entscheiden",
+  "conflict.usedDisk": "Datenträgerversion geladen",
+  "conflict.overwrote": "Dein Entwurf wurde auf den Datenträger geschrieben",
+  "conflict.keptBoth": "Beide Versionen behalten — dein Entwurf ist jetzt eine eigene Notiz",
+  "conflict.copySuffix": "(Konfliktkopie)",
   "toast.copiedSource": "Markdown-Quelltext kopiert",
   "toast.copyFailed": "Zugriff auf die Zwischenablage fehlgeschlagen",
   "toast.imageUploaded": "Bild hochgeladen und eingefügt",

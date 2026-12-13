@@ -13,6 +13,12 @@ import { Workspace, type ExternalFile } from "../../core/workspace";
 import { seedDocuments, fallbackDocument } from "../../core/seed";
 import { periodTitle } from "../../core/periodic";
 import { registerLifecycleFlush } from "../../core/lifecycle-flush";
+import {
+  asConflict,
+  keepBothTitle,
+  type ConflictResolution,
+  type ConflictView,
+} from "../../core/conflict-resolution";
 import { parseTabs, reconcileTabs, rekeyTab, serializeTabs } from "../../core/tabs";
 import { openSingleFile, resolveWorkspaceEnv, switchToFolderRoot } from "../../core/workspace-env";
 import {
@@ -73,6 +79,7 @@ export function useWorkspace(app: AppModel) {
     setLiveWatch,
     showToast,
     recordDailyProgress,
+    setConflict,
   } = app;
 
   /* ------------------------------ Workspace startup ------------------------------ */
@@ -106,9 +113,23 @@ export function useWorkspace(app: AppModel) {
             revisionStoreRef.current?.record(id, source);
             recordDailyProgress(id, source.length);
           },
-          onError: (error: unknown) => {
-            // Name-based check keeps the core error class out of the UI's import graph.
-            if (error instanceof Error && error.name === "ExternalConflictError") {
+          onError: (id: string, error: unknown) => {
+            // Autosave calls onError(id, error): the id is needed to build the resolution view.
+            const conflictPayload = asConflict(error);
+            if (conflictPayload) {
+              setConflict((prev) => {
+                // Keep the first snapshot: repeated failed autosaves must not overwrite the
+                // versions the panel is currently showing.
+                if (prev?.id === id) return prev;
+                const doc = workspaceRef.current?.get(id);
+                return {
+                  id,
+                  title: doc?.title ?? id,
+                  localSource: doc?.source ?? "",
+                  diskSource: conflictPayload.diskSource,
+                  copyPath: conflictPayload.copyPath,
+                };
+              });
               const now = Date.now();
               if (now - lastConflictToast < 30_000) return;
               lastConflictToast = now;
@@ -813,9 +834,67 @@ export function useWorkspace(app: AppModel) {
     showToast(t("toast.savedNow"));
   }, [showToast]);
 
+  /**
+   * Resolve an external-edit conflict. The view is passed in (rather than read from state) so this
+   * callback stays stable and always resolves the exact versions the user just reviewed.
+   *
+   * All three paths cancel any pending autosave first — otherwise the debounce would immediately
+   * re-attempt the refused write — and close the panel.
+   */
+  const resolveConflict = useCallback(
+    async (view: ConflictView, choice: ConflictResolution) => {
+      const workspace = workspaceRef.current;
+      const autosave = autosaveRef.current;
+      const files = filesRef.current;
+      if (!workspace) return;
+      autosave?.cancel(view.id);
+      detectorRef.current?.markOwn(view.id);
+      mutationRef.current += 1;
+
+      try {
+        if (choice === "use-disk") {
+          // Accept the outside version: force it into memory and reset the undo stack so the
+          // discarded draft can't be undone back into existence.
+          workspace.adoptExternal(view.id, view.diskSource);
+          await files?.discardConflictCopy(view.id);
+          showToast(t("conflict.usedDisk"));
+        } else if (choice === "overwrite") {
+          // Explicitly discard the outside edit and write our draft with no CAS check.
+          await files?.forceWrite(view.id, view.localSource);
+          workspace.markSaved(view.id, view.localSource);
+          showToast(t("conflict.overwrote"));
+        } else {
+          // Keep both: the current document adopts the disk version, and our draft becomes a new
+          // note next to it. The side copy is discarded because its content now lives in that note.
+          workspace.adoptExternal(view.id, view.diskSource);
+          if (files) {
+            const title = keepBothTitle(view.title, t("conflict.copySuffix"));
+            const path = await files.newPath(title);
+            await files.forceWrite(path, view.localSource);
+            detectorRef.current?.markOwn(path);
+            workspace.importDocs([{ title, source: view.localSource, id: path, saved: true }]);
+          }
+          await files?.discardConflictCopy(view.id);
+          showToast(t("conflict.keptBoth"));
+        }
+      } catch (error) {
+        showToast(t("toast.saveFailed", { message: errorMessage(error) }));
+      } finally {
+        // A refused save left this document's status at "error"; every resolution path has now
+        // made memory and disk consistent again, so clear the error indicator.
+        setSaveStates((prev) =>
+          prev[view.id] === "error" ? { ...prev, [view.id]: "idle" } : prev,
+        );
+        setConflict(null);
+      }
+    },
+    [setConflict, setSaveStates, showToast],
+  );
+
   return {
     createDoc,
     saveAll,
+    resolveConflict,
     moveDoc,
     deleteFolder,
     importDocs,

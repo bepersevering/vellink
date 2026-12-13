@@ -38,6 +38,7 @@ import type { DocumentStore } from "../../core/store";
 import type { PluginRuntime, PluginSummary } from "../../core/plugin/runtime";
 import type { Autosave, SaveState, WorkspaceBackend } from "../../core/workspace-storage";
 import type { FileWorkspaceBackend } from "../../core/workspace-fs";
+import type { ConflictView } from "../../core/conflict-resolution";
 import type { OutlineEntry } from "../../core/outline";
 import type { TagNode } from "../../core/tags";
 import type { EditorHandle, DocStats, EditorMode } from "../Editor";
@@ -229,6 +230,8 @@ export function useAppModel() {
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>(() =>
     loadCustomTemplates(),
   );
+  /** External-edit conflict awaiting the user's decision (file backend only). */
+  const [conflict, setConflict] = useState<ConflictView | null>(null);
   /** Non-null while an AI selection op is in flight; shows a status chip. */
   const [aiWorking, setAiWorking] = useState<string | null>(null);
   const aiAbortRef = useRef<AbortController | null>(null);
@@ -432,6 +435,8 @@ export function useAppModel() {
     setTemplateOpen,
     customTemplates,
     setCustomTemplates,
+    conflict,
+    setConflict,
     aiWorking,
     setAiWorking,
     aiAbortRef,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  CAS_CONFLICT_PREFIX,
   createFileWorkspaceBackend,
   createSingleFileBackend,
   ExternalConflictError,
@@ -34,7 +35,13 @@ function fakeDisk(initial: Record<string, { content: string; modified: number }>
       if (!file) throw new Error(`no such file: ${path}`);
       return file.content;
     },
-    async write(path, contents) {
+    async write(path, contents, expected) {
+      // Mirror the native layer: an `expected` snapshot must still match disk, or the write is
+      // refused with the CAS marker. This lets tests exercise the frontend's TOCTOU handling.
+      if (expected !== undefined) {
+        const current = store.get(path)?.content ?? "";
+        if (current !== expected) throw new Error(`${CAS_CONFLICT_PREFIX}: ${path}`);
+      }
       clock += 1;
       const file = { content: contents, modified: clock };
       store.set(path, file);
@@ -212,6 +219,72 @@ describe("File backend", () => {
     );
     expect(copies).toHaveLength(1);
     expect(copies[0][1].content).toBe("# Work v2");
+  });
+
+  it("carries the conflicting disk text so the resolution panel can show both versions", async () => {
+    const disk = fakeDisk({ [`${ROOT}/note.md`]: { content: "# Original", modified: 1 } });
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+    disk.store.get(`${ROOT}/note.md`)!.content = "# Changed outside";
+    const doc = {
+      id: `${ROOT}/note.md`,
+      title: "note",
+      source: "# Mine",
+      savedSource: "# Original",
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    const error = await backend.save(doc).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ExternalConflictError);
+    expect((error as ExternalConflictError).diskSource).toBe("# Changed outside");
+  });
+
+  it("catches an IPC-level CAS refusal (outside edit between read and rename) without overwriting", async () => {
+    const disk = fakeDisk({ [`${ROOT}/note.md`]: { content: "# Original", modified: 1 } });
+    // An outside edit lands exactly between the frontend's read and the native write.
+    const originalRead = disk.deps.read.bind(disk.deps);
+    let reads = 0;
+    disk.deps.read = async (path) => {
+      reads += 1;
+      // First read (frontend CAS check) returns the old snapshot; the next one (after the IPC
+      // refusal, used to capture diskSource) sees the outside edit.
+      if (reads === 1) return "# Original";
+      return originalRead(path);
+    };
+    disk.deps.write = async (path, contents, expected) => {
+      // At rename time the disk already holds the outside edit, regardless of `expected`.
+      if (path === `${ROOT}/note.md` && expected !== undefined && expected !== "# Outside") {
+        throw new Error(`${CAS_CONFLICT_PREFIX}: ${path}`);
+      }
+      const file = { content: contents, modified: 3000 };
+      disk.store.set(path, file);
+      return {
+        path,
+        name: path.split("/").pop() ?? "",
+        size: contents.length,
+        modified: 3000,
+      };
+    };
+    disk.store.get(`${ROOT}/note.md`)!.content = "# Outside";
+
+    const backend = createFileWorkspaceBackend(ROOT, disk.deps);
+    const doc = {
+      id: `${ROOT}/note.md`,
+      title: "note",
+      source: "# Mine",
+      savedSource: "# Original",
+      createdAt: 0,
+      updatedAt: 0,
+    };
+
+    const error = await backend.save(doc).catch((reason: unknown) => reason);
+    expect(error).toBeInstanceOf(ExternalConflictError);
+    expect((error as ExternalConflictError).diskSource).toBe("# Outside");
+    // Nothing overwritten, user work preserved.
+    expect(disk.store.get(`${ROOT}/note.md`)!.content).toBe("# Outside");
+    const copies = [...disk.store.entries()].filter(([p]) => p.includes("/.vellink-conflicts/"));
+    expect(copies).toHaveLength(1);
+    expect(copies[0][1].content).toBe("# Mine");
   });
 
   it("allows the first save of a document that has no file on disk yet", async () => {

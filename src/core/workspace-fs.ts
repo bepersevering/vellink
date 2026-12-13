@@ -36,22 +36,40 @@ export interface ExternalFile {
  *
  * The user's work is NOT lost: it lives at `copyPath`, a hidden side copy outside the document
  * tree, and the original file is left untouched. Never turn this into a silent overwrite.
+ *
+ * `diskSource` is the conflicting on-disk text captured at detection time. The resolution panel
+ * needs it to show both versions and offer "keep mine / keep theirs / keep both" without a racy
+ * second read.
  */
 export class ExternalConflictError extends Error {
   readonly name = "ExternalConflictError";
   constructor(
     readonly path: string,
     readonly copyPath: string,
+    readonly diskSource: string,
   ) {
     super(`external change detected for ${path}; user work preserved at ${copyPath}`);
   }
+}
+
+/** Prefix the native layer uses to mark a compare-and-swap refusal (see src-tauri/src/fs.rs). */
+export const CAS_CONFLICT_PREFIX = "VELLINK_CAS_CONFLICT";
+
+/** True when an IPC error is a CAS conflict, not an ordinary I/O failure. */
+export function isCasConflict(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return message.includes(CAS_CONFLICT_PREFIX);
 }
 
 /** Minimal native file I/O surface; tests inject an in-memory implementation, production injects Tauri commands. */
 export interface FileBackendDeps {
   list(root: string): Promise<FileEntry[]>;
   read(path: string): Promise<string>;
-  write(path: string, contents: string): Promise<FileEntry>;
+  /**
+   * Write `contents`. When `expected` is set, refuse if the current disk text differs (CAS);
+   * the native layer repeats this check immediately before its atomic rename.
+   */
+  write(path: string, contents: string, expected?: string): Promise<FileEntry>;
   /** Move to the trash directory and return the new path. */
   trash(path: string, trashDir: string): Promise<string>;
   /** Move a whole subdirectory into the trash directory and return the new path. */
@@ -83,6 +101,13 @@ export interface FileWorkspaceBackend extends WorkspaceBackend {
   /** List metadata only, for external-change detection. */
   listMeta(): Promise<FileEntry[]>;
   read(id: string): Promise<string>;
+  /**
+   * Overwrite a file unconditionally (no CAS). Used only after the user explicitly resolves a
+   * conflict with "overwrite disk", where the outside version is knowingly discarded.
+   */
+  forceWrite(id: string, source: string): Promise<void>;
+  /** Remove the hidden side copy after a conflict was resolved, so it isn't offered again. */
+  discardConflictCopy(id: string): Promise<void>;
 }
 
 const FORBIDDEN = /[\\/:*?"<>|]/g;
@@ -264,9 +289,30 @@ export function createFileWorkspaceBackend(
         // leave the original file exactly as the outside editor left it.
         const copy = conflictCopyPath(doc.id);
         await deps.write(copy, doc.source);
-        throw new ExternalConflictError(doc.id, copy);
+        throw new ExternalConflictError(doc.id, copy, disk);
       }
-      await deps.write(doc.id, doc.source);
+
+      try {
+        // Pass the snapshot we just validated so the native layer re-checks it right before its
+        // atomic rename. This closes the TOCTOU window between our read above and the actual write.
+        // A brand-new file has no disk snapshot to compare (and may carry a template savedSource),
+        // so leave `expected` undefined — that is an unconditional first write.
+        await deps.write(doc.id, doc.source, disk === null ? undefined : doc.savedSource);
+      } catch (error) {
+        if (!isCasConflict(error)) throw error;
+        // The file changed between our read and the rename. Nothing was overwritten (the native
+        // layer refused). Capture the newest disk text for the resolution panel, keep the user's
+        // work in the side copy, and surface the same conflict as the frontend-level check.
+        const copy = conflictCopyPath(doc.id);
+        await deps.write(copy, doc.source);
+        let latest: string | null = null;
+        try {
+          latest = await deps.read(doc.id);
+        } catch {
+          // File vanished after the refused write: fall back to the snapshot we validated.
+        }
+        throw new ExternalConflictError(doc.id, copy, latest ?? doc.savedSource);
+      }
       conflictCopies.delete(doc.id);
       // After the write, the path appears in directory listings and the reservation can be released
       reserved.delete(doc.id);
@@ -287,6 +333,23 @@ export function createFileWorkspaceBackend(
 
     read(id) {
       return deps.read(id);
+    },
+
+    async forceWrite(id, source) {
+      await deps.write(id, source);
+      conflictCopies.delete(id);
+      reserved.delete(id);
+    },
+
+    async discardConflictCopy(id) {
+      const copy = conflictCopies.get(id);
+      if (!copy) return;
+      try {
+        await deps.trash(copy, trashDir);
+      } catch {
+        // Best effort: a stale side copy in a hidden folder is harmless if removal fails.
+      }
+      conflictCopies.delete(id);
     },
   };
 }

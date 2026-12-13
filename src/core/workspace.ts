@@ -117,6 +117,22 @@ export class Workspace {
     this.state.notify();
   }
 
+  /**
+   * Resolve an external-edit conflict by adopting the disk version ("use theirs").
+   * Unlike `syncExternal` this overrides dirty memory on purpose: the user explicitly chose the
+   * disk content, and the undo stack is reset so they can't undo into the discarded draft.
+   */
+  adoptExternal(id: string, source: string, updatedAt?: number): void {
+    const doc = this.get(id);
+    if (!doc) return;
+    doc.source = source;
+    doc.savedSource = source;
+    doc.title = docTitle(source, this.state.fallbackTitle);
+    if (updatedAt !== undefined) doc.updatedAt = updatedAt;
+    this.state.stores.get(id)?.reset(parseMarkdown({ source }).ir);
+    this.state.notify();
+  }
+
   syncExternal(
     files: ExternalFile[],
     presentIds: string[],

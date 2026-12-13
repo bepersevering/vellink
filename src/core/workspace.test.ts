@@ -182,6 +182,24 @@ describe("Workspace 外部变更校正", () => {
     expect(store.canUndo()).toBe(false);
   });
 
+  it("adoptExternal 强制采用磁盘版本并作废撤销栈（冲突解决：使用磁盘）", () => {
+    const workspace = new Workspace([doc("a", "# A\n\n旧")]);
+    const store = workspace.store("a")!;
+    typeSource(store, "# A\n\n本地草稿");
+    // 文档处于 dirty 状态；syncExternal 会跳过它，但显式解决冲突时必须覆盖
+    expect(workspace.summaries()[0].dirty).toBe(true);
+
+    workspace.adoptExternal("a", "# A\n\n磁盘版本", 9000);
+
+    expect(workspace.get("a")?.source).toBe("# A\n\n磁盘版本");
+    expect(workspace.get("a")?.savedSource).toBe("# A\n\n磁盘版本");
+    expect(workspace.get("a")?.updatedAt).toBe(9000);
+    expect(workspace.summaries()[0].dirty).toBe(false);
+    // 编辑器视图同步，且草稿不可再被 undo 回来
+    expect(store.getDocument().source).toBe("# A\n\n磁盘版本");
+    expect(store.canUndo()).toBe(false);
+  });
+
   it("有未保存改动的文档不被磁盘覆盖", () => {
     const workspace = new Workspace([doc("a", "# A\n\n旧")]);
     const store = workspace.store("a")!;

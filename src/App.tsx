@@ -44,6 +44,7 @@ import { useShortcuts } from "./ui/app/useShortcuts";
 import { useOutlineReorder } from "./ui/app/useOutlineReorder";
 import { useQuickSwitch } from "./ui/app/useQuickSwitch";
 import { QuickSwitchHost } from "./ui/QuickSwitchHost";
+import { ConflictHost } from "./ui/ConflictHost";
 
 export default function App() {
   // Order matters: later hooks capture actions from earlier ones, all of which are stable.
@@ -127,6 +128,7 @@ export default function App() {
     deleteFolder,
     switchFolder,
     revealFolder,
+    resolveConflict,
   } = workspace;
   const {
     selectDoc,
@@ -311,6 +313,7 @@ export default function App() {
         searchNotes={searchNotes}
       />
       <QuickSwitchHost quick={quick} onOpen={openNoteHit} />
+      <ConflictHost app={app} resolve={resolveConflict} />
 
       <UpdateNotice updater={updater} />
       {aiWorking && (

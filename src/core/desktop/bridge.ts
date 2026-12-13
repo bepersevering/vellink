@@ -32,7 +32,14 @@ export const desktopFs = {
   ensureDir: (path: string) => call<void>("fs_ensure_dir", { path }),
   list: (root: string) => call<FsEntry[]>("fs_list_markdown", { root }),
   read: (path: string) => call<string>("fs_read_markdown", { path }),
-  write: (path: string, contents: string) => call<FsEntry>("fs_write_markdown", { path, contents }),
+  /**
+   * `expected` is the snapshot the caller last read. When provided, the native layer re-checks
+   * it immediately before replacing the file and rejects with a `VELLINK_CAS_CONFLICT:` error if
+   * the disk changed in between — closing the read→write TOCTOU window. Omit it for unconditional
+   * writes (new files, imports, exports, conflict side copies).
+   */
+  write: (path: string, contents: string, expected?: string) =>
+    call<FsEntry>("fs_write_markdown", { path, contents, expected: expected ?? null }),
   trash: (path: string, trashDir: string) =>
     call<string>("fs_trash_markdown", { path, trash_dir: trashDir }),
   /** 把整个子文件夹移入回收站目录（文件夹树删除）。 */

@@ -260,6 +260,27 @@ export const fr: Record<string, string> = {
   "toast.saveFailed": "Échec de l'enregistrement — le stockage est peut-être plein",
   "toast.externalConflict":
     "Le fichier a changé sur le disque — vos modifications sont dans une copie de conflit",
+  "conflict.title": "Fichier modifié hors de Vellink",
+  "conflict.subtitle": "{title} a été modifié sur le disque pendant votre rédaction",
+  "conflict.lead":
+    "Vos modifications n'ont pas été écrasées. Choisissez quoi conserver — rien n'est écrit avant votre choix.",
+  "conflict.mine": "Votre brouillon (dans Vellink)",
+  "conflict.disk": "Sur le disque (modification externe)",
+  "conflict.copyHint":
+    "Votre brouillon est aussi conservé dans une copie de conflit jusqu'à votre décision.",
+  "conflict.useDisk": "Utiliser la version du disque",
+  "conflict.useDiskHint": "Abandonner votre brouillon et charger la version du disque",
+  "conflict.overwrite": "Écraser le disque",
+  "conflict.overwriteHint": "Garder votre brouillon et remplacer le fichier sur le disque",
+  "conflict.keepBoth": "Garder les deux",
+  "conflict.keepBothHint":
+    "Charger la version du disque ici et enregistrer le brouillon comme nouvelle note",
+  "conflict.cancel": "Décider plus tard",
+  "conflict.usedDisk": "Version du disque chargée",
+  "conflict.overwrote": "Votre brouillon a été écrit sur le disque",
+  "conflict.keptBoth":
+    "Les deux versions conservées — votre brouillon est désormais une note séparée",
+  "conflict.copySuffix": "(copie de conflit)",
   "toast.copiedSource": "Source Markdown copiée",
   "toast.copyFailed": "Impossible d'accéder au presse-papiers",
   "toast.imageUploaded": "Image envoyée et insérée",
