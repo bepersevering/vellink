@@ -19,8 +19,8 @@ Vellink 让写作界面保持安静：文件树、大纲、高级工具在你不
 - **无扰写作**：专注模式隐藏界面；命令面板（`⌘P`）让高级工具只差一次按键
 - **所见即所得 + 源码双视图**：共享光标与单一撤销栈，切换不改写正文
 - **导出保真**：`⌘E` 输出 Markdown、HTML、PDF、DOCX、EPUB、ODT、LaTeX、MediaWiki——公式变成真正的 Word/ODF 公式，脚注仍是脚注，图片保留尺寸
-- **文件始终是你的**：选定文件夹里的普通 `.md`，没有数据库、不锁定；改名跟随首个标题，删除进 `.vellink-trash`
-- **本地优先**：内置文件监听回灌外部改动；WebDAV 与 Git 是可选插件，离线编辑绝不静默覆盖
+- **文件始终是你的**：选定文件夹里的普通 `.md`，没有数据库、无厂商锁定；改名跟随首个标题，删除进 `.vellink-trash`
+- **本地优先**：内置文件监听回灌外部改动；会话级文件锁让第二个窗口只读观察而不是抢同一份草稿；WebDAV 与 Git 是可选插件，离线编辑绝不静默覆盖
 - **打字即成型**：标题、列表、任务项、粗斜体、代码围栏、URL 随写随成型；KaTeX 公式与 Mermaid 图表就地渲染
 - **查找与全库搜索**：双视图内替换；全库搜索带标签过滤，每篇文档各留一步撤销
 - **图片与粘贴**：截图写入 `.vellink-assets/` 并在导出时内嵌；浏览器 HTML 粘贴转成干净 Markdown
@@ -40,8 +40,8 @@ cd vellink
 npm install
 npm run dev            # 浏览器热更新（快速验收 UI）
 npm run tauri dev      # 启动桌面应用
-npm test               # 运行核心单测（539 项）
-npm run test:e2e       # 运行 10 条浏览器冒烟（首次需 npx playwright install chromium）
+npm test               # 运行核心单测（1380 项）
+npm run test:e2e       # 运行 13 条浏览器冒烟（首次需 npx playwright install chromium）
 npx tsc --noEmit       # 类型检查
 ```
 

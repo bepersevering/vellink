@@ -20,7 +20,7 @@ The kernel is a document IR with bidirectional source maps. It is not a selling 
 - **WYSIWYG + source dual view**: shared cursor and a single undo stack, so switching never rewrites your text
 - **Faithful export**: `⌘E` writes Markdown, HTML, PDF, DOCX, EPUB, ODT, LaTeX and MediaWiki — formulas become real Word/ODF equations, footnotes stay footnotes, images keep their size
 - **Your files stay yours**: a folder of plain `.md` files you choose; no database, no lock-in, renames follow the first heading, deletions go to `.vellink-trash`
-- **Local-first**: built-in filesystem watcher reloads external edits; WebDAV and Git are optional plugins, offline edits are never silently overwritten
+- **Local-first**: built-in filesystem watcher reloads external edits; session-level file locks make a second window read-only instead of fighting over one draft; WebDAV and Git are optional plugins, and offline edits are never silently overwritten
 - **Markdown that types itself**: headings, lists, task items, emphasis, code fences and URLs format as you write; KaTeX math and Mermaid diagrams render inline
 - **Find and search everywhere**: in-document replace in both views, full-library search with tag filters and per-document undo
 - **Images and paste**: screenshots go into `.vellink-assets/` and are embedded on export; browser HTML pastes convert to clean Markdown
@@ -40,8 +40,8 @@ cd vellink
 npm install
 npm run dev            # browser dev server (quick UI verification)
 npm run tauri dev      # desktop app
-npm test               # run unit tests (539 tests)
-npm run test:e2e       # 10 browser smoke cases (needs: npx playwright install chromium)
+npm test               # run unit tests (1380 tests)
+npm run test:e2e       # 13 browser smoke cases (needs: npx playwright install chromium)
 npx tsc --noEmit       # type check
 ```
 
