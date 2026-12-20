@@ -24,7 +24,7 @@ use tauri::{Emitter, Manager};
 const WATCH_EVENT: &str = "vellink://fs-changed";
 
 /// Metadata for a Markdown file; `path` is an absolute path and is also used by the frontend as the document id.
-#[derive(Serialize)]
+#[derive(Debug, Serialize)]
 pub struct FsEntry {
     pub path: String,
     pub name: String,
@@ -702,14 +702,16 @@ mod tests {
 
     #[test]
     fn accepts_export_extensions_only() {
-        assert!(export_target("/tmp/note.md").is_ok());
-        assert!(export_target("/tmp/note.MARKDOWN").is_ok());
-        assert!(export_target("/tmp/report.html").is_ok());
-        assert!(export_target("/tmp/report.HTM").is_ok());
+        // Build absolute paths from the platform temp dir: `/tmp/...` is not absolute on Windows.
+        let abs = |name: &str| to_string_path(&temp_dir("export").join(name));
+        assert!(export_target(&abs("note.md")).is_ok());
+        assert!(export_target(&abs("note.MARKDOWN")).is_ok());
+        assert!(export_target(&abs("report.html")).is_ok());
+        assert!(export_target(&abs("report.HTM")).is_ok());
         // PDFs are written by the system print panel, not encoded by the app
-        assert!(export_target("/tmp/report.pdf").is_err());
-        assert!(export_target("/tmp/run.sh").is_err());
-        assert!(export_target("/tmp/noext").is_err());
+        assert!(export_target(&abs("report.pdf")).is_err());
+        assert!(export_target(&abs("run.sh")).is_err());
+        assert!(export_target(&abs("noext")).is_err());
         // Always reject relative paths: export paths must come from a save dialog
         assert!(export_target("note.md").is_err());
     }
@@ -791,9 +793,10 @@ mod tests {
 
     #[test]
     fn rejects_non_markdown_and_relative_paths() {
+        let abs = |name: &str| to_string_path(&temp_dir("mdpath").join(name));
         assert!(markdown_path("notes/a.md").is_err());
-        assert!(markdown_path("/tmp/a.txt").is_err());
-        assert!(markdown_path("/tmp/a.md").is_ok());
+        assert!(markdown_path(&abs("a.txt")).is_err());
+        assert!(markdown_path(&abs("a.md")).is_ok());
     }
 
     #[test]
@@ -846,7 +849,7 @@ mod tests {
         let err = fs_write_markdown(path.clone(), "# v2".into(), Some("# v1".into()))
             .expect_err("outside edit must be refused");
         assert!(err.starts_with(CAS_CONFLICT_PREFIX));
-        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# outside");
+        assert_eq!(fs_read_markdown(path.clone()).unwrap().trim_end(), "# outside");
 
         // Matching expected (CRLF on disk normalizes to LF, as the frontend sees it) succeeds.
         fs_write_markdown(path.clone(), "# v2".into(), Some("# outside\n".into())).unwrap();
@@ -867,7 +870,8 @@ mod tests {
         }
         let listed = fs_list_markdown(to_string_path(&root)).unwrap();
         assert_eq!(listed.len(), 1);
-        assert!(listed[0].path.ends_with("notes/x.md"));
+        // Compare via Path so Windows `\` and POSIX `/` separators both pass.
+        assert!(Path::new(&listed[0].path).ends_with(Path::new("notes").join("x.md")));
         let _ = fs::remove_dir_all(&root);
     }
 

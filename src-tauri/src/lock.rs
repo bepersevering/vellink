@@ -15,6 +15,7 @@ use std::collections::HashMap;
 use std::fs::{self, File, OpenOptions};
 use std::io::{Seek, Write};
 use std::path::{Path, PathBuf};
+#[cfg(test)]
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -42,7 +43,7 @@ pub struct LockInfo {
     pub renewed: u64,
 }
 
-struct HeldLock {
+pub struct HeldLock {
     file: File,
     info: LockInfo,
 }
@@ -121,7 +122,7 @@ fn lock_file(root: &str, path: &str) -> Result<PathBuf, String> {
     Ok(lock_dir(root)?.join(format!("{:016x}.lock", fnv1a(&key))))
 }
 
-fn write_metadata(file: &File, info: &LockInfo) -> Result<(), String> {
+fn write_metadata(file: &mut File, info: &LockInfo) -> Result<(), String> {
     let bytes = serde_json::to_vec(info).map_err(|err| format!("invalid lock metadata: {err}"))?;
     file.set_len(0)
         .map_err(|err| format!("failed to reset lock metadata: {err}"))?;
@@ -146,7 +147,8 @@ pub fn held_error(info: &LockInfo) -> String {
     format!("{LOCK_HELD_PREFIX}:{payload}")
 }
 
-/** Extract the holder metadata from a `LOCK_HELD` IPC error. */
+/** Extract the holder metadata from a `LOCK_HELD` IPC error (used by tests and future IPC helpers). */
+#[allow(dead_code)]
 pub fn held_info_from_error(error: &str) -> Option<LockInfo> {
     let payload = error
         .strip_prefix(LOCK_HELD_PREFIX)?
@@ -174,14 +176,17 @@ fn acquire_in(state: &LockState, root: &str, path: &str, owner: &str) -> Result<
         return Err(held_error(&held.info));
     }
 
-    let file = OpenOptions::new()
+    let mut file = OpenOptions::new()
         .read(true)
         .write(true)
         .create(true)
         .truncate(false)
         .open(&file_path)
         .map_err(|err| unavailable(format!("failed to open lock file: {err}")))?;
-    match file.try_lock() {
+    // Fully-qualified call: Rust 1.89+ adds an inherent File::try_lock returning
+    // std::fs::TryLockError, which would otherwise shadow fs4's trait method and break the match
+    // below. This keeps fs4's error type (and its older-Rust compatibility) intact.
+    match FileExt::try_lock(&file) {
         Ok(()) => {
             let info = LockInfo {
                 path: path.to_string(),
@@ -191,7 +196,7 @@ fn acquire_in(state: &LockState, root: &str, path: &str, owner: &str) -> Result<
                 since: now_ms(),
                 renewed: now_ms(),
             };
-            write_metadata(&file, &info)?;
+            write_metadata(&mut file, &info)?;
             guard.insert(
                 key,
                 HeldLock {
@@ -258,11 +263,11 @@ fn renew_in(
     }
     held.info.renewed = now_ms();
     let info = held.info.clone();
-    write_metadata(&held.file, &info)?;
+    write_metadata(&mut held.file, &info)?;
     Ok(Some(info))
 }
 
-fn release_all_in(state: &LockState, owner: &str) {
+pub fn release_all_in(state: &LockState, owner: &str) {
     if let Ok(mut guard) = state.0.lock() {
         // Dropping the retained File releases the OS lock; metadata stays for the next holder.
         guard.retain(|_, held| held.info.owner != owner);
@@ -419,7 +424,9 @@ mod tests {
         let entries: Vec<_> = fs::read_dir(&lock_dir).unwrap().flatten().collect();
         assert_eq!(entries.len(), 1);
         assert!(entries[0].file_name().to_string_lossy().ends_with(".lock"));
-        assert!(crate::fs::fs_list_markdown(root_s).unwrap().is_empty());
+        assert!(crate::fs::fs_list_markdown(root_s.clone())
+            .unwrap()
+            .is_empty());
         release_in(&state, &root_s, &doc, "window-a").unwrap();
         let _ = fs::remove_dir_all(root);
     }
