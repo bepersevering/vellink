@@ -122,4 +122,18 @@ describe("ExternalSync on its own", () => {
     expect(result.removed).toEqual(["b.md"]);
     expect(collection.get("b.md")).toBeUndefined();
   });
+
+  it("keeps a dirty document even when its file disappeared from disk", () => {
+    // External deletion must never discard unsaved work: the user still needs to save/export it.
+    const state = createWorkspaceState([
+      doc("clean.md", "# C"),
+      doc("dirty.md", "# D\n\nmine", "# D\n\nsaved"),
+    ]);
+    const collection = new DocumentCollection(state);
+    const sync = new ExternalSync(state, collection);
+
+    const result = sync.syncExternal([], []);
+    expect(result.removed).toEqual(["clean.md"]);
+    expect(collection.get("dirty.md")?.source).toBe("# D\n\nmine");
+  });
 });
