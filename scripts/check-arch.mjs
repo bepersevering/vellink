@@ -19,6 +19,7 @@
  *   fan-in          no module becomes a second centre of gravity (allowlist for the legit hubs)
  *   root-size       the composition root stays a composition root (A4: App.tsx <= 410 lines)
  *   facade-size     the Workspace facade stays a facade (A5: workspace.ts <= 250 lines)
+ *   security-ratchet  two review fixes stay fixed: split URL whitelist, scoped native FS commands
  *
  * Usage: node scripts/check-arch.mjs [--verbose]
  */
@@ -268,6 +269,67 @@ function checkFacadeSize() {
   return lines > 250 ? [`src/core/workspace.ts is ${lines} lines (limit 250)`] : [];
 }
 
+/* --------------------------- security ratchet (R-050) --------------------------- */
+
+/**
+ * Two fixes from the 2026-12-21 review are one-line regressions: merging the split URL
+ * whitelist back into one `SAFE_URL` re-opens the SVG-XSS vector, and dropping `root` from a
+ * native FS command re-opens workspace traversal. Both are invisible to tsc. Pin them here so a
+ * future edit fails `npm run check` instead of silently reintroducing either hole.
+ *
+ * These read the two source files directly rather than going through the module graph: the
+ * invariants are about literal declarations (a regex constant, a command signature), not about
+ * import shape. Comments are stripped first so a note like "do not use SAFE_URL" cannot trip it.
+ */
+function checkSecurityRatchet() {
+  const violations = [];
+
+  const sanitize = withoutComments(readFileSync(join(SRC, "core/text/sanitize.ts"), "utf8"));
+  if (
+    !/\bconst\s+SAFE_HREF_URL\s*=/.test(sanitize) ||
+    !/\bconst\s+SAFE_SRC_URL\s*=/.test(sanitize)
+  ) {
+    violations.push(
+      "sanitize.ts: href/src URL whitelists must stay separate (SAFE_HREF_URL + SAFE_SRC_URL)",
+    );
+  }
+  if (/\bSAFE_URL\b/.test(sanitize)) {
+    violations.push("sanitize.ts: a merged SAFE_URL would allow data: in href (SVG-XSS vector)");
+  }
+  const hrefDecl = sanitize.match(/SAFE_HREF_URL\s*=\s*([^\n]+)/)?.[1] ?? "";
+  const srcDecl = sanitize.match(/SAFE_SRC_URL\s*=\s*([^\n]+)/)?.[1] ?? "";
+  if (/data:/i.test(hrefDecl))
+    violations.push("sanitize.ts: SAFE_HREF_URL must not allow data: URIs");
+  if (/svg\+xml/i.test(srcDecl))
+    violations.push("sanitize.ts: SAFE_SRC_URL must not allow image/svg+xml (active content)");
+
+  const fsRs = withoutComments(readFileSync(join(ROOT, "src-tauri/src/fs.rs"), "utf8"));
+  const scopedCommands = [
+    "fs_read_markdown",
+    "fs_write_markdown",
+    "fs_trash_markdown",
+    "fs_trash_folder",
+    "fs_rename_markdown",
+  ];
+  for (const cmd of scopedCommands) {
+    const signature = fsRs.match(
+      new RegExp(`pub\\s+fn\\s+${cmd}\\s*\\(([\\s\\S]*?)\\)\\s*->`),
+    )?.[1];
+    if (!signature) {
+      violations.push(`fs.rs: ${cmd} signature not found (command renamed or removed?)`);
+      continue;
+    }
+    if (!/\broot\s*:\s*Option\s*<\s*String\s*>/.test(signature))
+      violations.push(`fs.rs: ${cmd} must accept root: Option<String> (workspace boundary)`);
+  }
+  if (!/\bfn\s+scoped_path\s*\(/.test(fsRs))
+    violations.push("fs.rs: scoped_path boundary helper must exist");
+  if (!/\bfn\s+scoped_markdown_path\s*\(/.test(fsRs))
+    violations.push("fs.rs: scoped_markdown_path boundary helper must exist");
+
+  return violations;
+}
+
 /* ------------------------------------ report ------------------------------------ */
 
 const checks = [
@@ -278,6 +340,7 @@ const checks = [
   ["fan-in", checkFanIn().violations],
   ["root-size", checkRootSize()],
   ["facade-size", checkFacadeSize()],
+  ["security-ratchet", checkSecurityRatchet()],
 ];
 
 const edgeCount = [...edges.values()].reduce((sum, set) => sum + set.size, 0);
