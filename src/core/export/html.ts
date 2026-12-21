@@ -88,6 +88,16 @@ function safeImageUrl(raw: string): string {
  * renderInline call site would mean touching seven signatures for one lookup, so the pass
  * installs it here instead — safe because rendering is synchronous and non-reentrant.
  */
+/**
+ * RENDER STATE — DO NOT ASYNCIFY.
+ *
+ * footnoteNumbers / mathCounter / tableWidths (and their companions below) are module-level
+ * scratch state installed at the start of a render and reset at its end. They are correct only
+ * because every render path is synchronous and non-reentrant: a second render cannot interleave
+ * and read another document's counters. Introducing `await`, a worker, or any re-entrant call
+ * between `renderBody` setup and teardown will cross-talk numbers/footnotes across renders.
+ * If async rendering is ever needed, thread this state through an explicit context object first.
+ */
 let footnoteNumbers: Map<string, number> | null = null;
 /** Render-layer formula counter, reset at each renderBody call like footnoteNumbers. */
 let mathCounter = 0;
