@@ -34,8 +34,18 @@ export interface SandboxRenderResult {
   classes: string[];
 }
 
-/** Kept as a plain string so the worker has no import graph and Vite needs no extra entry. */
-const WORKER_SOURCE = [
+/**
+ * Kept as a plain string so the worker has no import graph and Vite needs no extra entry.
+ *
+ * The first line shadows every network-capable global before any plugin source runs. The plugin
+ * function is created with `new Function`, whose free variables resolve against the worker global
+ * scope — so removing `fetch`/XHR/WebSocket/importScripts there closes the data-exfiltration path
+ * that a plugin would otherwise have regardless of the host's permission gate. The `host` object
+ * passed to the renderer is built below and stays fully usable.
+ */
+export const WORKER_SOURCE = [
+  "var fetch=undefined,XMLHttpRequest=undefined,WebSocket=undefined,importScripts=undefined,EventSource=undefined;",
+  "if(typeof navigator!=='undefined'){try{navigator.sendBeacon=undefined;}catch(e){}}",
   "self.onmessage = function (event) {",
   "  var data = event.data;",
   "  var fail = function (error) { self.postMessage({ id: data.id, error: String(error && error.message || error) }); };",

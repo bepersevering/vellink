@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import vm from "node:vm";
 import { PluginTimeoutError } from "./guard";
 import {
   replay,
   sandboxRender,
   sandboxValue,
+  WORKER_SOURCE,
   type SandboxRenderResult,
   type SandboxWorker,
 } from "./worker-sandbox";
@@ -83,6 +85,57 @@ describe("worker sandbox", () => {
       factory: () => worker,
     });
     expect(value).toBe("data:image/png,x");
+  });
+
+  /**
+   * Execute the real worker source in a VM with live-looking network globals. A plugin function
+   * built by `new Function` resolves free variables against this global scope, so this catches
+   * regressions where a renderer could smuggle data out via fetch/XHR/WebSocket/importScripts.
+   */
+  it("shadows network globals before plugin source runs while keeping the host usable", async () => {
+    // The real worker source emits `innerHTML` (SandboxRenderResult calls it `html`).
+    interface RawWorkerState {
+      innerHTML: string;
+      textContent: string;
+      attributes: Record<string, string>;
+      classes: string[];
+    }
+    const posted: Array<{ id: number; state?: RawWorkerState; error?: string }> = [];
+    const sandbox: Record<string, unknown> = {
+      // Simulate the real globals a browser worker would expose.
+      fetch: () => undefined,
+      XMLHttpRequest: function () {},
+      WebSocket: function () {},
+      importScripts: () => undefined,
+      EventSource: function () {},
+      navigator: { sendBeacon: () => true },
+      postMessage: (message: { id: number; state?: RawWorkerState; error?: string }) =>
+        void posted.push(message),
+    };
+    sandbox.self = sandbox;
+    vm.createContext(sandbox);
+    vm.runInContext(WORKER_SOURCE, sandbox);
+
+    const source = [
+      "function render(host, code) {",
+      "  var net = [typeof fetch, typeof XMLHttpRequest, typeof WebSocket, typeof importScripts, typeof EventSource, typeof navigator.sendBeacon].join(',');",
+      "  host.innerHTML = net;",
+      "  host.setAttribute('code', code);",
+      "  host.classList.add('ran');",
+      "}",
+    ].join("\n");
+    const onmessage = sandbox.onmessage as (event: { data: unknown }) => void;
+    onmessage({ data: { id: 1, mode: "render", source, code: "alive" } });
+    // The worker resolves the renderer through Promise.resolve(...).then(done).
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(posted).toHaveLength(1);
+    const state = posted[0].state;
+    expect(state).toBeDefined();
+    expect(state?.innerHTML).toBe("undefined,undefined,undefined,undefined,undefined,undefined");
+    expect(state?.attributes.code).toBe("alive");
+    expect(state?.classes).toContain("ran");
+    expect(posted[0].error).toBeUndefined();
   });
 
   it("replays captured markup, attributes and classes onto the host", () => {
