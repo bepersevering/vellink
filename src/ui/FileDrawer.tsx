@@ -86,10 +86,15 @@ export function FileDrawer({
   const dragIdRef = useRef<string | null>(null);
   const [overId, setOverId] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
-  /** 折叠的文件夹（rel 路径集合），经持久化端口保存。 */
-  const [collapsedDirs, setCollapsedDirs] = useState<Set<string>>(() => {
+  /**
+   * 展开的文件夹（rel 路径集合），经持久化端口保存。
+   * 默认空集 = 全部折叠：加载工作区时只列出顶层文件夹，不把子目录和所有文档一次性铺开。
+   * 用新 key（而非旧的 vellink-tree-collapsed）隔离语义，避免老用户已持久化的「折叠集合」
+   * 被误读成「展开集合」而反向展开。
+   */
+  const [expandedDirs, setExpandedDirs] = useState<Set<string>>(() => {
     try {
-      const raw = JSON.parse(storage.get("vellink-tree-collapsed:v1") ?? "[]");
+      const raw = JSON.parse(storage.get("vellink-tree-expanded:v1") ?? "[]");
       return new Set(
         Array.isArray(raw) ? raw.filter((x): x is string => typeof x === "string") : [],
       );
@@ -108,12 +113,12 @@ export function FileDrawer({
   const fileTree = useMemo(() => buildFileTree(docs, workspaceDir), [docs, workspaceDir]);
 
   const toggleDir = (rel: string) => {
-    setCollapsedDirs((prev) => {
+    setExpandedDirs((prev) => {
       const next = new Set(prev);
       if (next.has(rel)) next.delete(rel);
       else next.add(rel);
       // Private mode / quota: the port keeps this session's tree state in memory.
-      storage.set("vellink-tree-collapsed:v1", JSON.stringify([...next]));
+      storage.set("vellink-tree-expanded:v1", JSON.stringify([...next]));
       return next;
     });
   };
@@ -365,7 +370,7 @@ export function FileDrawer({
   function renderNode(node: TreeNode, depth: number) {
     if (node.type === "folder") {
       const absDir = absoluteDir(workspaceDir ?? "", node.rel);
-      const isCollapsed = collapsedDirs.has(node.rel);
+      const isExpanded = expandedDirs.has(node.rel);
       const dropKey = `dir:${node.rel}`;
       const pending = pendingDirDelete === node.rel;
       return (
@@ -399,7 +404,7 @@ export function FileDrawer({
               }
             }}
           >
-            <span className={`dir-chevron ${isCollapsed ? "" : "open"}`}>
+            <span className={`dir-chevron ${isExpanded ? "open" : ""}`}>
               <Icon name="chevron" />
             </span>
             <Icon name="folder" />
@@ -441,7 +446,7 @@ export function FileDrawer({
               </button>
             )}
           </div>
-          {!isCollapsed && node.children.map((child) => renderNode(child, depth + 1))}
+          {isExpanded && node.children.map((child) => renderNode(child, depth + 1))}
         </div>
       );
     }
