@@ -752,6 +752,17 @@ pub fn fs_watch_stop(state: tauri::State<'_, WatchState>) -> Result<(), String> 
     Ok(())
 }
 
+/// Arguments for `explorer` "reveal and select". Kept as a pure helper so the separator stays a
+/// distinct argument — bundling it into the path makes `Command` quote the whole token on paths
+/// with spaces, which explorer does not recognise as a `/select,` request.
+#[cfg_attr(not(windows), allow(dead_code))]
+fn explorer_reveal_args(path: &Path) -> Vec<std::ffi::OsString> {
+    vec![
+        std::ffi::OsString::from("/select,"),
+        path.as_os_str().to_os_string(),
+    ]
+}
+
 /// Reveal a file in the system file manager (select it on macOS, open its directory elsewhere).
 #[tauri::command]
 pub fn fs_reveal(path: String) -> Result<(), String> {
@@ -767,7 +778,7 @@ pub fn fs_reveal(path: String) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     let mut command = {
         let mut cmd = std::process::Command::new("explorer");
-        cmd.arg(format!("/select,{}", target.to_string_lossy()));
+        cmd.args(explorer_reveal_args(&target));
         cmd
     };
 
@@ -1040,6 +1051,18 @@ mod tests {
         // Compare via Path so Windows `\` and POSIX `/` separators both pass.
         assert!(Path::new(&listed[0].path).ends_with(Path::new("notes").join("x.md")));
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn explorer_reveal_keeps_separator_and_path_apart() {
+        // `explorer` expects `/select,"C:\my docs\x.md"`. If the separator is bundled with the
+        // path, Command quotes the whole token and explorer loses the `/select,` prefix. Two
+        // separate arguments let Command quote only the path.
+        let path = Path::new("C:\\my docs\\note,一.md");
+        let args = explorer_reveal_args(path);
+        assert_eq!(args.len(), 2);
+        assert_eq!(args[0], std::ffi::OsString::from("/select,"));
+        assert_eq!(args[1], path.as_os_str());
     }
 
     #[test]
