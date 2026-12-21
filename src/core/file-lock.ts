@@ -44,14 +44,23 @@ export interface LockBackend {
   releaseAll(owner: string): Promise<void>;
 }
 
-/** Deterministic across runtimes; collisions only cause a false contention, never a shared write. */
-export function fnv1a(value: string): number {
-  let hash = 0xcbf29ce484222325;
-  for (let i = 0; i < value.length; i += 1) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000001b3) >>> 0;
+/**
+ * FNV-1a 64-bit over UTF-8 bytes — byte-for-byte identical to `lock.rs::fnv1a`.
+ *
+ * Using UTF-16 code units (the old JS behavior) made CJK file names hash differently from the
+ * desktop side. The key spaces never overlapped in practice because desktop and browser backends
+ * are never active for the same workspace, but aligning them removes the footgun and lets a
+ * cross-runtime test lock the invariant. BigInt keeps the 64-bit multiply exact; collisions only
+ * cause false contention, never a shared write.
+ */
+export function fnv1a(value: string): bigint {
+  let hash = 0xcbf29ce484222325n;
+  const bytes = new TextEncoder().encode(value);
+  for (const byte of bytes) {
+    hash ^= BigInt(byte);
+    hash = (hash * 0x100000001b3n) & 0xffffffffffffffffn;
   }
-  return hash >>> 0;
+  return hash;
 }
 
 export function asLockInfo(raw: unknown): LockInfo | null {

@@ -6,6 +6,7 @@ import {
   canWriteLock,
   createBrowserLockBackend,
   createDesktopLockBackend,
+  fnv1a,
   isReadOnlyLock,
   parseLockError,
   retryDelayMs,
@@ -20,6 +21,16 @@ const info = (owner: string): LockInfo => ({
   pid: 42,
   since: 1000,
   renewed: 1000,
+});
+
+describe("FNV-1a cross-runtime agreement", () => {
+  // Golden values produced by `lock.rs::fnv1a` (64-bit FNV-1a over UTF-8 bytes). Keeping them
+  // here locks the JS/Rust key spaces together so a CJK path hashes identically on both sides.
+  it("matches the Rust implementation byte for byte, including non-ASCII paths", () => {
+    expect(fnv1a("/ws/note.md").toString(16)).toBe("b434dfe858d978b8");
+    expect(fnv1a("/ws/a.md").toString(16)).toBe("55da509c8d967c8f");
+    expect(fnv1a("/ws/中文笔记.md").toString(16)).toBe("fd865c85f5a33d9f");
+  });
 });
 
 describe("file lock error parsing", () => {
