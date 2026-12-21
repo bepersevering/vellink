@@ -47,8 +47,14 @@ describe("raw HTML export", () => {
 
   it("sandbox iframes and escape attribute values", () => {
     const html = renderRawHtml(classifyHtml('<iframe src="https://x.com/?a=1&b=2"></iframe>')!);
-    expect(html).toContain('sandbox="allow-scripts allow-same-origin"');
+    expect(html).toContain('sandbox="allow-scripts"');
     expect(html).toContain("a=1&amp;b=2");
+  });
+
+  it("never combines allow-scripts with allow-same-origin", () => {
+    const html = renderRawHtml(classifyHtml('<iframe src="https://x.com"></iframe>')!);
+    const sandbox = /sandbox="([^"]*)"/.exec(html)?.[1] ?? "";
+    expect(sandbox.split(/\s+/)).not.toContain("allow-same-origin");
   });
 
   it("renders video without arbitrary attributes", () => {

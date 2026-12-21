@@ -74,6 +74,8 @@ export function renderRawHtml(raw: HtmlRaw): string {
     case "video":
       return `<video src="${htmlAttr(raw.value)}" controls></video>`;
     case "iframe":
-      return `<iframe src="${htmlAttr(raw.value)}" sandbox="allow-scripts allow-same-origin" loading="lazy"></iframe>`;
+      // `allow-scripts` + `allow-same-origin` lets a same-origin frame remove its own sandbox.
+      // Keep scripting for embedded players but drop same-origin so the frame stays isolated.
+      return `<iframe src="${htmlAttr(raw.value)}" sandbox="allow-scripts" loading="lazy"></iframe>`;
   }
 }
