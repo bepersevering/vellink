@@ -48,8 +48,13 @@ const ALLOWED_TAGS = new Set([
 /** Only these attributes survive; everything else (including `on*` and `style`) is dropped. */
 const ALLOWED_ATTRS = new Set(["title", "data-lang", "align"]);
 
-/** `href`/`src` are handled separately: only these URL schemes are safe to replay. */
-const SAFE_URL = /^(https?:\/\/|mailto:|data:image\/(png|jpeg|gif|webp|svg\+xml);)/i;
+/**
+ * `href` is navigable, so `data:` is never allowed there — SVG data URIs can carry scripts.
+ * `src` is embedded, so raster data URIs are fine but `image/svg+xml` is active content too.
+ * Keeping two schemes separate is the precondition for closing the SVG-XSS vector (R-001/R-015).
+ */
+const SAFE_HREF_URL = /^(https?:\/\/|mailto:)/i;
+const SAFE_SRC_URL = /^(https?:\/\/|data:image\/(png|jpeg|gif|webp);)/i;
 
 const VOID_TAGS = new Set(["br", "hr"]);
 
@@ -69,14 +74,13 @@ function escapeAttr(value: string): string {
   return escapeText(value).replace(/'/g, "&#39;");
 }
 
-function safeUrl(value: string): boolean {
+function safeUrl(value: string, attr: "href" | "src"): boolean {
   const trimmed = value.trim().replace(/[\u0000-\u001f]/g, "");
-  return (
-    SAFE_URL.test(trimmed) ||
-    trimmed.startsWith("#") ||
-    trimmed.startsWith("./") ||
-    trimmed.startsWith("/")
-  );
+  const relative = trimmed.startsWith("./") || trimmed.startsWith("/");
+  if (attr === "href") {
+    return SAFE_HREF_URL.test(trimmed) || relative || trimmed.startsWith("#");
+  }
+  return SAFE_SRC_URL.test(trimmed) || relative;
 }
 
 /**
@@ -147,7 +151,7 @@ export function sanitizePluginHtml(input: string): string {
       const key = match[1].toLowerCase();
       const value = match[2].replace(/^["']|["']$/g, "");
       if (ALLOWED_ATTRS.has(key)) attrs += ` ${key}="${escapeAttr(value)}"`;
-      else if ((key === "href" || key === "src") && safeUrl(value))
+      else if ((key === "href" || key === "src") && safeUrl(value, key === "href" ? "href" : "src"))
         attrs += ` ${key}="${escapeAttr(value)}"`;
     }
     // `a` is not in the whitelist on purpose: injected links are the classic credential exfil.
@@ -167,7 +171,8 @@ export function sanitizePluginAttributes(
   for (const [name, value] of Object.entries(attrs ?? {})) {
     const key = name.toLowerCase();
     if (ALLOWED_ATTRS.has(key)) out[key] = value;
-    else if ((key === "href" || key === "src") && safeUrl(value)) out[key] = value;
+    else if ((key === "href" || key === "src") && safeUrl(value, key === "href" ? "href" : "src"))
+      out[key] = value;
   }
   return out;
 }

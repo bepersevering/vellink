@@ -40,6 +40,39 @@ describe("plugin HTML sanitisation", () => {
     expect(attrs.src).toBe("data:image/png;base64,AAAA");
   });
 
+  it("strips SVG data URIs from both href and src in rendered HTML", () => {
+    const out = sanitizePluginHtml(
+      '<div href="data:image/svg+xml;base64,AAAA" src="DATA:IMAGE/SVG+XML;base64,AAAA">x</div>',
+    );
+    expect(out).toBe("<div>x</div>");
+  });
+
+  it("never allows data URIs in href, even for raster images", () => {
+    expect(sanitizePluginAttributes({ href: "data:image/png;base64,AAAA" })).toEqual({});
+    expect(sanitizePluginAttributes({ href: "  \u0000data:image/svg+xml;base64,AAAA" })).toEqual(
+      {},
+    );
+  });
+
+  it("keeps navigational href schemes and relative links", () => {
+    expect(sanitizePluginAttributes({ href: "mailto:hi@example.com" }).href).toBe(
+      "mailto:hi@example.com",
+    );
+    expect(sanitizePluginAttributes({ href: "#section" }).href).toBe("#section");
+    expect(sanitizePluginAttributes({ href: "./local.md" }).href).toBe("./local.md");
+    expect(sanitizePluginAttributes({ href: "/docs/a.md" }).href).toBe("/docs/a.md");
+  });
+
+  it("keeps raster src but always rejects SVG data URIs", () => {
+    expect(sanitizePluginAttributes({ src: "data:image/png;base64,AAAA" }).src).toBe(
+      "data:image/png;base64,AAAA",
+    );
+    expect(sanitizePluginAttributes({ src: "data:image/svg+xml;base64,AAAA" }).src).toBeUndefined();
+    expect(sanitizePluginAttributes({ src: "https://example.com/a.png" }).src).toBe(
+      "https://example.com/a.png",
+    );
+  });
+
   it("escapes text that looks like markup", () => {
     const out = sanitizePluginHtml("<p>&lt;img src=x onerror=alert(1)&gt;</p>");
     // Pre-escaped entities are escaped again, so they can never become a real tag.
