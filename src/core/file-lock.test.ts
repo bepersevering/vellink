@@ -83,6 +83,36 @@ describe("browser lock backend", () => {
     expect(result.kind).toBe("owned");
   });
 
+  it("serialises concurrent acquires through the injected mutex", async () => {
+    // A promise-chain mutex models navigator.locks: every critical section runs to completion
+    // before the next one starts, so two simultaneous claims cannot both read "unheld".
+    let tail: Promise<void> = Promise.resolve();
+    let inCritical = false;
+    const serialMutex = <T>(_name: string, fn: () => T | Promise<T>): Promise<T> => {
+      const run = tail.then(async () => {
+        if (inCritical) throw new Error("critical sections overlapped");
+        inCritical = true;
+        try {
+          return await fn();
+        } finally {
+          inCritical = false;
+        }
+      });
+      tail = run.then(
+        () => undefined,
+        () => undefined,
+      );
+      return run;
+    };
+    const backend = createBrowserLockBackend(memoryBackend(), () => 1000, serialMutex);
+    const results = await Promise.all([
+      backend.acquire("/ws", "/ws/a.md", "owner-a"),
+      backend.acquire("/ws", "/ws/a.md", "owner-b"),
+    ]);
+    expect(results.filter((r) => r.kind === "owned")).toHaveLength(1);
+    expect(results.filter((r) => r.kind === "held")).toHaveLength(1);
+  });
+
   it("renews only its own lock and releaseAll leaves other owners alone", async () => {
     let now = 1000;
     const backend = createBrowserLockBackend(memoryBackend(), () => now);

@@ -188,12 +188,34 @@ function readStored(backend: StorageBackend, key: string): BrowserStoredLock | n
 }
 
 /**
+ * Mutual-exclusion primitive for the read→check→write lease sequence.
+ *
+ * `acquire` is a compare-and-set over shared storage. Within one JS thread the sequence is
+ * synchronous and therefore atomic, but two tabs share the same origin and can interleave across
+ * microtasks. `navigator.locks` serialises them by name so only one tab can claim a key at a time.
+ * Hosts without Web Locks (Node tests, older browsers) get a direct-call fallback; correctness
+ * there still holds because the critical section has no `await` of its own.
+ */
+export type LockMutex = <T>(name: string, fn: () => T | Promise<T>) => Promise<T>;
+
+interface WebLocks {
+  request<T>(name: string, callback: () => Promise<T>): Promise<T>;
+}
+
+export const navigatorLockMutex: LockMutex = <T>(name: string, fn: () => T | Promise<T>) => {
+  const locks = (globalThis as { navigator?: { locks?: WebLocks } }).navigator?.locks;
+  if (!locks) return Promise.resolve(fn());
+  return locks.request(`vellink-lock-mutex:${name}`, async () => fn());
+};
+
+/**
  * Browser/dev backend. Entries expire so a killed tab cannot block the library forever; an owner
  * that is still alive refreshes `expiresAt` every 15 seconds from the React hook.
  */
 export function createBrowserLockBackend(
   backend: StorageBackend = storage,
   clock: () => number = Date.now,
+  mutex: LockMutex = navigatorLockMutex,
 ): LockBackend {
   const remember = (owner: string, key: string) => {
     const set = browserOwned.get(owner) ?? new Set<string>();
@@ -205,39 +227,45 @@ export function createBrowserLockBackend(
   };
 
   return {
-    async acquire(_root, path, owner) {
+    acquire(_root, path, owner) {
       const key = lockKey(path);
-      const now = clock();
-      const existing = readStored(backend, key);
-      if (existing && existing.expiresAt > now && existing.owner !== owner) {
-        return { kind: "held", info: existing };
-      }
-      const info: BrowserStoredLock = {
-        path,
-        owner,
-        host: "browser",
-        pid: 0,
-        since: now,
-        renewed: now,
-        expiresAt: now + LEASE_MS,
-      };
-      backend.set(key, JSON.stringify(info));
-      remember(owner, key);
-      return { kind: "owned", info };
+      return mutex(key, () => {
+        const now = clock();
+        const existing = readStored(backend, key);
+        if (existing && existing.expiresAt > now && existing.owner !== owner) {
+          return { kind: "held" as const, info: existing };
+        }
+        const info: BrowserStoredLock = {
+          path,
+          owner,
+          host: "browser",
+          pid: 0,
+          since: now,
+          renewed: now,
+          expiresAt: now + LEASE_MS,
+        };
+        backend.set(key, JSON.stringify(info));
+        remember(owner, key);
+        return { kind: "owned" as const, info };
+      });
     },
     async release(_root, path, owner) {
       const key = lockKey(path);
-      const existing = readStored(backend, key);
-      if (existing?.owner === owner) backend.remove(key);
+      await mutex(key, () => {
+        const existing = readStored(backend, key);
+        if (existing?.owner === owner) backend.remove(key);
+      });
       forget(owner, key);
     },
     async renew(_root, path, owner) {
       const key = lockKey(path);
-      const existing = readStored(backend, key);
-      if (!existing || existing.owner !== owner) return;
-      const now = clock();
-      backend.set(key, JSON.stringify({ ...existing, renewed: now, expiresAt: now + LEASE_MS }));
-      remember(owner, key);
+      await mutex(key, () => {
+        const existing = readStored(backend, key);
+        if (!existing || existing.owner !== owner) return;
+        const now = clock();
+        backend.set(key, JSON.stringify({ ...existing, renewed: now, expiresAt: now + LEASE_MS }));
+        remember(owner, key);
+      });
     },
     async releaseAll(owner) {
       for (const key of browserOwned.get(owner) ?? []) {
