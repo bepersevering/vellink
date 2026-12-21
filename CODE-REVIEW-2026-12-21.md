@@ -150,3 +150,43 @@ if (urlOk) attrs += ` ${key}="${escapeAttr(value)}"`;
 - 本次未运行压测、未做真机越权测试；性能与平台相关项均标注「建议压测/真机确认」。
 - 审查基于 `ab4973f` 基线；报告中行号以该提交为准。
 - 高频问题回填建议（R-050）：把「URL 白名单一分为二」「IPC 命令 root 边界」两条加入项目的 `scripts/check-arch.mjs` 或评审清单，防止后续新增命令/白名单时重复引入。
+
+---
+
+## 修复实施记录（2026-12-21 当日完成）
+
+> 以下为审查后按清单逐项落地的结果，每项均补测试并即时提交推送。**结论从「改后合并」升级为「可合并」**。
+
+### 4 个 major（必改项）
+
+| # | 提交 | 改动 | 测试 |
+|---|---|---|---|
+| 1 | `a8b53d1` | `sanitize.ts` 把单一 `SAFE_URL` 拆成 `SAFE_HREF_URL`（仅 http(s)/mailto/相对锚点）与 `SAFE_SRC_URL`（http(s)/位图 data URI），两处消费点按 attr 分派；`data:image/svg+xml` 从两者移除 | `sanitize.test.ts` +4：渲染 HTML 剥离 SVG href/src、href 拒绝一切 data URI、合法导航/位图 URL 保持，14/14 通过 |
+| 2 | `08edda0` | `html-raw.ts` 导出 iframe 的 `sandbox` 由 `allow-scripts allow-same-origin` 改为仅 `allow-scripts`，保留嵌入播放器能力同时切断同源提权 | `html-raw.test.ts` +1：断言 sandbox 不含 `allow-same-origin`；连同 `html-nodes` 15/15 通过 |
+| 3 | `cda063a` | `fs.rs` 新增 `scoped_path` / `scoped_markdown_path`，对 read/write/trash/trashFolder/rename 五个命令加 `root: Option<String>`，canonicalize 后做前缀校验（Windows/macOS 大小写不敏感，拒 `..`/symlink）；`bridge.ts` 透传 root，`workspace-env.ts` 用闭包把 root 绑定到工作区 deps；导入对话框读外部 md 的合法路径不传 root | `fs.rs` +1：验证越界文件读写/改名/移入回收站全被拒且原文件不变、`..` 内外之分、trash_dir 越界拒绝、`None` 保持导入行为。Rust 28 测试全过 |
+| 4 | `b50ecb3` | `worker-sandbox.ts` 在 WORKER_SOURCE 顶部遮蔽 `fetch`/`XHR`/`WebSocket`/`importScripts`/`EventSource`/`navigator.sendBeacon`，renderer 经 `new Function` 执行时无法外发数据；导出 WORKER_SOURCE 供测试 | `worker-sandbox.test.ts` +1：用 `node:vm` 真实执行 worker 源码，注入伪网络全局，断言插件内六类全局均 `undefined` 且 host 注入仍可用，5/5 通过 |
+
+### 4 个 minor + 1 nit
+
+| # | 提交 | 改动 | 测试 |
+|---|---|---|---|
+| 5 | `8129964` | 浏览器锁 acquire 的 read-check-write 用注入式 `LockMutex` 包成临界区，默认走 `navigator.locks`（跨 tab 互斥），无 Web Locks 的宿主降级为直调 | `file-lock.test.ts` +1：注入 promise-chain 串行 mutex，两个并发 acquire 仅一个 owned、无临界区重叠，11/11 通过 |
+| 6 | `bfcaba3` | `fs_reveal` 的 Windows 分支把 `/select,` 与路径拆成两个参数（提取 `explorer_reveal_args` 纯函数），修掉含空格/CJK 路径被整体加引号导致 explorer 丢失 `/select,` 前缀的问题 | `fs.rs` +1：断言参数恰好两个、分隔符独立、路径原样保留 |
+| 7 | `dffbb4e` | 复核 `syncExternal` 删除分支：确认 `present` 集合已正确移除磁盘上消失的干净文档，脏文档保留（原即无缺陷） | `layers.test.ts` +1：补「脏文档在外部删除时仍保留未保存内容」的边界用例，8/8 通过 |
+| 8 | `a5b4121` | JS `fnv1a` 由 UTF-16 code unit + 混合位宽改为 UTF-8 字节的 64 位 FNV-1a（BigInt），与 `lock.rs` 逐字节一致，消除中文路径两端哈希错位 | `file-lock.test.ts` +1：用 Rust 生成的基准值锁定 ASCII/中文路径哈希一致，12/12 通过 |
+| nit | `4358da6` | `html.ts` 模块级渲染状态加「RENDER STATE — DO NOT ASYNCIFY」注释块，明确同步非重入前提与异步化改造方向 | 注释变更，typecheck/lint 通过 |
+
+### 最终验证矩阵
+
+- **Rust**：`cargo test` 28/28 通过（审查前 26，+2）
+- **前端单测**：1389 通过 / 4 跳过（审查前 1380，+9）
+- **E2E**：13/13 通过
+- **静态**：三套 typecheck、lint、arch 全绿
+- **构建**：`vite build` 成功（1893 模块，bundle 2.44 MB）。首次 `npm run build` 因沙箱 safe-delete 二进制清空 `dist` 超时（`ETIMEDOUT`）失败，属环境工具问题，手动清空后重跑通过，与代码无关。
+- **提交链**：`a8b53d1` → `08edda0` → `cda063a` → `b50ecb3` → `8129964` → `bfcaba3` → `dffbb4e` → `a5b4121` → `4358da6`，全部已 push，工作区干净。
+
+### 未采纳 / 保留说明
+
+- **报告 M-005 的「双 tab 并发 acquire」E2E**：用 `node:vm` + 串行 mutex 的单测覆盖了同一竞态的判定逻辑；真实浏览器 `navigator.locks` 的跨 tab 互斥无法在 headless 串行 E2E 中可靠触发，故未新增 flaky 用例。
+- **报告 M-002 的 `npm audit` / `cargo audit` CI 门禁**：属依赖漏洞静态审查无法判定项，不在本次清单内，保持建议状态。
+- **iframe sandbox 保留 `allow-scripts`**（按报告标注的假设）：Vellink 嵌入的多为需脚本的第三方播放器；若产品上确认只需静态展示，可进一步去掉 `allow-scripts`。
