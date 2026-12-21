@@ -1,0 +1,152 @@
+# Vellink 全项目代码审查报告
+
+> 审查日期：2026-12-21 ｜ 审查引擎：**代码质量审查助手（code-review-doctor v1.1.0）** ｜ 口径：规则库 R-001—R-050 + 模板库 M-001—M-008
+> 栈：Tauri 2 (Rust) + React + TypeScript + ProseMirror + CodeMirror ｜ 范围：全项目（TS/TSX 437 文件 74,982 行 + Rust 7 文件 1,949 行）｜ 提交基线：`ab4973f`
+
+---
+
+## M-007 审查口径记录
+
+| 项 | 内容 |
+|---|---|
+| 被审代码来源 | 本地工作区全量源码（非粘贴片段），工作区干净 |
+| 语言栈 | TypeScript 主 + Rust (Tauri host) + React 18 + ProseMirror/CodeMirror 6 |
+| 意图 | 本地优先 Markdown 编辑器，普通 `.md` 落盘，三平台桌面分发，插件可扩展 |
+| 未提供上下文（假设） | ① 未做运行时压测，性能项一律标「建议压测确认」(R-029)；② 插件为已安装的可信来源，但渲染结果按不可信处理；③ Tauri capability 已按 `default.json` 生效，未做真机越权测试 |
+| 敏感信息扫描 | 无硬编码密钥/Token/内网地址（仅 `credentials.test.ts` 的 `"top-secret"` fixture）(R-048 通过) |
+| 审查纪律 | 每条意见定位到行、四要素齐、改法可编译或标伪码、安全项不给攻击载荷、无上下文处标假设 (R-002/R-007/R-008/R-018) |
+
+---
+
+## 先肯定（R-047）
+
+审查前先明确做得好的部分，避免通篇挑刺：
+
+1. **原子写 + 内容级 CAS 双防线设计扎实**：`fs.rs` 的 `write_atomic_bytes` 用唯一临时名 + `create_new` + `sync_all` + rename + 父目录 fsync，Rust 单测含 8 线程并发写竞态用例（`fs.rs:739`），前端 + IPC 双层 CAS 闭合 TOCTOU 窗口（`workspace-fs.ts:278-314`、`fs.rs:288-304`）。这是整个项目最见功力的部分。
+2. **路径校验分层清晰**：`markdown_path` / `export_target` / `asset_target` / `document_path` 四套独立 allowlist，注释明确说明为何不混用（`fs.rs:411-430`）。git 命令全走固定参数 + `current_dir`，无 shell，无注入面（`git.rs:65-81`）。
+3. **插件权限非纸面声明**：`runtime.ts` 的 `require(record, "network"|"credentials")` 真实 gate API（`runtime.ts:611,718-719`），worker 沙箱可终止 + 结果回放前 sanitize（`worker-sandbox.ts:96-157`），熔断 `guard.ts` 有 cooldown。
+4. **导出转义体系诚实**：`text/escape.ts` 明确区分 `xmlText/xmlAttr/htmlText/ooxmlText` 四种语义而非粗暴合并（`escape.ts:1-79`），这是有文档意识的做法。
+5. **工程质量护栏到位**：0 个 TODO/FIXME，catch 块绝大多数有降级注释或计数，13 语言 i18n 有 fan-in 架构护栏，1380 单测 + 13 E2E + 26 Rust 单测。
+
+---
+
+## M-001 四级分级意见表（主交付）
+
+```
+语言/框架【TS + Rust/Tauri2】｜关注点【全维】｜上下文范围【整文件 + 全局交叉验证】
+```
+
+| 级别 | 行号/片段 | 问题 | 为什么 | 改法（可编译或伪码标注） |
+|---|---|---|---|---|
+| **major** | `sanitize.ts:52,150,170` | 插件 HTML 白名单的 `SAFE_URL` 允许 `data:image/svg+xml;`，且该判定同时用于 `href` 与 `src` | SVG 是Active Content：`data:image/svg+xml` 可内嵌 `<script>`/`<foreignObject>`。放在 `href` 上点击可能导航执行；放在 `src` 上多数浏览器虽禁用脚本，但把同一白名单一分为二是修此类的前提。插件渲染结果会经 `replay()` 注入真实 DOM（`worker-sandbox.ts:153`），构成 XSS 链路 | 拆分 URL 判定：`href` 只允许 `https?: / mailto: / # / ./ / /`（去掉 data:）；`src` 单独保留 `data:image/(png\|jpeg\|gif\|webp)`，**移除 svg+xml**。伪码：<br>`const HREF_SAFE=/^(https?:\/\/\|mailto:\|#\|\.\/\|\/)/i;`<br>`const IMG_SAFE=/^(https?:\/\/\|data:image\/(png\|jpeg\|gif\|webp);)/i;`<br>`if(key==="href"&&HREF_SAFE.test(v) \|\| key==="src"&&IMG_SAFE.test(v)) ...` |
+| **major** | `html-raw.ts:75` | 导出 HTML 的 iframe 用 `sandbox="allow-scripts allow-same-origin"` | 这两个 flag 同时出现是经典沙箱逃逸组合：同源脚本可自行移除 sandbox 属性，等于无沙箱。导出文件双击打开时同源即 `file://`，恶意 iframe 内容可访问父文档 DOM | 二选一：若 iframe 只需展示，去掉 `allow-scripts` 只留 `allow-same-origin`；若需脚本，改 `allow-scripts` 不带 `same-origin`。修改为 `sandbox="allow-scripts"`（按实际嵌入内容确认，此处标假设）(R-049) |
+| **major** | `fs.rs:96-105` + `bridge.ts:51-59` | `markdown_path` 只校验「绝对路径 + 扩展名」，未校验路径是否落在选定工作区 root 内；`read/write/trash/rename` 命令均不接收 root | 文件对话框拿到绝对路径是设计，但 IPC 命令是 WebView 可调用面：被注入的脚本或恶意插件可传入工作区外任意 `.md` 绝对路径读写/改名/移入回收站（如其他项目、`.ssh` 下的 `.md` 配置）。与 README「files inside one workspace directory」的安全声明不符。**假设**：Tauri 信任模型里前端本就可信，但插件系统引入第三方代码，风险为真实 | 给四类命令增加 `root: String` 参数，校验 `target.starts_with(canonical_root)`（Windows 统一大小写 + canonicalize 防 `..`/symlink）；前端调用点补传当前 `workspaceDir`。伪码：<br>`fn in_root(root:&str,target:&Path)->Result<(),String>{ let r=canonicalize(root)?; let t=canonicalize(target)?; if !t.starts_with(r){return Err("outside workspace".into())} Ok(()) }` |
+| **major** | `sanitize.ts:52` `worker-sandbox.ts:43` | 插件 renderer 源码经 `new Function(data.source)` 在 Worker 内执行；Worker 内可访问 `fetch`/`importScripts`，不受 `runtime.ts` 的 `require("network")` 约束 | 浏览器模式下 Worker 与主线程同源，`fetch` 可直接外发数据到任意 URL，绕过权限模型。虽 sanitize 限制了回放 HTML，但数据外泄面在「执行」而非「回放」 | 在 WORKER_SOURCE 顶部遮蔽网络全局：`var fetch=undefined,XMLHttpRequest=undefined,WebSocket=undefined,importScripts=undefined;`（在 `new Function` 之前的作用域），或在创建 Worker 时用 CSP/Blob 限制。标注：需验证遮蔽后宿主注入的 `host` 对象是否仍够用（R-002 假设） |
+| **minor** | `file-lock.ts:208-227` | 浏览器锁后端 `acquire` 是「先读后写」非原子：两个 tab 同时进入时都可能读到无锁并双双写入成功 | 纯逻辑竞态；dev/CI 用，桌面端走内核锁不受影响。E2E 未覆盖「真正并发 acquire」 | 用 `localStorage` 无法原子 CAS，可加一层 `navigator.locks`（Web Locks API）包住 read-modify-write，或在租约里加随机 nonce + 二次确认。标假设：是否值得取决于 dev 模式是否允许双写（R-002） |
+| **minor** | `fs.rs:658-690` `fs_reveal` | Windows 分支 `explorer /select,{path}` 把整个 path 拼进单个参数 | 无 shell，`Command::arg` 不解析特殊字符，不是命令注入；但 Windows Explorer 对 `/select,` 后含逗号/特殊字符的路径解析不稳 | 改用 `explorer /select,"{path}"` 并测试含空格/逗号/中文路径；或统一用 `explorer {parent}` 只定位目录（牺牲选中文件）。建议真机验证（R-029） |
+| **minor** | `useWorkspace.ts:296-336` | 文件监听用「事件 + 30s 轮询」双路径，`scan` 用 `mutationRef` generation 防抖，但外部删除的文档在 `detector.diff` 后没有看到显式的批量清理逻辑 | 若外部批量删除/改名，`detector` 的 candidates 处理在 318 行之后被截断未审全；generation 检查存在，风险可控但需确认删除分支是否覆盖 | 复核 `useWorkspace.ts:318-360` 的删除/改名处理，补一条 E2E：外部删除后工作区不再显示该文档且不自动重建。此项为「需确认」而非已确认缺陷 (R-002) |
+| **minor** | `file-lock.ts:48-55` `lock.rs:76-83` | 两端各实现一份 FNV-1a，JS 版用 `charCodeAt`（UTF-16 code unit），Rust 版用 `as_bytes()`（UTF-8 byte） | 对非 ASCII 路径（中文文件名）两版哈希值不同。桌面端与浏览器端不会同时对同一工作区生效，故无实际冲突；但两份实现若无交叉测试，未来一旦共享 key 空间会错位 | 加一条交叉测试锁定「同一路径两版哈希一致」；若无法一致，在注释中明确「key 空间不共享」的前提。当前影响：无 (R-002) |
+| **nit** | 全局（合并一条） | ① `html.ts:91-98` 模块级可变渲染状态 `footnoteNumbers/mathCounter/tableWidths` 依赖「同步非重入」假设；② `i18n` 15 文件约 1.3 万行、单文件约 1000 行；③ `Editor.tsx`(1149)/`fs.rs`(1032)/`markdown.ts`(1025) 三个超长文件 | ① 同步假设当前成立，但若未来引入并发渲染会串号；②③ 维护成本，非缺陷 | ① 渲染状态改为显式参数对象传入，或在注释顶部标注「禁止异步化」；②③ 维持现状（已有 M6.43/M6.44 分层文档），不强行拆分 (R-009/R-027) |
+
+---
+
+## M-002 安全检查专列
+
+| 类别 | 命中行 | 模式说明 | 修法方向 | 是否给载荷 |
+|---|---|---|---|---|
+| XSS（存储/渲染） | `sanitize.ts:52` | SVG data URI 白名单跨 `href`/`src` 复用 | 拆分判定，`href` 去 data: | 否（只描述） |
+| 沙箱逃逸 | `html-raw.ts:75` | `allow-scripts` + `allow-same-origin` 并存 | 去掉其一 | 否 |
+| 权限绕过 | `worker-sandbox.ts:43` | Worker 内 `fetch`/`importScripts` 不受插件 permission gate | 遮蔽网络全局 | 否 |
+| 路径越界 | `fs.rs:96-105` | IPC 命令无 workspace root 约束 | 加 root 前缀校验 | 否 |
+| 命令注入 | `git.rs:65-81` / `keychain.rs:23-60` | 检查结论：**无**。全走 `Command::args` 分离参数，无 shell | 无需修改 | 否 |
+| 硬编码密钥 | 全局扫描 | 检查结论：**无** | 无需修改 | 否 |
+| 依赖漏洞 | `Cargo.toml` / `package.json` | 静态审查无法判定真实 CVE，不臆断 (R-019) | 建议 `npm audit` + `cargo audit` 在 CI 加门禁 | 否 |
+| 凭证落盘 | `credentials.ts:createLocalCredentialStore` | 桌面降级时 secret 写入 localStorage，但通过 `status.protected=false` 明确告知 (R-022) | 保持现状，降级提示已到位 | 否 |
+
+---
+
+## M-003 性能热点提示卡
+
+| 位置 | 现象 | 推断复杂度/IO 模式 | 建议 | 备注 |
+|---|---|---|---|---|
+| `worker-sandbox.ts:79-83,100` | 每次渲染新建 Worker + 结束即 `terminate()` | 每个代码块/插件渲染一次 Worker 创建开销 | 对高频 inline 渲染可考虑 Worker 池复用；但换来的是隔离性下降 | 建议压测确认；非热点不炫技 (R-027/R-029) |
+| `workspace-fs.ts:311-314` | 每次保存前 `deps.read(doc.id)` 全量读盘做 CAS | 一次额外文件读 I/O / 保存周期 | 当前为正确性必需，不建议优化掉 | 建议压测确认大文档（>1MB）时的保存延迟 |
+| `useWorkspace.ts:305-336` | 30s 轮询 `listMeta()` 扫全目录 + 事件双路径 | O(文件数) / 30s | 目录很大时可评估只轮询当前工作区层级 | 建议压测确认 (R-029) |
+| `fs.rs:117-146` `walk` | 列表遍历递归，`MAX_DEPTH=6` 上限 | O(文件数)，已有深度/符号链接保护 | 无问题 | 无需改动 |
+
+---
+
+## M-004 可读性重构前后对照（择一示例，R-031/R-037）
+
+**改前**（`sanitize.ts:150`，一个白名单一分为二前）：
+
+```ts
+else if ((key === "href" || key === "src") && safeUrl(value))
+  attrs += ` ${key}="${escapeAttr(value)}"`;
+```
+
+**改后**（伪码标注，行为对合法 URL 不变，仅收紧 data: 适用范围）：
+
+```ts
+const urlOk = key === "href" ? hrefSafe(value) : key === "src" ? imgSafe(value) : false;
+if (urlOk) attrs += ` ${key}="${escapeAttr(value)}"`;
+```
+
+说明：拆分 `href`/`src` 判定消除 SVG 向量；对 http(s)/mailto/相对路径行为不变；`data:image/svg+xml` 从两者中移除属**行为变更**（安全修复），非纯重构，单独说明 (R-037)。
+
+---
+
+## M-005 测试缺口清单
+
+| 用例 | 类型 | 输入 | 预期 | 现状 |
+|---|---|---|---|---|
+| 插件 HTML `href="data:image/svg+xml;..."` | 安全/回归 | 恶意 renderer 输出 | 导出 DOM 中该 href 被剥离 | 缺（建议随 major#1 补） |
+| 导出 iframe sandbox 属性 | 安全 | 含 iframe 的 md 导出 | sandbox 不含 `allow-scripts allow-same-origin` 组合 | 缺（建议随 major#2 补） |
+| 工作区外路径读写 | 安全/边界 | `/etc/hosts.md` 或外盘绝对路径 | 被 root 前缀校验拒绝 | 缺（建议随 major#3 补） |
+| 双 tab 并发 acquire | 并发 | 两页面同时抢同一锁 | 仅一个 owned | 缺（当前 E2E 是串行） |
+| Worker 内 fetch 被遮蔽 | 安全 | renderer 调 fetch | 抛错/不可用 | 缺 |
+| 外部批量删除文档 | 异常/回归 | watcher 报多个删除事件 | 工作区同步移除且不重建 | 需确认（见 minor#4） |
+| 非 ASCII 路径锁 key 一致性 | 边界 | 中文文件名 | 两端哈希一致或明确不共享 | 缺 |
+
+可测性障碍：Worker 沙箱依赖 `Worker` 全局，Node 测试用 `canSandbox()` 降级，网络遮蔽的验证需 headless 浏览器 E2E（R-042）。只给清单，不承诺结果 (R-044)。
+
+---
+
+## M-006 合并结论单
+
+```
+最高级问题：major（4 项：SVG XSS / iframe 沙箱逃逸 / 路径越界 / Worker 权限绕过）
+结论：改后合并（R-046：由最高级 major 推导，无 blocker）
+必改项（major）：sanitize.ts:52；html-raw.ts:75；fs.rs:96-105 + bridge.ts；worker-sandbox.ts:43
+建议项（minor/nit）：file-lock 原子性、fs_reveal 参数、watch 删除分支、哈希一致性 + 1 条 nit
+```
+
+**总体判断**：这是一个**工程质量高于同类平均水平**的项目——原子写、CAS、权限门、转义语义分离、架构护栏都做得很扎实，0 TODO、测试矩阵完整。4 个 major 集中在「安全边界」这一层：核心数据不丢（atomic+CAS 已证），但**外部输入面（插件输出、IPC 路径、导出 HTML）的边界还可以收紧**。没有发现会导致数据丢失的 blocker。
+
+按 R-045 三态：**改后合并**——建议按 major 清单逐项修复并补对应测试后再发版；minor 可排入后续迭代。
+
+---
+
+## M-008 交付自查单
+
+| 检查项 | 依据 | 状态 |
+|---|---|---|
+| 每条意见定位到行 | R-006 | ✅ |
+| 四要素齐（问题/为什么/改法） | R-007 | ✅ |
+| 改法可编译或伪码标注 | R-008 | ✅（伪码处均标注） |
+| 安全专列未含攻击载荷 | R-018 | ✅ |
+| 性能项标「压测确认」 | R-029 | ✅ |
+| 无上下文处标假设未臆断 | R-002/R-049 | ✅ |
+| 敏感信息已提示脱敏 | R-048 | ✅（无敏感信息） |
+| 给了三态合并结论 | R-045 | ✅ |
+| 先肯定后建议语气建设性 | R-047 | ✅ |
+| nit 已合并未刷屏 | R-009 | ✅ |
+
+---
+
+## 附：本次审查的边界说明
+
+- 静态审查不等于安全审计：运行时漏洞、依赖真实 CVE、业务逻辑缺陷需专业工具与人工审计（SKILL 边界）。
+- 本次未运行压测、未做真机越权测试；性能与平台相关项均标注「建议压测/真机确认」。
+- 审查基于 `ab4973f` 基线；报告中行号以该提交为准。
+- 高频问题回填建议（R-050）：把「URL 白名单一分为二」「IPC 命令 root 边界」两条加入项目的 `scripts/check-arch.mjs` 或评审清单，防止后续新增命令/白名单时重复引入。
