@@ -48,21 +48,33 @@ export const desktopFs = {
   defaultRoot: () => call<string>("fs_default_root"),
   ensureDir: (path: string) => call<void>("fs_ensure_dir", { path }),
   list: (root: string) => call<FsEntry[]>("fs_list_markdown", { root }),
-  read: (path: string) => call<string>("fs_read_markdown", { path }),
+  /**
+   * `root` restricts the read to the active workspace (the native layer canonicalizes both
+   * paths and rejects `..` / symlink escapes). Only the dialog-import path — which deliberately
+   * reads a user-picked file outside the workspace — omits it.
+   */
+  read: (path: string, root?: string) =>
+    call<string>("fs_read_markdown", { path, root: root ?? null }),
   /**
    * `expected` is the snapshot the caller last read. When provided, the native layer re-checks
    * it immediately before replacing the file and rejects with a `VELLINK_CAS_CONFLICT:` error if
    * the disk changed in between — closing the read→write TOCTOU window. Omit it for unconditional
    * writes (new files, imports, exports, conflict side copies).
    */
-  write: (path: string, contents: string, expected?: string) =>
-    call<FsEntry>("fs_write_markdown", { path, contents, expected: expected ?? null }),
-  trash: (path: string, trashDir: string) =>
-    call<string>("fs_trash_markdown", { path, trash_dir: trashDir }),
+  write: (path: string, contents: string, expected?: string, root?: string) =>
+    call<FsEntry>("fs_write_markdown", {
+      path,
+      contents,
+      expected: expected ?? null,
+      root: root ?? null,
+    }),
+  trash: (path: string, trashDir: string, root?: string) =>
+    call<string>("fs_trash_markdown", { path, trash_dir: trashDir, root: root ?? null }),
   /** 把整个子文件夹移入回收站目录（文件夹树删除）。 */
-  trashFolder: (path: string, trashDir: string) =>
-    call<string>("fs_trash_folder", { path, trash_dir: trashDir }),
-  rename: (from: string, to: string) => call<FsEntry>("fs_rename_markdown", { from, to }),
+  trashFolder: (path: string, trashDir: string, root?: string) =>
+    call<string>("fs_trash_folder", { path, trash_dir: trashDir, root: root ?? null }),
+  rename: (from: string, to: string, root?: string) =>
+    call<FsEntry>("fs_rename_markdown", { from, to, root: root ?? null }),
   reveal: (path: string) => call<void>("fs_reveal", { path }),
   /** Advisory document lock; owner is the WebView window label. */
   lock: (root: string, path: string, owner: string) =>

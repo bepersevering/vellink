@@ -96,7 +96,20 @@ export async function resolveWorkspaceEnv(): Promise<WorkspaceEnv> {
       persistRoot(root);
     }
     await desktopFs.ensureDir(root);
-    let files: FileWorkspaceBackend = createFileWorkspaceBackend(root, desktopFs);
+    // Bind the active workspace root into every native FS call. The Rust layer canonicalizes
+    // both sides and rejects `..` / symlink escapes, so a bad path can never read or mutate a
+    // file outside this folder. The dialog-import read is the one deliberate exception and
+    // calls `desktopFs.read(path)` directly without a root.
+    const scopedDeps = {
+      list: (r: string) => desktopFs.list(r),
+      read: (path: string) => desktopFs.read(path, root),
+      write: (path: string, contents: string, expected?: string) =>
+        desktopFs.write(path, contents, expected, root),
+      trash: (path: string, trashDir: string) => desktopFs.trash(path, trashDir, root),
+      trashFolder: (path: string, trashDir: string) => desktopFs.trashFolder(path, trashDir, root),
+      rename: (from: string, to: string) => desktopFs.rename(from, to, root),
+    };
+    let files: FileWorkspaceBackend = createFileWorkspaceBackend(root, scopedDeps);
     if (singleFile) {
       // Sibling files stay on disk but are invisible to this workspace.
       files = createSingleFileBackend(files, singleFile);

@@ -104,6 +104,92 @@ pub(crate) fn markdown_path(raw: &str) -> Result<PathBuf, String> {
     Ok(path)
 }
 
+#[cfg(any(windows, target_os = "macos"))]
+fn comparable_path(path: &Path) -> String {
+    path.to_string_lossy().to_lowercase()
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn comparable_path(path: &Path) -> String {
+    path.to_string_lossy().to_string()
+}
+
+/// Resolve `raw` inside `root` after canonicalization, rejecting `..` and symlink escapes.
+///
+/// `root` is optional because reading a user-picked file from the OS dialog is a legitimate
+/// out-of-workspace operation (import). Every command that can mutate workspace state passes a
+/// root from the frontend; callers that intentionally work outside the workspace pass `None`.
+/// A new file does not exist yet, so its parent is canonicalized and the file name re-appended.
+pub(crate) fn scoped_path(root: Option<&str>, raw: &str) -> Result<PathBuf, String> {
+    let path = PathBuf::from(raw);
+    if !path.is_absolute() {
+        return Err(format!("path must be absolute: {raw}"));
+    }
+    let Some(root) = root else {
+        return Ok(path);
+    };
+    let root_path = PathBuf::from(root);
+    if !root_path.is_absolute() {
+        return Err(format!("workspace root must be absolute: {root}"));
+    }
+    let canonical_root = root_path
+        .canonicalize()
+        .map_err(|err| format!("invalid workspace root {root}: {err}"))?;
+    let resolved = if path.exists() {
+        path.canonicalize()
+            .map_err(|err| format!("cannot resolve {raw}: {err}"))?
+    } else {
+        let parent = path
+            .parent()
+            .ok_or_else(|| format!("no parent directory for {raw}"))?;
+        if !parent.exists() {
+            // New documents inside a not-yet-created folder: canonicalize the nearest ancestor.
+            let mut ancestor = parent;
+            let mut tail = Vec::new();
+            while !ancestor.exists() {
+                if let (Some(name), Some(up)) = (ancestor.file_name(), ancestor.parent()) {
+                    tail.push(name);
+                    ancestor = up;
+                } else {
+                    break;
+                }
+            }
+            let mut base = ancestor
+                .canonicalize()
+                .map_err(|err| format!("cannot resolve {raw}: {err}"))?;
+            for part in tail.into_iter().rev() {
+                base.push(part);
+            }
+            base.push(
+                path.file_name()
+                    .ok_or_else(|| format!("no file name for {raw}"))?,
+            );
+            base
+        } else {
+            parent
+                .canonicalize()
+                .map_err(|err| format!("cannot resolve {raw}: {err}"))?
+                .join(
+                    path.file_name()
+                        .ok_or_else(|| format!("no file name for {raw}"))?,
+                )
+        }
+    };
+    let root_cmp = comparable_path(&canonical_root);
+    let target_cmp = comparable_path(&resolved);
+    if !target_cmp.starts_with(&root_cmp) {
+        return Err(format!("path is outside the workspace: {raw}"));
+    }
+    Ok(path)
+}
+
+/// Markdown path that must stay inside `root` when one is supplied.
+pub(crate) fn scoped_markdown_path(root: Option<&str>, raw: &str) -> Result<PathBuf, String> {
+    let path = markdown_path(raw)?;
+    scoped_path(root, raw)?;
+    Ok(path)
+}
+
 /// Strip a UTF-8 BOM and normalize CRLF / lone CR to LF.
 ///
 /// The editor internally uses only `\n`. Reading a Windows file as-is leaves an invisible
@@ -175,8 +261,8 @@ pub fn fs_list_markdown(root: String) -> Result<Vec<FsEntry>, String> {
 }
 
 #[tauri::command]
-pub fn fs_read_markdown(path: String) -> Result<String, String> {
-    let target = markdown_path(&path)?;
+pub fn fs_read_markdown(path: String, root: Option<String>) -> Result<String, String> {
+    let target = scoped_markdown_path(root.as_deref(), &path)?;
     let raw = fs::read_to_string(&target).map_err(|err| format!("failed to read {path}: {err}"))?;
     Ok(normalize_text(raw))
 }
@@ -290,8 +376,9 @@ pub fn fs_write_markdown(
     path: String,
     contents: String,
     expected: Option<String>,
+    root: Option<String>,
 ) -> Result<FsEntry, String> {
-    let target = markdown_path(&path)?;
+    let target = scoped_markdown_path(root.as_deref(), &path)?;
     if let Some(expected_text) = expected {
         let expected_normalized = normalize_text(expected_text);
         let disk = disk_text_for_cas(&target).unwrap_or_default();
@@ -309,9 +396,15 @@ pub fn fs_write_markdown(
 /// on Tauri's default renaming rules. The frontend's field names pass through unchanged, avoiding
 /// silent IPC renames that would make "delete" appear to do nothing.
 #[tauri::command(rename_all = "snake_case")]
-pub fn fs_trash_markdown(path: String, trash_dir: String) -> Result<String, String> {
-    let source = markdown_path(&path)?;
-    fs::create_dir_all(&trash_dir).map_err(|err| format!("failed to create trash directory: {err}"))?;
+pub fn fs_trash_markdown(
+    path: String,
+    trash_dir: String,
+    root: Option<String>,
+) -> Result<String, String> {
+    let source = scoped_markdown_path(root.as_deref(), &path)?;
+    let trash_path = scoped_path(root.as_deref(), &trash_dir)?;
+    fs::create_dir_all(&trash_path)
+        .map_err(|err| format!("failed to create trash directory: {err}"))?;
 
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -322,10 +415,10 @@ pub fn fs_trash_markdown(path: String, trash_dir: String) -> Result<String, Stri
         .map(|name| name.to_string_lossy().to_string())
         .unwrap_or_else(|| "document.md".to_string());
 
-    let mut destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{name}"));
+    let mut destination = trash_path.join(format!("{stamp}-{name}"));
     let mut index = 2;
     while destination.exists() {
-        destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{index}-{name}"));
+        destination = trash_path.join(format!("{stamp}-{index}-{name}"));
         index += 1;
     }
 
@@ -354,11 +447,13 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<()> {
 /// never deleted outright. Hidden directories are refused so the app can never trash its own
 /// bookkeeping (`.vellink-trash` itself, `.vellink-assets`, …).
 #[tauri::command(rename_all = "snake_case")]
-pub fn fs_trash_folder(path: String, trash_dir: String) -> Result<String, String> {
-    let source = PathBuf::from(&path);
-    if !source.is_absolute() {
-        return Err(format!("path must be absolute: {path}"));
-    }
+pub fn fs_trash_folder(
+    path: String,
+    trash_dir: String,
+    root: Option<String>,
+) -> Result<String, String> {
+    let source = scoped_path(root.as_deref(), &path)?;
+    let trash_path = scoped_path(root.as_deref(), &trash_dir)?;
     if !source.is_dir() {
         return Err(format!("not a directory: {path}"));
     }
@@ -369,17 +464,17 @@ pub fn fs_trash_folder(path: String, trash_dir: String) -> Result<String, String
     if name.is_empty() || name.starts_with('.') {
         return Err(format!("refusing to trash hidden directory: {path}"));
     }
-    fs::create_dir_all(&trash_dir)
+    fs::create_dir_all(&trash_path)
         .map_err(|err| format!("failed to create trash directory: {err}"))?;
 
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
         .unwrap_or(0);
-    let mut destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{name}"));
+    let mut destination = trash_path.join(format!("{stamp}-{name}"));
     let mut index = 2;
     while destination.exists() {
-        destination = PathBuf::from(&trash_dir).join(format!("{stamp}-{index}-{name}"));
+        destination = trash_path.join(format!("{stamp}-{index}-{name}"));
         index += 1;
     }
 
@@ -394,9 +489,13 @@ pub fn fs_trash_folder(path: String, trash_dir: String) -> Result<String, String
 }
 
 #[tauri::command]
-pub fn fs_rename_markdown(from: String, to: String) -> Result<FsEntry, String> {
-    let source = markdown_path(&from)?;
-    let target = markdown_path(&to)?;
+pub fn fs_rename_markdown(
+    from: String,
+    to: String,
+    root: Option<String>,
+) -> Result<FsEntry, String> {
+    let source = scoped_markdown_path(root.as_deref(), &from)?;
+    let target = scoped_markdown_path(root.as_deref(), &to)?;
     if target.exists() {
         return Err(format!("target file already exists: {to}"));
     }
@@ -800,14 +899,79 @@ mod tests {
     }
 
     #[test]
+    fn rejects_paths_outside_the_workspace_root() {
+        let root = temp_dir("scope-root");
+        let outside = temp_dir("scope-outside");
+        let root_arg = to_string_path(&root);
+
+        // A file inside the root is accepted, including one that does not exist yet (new doc).
+        let inside = to_string_path(&root.join("notes").join("new.md"));
+        assert!(scoped_markdown_path(Some(&root_arg), &inside).is_ok());
+
+        // A real .md outside the root is rejected for every mutating command, even though it
+        // passes the old extension/absolute checks.
+        let outside_file = outside.join("secret.md");
+        fs::write(&outside_file, "# secret").unwrap();
+        let outside_arg = to_string_path(&outside_file);
+        assert!(scoped_markdown_path(Some(&root_arg), &outside_arg).is_err());
+        assert!(fs_read_markdown(outside_arg.clone(), Some(root_arg.clone())).is_err());
+        assert!(fs_write_markdown(outside_arg.clone(), "# evil".into(), None, Some(root_arg.clone()))
+            .is_err());
+        assert!(fs_trash_markdown(
+            outside_arg.clone(),
+            to_string_path(&root.join(".vellink-trash")),
+            Some(root_arg.clone())
+        )
+        .is_err());
+        assert!(fs_rename_markdown(
+            outside_arg,
+            to_string_path(&root.join("moved.md")),
+            Some(root_arg.clone())
+        )
+        .is_err());
+        // The outside file was never touched.
+        assert_eq!(fs::read_to_string(&outside_file).unwrap(), "# secret");
+
+        // `..` traversal that resolves back inside is fine; traversal that escapes is refused.
+        let via_dotdot = to_string_path(&root.join("notes").join("..").join("ok.md"));
+        assert!(scoped_markdown_path(Some(&root_arg), &via_dotdot).is_ok());
+        let escape = to_string_path(&root.join("..").join("scope-outside").join("secret.md"));
+        assert!(scoped_markdown_path(Some(&root_arg), &escape).is_err());
+
+        // A trash directory outside the root is refused too.
+        let inside_file = root.join("note.md");
+        fs_write_markdown(to_string_path(&inside_file), "# n".into(), None, None).unwrap();
+        assert!(fs_trash_markdown(
+            to_string_path(&inside_file),
+            to_string_path(&outside),
+            Some(root_arg.clone())
+        )
+        .is_err());
+
+        // `None` keeps the legacy behavior for the legitimate dialog-import read path.
+        assert!(fs_read_markdown(to_string_path(&inside_file), None).is_ok());
+
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&outside);
+    }
+
+    #[test]
     fn writes_lists_and_trashes() {
         let root = temp_dir("fs");
         let nested = root.join("notes").join("deep.md");
-        let entry =
-            fs_write_markdown(to_string_path(&nested), "# Deep\n\nbody".into(), None).unwrap();
+        let entry = fs_write_markdown(
+            to_string_path(&nested),
+            "# Deep\n\nbody".into(),
+            None,
+            None,
+        )
+        .unwrap();
         assert_eq!(entry.name, "deep.md");
         assert!(entry.modified > 0);
-        assert_eq!(fs_read_markdown(to_string_path(&nested)).unwrap(), "# Deep\n\nbody");
+        assert_eq!(
+            fs_read_markdown(to_string_path(&nested), None).unwrap(),
+            "# Deep\n\nbody"
+        );
 
         // Temp files should not remain
         let leftovers: Vec<_> = fs::read_dir(root.join("notes"))
@@ -820,9 +984,12 @@ mod tests {
         let listed = fs_list_markdown(to_string_path(&root)).unwrap();
         assert_eq!(listed.len(), 1);
 
-        let trashed =
-            fs_trash_markdown(to_string_path(&nested), to_string_path(&root.join(".vellink-trash")))
-                .unwrap();
+        let trashed = fs_trash_markdown(
+            to_string_path(&nested),
+            to_string_path(&root.join(".vellink-trash")),
+            None,
+        )
+        .unwrap();
         assert!(Path::new(&trashed).exists());
         assert!(!nested.exists());
 
@@ -835,29 +1002,29 @@ mod tests {
         let path = to_string_path(&dir.join("note.md"));
 
         // First write (no file on disk) with an empty expected snapshot succeeds.
-        fs_write_markdown(path.clone(), "# v1".into(), Some(String::new())).unwrap();
-        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v1");
+        fs_write_markdown(path.clone(), "# v1".into(), Some(String::new()), None).unwrap();
+        assert_eq!(fs_read_markdown(path.clone(), None).unwrap(), "# v1");
 
         // A stale snapshot is refused with a machine-readable marker; the file is untouched.
-        let err = fs_write_markdown(path.clone(), "# v2 stale".into(), Some("# old".into()))
+        let err = fs_write_markdown(path.clone(), "# v2 stale".into(), Some("# old".into()), None)
             .expect_err("stale expected must be refused");
         assert!(err.starts_with(CAS_CONFLICT_PREFIX), "unexpected error: {err}");
-        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v1");
+        assert_eq!(fs_read_markdown(path.clone(), None).unwrap(), "# v1");
 
         // An outside edit between read and write is caught even though the caller "knows" v1.
         fs::write(&dir.join("note.md"), "# outside\r\n").unwrap();
-        let err = fs_write_markdown(path.clone(), "# v2".into(), Some("# v1".into()))
+        let err = fs_write_markdown(path.clone(), "# v2".into(), Some("# v1".into()), None)
             .expect_err("outside edit must be refused");
         assert!(err.starts_with(CAS_CONFLICT_PREFIX));
-        assert_eq!(fs_read_markdown(path.clone()).unwrap().trim_end(), "# outside");
+        assert_eq!(fs_read_markdown(path.clone(), None).unwrap().trim_end(), "# outside");
 
         // Matching expected (CRLF on disk normalizes to LF, as the frontend sees it) succeeds.
-        fs_write_markdown(path.clone(), "# v2".into(), Some("# outside\n".into())).unwrap();
-        assert_eq!(fs_read_markdown(path.clone()).unwrap(), "# v2");
+        fs_write_markdown(path.clone(), "# v2".into(), Some("# outside\n".into()), None).unwrap();
+        assert_eq!(fs_read_markdown(path.clone(), None).unwrap(), "# v2");
 
         // No expected means unconditional write (imports / creation / exports).
-        fs_write_markdown(path.clone(), "# v3".into(), None).unwrap();
-        assert_eq!(fs_read_markdown(path).unwrap(), "# v3");
+        fs_write_markdown(path.clone(), "# v3".into(), None, None).unwrap();
+        assert_eq!(fs_read_markdown(path, None).unwrap(), "# v3");
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -894,9 +1061,12 @@ mod tests {
 
         let trash = to_string_path(&root.join(".vellink-trash"));
         // Hidden directories are bookkeeping: never trashable
-        assert!(fs_trash_folder(to_string_path(&root.join(".vellink-trash")), trash.clone()).is_err());
+        assert!(
+            fs_trash_folder(to_string_path(&root.join(".vellink-trash")), trash.clone(), None)
+                .is_err()
+        );
 
-        let moved = fs_trash_folder(to_string_path(&folder), trash.clone()).unwrap();
+        let moved = fs_trash_folder(to_string_path(&folder), trash.clone(), None).unwrap();
         assert!(Path::new(&moved).is_dir());
         assert!(!folder.exists());
         assert_eq!(fs::read_to_string(Path::new(&moved).join("a.md")).unwrap(), "# a");
@@ -905,7 +1075,7 @@ mod tests {
             "# b"
         );
         // Relative paths are rejected
-        assert!(fs_trash_folder("notes".to_string(), trash).is_err());
+        assert!(fs_trash_folder("notes".to_string(), trash, None).is_err());
 
         let _ = fs::remove_dir_all(&root);
     }
@@ -914,19 +1084,20 @@ mod tests {
     fn renames_and_refuses_occupied_target() {
         let root = temp_dir("rename");
         let source = root.join("old.md");
-        fs_write_markdown(to_string_path(&source), "# Old".into(), None).unwrap();
+        fs_write_markdown(to_string_path(&source), "# Old".into(), None, None).unwrap();
 
         let target = root.join("new.md");
-        let entry = fs_rename_markdown(to_string_path(&source), to_string_path(&target)).unwrap();
+        let entry =
+            fs_rename_markdown(to_string_path(&source), to_string_path(&target), None).unwrap();
         assert_eq!(entry.name, "new.md");
         assert!(!source.exists());
-        assert_eq!(fs_read_markdown(to_string_path(&target)).unwrap(), "# Old");
+        assert_eq!(fs_read_markdown(to_string_path(&target), None).unwrap(), "# Old");
 
         // Reject an existing target; don't overwrite someone else's draft
-        fs_write_markdown(to_string_path(&source), "# Created another".into(), None).unwrap();
-        assert!(fs_rename_markdown(to_string_path(&source), to_string_path(&target)).is_err());
+        fs_write_markdown(to_string_path(&source), "# Created another".into(), None, None).unwrap();
+        assert!(fs_rename_markdown(to_string_path(&source), to_string_path(&target), None).is_err());
         assert_eq!(
-            fs_read_markdown(to_string_path(&target)).unwrap(),
+            fs_read_markdown(to_string_path(&target), None).unwrap(),
             "# Old"
         );
         let _ = fs::remove_dir_all(&root);

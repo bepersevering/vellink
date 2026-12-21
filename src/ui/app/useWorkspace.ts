@@ -602,7 +602,7 @@ export function useWorkspace(app: AppModel) {
           }
 
           const path = await files.newPath(titleFromFileName(item.sourceName, t("doc.untitled")));
-          await desktopFs.write(path, text);
+          await desktopFs.write(path, text, undefined, files.root);
           detectorRef.current?.markOwn(path);
           entries.push({ title: item.title, source: text, id: path, saved: true });
         } else {
@@ -669,7 +669,7 @@ export function useWorkspace(app: AppModel) {
       for (const item of plan.items) {
         if (files) {
           const path = await files.newPath(titleFromFileName(item.sourceName, t("doc.untitled")));
-          await desktopFs.write(path, item.text);
+          await desktopFs.write(path, item.text, undefined, files.root);
           detectorRef.current?.markOwn(path);
           entries.push({ title: item.title, source: item.text, id: path, saved: true });
         } else {
