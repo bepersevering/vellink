@@ -188,5 +188,34 @@ if (urlOk) attrs += ` ${key}="${escapeAttr(value)}"`;
 ### 未采纳 / 保留说明
 
 - **报告 M-005 的「双 tab 并发 acquire」E2E**：用 `node:vm` + 串行 mutex 的单测覆盖了同一竞态的判定逻辑；真实浏览器 `navigator.locks` 的跨 tab 互斥无法在 headless 串行 E2E 中可靠触发，故未新增 flaky 用例。
-- **报告 M-002 的 `npm audit` / `cargo audit` CI 门禁**：属依赖漏洞静态审查无法判定项，不在本次清单内，保持建议状态。
+- **报告 M-002 的 `npm audit` / `cargo audit` CI 门禁**：`npm audit --omit=dev` 已于 2026-12-21 追加到 CI frontend job（本地确认生产依赖 0 漏洞，dev-only 公告不 ship 故不 gate）；`cargo-audit` 工具本机未安装、Rust 传递依赖漏洞存量未验证，本轮不强行加，保持建议状态。
 - **iframe sandbox 保留 `allow-scripts`**（按报告标注的假设）：Vellink 嵌入的多为需脚本的第三方播放器；若产品上确认只需静态展示，可进一步去掉 `allow-scripts`。
+
+---
+
+## 收尾：护栏回填与遗留项盘点（2026-12-21 续）
+
+审查清单逐项修复后，继续把报告里"明确标注但未做"的项推进一轮。
+
+### 本轮新增（均已推送）
+
+| 提交 | 改动 | 验证 |
+|---|---|---|
+| `51977a7` | **R-050 护栏回填**：`scripts/check-arch.mjs` 新增 `security-ratchet` 硬规则——① `sanitize.ts` 必须保持 `SAFE_HREF_URL` / `SAFE_SRC_URL` 分离、不得出现合并的 `SAFE_URL`、href 不得含 `data:`、src 不得含 `svg+xml`；② `fs.rs` 五个原生文件命令必须带 `root: Option<String>` 且 `scoped_path` / `scoped_markdown_path` 存在。做**反向验证**：在临时镜像注入"合并白名单 + 删 root"后规则精确报 3 条违规，证明不是永远不报警的空检查 | `arch: clean`；注入违规后 `security-ratchet 3 violations`，临时目录已清理 |
+| `dc0bde1` | **CI 生产依赖门禁**：frontend job 在 `npm ci` 后加 `npm audit --omit=dev`，fail fast；dev-only 公告不 ship 故不 gate | 本地 `npm audit --omit=dev` → 0 漏洞 |
+
+### 仍需外部条件 / 产品决策（本轮未动，非缺陷）
+
+- **cargo audit 门禁**：本机未装 `cargo-audit`，Rust 传递依赖漏洞存量未验证；强加会让 CI 因未知存量变红。装好工具并跑过基线后可补。
+- **iframe 去 `allow-scripts`**：产品决策项，需确认嵌入内容是否只需静态展示（去掉会废掉第三方播放器）。
+- **双 tab 并发 E2E**：已用 `node:vm` + 串行 mutex 单测覆盖同一竞态判定，headless 串行下 `navigator.locks` 跨 tab 互斥不可靠，不新增 flaky 用例。
+- **性能压测**（Worker 池复用 / CAS 全量读盘 / 30s 目录轮询）：报告标注"建议压测确认"，非缺陷，需真实大文档与目录环境。
+- **实机验证项**：E4 标题栏拖拽 / E5 发版实跑（需 GitHub signing secret）/ F1–F3 桌面实机，均需真实桌面或外部条件。
+- **功能路线图**：G18–G22（Bases / Canvas / 发布分享 / 移动端 / Web Clipper）为"有商业前提再做"的 10–20 人日工程；D4 快捷键自定义明确暂不做。
+
+### 最终验证矩阵（本轮后）
+
+- **静态**：arch（含新 `security-ratchet`）/ lint / 三套 typecheck 全绿
+- **单测**：1389 通过 / 4 跳过 · **E2E**：13/13
+- **构建**：`vite build` 成功（2.03s）。`npm run check` 本地全量 format 告警仍是 Windows `core.autocrlf=true` 与 prettier LF 的既有冲突，CI Linux 不受影响。
+- **提交链**：`51977a7` → `dc0bde1`，全部已 push，工作区干净。
